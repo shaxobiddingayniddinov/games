@@ -18,6 +18,12 @@
     { id: 's_len', game: 'snake', ev: 'len', goal: 300, max: 1, text: 'Grow to 300 in Coil Clash', reward: 120 },
     { id: 's_kills', game: 'snake', ev: 'kills', goal: 3, text: 'Defeat 3 snakes in Coil Clash', reward: 150 },
     { id: 'p_games', game: 'any', ev: 'play', goal: 5, text: 'Play 5 rounds of any game', reward: 60 },
+    { id: 'z_kills', game: 'zombie', ev: 'kills', goal: 150, text: 'Defeat 150 zombies in Zombie Lane', reward: 100 },
+    { id: 'z_level', game: 'zombie', ev: 'level', goal: 3, max: 1, text: 'Clear level 3 in Zombie Lane', reward: 150 },
+    { id: 'h_height', game: 'hop', ev: 'height', goal: 500, max: 1, text: 'Hop 500 m high in Sky Hop', reward: 120 },
+    { id: 'h_coins', game: 'hop', ev: 'coins', goal: 30, text: 'Grab 30 coins in Sky Hop', reward: 80 },
+    { id: 'y_buy', game: 'tycoon', ev: 'buy', goal: 100, text: 'Buy 100 businesses in Pocket Tycoon', reward: 80 },
+    { id: 'y_manager', game: 'tycoon', ev: 'manager', goal: 2, text: 'Hire 2 managers in Pocket Tycoon', reward: 120 },
   ];
   function missions() {
     if (D.mis.date !== today()) {
