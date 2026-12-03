@@ -4,3 +4,5 @@
 - /raccoon-rise
 - /combo-climb
 - /bounce-brawl
+- /merge-pets
+- /tower-stack

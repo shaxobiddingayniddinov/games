@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Merge Pets</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+:root{--gold:#e0b45c}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:#0b0d12;color:#f1ede4;font:800 16px system-ui,-apple-system,sans-serif;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+body{background:radial-gradient(700px 400px at 50% -80px,rgba(224,180,92,.2),transparent 70%),#0b0d12;display:flex;flex-direction:column;align-items:center;padding:max(14px,env(safe-area-inset-top)) 14px max(16px,env(safe-area-inset-bottom))}
+.top{width:min(100%,460px);display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:10px}
+.lab{font-size:11px;letter-spacing:.14em;color:#8c93a3}
+.sc{font:800 40px/1 Georgia,serif}
+.bs{font:800 20px/1 Georgia,serif;color:var(--gold);text-align:right}
+.mid{width:min(100%,460px);display:flex;align-items:center;gap:12px;margin-bottom:12px}
+.box{flex:1;border-radius:16px;background:#151821;border:1px solid rgba(255,255,255,.08);padding:8px 12px;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.box .pet{font-size:40px;line-height:1}
+#hold{cursor:pointer}
+#grid{width:min(100%,460px,calc(100vh - 290px));aspect-ratio:1;display:grid;grid-template-columns:repeat(5,1fr);gap:7px;padding:9px;border-radius:22px;background:#12151d;border:1px solid rgba(255,255,255,.08);box-shadow:0 14px 40px rgba(0,0,0,.45)}
+.c{border-radius:14px;background:#1a1e29;display:flex;align-items:center;justify-content:center;font-size:clamp(26px,9.5vw,48px);position:relative;transition:background .15s}
+.c:active{background:#232937}
+.c.f{background:#202636}
+.c span{display:block;transform:scale(1);line-height:1}
+.c.pop span{animation:pop .3s cubic-bezier(.2,2,.4,1)}
+.c.mg span{animation:mg .4s cubic-bezier(.2,2,.4,1)}
+@keyframes pop{from{transform:scale(.2)}}
+@keyframes mg{0%{transform:scale(.5)}60%{transform:scale(1.35)}100%{transform:scale(1)}}
+.c i{position:absolute;right:5px;bottom:2px;font:800 11px system-ui;color:rgba(255,255,255,.4);font-style:normal}
+.hint{margin-top:12px;color:#8c93a3;font-size:13px;font-weight:700;text-align:center;min-height:18px}
+#ev{position:fixed;left:0;right:0;top:30%;text-align:center;font:800 32px Georgia,serif;color:var(--gold);opacity:0;pointer-events:none;text-shadow:0 3px 14px rgba(0,0,0,.7)}
+.scr{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:rgba(8,10,16,.88);backdrop-filter:blur(4px);text-align:center;padding:24px;z-index:5}
+.hidden{display:none!important}
+h1{margin:0;font:800 42px Georgia,serif}h1 i{color:var(--gold)}
+p{margin:0;color:#aab0bd;font-size:15px;font-weight:600}
+.big{font:800 52px Georgia,serif;color:var(--gold)}
+button{border:0;border-radius:14px;padding:15px 34px;background:var(--gold);color:#17130a;font:800 17px system-ui;min-width:210px}
+button.sec{background:#222733;color:#f1ede4}button:active{transform:scale(.97)}
+.chain{display:flex;gap:2px;font-size:26px;flex-wrap:wrap;justify-content:center;max-width:340px}
+</style></head><body>
+<div class="top"><div><div class="lab">SCORE</div><div class="sc" id="sc">0</div></div><div><div class="lab" style="text-align:right">BEST</div><div class="bs" id="bs">0</div></div></div>
+<div class="mid"><div class="box"><div><div class="lab">NEXT</div></div><div class="pet" id="nx"></div></div><div class="box" id="hold"><div><div class="lab">HOLD</div></div><div class="pet" id="hd">＋</div></div></div>
+<div id="grid"></div>
+<div class="hint" id="hint">Tap a cell to place. Match 3 or more to merge.</div>
+<div id="ev"></div>
+<div id="start" class="scr"><h1>Merge <i>Pets</i></h1><p>Place pets on the board.<br>Match 3 or more touching pets to merge them into a bigger one.</p><div class="chain" id="ch"></div><button id="go">Play</button></div>
+<div id="over" class="scr hidden"><p>Board full</p><div class="big" id="fs">0</div><p id="fb"></p><div id="top"></div><button id="again">Play again</button><button class="sec" id="share">Challenge a friend</button></div>
+<script>
+(function(){
+var T=null;try{T=window.Telegram&&Telegram.WebApp;if(T){T.ready();T.expand();T.disableVerticalSwipes&&T.disableVerticalSwipes();T.setHeaderColor&&T.setHeaderColor('#0b0d12');T.setBackgroundColor&&T.setBackgroundColor('#0b0d12')}}catch(e){}
+function hap(t){try{T.HapticFeedback.impactOccurred(t||'light')}catch(e){}}
+var PETS=['🥚','🐣','🐥','🐰','🐱','🐶','🦊','🐼','🦁','🐲'],N=5,KEY='merge_pets_best',best=0;try{best=+localStorage.getItem(KEY)||0}catch(e){}
+var AC=null;function snd(f,d,type,v){try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();var o=AC.createOscillator(),a=AC.createGain();o.type=type||'sine';o.frequency.value=f;a.gain.value=v||.1;a.gain.exponentialRampToValueAtTime(.0001,AC.currentTime+d);o.connect(a);a.connect(AC.destination);o.start();o.stop(AC.currentTime+d)}catch(e){}}
+var grid=document.getElementById('grid'),cells=[],B,score,next,hold,busy=false,top=0,over=true;
+for(var i=0;i<N*N;i++){var d=document.createElement('div');d.className='c';d.dataset.i=i;grid.appendChild(d);cells.push(d)}
+document.getElementById('ch').innerHTML=PETS.map(function(p){return '<span>'+p+'</span>'}).join('<span style="opacity:.4">›</span>');
+function rnd(){var r=Math.random(),m=Math.min(2,Math.floor(top/3));return r<.55?0:r<.85?Math.min(1,m+1):Math.min(2,m+1)>1?2:1}
+function render(mg){for(var i=0;i<cells.length;i++){var c=cells[i],t=B[i];if(t<0){if(c.innerHTML){c.innerHTML='';c.className='c'}}else{var key=c.dataset.t;if(key!==String(t)||mg===i){c.innerHTML='<span>'+PETS[t]+'</span><i>'+(t+1)+'</i>';c.className='c f '+(mg===i?'mg':'pop');c.dataset.t=t}}if(t<0)c.dataset.t=''}
+  document.getElementById('sc').textContent=score;document.getElementById('bs').textContent=Math.max(best,score);document.getElementById('nx').textContent=PETS[next];document.getElementById('hd').textContent=hold<0?'＋':PETS[hold]}
+function nbrs(i){var x=i%N,y=(i/N)|0,r=[];if(x>0)r.push(i-1);if(x<N-1)r.push(i+1);if(y>0)r.push(i-N);if(y<N-1)r.push(i+N);return r}
+function group(i){var t=B[i],seen={},st=[i],out=[];seen[i]=1;while(st.length){var k=st.pop();out.push(k);nbrs(k).forEach(function(n){if(!seen[n]&&B[n]===t){seen[n]=1;st.push(n)}})}return out}
+function ev(t){var e=document.getElementById('ev');e.textContent=t;e.style.transition='none';e.style.opacity=1;setTimeout(function(){e.style.transition='opacity .6s';e.style.opacity=0},500)}
+function place(i){if(over||busy||B[i]>=0)return;B[i]=next;next=rnd();hap('light');snd(300,.08,'triangle');render();busy=true;resolve(i,0)}
+function resolve(i,combo){var g=group(i);if(g.length>=3&&B[i]<PETS.length-1){var t=B[i];g.forEach(function(k){B[k]=-1});B[i]=t+1;var pts=g.length*(t+1)*10*(combo+1);score+=pts;if(t+1>top)top=t+1;snd(380+t*70+combo*60,.22,'triangle',.12);hap('medium');if(combo>0)ev('Chain x'+(combo+1)+'!');else if(g.length>3)ev('Big merge!');render(i);setTimeout(function(){resolve(i,combo+1)},260)}
+  else{busy=false;render();if(score>best){best=score;try{localStorage.setItem(KEY,best)}catch(e){}}if(B.every(function(v){return v>=0}))finish()}}
+function finish(){over=true;snd(140,.5,'sawtooth',.08);try{T&&T.HapticFeedback.notificationOccurred('error')}catch(e){}setTimeout(function(){document.getElementById('fs').textContent=score;document.getElementById('fb').textContent=score>=best&&score>0?'New record!':'Best: '+best;document.getElementById('top').innerHTML=top>=0?'<div class="chain"><span>Biggest pet:</span><span>'+PETS[top]+'</span></div>':'';document.getElementById('over').classList.remove('hidden')},500)}
+function start(){document.getElementById('start').classList.add('hidden');document.getElementById('over').classList.add('hidden');B=new Array(N*N).fill(-1);score=0;top=0;hold=-1;busy=false;over=false;next=0;cells.forEach(function(c){c.dataset.t='';c.innerHTML='';c.className='c'});next=rnd();render()}
+grid.addEventListener('pointerdown',function(e){var c=e.target.closest('.c');if(c)place(+c.dataset.i)});
+document.getElementById('hold').addEventListener('pointerdown',function(){if(over||busy)return;var h=hold;hold=next;next=h<0?rnd():h;hap('light');snd(500,.08,'sine');render()});
+document.getElementById('go').onclick=start;document.getElementById('again').onclick=start;
+document.getElementById('share').onclick=function(){var u='https://t.me/PlayRushGames_bot',t='I scored '+score+' in Merge Pets! Can you beat me?',l='https://t.me/share/url?url='+encodeURIComponent(u)+'&text='+encodeURIComponent(t);try{T.openTelegramLink(l)}catch(e){window.open(l)}};
+B=new Array(N*N).fill(-1);score=0;next=0;hold=-1;render();
+})();
+</script></body></html>
