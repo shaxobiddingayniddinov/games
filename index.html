@@ -35,8 +35,39 @@ a.card:active{transform:scale(.98);border-color:rgba(224,180,92,.5)}
 .grid .pic{aspect-ratio:16/10}.grid .t{font-size:16px}
 .soon{min-height:200px;margin-top:0;padding:16px;border-radius:16px;border:1px dashed var(--line);color:var(--mut);text-align:center;font-size:13px}
 footer{margin-top:22px;text-align:center;color:var(--mut);font-size:12px}
+
+#intro{position:fixed;inset:0;z-index:50;background:var(--bg);display:flex;flex-direction:column;padding:max(16px,env(safe-area-inset-top)) 20px max(20px,env(safe-area-inset-bottom));opacity:1;transition:opacity .35s}
+#intro.out{opacity:0;pointer-events:none}
+#intro .skip{align-self:flex-end;background:none;border:0;color:var(--mut);font:700 14px system-ui;padding:8px}
+.slides{flex:1;position:relative;overflow:hidden;margin:0 -20px}
+.slide{position:absolute;inset:0;padding:0 20px;display:flex;flex-direction:column;justify-content:center;gap:18px;opacity:0;transform:translateX(40px);transition:all .45s}
+.slide.on{opacity:1;transform:none}
+.slide.past{transform:translateX(-40px)}
+.sp{border-radius:22px;overflow:hidden;aspect-ratio:16/10;border:1px solid var(--line);box-shadow:0 14px 40px rgba(0,0,0,.5);background:#1b1f2a;position:relative}
+.sp img{width:100%;height:100%;object-fit:cover;display:block}
+.sp.mix{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:3px}
+.sp.mix img{border-radius:0}
+.slide h1{margin:0;font:800 30px/1.1 Georgia,'Times New Roman',serif}
+.slide h1 i{color:var(--gold)}
+.slide p{margin:0;color:#c4c9d4;font-size:16px;line-height:1.45}
+.perks{display:flex;flex-direction:column;gap:10px}
+.perk{display:flex;gap:12px;align-items:center;padding:12px 14px;border-radius:14px;background:var(--card);border:1px solid var(--line);font-size:14px}
+.perk b{display:block;font-size:15px}.perk span{font-size:22px}
+.dots{display:flex;justify-content:center;gap:8px;margin:10px 0 14px}
+.dots i{width:8px;height:8px;border-radius:99px;background:rgba(255,255,255,.2);transition:all .3s}
+.dots i.on{width:24px;background:var(--gold)}
+#next{border:0;border-radius:14px;padding:16px;background:var(--gold);color:#17130a;font:800 17px system-ui}
+#next:active{transform:scale(.98)}
 </style></head>
-<body><div class="wrap">
+<body><div id="intro"><button class="skip" id="skip">Skip</button>
+<div class="slides">
+<div class="slide on"><div class="sp mix"><img src="img/raccoon-rise.jpg" alt=""><img src="img/horde-hero.jpg" alt=""><img src="img/combo-climb.jpg" alt=""><img src="img/bounce-brawl.jpg" alt=""></div><h1>Welcome to <i>Play Rush</i></h1><p>Fast, free mini games right inside Telegram. No downloads, no waiting.</p></div>
+<div class="slide"><div class="sp"><img src="img/raccoon-rise.jpg" alt=""></div><h1>Real <i>challenges</i></h1><p>Climb to the Moon, survive endless swarms, win trampoline fights. Easy to start, hard to put down.</p></div>
+<div class="slide"><div class="perks"><div class="perk"><span>🏆</span><div><b>Beat your records</b>Your progress is saved automatically</div></div><div class="perk"><span>🎮</span><div><b>New games often</b>We add fresh games all the time</div></div><div class="perk"><span>⚡</span><div><b>Play anywhere</b>Works on any phone, right in the chat</div></div></div><h1>Ready? <i>Let's play!</i></h1></div>
+</div>
+<div class="dots"><i class="on"></i><i></i><i></i></div>
+<button id="next">Next</button></div>
+<div class="wrap">
 <header><div class="brand">Play <i>Rush</i></div><div class="hi" id="hi"></div></header>
 
 <h2>Featured</h2>
@@ -59,4 +90,14 @@ footer{margin-top:22px;text-align:center;color:var(--mut);font-size:12px}
 try{var T=window.Telegram&&Telegram.WebApp;if(T){T.ready();T.expand();T.disableVerticalSwipes&&T.disableVerticalSwipes();T.setHeaderColor&&T.setHeaderColor('#0b0d12');T.setBackgroundColor&&T.setBackgroundColor('#0b0d12');
 var u=T.initDataUnsafe&&T.initDataUnsafe.user;if(u)document.getElementById('hi').innerHTML='Hello<b>'+String(u.first_name||'').replace(/[<>&]/g,'')+'</b>';
 document.querySelectorAll('a.card').forEach(function(a){a.addEventListener('click',function(){try{T.HapticFeedback.impactOccurred('light')}catch(e){}})});}}catch(e){}
+
+(function(){var I=document.getElementById('intro');try{if(localStorage.getItem('pr_intro')){I.remove();return}}catch(e){}
+var sl=I.querySelectorAll('.slide'),dt=I.querySelectorAll('.dots i'),n=document.getElementById('next'),k=0;
+function h(){try{Telegram.WebApp.HapticFeedback.impactOccurred('light')}catch(e){}}
+function done(){try{localStorage.setItem('pr_intro','1')}catch(e){}I.classList.add('out');setTimeout(function(){I.remove()},400)}
+function show(i){k=i;sl.forEach(function(x,j){x.classList.toggle('on',j===i);x.classList.toggle('past',j<i)});dt.forEach(function(x,j){x.classList.toggle('on',j===i)});n.textContent=i===sl.length-1?"Let's play":'Next'}
+n.onclick=function(){h();k<sl.length-1?show(k+1):done()};document.getElementById('skip').onclick=done;
+var x0=null;I.addEventListener('touchstart',function(e){x0=e.touches[0].clientX},{passive:true});I.addEventListener('touchend',function(e){if(x0===null)return;var d=e.changedTouches[0].clientX-x0;if(d<-50&&k<sl.length-1)show(k+1);if(d>50&&k>0)show(k-1);x0=null},{passive:true});
+setTimeout(function(){if(I.parentNode&&!document.getElementById('intro'))return},0);
+})();
 </script></body></html>
