@@ -3,6 +3,7 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Play Rush</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
+<script src="shared/pr.js"></script>
 <style>
 :root{--bg:#0b0d12;--card:#151821;--ink:#f1ede4;--mut:#8c93a3;--gold:#e0b45c;--line:rgba(255,255,255,.08)}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -58,6 +59,25 @@ footer{margin-top:22px;text-align:center;color:var(--mut);font-size:12px}
 .dots i.on{width:24px;background:var(--gold)}
 #next{border:0;border-radius:14px;padding:16px;background:var(--gold);color:#17130a;font:800 17px system-ui}
 #next:active{transform:scale(.98)}
+
+.hr{display:flex;align-items:center;gap:10px}
+.daily{border-radius:20px;background:linear-gradient(135deg,#2a2214,#151821 60%);border:1px solid rgba(224,180,92,.35);padding:14px;margin-bottom:6px}
+.daily .dh{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.daily .dh b{font:800 18px Georgia,serif}.daily .dh small{color:var(--mut);font-size:12px}
+.days{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;margin-bottom:12px}
+.days div{border-radius:10px;background:rgba(255,255,255,.05);padding:6px 0;text-align:center;font-size:10px;color:var(--mut);border:1px solid transparent}
+.days div b{display:block;color:var(--ink);font-size:12px;margin-top:2px}
+.days div.got{background:rgba(224,180,92,.18);color:#e0b45c}
+.days div.now{border-color:var(--gold);background:rgba(224,180,92,.12);animation:gl 1.4s infinite}
+@keyframes gl{50%{box-shadow:0 0 12px rgba(224,180,92,.5)}}
+.cbtn{width:100%;border:0;border-radius:12px;padding:12px;background:var(--gold);color:#17130a;font:800 15px system-ui}
+.cbtn:disabled{background:#262a34;color:var(--mut)}
+.mis{display:flex;flex-direction:column;gap:8px}
+.mi{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:14px;background:var(--card);border:1px solid var(--line)}
+.mi .tx{flex:1;min-width:0;font-size:13px}.mi .bar{height:6px;border-radius:4px;background:rgba(255,255,255,.08);margin-top:6px;overflow:hidden}.mi .bar i{display:block;height:100%;background:var(--gold)}
+.mi .rw{font-size:12px;color:var(--gold);white-space:nowrap}
+.mi button{border:0;border-radius:10px;padding:8px 12px;background:var(--gold);color:#17130a;font:800 13px system-ui}
+.mi.dn{opacity:.5}
 </style></head>
 <body><div id="intro"><button class="skip" id="skip">Skip</button>
 <div class="slides">
@@ -68,7 +88,9 @@ footer{margin-top:22px;text-align:center;color:var(--mut);font-size:12px}
 <div class="dots"><i class="on"></i><i></i><i></i></div>
 <button id="next">Next</button></div>
 <div class="wrap">
-<header><div class="brand">Play <i>Rush</i></div><div class="hi" id="hi"></div></header>
+<header><div class="brand">Play <i>Rush</i></div><div class="hr"><div class="hi" id="hi"></div><span class="pr-coin" data-coins>0</span></div></header>
+<div class="daily" id="daily"></div>
+<h2>Daily missions</h2><div class="mis" id="mis"></div>
 
 <h2>Featured</h2>
 <a class="card" href="raccoon-rise/"><div class="pic"><img src="img/raccoon-rise.jpg" alt=""><span class="badge hot">NEW</span></div>
@@ -104,4 +126,10 @@ n.onclick=function(){h();k<sl.length-1?show(k+1):done()};document.getElementById
 var x0=null;I.addEventListener('touchstart',function(e){x0=e.touches[0].clientX},{passive:true});I.addEventListener('touchend',function(e){if(x0===null)return;var d=e.changedTouches[0].clientX-x0;if(d<-50&&k<sl.length-1)show(k+1);if(d>50&&k>0)show(k-1);x0=null},{passive:true});
 setTimeout(function(){if(I.parentNode&&!document.getElementById('intro'))return},0);
 })();
+
+(function(){var P=window.PR;function dl(){var s=P.dailyState(),el=document.getElementById('daily');
+el.innerHTML='<div class="dh"><b>Daily reward</b><small>'+(s.streak?'🔥 '+s.streak+' day streak':'Come back every day')+'</small></div><div class="days">'+s.table.map(function(r,i){var got=s.can?i<s.streak%7:i<=s.day,now=s.can&&i===s.streak%7;return '<div class="'+(got?'got':'')+(now?' now':'')+'">Day '+(i+1)+'<b>'+r+'</b></div>'}).join('')+'</div><button class="cbtn" id="dcl" '+(s.can?'':'disabled')+'>'+(s.can?'Claim '+s.reward+' coins':'Come back tomorrow')+'</button>';
+var b=document.getElementById('dcl');b.onclick=function(){var r=P.claimDaily();if(r){P.notify('success');P.snd(660,.4,'triangle',.12);P.toast('+'+r+' coins','Daily reward');dl()}}}
+function ms(){var L=P.missions(),el=document.getElementById('mis');el.innerHTML='';L.forEach(function(m){var d=document.createElement('div');d.className='mi'+(m.claimed?' dn':'');d.innerHTML='<div class="tx">'+(m.claimed?'✔ ':'')+m.text+'<div class="bar"><i style="width:'+Math.round(m.prog/m.goal*100)+'%"></i></div></div>'+(m.done&&!m.claimed?'<button>Claim '+m.reward+'</button>':'<span class="rw">'+(m.claimed?'Done':m.prog+'/'+m.goal+' · '+m.reward)+'</span>');var b=d.querySelector('button');if(b)b.onclick=function(){var r=P.claimMission(m.id);if(r){P.notify('success');P.toast('+'+r+' coins','Mission reward');ms()}};el.appendChild(d)})}
+dl();ms();P.updateBars();document.addEventListener('visibilitychange',function(){if(!document.hidden){dl();ms();P.updateBars()}})})();
 </script></body></html>

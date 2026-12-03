@@ -1,0 +1,58 @@
+// Play Rush shared meta: wallet, daily reward streak, daily missions, toasts, Telegram helpers
+(function () {
+  var T = null; try { T = window.Telegram && Telegram.WebApp; if (T) { T.ready(); T.expand(); T.disableVerticalSwipes && T.disableVerticalSwipes(); T.setHeaderColor && T.setHeaderColor('#0b0d12'); T.setBackgroundColor && T.setBackgroundColor('#0b0d12'); } } catch (e) {}
+  var KEY = 'pr_meta_v1', D = { coins: 0, daily: { last: 0, streak: 0 }, mis: { date: 0, list: [] }, stats: {} };
+  try { var s = JSON.parse(localStorage.getItem(KEY) || '{}'); for (var k in s) D[k] = s[k]; } catch (e) {}
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(D)); } catch (e) {} }
+  function today() { var d = new Date(); return d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate(); }
+  function yesterday() { var d = new Date(); d.setDate(d.getDate() - 1); return d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate(); }
+  var DAILY = [50, 75, 100, 150, 200, 300, 500];
+  var POOL = [
+    { id: 't_blocks', game: 'tower', ev: 'block', goal: 60, text: 'Stack 60 blocks in Tower Stack', reward: 80 },
+    { id: 't_perfect', game: 'tower', ev: 'perfect', goal: 15, text: 'Land 15 perfect drops', reward: 100 },
+    { id: 't_score', game: 'tower', ev: 'score', goal: 30, max: 1, text: 'Build a 30-block tower', reward: 150 },
+    { id: 'm_merges', game: 'merge', ev: 'merge', goal: 25, text: 'Make 25 merges in Merge Pets', reward: 80 },
+    { id: 'm_tier', game: 'merge', ev: 'tier', goal: 5, max: 1, text: 'Grow a 🐱 or bigger pet', reward: 120 },
+    { id: 'm_score', game: 'merge', ev: 'score', goal: 3000, max: 1, text: 'Score 3,000 in Merge Pets', reward: 150 },
+    { id: 'm_chain', game: 'merge', ev: 'chain', goal: 3, text: 'Make 3 chain merges', reward: 100 },
+    { id: 'p_games', game: 'any', ev: 'play', goal: 5, text: 'Play 5 rounds of any game', reward: 60 },
+  ];
+  function missions() {
+    if (D.mis.date !== today()) {
+      var r = today(), pick = [], pool = POOL.slice();
+      while (pick.length < 3 && pool.length) { r = (r * 9301 + 49297) % 233280; var i = r % pool.length; pick.push(pool.splice(i, 1)[0]); }
+      D.mis = { date: today(), list: pick.map(function (m) { return { id: m.id, prog: 0, claimed: 0 }; }) }; save();
+    }
+    return D.mis.list.map(function (s) { var m = POOL.filter(function (p) { return p.id === s.id; })[0]; return { id: s.id, text: m.text, goal: m.goal, reward: m.reward, prog: Math.min(s.prog, m.goal), done: s.prog >= m.goal, claimed: !!s.claimed, game: m.game }; });
+  }
+  function track(game, ev, n) {
+    missions(); var changed = false;
+    D.mis.list.forEach(function (s) {
+      var m = POOL.filter(function (p) { return p.id === s.id; })[0]; if (!m || s.claimed) return;
+      if ((m.game === game || m.game === 'any') && m.ev === ev) { var before = s.prog >= m.goal; s.prog = m.max ? Math.max(s.prog, n) : s.prog + (n || 1); changed = true; if (!before && s.prog >= m.goal) toast('✅ Mission complete', m.text + ' · claim in the hub'); }
+    });
+    D.stats[game + '_' + ev] = (D.stats[game + '_' + ev] || 0) + (n || 1);
+    if (changed) save();
+  }
+  function claimMission(id) { missions(); var s = D.mis.list.filter(function (x) { return x.id === id; })[0], m = POOL.filter(function (p) { return p.id === id; })[0]; if (!s || !m || s.claimed || s.prog < m.goal) return 0; s.claimed = 1; add(m.reward); return m.reward; }
+  function dailyState() { var st = D.daily.last === yesterday() ? D.daily.streak : D.daily.last === today() ? D.daily.streak : 0; var can = D.daily.last !== today(); var day = can ? st % 7 : (st - 1) % 7; return { can: can, streak: st, day: day, reward: DAILY[(can ? st : st - 1) % 7], table: DAILY }; }
+  function claimDaily() { var s = dailyState(); if (!s.can) return 0; var r = DAILY[s.streak % 7]; D.daily.streak = s.streak + 1; D.daily.last = today(); add(r); return r; }
+  function add(n) { D.coins = Math.max(0, Math.round(D.coins + n)); save(); updateBars(); }
+  function spend(n) { if (D.coins < n) return false; D.coins -= n; save(); updateBars(); return true; }
+  function updateBars() { var els = document.querySelectorAll('[data-coins]'); for (var i = 0; i < els.length; i++) els[i].textContent = D.coins.toLocaleString('en-US'); }
+  var css = document.createElement('style'); css.textContent = '.pr-toast{position:fixed;left:50%;top:calc(max(12px,env(safe-area-inset-top)) + 8px);transform:translateX(-50%);z-index:99;display:flex;flex-direction:column;gap:6px;pointer-events:none;width:max-content;max-width:92vw}.pr-toast div{background:rgba(16,18,24,.96);border:1px solid rgba(224,180,92,.55);color:#f1ede4;border-radius:12px;padding:8px 14px;font:700 13px system-ui,sans-serif;box-shadow:0 8px 24px rgba(0,0,0,.4);animation:prIn .35s cubic-bezier(.2,1.5,.4,1),prOut .4s 2.6s forwards}.pr-toast b{display:block;color:#e0b45c;font-size:14px}@keyframes prIn{from{transform:translateY(-20px);opacity:0}}@keyframes prOut{to{transform:translateY(-14px);opacity:0}}.pr-coin{display:inline-flex;align-items:center;gap:6px;font:800 15px system-ui,sans-serif;color:#f1ede4;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);padding:6px 12px;border-radius:99px}.pr-coin:before{content:"";width:15px;height:15px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#ffe9a8,#e0b45c 55%,#a8782a);box-shadow:inset 0 0 0 1.5px rgba(0,0,0,.2)}';
+  document.head.appendChild(css);
+  var tbox = null;
+  function toast(t, d) { if (!tbox) { tbox = document.createElement('div'); tbox.className = 'pr-toast'; document.body.appendChild(tbox); } var e = document.createElement('div'); e.innerHTML = '<b>' + t + '</b>' + (d || ''); tbox.appendChild(e); setTimeout(function () { e.remove(); }, 3100); }
+  function hap(t) { try { T.HapticFeedback.impactOccurred(t || 'light'); } catch (e) {} }
+  function notify(t) { try { T.HapticFeedback.notificationOccurred(t || 'success'); } catch (e) {} }
+  function share(text) { var u = 'https://t.me/PlayRushGames_bot', l = 'https://t.me/share/url?url=' + encodeURIComponent(u) + '&text=' + encodeURIComponent(text); try { T.openTelegramLink(l); } catch (e) { window.open(l); } }
+  var AC = null;
+  function snd(f, d, type, v, f2) { try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); var o = AC.createOscillator(), a = AC.createGain(), t0 = AC.currentTime; o.type = type || 'sine'; o.frequency.setValueAtTime(f, t0); if (f2) o.frequency.exponentialRampToValueAtTime(f2, t0 + d); a.gain.setValueAtTime(v || .1, t0); a.gain.exponentialRampToValueAtTime(.0001, t0 + d); o.connect(a); a.connect(AC.destination); o.start(); o.stop(t0 + d + .02); } catch (e) {} }
+  function owned(game, id) { D.own = D.own || {}; return !!(D.own[game] && D.own[game][id]); }
+  function own(game, id) { D.own = D.own || {}; D.own[game] = D.own[game] || {}; D.own[game][id] = 1; save(); }
+  function get(k, def) { return D[k] === undefined ? def : D[k]; }
+  function set(k, v) { D[k] = v; save(); }
+  window.PR = { T: T, get coins() { return D.coins; }, add: add, spend: spend, track: track, missions: missions, claimMission: claimMission, dailyState: dailyState, claimDaily: claimDaily, toast: toast, hap: hap, notify: notify, share: share, snd: snd, owned: owned, own: own, get: get, set: set, updateBars: updateBars };
+  document.addEventListener('DOMContentLoaded', updateBars);
+})();
