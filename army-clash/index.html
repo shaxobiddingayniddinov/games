@@ -64,6 +64,8 @@
 </style>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <script>(function(){try{var W=window.Telegram&&Telegram.WebApp;if(W){W.ready();W.expand();W.disableVerticalSwipes&&W.disableVerticalSwipes();W.requestFullscreen&&W.requestFullscreen();W.setHeaderColor&&W.setHeaderColor("#000000");}}catch(e){}})();</script>
+<script src="../shared/pr.js"></script>
+<script>window.__prPlay=function(){var n=Date.now();if(n-(window.__prT||0)<45000)return;window.__prT=n;try{PR.track("any","play",1)}catch(e){}};</script>
 </head>
 <body>
 <canvas id="c"></canvas>
@@ -137,7 +139,7 @@ const Ads = {
     } catch (e) { this.type = 'none'; }
   },
   loaded(){ try { if (this.type === 'cg') this.sdk.game.loadingStop(); if (this.type === 'poki') this.sdk.gameLoadingFinished(); } catch (e) {} },
-  start(){ try { if (this.type === 'cg') this.sdk.game.gameplayStart(); if (this.type === 'poki') this.sdk.gameplayStart(); } catch (e) {} },
+  start(){window.__prPlay&&window.__prPlay(); try { if (this.type === 'cg') this.sdk.game.gameplayStart(); if (this.type === 'poki') this.sdk.gameplayStart(); } catch (e) {} },
   stop(){ try { if (this.type === 'cg') this.sdk.game.gameplayStop(); if (this.type === 'poki') this.sdk.gameplayStop(); } catch (e) {} },
   happy(){ try { if (this.type === 'cg') this.sdk.game.happytime(); } catch (e) {} },
   midgame(){

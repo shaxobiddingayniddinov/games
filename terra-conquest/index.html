@@ -59,6 +59,7 @@
   .acts button{padding:8px 10px;border-radius:9px;border:1px solid var(--line);background:rgba(255,255,255,.06);font-weight:800;font-size:12px}
   #atkInfo{position:absolute;left:0;right:0;bottom:calc(100% + 6px);text-align:center;font-size:12px;font-weight:800;color:var(--acc);text-shadow:0 1px 3px #000;pointer-events:none}
   #phase{position:fixed;left:50%;top:max(14px,env(safe-area-inset-top));transform:translateX(-50%);padding:12px 18px;text-align:center;pointer-events:none;z-index:5}
+  @media (max-width:640px){#phase{top:calc(max(14px,env(safe-area-inset-top)) + 58px);width:max-content;max-width:calc(100% - 24px)}}
   #phase b{font:400 20px var(--h);color:var(--acc)} #phase div{font-size:13px;color:var(--mut);font-weight:600;margin-top:2px}
   #toast{position:fixed;left:50%;top:38%;transform:translateX(-50%);padding:9px 16px;font-weight:800;font-size:14px;pointer-events:none;z-index:9}
   .pop{animation:pop .3s cubic-bezier(.3,1.7,.5,1)} @keyframes pop{from{transform:translateX(-50%) scale(.6);opacity:0}}
@@ -106,6 +107,8 @@
 </style>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <script>(function(){try{var W=window.Telegram&&Telegram.WebApp;if(W){W.ready();W.expand();W.disableVerticalSwipes&&W.disableVerticalSwipes();W.requestFullscreen&&W.requestFullscreen();W.setHeaderColor&&W.setHeaderColor("#000000");}}catch(e){}})();</script>
+<script src="../shared/pr.js"></script>
+<script>window.__prPlay=function(){var n=Date.now();if(n-(window.__prT||0)<45000)return;window.__prT=n;try{PR.track("any","play",1)}catch(e){}};</script>
 </head>
 <body>
 <canvas id="c"></canvas>

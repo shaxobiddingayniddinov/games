@@ -34,7 +34,7 @@
       if ((m.game === game || m.game === 'any') && m.ev === ev) { var before = s.prog >= m.goal; s.prog = m.max ? Math.max(s.prog, n) : s.prog + (n || 1); changed = true; if (!before && s.prog >= m.goal) toast('✅ Mission complete', m.text + ' · claim in the hub'); }
     });
     D.stats[game + '_' + ev] = (D.stats[game + '_' + ev] || 0) + (n || 1);
-    if (changed) save();
+    save();
   }
   function claimMission(id) { missions(); var s = D.mis.list.filter(function (x) { return x.id === id; })[0], m = POOL.filter(function (p) { return p.id === id; })[0]; if (!s || !m || s.claimed || s.prog < m.goal) return 0; s.claimed = 1; add(m.reward); return m.reward; }
   function dailyState() { var st = D.daily.last === yesterday() ? D.daily.streak : D.daily.last === today() ? D.daily.streak : 0; var can = D.daily.last !== today(); var day = can ? st % 7 : (st - 1) % 7; return { can: can, streak: st, day: day, reward: DAILY[(can ? st : st - 1) % 7], table: DAILY }; }

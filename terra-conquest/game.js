@@ -36,7 +36,7 @@ const Ads = {
     if (PORTAL === 'crazygames') { await loadScript('https://sdk.crazygames.com/crazygames-sdk-v3.js'); await window.CrazyGames.SDK.init(); this.sdk = window.CrazyGames.SDK; this.type = 'cg'; }
     else if (PORTAL === 'poki') { await loadScript('https://game-cdn.poki.com/scripts/v2/poki-sdk.js'); await window.PokiSDK.init(); this.sdk = window.PokiSDK; this.type = 'poki'; } } catch (e) { this.type = 'none'; } },
   loaded() { try { if (this.type === 'cg') this.sdk.game.loadingStop(); if (this.type === 'poki') this.sdk.gameLoadingFinished(); } catch (e) {} },
-  start() { try { if (this.type === 'cg') this.sdk.game.gameplayStart(); if (this.type === 'poki') this.sdk.gameplayStart(); } catch (e) {} },
+  start() {window.__prPlay&&window.__prPlay(); try { if (this.type === 'cg') this.sdk.game.gameplayStart(); if (this.type === 'poki') this.sdk.gameplayStart(); } catch (e) {} },
   stop() { try { if (this.type === 'cg') this.sdk.game.gameplayStop(); if (this.type === 'poki') this.sdk.gameplayStop(); } catch (e) {} },
   happy() { try { if (this.type === 'cg') this.sdk.game.happytime(); } catch (e) {} },
   midgame() { return new Promise(res => { const d = () => { setMuted(false); res(); }; try { if (this.type === 'cg') this.sdk.ad.requestAd('midgame', { adStarted: () => setMuted(true), adFinished: d, adError: d }); else if (this.type === 'poki') this.sdk.commercialBreak(() => setMuted(true)).then(d, d); else d(); } catch (e) { d(); } }); }
