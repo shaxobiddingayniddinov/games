@@ -1,0 +1,6 @@
+Bounce Brawl - credits
+Physics: Matter.js 0.19 (MIT) - https://brm.io/matter-js/
+Sound effects: Kenney audio packs and Kenney Starter Kits (CC0) - https://kenney.nl ; trampoline "boing" and crowd roar are synthesized in code
+Music: "Battle Theme A" by cynicmusic (CC0) - https://opengameart.org/content/battle-theme-a
+Fonts: Bungee, Nunito (SIL Open Font License) via Google Fonts
+All characters, art and game code are original.

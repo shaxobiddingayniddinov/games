@@ -1,0 +1,5 @@
+Horde Hero - credits
+Game design, code, characters and all art: original (procedurally drawn in code).
+Music: original adaptive chiptune, synthesized in code.
+Sound effects: Kenney audio packs (CC0 1.0) - https://kenney.nl ; most other sounds synthesized in code.
+Fonts: Bungee and Nunito (SIL Open Font License 1.1), embedded.
