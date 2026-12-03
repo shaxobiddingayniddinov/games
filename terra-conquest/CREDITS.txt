@@ -1,0 +1,5 @@
+Terra Conquest - third-party assets
+Sound effects: Kenney audio packs and Kenney Starter Kits (CC0) - https://kenney.nl
+Music: "Battle Theme A" by cynicmusic (CC0) - https://opengameart.org/content/battle-theme-a
+Fonts: Russo One, Inter (SIL Open Font License) via Google Fonts
+All game code and the procedural map generator are original.

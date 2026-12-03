@@ -1,0 +1,9 @@
+Arena Blitz - third-party assets (all CC0 1.0 public domain unless noted; free for commercial use)
+
+3D characters (Quaternius, CC0, https://quaternius.com): soldier, rogue, pirate, astronaut, ninja brute, robot gunner, mech
+Props (Kenney Nature/Space kits CC0 https://kenney.nl and Quaternius CC0): crate, barrels, fence, rocks, trees, cactus, crystal, flowers
+  Optimized copies taken from npm package @netforge/asset-library-files (lists per-pack CC0 sources).
+Sound effects: Kenney Impact / Interface / RPG / Sci-fi / Digital audio packs (CC0) and Kenney Starter Kits FPS, 3D Platformer, Racing (CC0/MIT)
+Music: "Battle Theme A" by cynicmusic, https://opengameart.org/content/battle-theme-a (CC0)
+Font: Lilita One by Juan Montoreano (SIL Open Font License), loaded from Google Fonts
+Engine: three.js r160 (MIT)

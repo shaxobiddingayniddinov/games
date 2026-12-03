@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Terra Conquest</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Russo+One&family=Inter:wght@500;700;800;900&display=swap">
+<style>
+  :root{--bg:#0d1630;--panel:rgba(12,20,44,.86);--line:rgba(140,180,255,.22);--txt:#eaf1ff;--mut:#9fb2d9;--acc:#ffc93c;--acc2:#ff8a1f;--good:#4ee07a;--bad:#ff5a5f;
+    --h:'Russo One','Arial Black',sans-serif;--b:Inter,system-ui,sans-serif}
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--txt);font-family:var(--b);user-select:none;-webkit-user-select:none;touch-action:none;-webkit-tap-highlight-color:transparent}
+  #c{position:fixed;inset:0;width:100%;height:100%;display:block;cursor:crosshair}
+  .hidden{display:none!important}
+  button{font-family:var(--b);cursor:pointer;color:var(--txt)}
+  .panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+  .ico{width:40px;height:40px;border-radius:10px;border:1px solid var(--line);background:var(--panel);font-size:18px}
+  /* menu */
+  #menu{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;padding:16px}
+  .card{width:min(440px,100%);padding:22px 20px;display:flex;flex-direction:column;gap:14px;box-shadow:0 20px 60px rgba(0,0,0,.45)}
+  .logo{font-family:var(--h);font-size:clamp(38px,10vw,56px);line-height:.95;text-align:center;letter-spacing:1px;text-shadow:0 4px 0 #071022,0 0 30px rgba(255,201,60,.25)}
+  .logo span{color:var(--acc);display:block}
+  .tag{text-align:center;color:var(--mut);font-size:13px;margin-top:-6px}
+  label{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--mut);font-weight:800}
+  #pname{width:100%;margin-top:6px;padding:11px 12px;border-radius:10px;border:1px solid var(--line);background:rgba(0,0,0,.3);color:var(--txt);font:700 16px var(--b);user-select:text;-webkit-user-select:text}
+  .seg{display:flex;gap:6px;margin-top:6px}
+  .seg button{flex:1;padding:9px 4px;border-radius:9px;border:1px solid var(--line);background:rgba(255,255,255,.05);font-weight:800;font-size:13px}
+  .seg button.on{background:linear-gradient(#ffd45a,#ff9f1c);color:#1b1200;border-color:transparent}
+  #play{padding:15px;border:0;border-radius:12px;font:400 26px var(--h);color:#1b1200;background:linear-gradient(#ffd45a,#ff9f1c);box-shadow:0 6px 0 #8a4b00;letter-spacing:1px}
+  #play:active{transform:translateY(4px);box-shadow:0 2px 0 #8a4b00}
+  .mrow{display:flex;justify-content:space-between;align-items:center}
+  #stats{font-size:12px;color:var(--mut)}
+  /* hud */
+  #hud{position:fixed;inset:0;pointer-events:none}
+  #hud>*{pointer-events:auto}
+  #lbWrap{position:absolute;top:max(10px,env(safe-area-inset-top));left:max(10px,env(safe-area-inset-left));width:min(230px,46vw);padding:8px 10px}
+  #lbWrap h3{margin:0 0 6px;font:400 13px var(--h);letter-spacing:.06em;color:var(--acc);display:flex;justify-content:space-between}
+  #lbWrap h3 small{font:700 11px var(--b);color:var(--mut)}
+  #lb div{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:700;padding:2px 0}
+  #lb div span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #lb div b{font-variant-numeric:tabular-nums;color:var(--mut)}
+  #lb div.me span,#lb div.me b{color:var(--good)}
+  #lb i{width:10px;height:10px;border-radius:3px;flex:none}
+  #topR{position:absolute;top:max(10px,env(safe-area-inset-top));right:max(10px,env(safe-area-inset-right));display:flex;gap:6px}
+  #log{position:absolute;top:max(58px,calc(env(safe-area-inset-top) + 48px));right:max(10px,env(safe-area-inset-right));width:min(300px,52vw);display:flex;flex-direction:column;gap:4px;pointer-events:none!important}
+  #log div{background:var(--panel);border:1px solid var(--line);border-radius:9px;padding:5px 9px;font-size:12px;font-weight:600;animation:in .25s}
+  @keyframes in{from{opacity:0;transform:translateX(20px)}}
+  #bar{position:absolute;left:50%;transform:translateX(-50%);bottom:max(10px,env(safe-area-inset-bottom));width:min(720px,calc(100% - 20px));padding:10px 12px;display:grid;grid-template-columns:1.3fr 1fr 1.4fr auto;gap:12px;align-items:center}
+  .st small{display:block;font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--mut);font-weight:800}
+  .st b{font:800 17px var(--b);font-variant-numeric:tabular-nums}
+  .st em{font-style:normal;font-size:11px;color:var(--good);font-weight:700;margin-left:4px}
+  .tb{height:6px;border-radius:4px;background:rgba(255,255,255,.1);overflow:hidden;margin-top:4px}
+  #troopBar{display:block;height:100%;width:0;background:linear-gradient(90deg,#4ee07a,#b7ff6a)}
+  #ratio{width:100%;accent-color:#ffc93c}
+  .rat{display:flex;justify-content:space-between;align-items:baseline}
+  #ratioV{font:400 18px var(--h);color:var(--acc)}
+  .acts{display:flex;gap:6px}
+  .acts button{padding:8px 10px;border-radius:9px;border:1px solid var(--line);background:rgba(255,255,255,.06);font-weight:800;font-size:12px}
+  #atkInfo{position:absolute;left:0;right:0;bottom:calc(100% + 6px);text-align:center;font-size:12px;font-weight:800;color:var(--acc);text-shadow:0 1px 3px #000;pointer-events:none}
+  #phase{position:fixed;left:50%;top:max(14px,env(safe-area-inset-top));transform:translateX(-50%);padding:12px 18px;text-align:center;pointer-events:none;z-index:5}
+  #phase b{font:400 20px var(--h);color:var(--acc)} #phase div{font-size:13px;color:var(--mut);font-weight:600;margin-top:2px}
+  #toast{position:fixed;left:50%;top:38%;transform:translateX(-50%);padding:9px 16px;font-weight:800;font-size:14px;pointer-events:none;z-index:9}
+  .pop{animation:pop .3s cubic-bezier(.3,1.7,.5,1)} @keyframes pop{from{transform:translateX(-50%) scale(.6);opacity:0}}
+  /* context menu */
+  #ctx{position:fixed;z-index:10;min-width:210px;padding:6px;display:flex;flex-direction:column;gap:3px}
+  #ctx .mh{padding:6px 8px 8px;font:400 15px var(--h);border-left:4px solid var(--acc);margin-bottom:3px}
+  #ctx .mh small{display:block;font:600 11px var(--b);color:var(--mut);margin-top:2px}
+  #ctx button{display:flex;align-items:center;gap:8px;padding:8px 9px;border:0;border-radius:8px;background:rgba(255,255,255,.05);font-weight:700;font-size:13px;text-align:left}
+  #ctx button:hover{background:rgba(255,201,60,.18)}
+  #ctx button span{width:22px;text-align:center;font-size:16px}
+  #ctx button em{margin-left:auto;font-style:normal;color:var(--acc);font-size:12px}
+  #ctx button.poor em{color:var(--bad)} #ctx button:disabled{opacity:.4}
+  #allyReq{position:fixed;left:50%;top:max(70px,calc(env(safe-area-inset-top) + 60px));transform:translateX(-50%);padding:10px 12px;display:flex;align-items:center;gap:10px;z-index:8;font-weight:700;font-size:14px}
+  #allyReq button{padding:7px 12px;border-radius:8px;border:0;font-weight:800}
+  #allyYes{background:var(--good);color:#06240f!important} #allyNo{background:rgba(255,255,255,.12)}
+  /* end + howto */
+  .modal{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(5,10,25,.6);padding:16px;z-index:20}
+  #endTitle{font:400 52px var(--h);text-align:center;letter-spacing:1px}
+  #endTitle.win{color:var(--acc)} #endTitle.lose{color:var(--bad)}
+  #endSub{text-align:center;color:var(--mut);font-weight:700;margin-top:-6px}
+  .grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+  .grid4 div{background:rgba(255,255,255,.05);border-radius:10px;padding:8px;text-align:center}
+  .grid4 b{display:block;font:400 20px var(--h)} .grid4 small{font-size:10px;color:var(--mut);letter-spacing:.08em;font-weight:800}
+  .btns{display:flex;gap:8px} .btns button{flex:1;padding:12px;border-radius:11px;border:0;font:400 18px var(--h)}
+  #again{background:linear-gradient(#ffd45a,#ff9f1c);color:#1b1200!important} #toMenu{background:rgba(255,255,255,.12)}
+  #howto .card{max-height:85vh;overflow:auto}
+  #howto h2{margin:0;font:400 24px var(--h);color:var(--acc)}
+  #howto li{margin:6px 0;font-size:14px;line-height:1.4;color:#d6e2ff}
+  .fl{width:18px;height:12px;border-radius:2px;flex:none;vertical-align:-1px;margin-right:4px;box-shadow:0 0 0 1px rgba(0,0,0,.4)}
+  #lb .fl{margin:0}
+  #ctx .emo{display:flex;gap:3px;padding:2px 0}
+  #ctx .emo button{flex:1;justify-content:center;font-size:17px;padding:6px 0}
+  #mini{position:absolute;left:max(10px,env(safe-area-inset-left));bottom:max(96px,calc(env(safe-area-inset-bottom) + 86px));width:210px;height:131px;border-radius:10px;border:1px solid var(--line);box-shadow:0 6px 20px rgba(0,0,0,.4);cursor:pointer;background:#1a4f8f}
+  #graph{width:100%;height:120px;background:rgba(0,0,0,.25);border-radius:10px;display:block}
+  .gl{font-size:11px;color:var(--mut);font-weight:800;letter-spacing:.08em;margin-bottom:-8px}
+  #watch{background:rgba(120,170,255,.2)}
+  @media (max-width:900px){#mini{display:none}}
+  @media (max-width:640px){
+    #bar{grid-template-columns:1fr 1fr;gap:8px 10px;padding:8px 10px}
+    .st b{font-size:15px} .acts{grid-column:1/3} .acts button{flex:1}
+    #lbWrap{width:44vw;padding:6px 8px} #lb div:nth-child(n+6):not(.me){display:none}
+    #lbWrap h3{font-size:11px} #lbWrap h3 small{font-size:10px;white-space:nowrap}
+    #log{width:52vw}
+  }
+</style>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<script>(function(){try{var W=window.Telegram&&Telegram.WebApp;if(W){W.ready();W.expand();W.disableVerticalSwipes&&W.disableVerticalSwipes();W.requestFullscreen&&W.requestFullscreen();W.setHeaderColor&&W.setHeaderColor("#000000");}}catch(e){}})();</script>
+</head>
+<body>
+<canvas id="c"></canvas>
+
+<div id="menu">
+  <div class="card panel">
+    <div class="logo">TERRA<span>CONQUEST</span></div>
+    <div class="tag">Expand. Ally. Betray. Rule the world.</div>
+    <div><label for="pname">Your nation</label><input id="pname" maxlength="16" autocomplete="off"></div>
+    <div><label>Difficulty</label><div class="seg"><button data-diff="0">Easy</button><button data-diff="1">Normal</button><button data-diff="2">Hard</button></div></div>
+    <div><label>World</label><div class="seg"><button data-map="continents">Continents</button><button data-map="pangaea">Pangaea</button><button data-map="archipelago">Islands</button></div></div>
+    <div><label>Map size</label><div class="seg"><button data-size="normal">Normal</button><button data-size="large">Large (+78%)</button></div></div>
+    <div><label>Rival nations</label><div class="seg"><button data-bots="12">12</button><button data-bots="24">24</button><button data-bots="36">36</button><button data-bots="48">48</button></div></div>
+    <button id="play">PLAY</button>
+    <div class="mrow"><span id="stats"></span><span style="display:flex;gap:6px"><button class="ico" id="help" aria-label="How to play">❓</button><button class="ico" id="snd" aria-label="Sound">🔊</button><button class="ico" id="mus" aria-label="Music">🎵</button></span></div>
+  </div>
+</div>
+
+<div id="hud" class="hidden">
+  <div id="lbWrap" class="panel"><h3>LEADERBOARD <small>👥 <span id="alive">0</span> · ⏱ <span id="clock">0:00</span></small></h3><div id="lb"></div></div>
+  <div id="topR"><button class="ico" id="spd" style="width:auto;padding:0 10px;font-size:13px;font-weight:800">⏩ x1</button><button class="ico" id="quit" aria-label="Leave game">🏳️</button></div>
+  <div id="log"></div>
+  <canvas id="mini" width="320" height="200" aria-label="Minimap"></canvas>
+  <div id="bar" class="panel">
+    <div id="atkInfo"></div>
+    <div class="st"><small>Troops <em id="troopRate"></em></small><b id="troops">0</b><div class="tb"><i id="troopBar"></i></div></div>
+    <div class="st"><small>Gold <em id="goldRate"></em></small><b>🪙 <span id="gold">0</span></b><div style="font-size:11px;color:var(--mut);font-weight:700;margin-top:2px">🌍 <span id="share">0%</span></div></div>
+    <div><div class="rat"><label for="ratio">Attack ratio</label><span id="ratioV">30%</span></div><input type="range" id="ratio" min="1" max="100" value="30"></div>
+    <div class="acts"><button id="retreat">↩ Retreat</button><button id="focus">🎯 Me</button></div>
+  </div>
+</div>
+
+<div id="phase" class="panel hidden"><b>CHOOSE YOUR CAPITAL · <span id="phaseT">9</span></b><div>Tap anywhere on land to place your nation</div></div>
+<div id="allyReq" class="panel hidden"><span id="allyTxt"></span><button id="allyYes">Accept</button><button id="allyNo">Decline</button></div>
+<div id="ctx" class="panel hidden"></div>
+<div id="toast" class="panel hidden"></div>
+
+<div id="end" class="modal hidden"><div class="card panel">
+  <div id="endTitle">VICTORY!</div><div id="endSub"></div>
+  <div class="grid4"><div><b id="eTiles">0%</b><small>PEAK LAND</small></div><div><b id="eKills">0</b><small>ELIMINATED</small></div><div><b id="eTime">0:00</b><small>TIME</small></div><div><b id="eBest">0%</b><small>BEST</small></div></div>
+  <div class="gl">TERRITORY OVER TIME</div><canvas id="graph" width="600" height="200"></canvas>
+  <div class="btns"><button id="again">PLAY AGAIN</button><button id="watch">👁 WATCH</button><button id="toMenu">MENU</button></div>
+</div></div>
+
+<div id="howto" class="modal hidden"><div class="card panel">
+  <h2>How to play</h2>
+  <ul style="margin:0;padding-left:18px">
+    <li><b>Pick a capital</b> on land when the game starts.</li>
+    <li><b>Click / tap land</b> to attack it with your <b>attack ratio</b> of troops. Unclaimed land is cheap; enemies with many troops are expensive. Mountains and forests cost more.</li>
+    <li>Across water, your army sails in a <b>⛵ boat</b> automatically.</li>
+    <li><b>Right-click / long-press</b> opens the action menu: build <b>🏙️ Cities</b> (more troops &amp; gold), <b>⚓ Ports</b>, <b>🛡️ Defense posts</b>, <b>🚀 Missile silos</b>, <b>📡 SAMs</b>, request <b>🤝 alliances</b>, or launch <b>☢️ nukes</b>.</li>
+    <li>Troops regenerate fastest at about 40% of your max — don't sit at 100%!</li>
+    <li>Conquer <b>75% of the land</b> or be the last nation standing to win.</li>
+    <li><b>⚓ Ports</b> send <b>🚢 trade ships</b> to other ports — both sides earn gold. Build <b>⛴️ Warships</b> to sink enemy boats and raid trade.</li>
+    <li><b>🎆 MIRV</b> splits into 12 warheads that only hit the target nation. SAMs can stop some of them.</li>
+    <li>Send <b>emojis</b> from the action menu — rivals will answer.</li>
+    <li>Keys: <b>1/2</b> ratio, <b>WASD</b> pan, <b>wheel</b> zoom, <b>Space</b> find me, <b>B</b> menu. At the cursor: <b>C</b> city, <b>P</b> port, <b>F</b> fort, <b>M</b> silo, <b>L</b> SAM, <b>K</b> warship, <b>N</b> atom, <b>H</b> hydrogen, <b>X</b> MIRV.</li>
+  </ul>
+  <div class="btns"><button id="howClose" style="background:linear-gradient(#ffd45a,#ff9f1c);color:#1b1200">GOT IT</button></div>
+</div></div>
+
+<script>window.GAME_PORTAL = 'none';</script>
+<script src="game.js"></script>
+</body>
+</html>

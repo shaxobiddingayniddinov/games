@@ -6,3 +6,7 @@
 - /bounce-brawl
 - /merge-pets
 - /tower-stack
+- /snake-arena
+- /arena-blitz
+- /terra-conquest
+- /army-clash

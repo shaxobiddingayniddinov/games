@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Arena Blitz</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lilita+One&display=swap">
+<style>
+  :root{--ink:#1b1340;--gold:#ffd23f;--gold2:#ffaa00;--green:#45d64f;--red:#ff4655;--blue:#3d8bff;--panel:rgba(20,14,60,.72);
+    --font:'Lilita One','Arial Black','Trebuchet MS',system-ui,sans-serif}
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%;overflow:hidden;background:#1b1340;font-family:var(--font);color:#fff;user-select:none;-webkit-user-select:none;touch-action:none;-webkit-tap-highlight-color:transparent}
+  #c,#o{position:fixed;inset:0;width:100%;height:100%;display:block}
+  #o{pointer-events:none}
+  .hidden{display:none!important}
+  .txt{text-shadow:0 3px 0 var(--ink),0 0 2px var(--ink),2px 0 0 var(--ink),-2px 0 0 var(--ink),0 -2px 0 var(--ink)}
+  button{font-family:var(--font);cursor:pointer}
+  .pill{display:inline-flex;align-items:center;gap:6px;background:var(--panel);border:2px solid rgba(255,255,255,.15);border-radius:14px;padding:5px 12px;font-size:20px}
+  .icon{width:44px;height:44px;border-radius:12px;border:2px solid rgba(255,255,255,.2);background:var(--panel);color:#fff;font-size:20px}
+  /* loading */
+  #loading{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;background:radial-gradient(circle at 50% 40%,#5b3bd6,#1b1340);z-index:30}
+  .logo{font-size:clamp(48px,13vw,92px);line-height:.85;text-align:center;letter-spacing:1px;transform:rotate(-4deg)}
+  .logo .a{color:#fff}.logo .b{color:var(--gold);font-size:1.15em}
+  .logo span{display:block;text-shadow:0 6px 0 var(--ink),0 0 3px var(--ink),3px 0 0 var(--ink),-3px 0 0 var(--ink),0 -3px 0 var(--ink),0 10px 24px rgba(0,0,0,.4)}
+  #loadBar{width:min(300px,72vw);height:18px;border-radius:10px;background:rgba(0,0,0,.4);border:3px solid var(--ink);overflow:hidden}
+  #loadFill{display:block;height:100%;width:0;background:linear-gradient(#ffe36b,#ffaa00);transition:width .2s}
+  /* menu */
+  #menu{position:fixed;inset:0;display:flex;flex-direction:column;justify-content:space-between;padding:max(12px,env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) max(14px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left));pointer-events:none}
+  #menu>*{pointer-events:auto}
+  .topbar{display:flex;justify-content:space-between;align-items:center;gap:8px}
+  .topbar .grp{display:flex;gap:8px;align-items:center}
+  .road{flex:1;max-width:340px;display:flex;flex-direction:column;gap:3px;font-size:13px}
+  .road .bar{height:10px;border-radius:6px;background:rgba(0,0,0,.4);overflow:hidden;border:2px solid var(--ink)}
+  .road .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#ffd23f,#ff8a00)}
+  .mid{display:flex;align-items:center;justify-content:space-between;pointer-events:none!important}
+  .arrow{pointer-events:auto;width:54px;height:72px;border-radius:16px;border:3px solid var(--ink);background:linear-gradient(#6a8cff,#3a55d6);color:#fff;font-size:30px;box-shadow:0 5px 0 var(--ink)}
+  .arrow:active{transform:translateY(4px);box-shadow:0 1px 0 var(--ink)}
+  .bhead{text-align:center;margin-top:4px}
+  .bhead h1{margin:0;font-size:clamp(40px,10vw,64px);font-weight:400;letter-spacing:1px}
+  .role{display:inline-block;font-size:15px;padding:3px 12px;border-radius:10px;border:2px solid var(--ink);color:var(--ink)}
+  #dots{display:flex;gap:6px;justify-content:center;margin-top:6px}
+  #dots i{width:10px;height:10px;border-radius:50%;background:rgba(255,255,255,.35);border:2px solid var(--ink)}
+  #dots i.on{background:var(--gold)} #dots i.lk{opacity:.5}
+  .bottom{display:flex;flex-direction:column;gap:10px;align-items:center}
+  #stats{width:min(460px,100%);background:var(--panel);border:3px solid var(--ink);border-radius:18px;padding:10px 14px;display:grid;grid-template-columns:1fr 1fr;gap:6px 14px}
+  .st{font-size:13px}.st span{float:right;color:#ffe48a}
+  .st .bar{height:9px;border-radius:5px;background:rgba(0,0,0,.45);overflow:hidden;margin-top:2px}
+  .st .bar i{display:block;height:100%;background:linear-gradient(90deg,#5ee8ff,#3d8bff)}
+  #bDesc{grid-column:1/3;font-family:system-ui,sans-serif;font-weight:700;font-size:12.5px;opacity:.9;line-height:1.3}
+  .lvrow{grid-column:1/3;display:flex;align-items:center;justify-content:space-between;gap:10px}
+  .lv{font-size:18px;color:#c9b8ff}
+  #upBtn{border:3px solid var(--ink);border-radius:12px;padding:6px 14px;font-size:17px;color:#fff;background:linear-gradient(#5be36a,#22a63a);box-shadow:0 4px 0 var(--ink)}
+  #upBtn.no{filter:grayscale(.6) brightness(.85)}
+  #lockTxt{font-size:16px;color:#ffb3b3}
+  #play{width:min(460px,100%);border:4px solid var(--ink);border-radius:20px;padding:12px;font-size:36px;color:var(--ink);background:linear-gradient(#ffe86b,#ffb800);box-shadow:0 7px 0 var(--ink),inset 0 -6px 0 rgba(0,0,0,.12);display:flex;flex-direction:column;align-items:center;line-height:1}
+  #play small{font-size:15px;opacity:.75}
+  #play:active{transform:translateY(5px);box-shadow:0 2px 0 var(--ink)}
+  #play.locked{filter:grayscale(1) brightness(.8)}
+  #deskHint{font-family:system-ui,sans-serif;font-weight:700;font-size:12px;opacity:.75}
+  .bump{animation:bump .3s}@keyframes bump{50%{transform:scale(1.04)}}
+  /* HUD */
+  #hud{position:fixed;inset:0;pointer-events:none}
+  .hudtop{position:absolute;top:max(10px,env(safe-area-inset-top));left:max(10px,env(safe-area-inset-left));display:flex;flex-direction:column;gap:6px}
+  #mmWrap{border:3px solid var(--ink);border-radius:10px;overflow:hidden;width:122px;height:122px;background:#000}
+  #mm{width:116px;height:116px;display:block}
+  #feed{position:absolute;top:max(10px,env(safe-area-inset-top));right:max(10px,env(safe-area-inset-right));display:flex;flex-direction:column;gap:4px;align-items:flex-end;font-size:13px}
+  #feed div{background:var(--panel);border-radius:8px;padding:3px 9px;animation:slide .25s}
+  #feed b{color:var(--red)}
+  @keyframes slide{from{transform:translateX(30px);opacity:0}}
+  #joyL{position:absolute;width:110px;height:110px;margin:-55px 0 0 -55px;border-radius:50%;background:rgba(255,255,255,.12);border:3px solid rgba(255,255,255,.35);opacity:0;transition:opacity .15s}
+  #joyL.on{opacity:1}
+  #joyLk{position:absolute;left:30px;top:30px;width:50px;height:50px;border-radius:50%;background:rgba(255,255,255,.65);border:3px solid var(--ink)}
+  #btnAtk{position:absolute;right:max(26px,env(safe-area-inset-right));bottom:max(34px,env(safe-area-inset-bottom));width:116px;height:116px;border-radius:50%;background:rgba(255,80,80,.18);border:3px solid rgba(255,255,255,.4);pointer-events:auto}
+  #atkKnob{position:absolute;left:28px;top:28px;width:54px;height:54px;border-radius:50%;background:radial-gradient(#ff8a8a,#e8333f);border:3px solid var(--ink);display:flex;align-items:center;justify-content:center;font-size:24px}
+  #btnSup{--p:0%;--c:#ffd23f;position:absolute;right:max(150px,calc(env(safe-area-inset-right) + 124px));bottom:max(46px,calc(env(safe-area-inset-bottom) + 12px));width:84px;height:84px;border-radius:50%;pointer-events:auto;
+    background:conic-gradient(var(--c) var(--p),rgba(0,0,0,.45) var(--p));border:3px solid var(--ink);display:flex;align-items:center;justify-content:center}
+  #supKnob{width:58px;height:58px;border-radius:50%;background:#3a2f6b;border:3px solid var(--ink);display:flex;align-items:center;justify-content:center;font-size:26px;filter:grayscale(1)}
+  #btnSup.ready{animation:glow 1s infinite;box-shadow:0 0 18px var(--c)}
+  #btnSup.ready #supKnob{background:radial-gradient(#fff6b0,var(--c));filter:none}
+  @keyframes glow{50%{transform:scale(1.07)}}
+  #count,#toast{position:fixed;left:0;right:0;text-align:center;pointer-events:none}
+  #count{top:30%;font-size:96px}
+  #toast{top:20%;font-size:24px;color:#9dff7a}
+  .pop{animation:pop .45s cubic-bezier(.3,1.8,.5,1)}
+  @keyframes pop{from{transform:scale(.3);opacity:0}}
+  /* result */
+  #result{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:radial-gradient(circle at 50% 40%,rgba(80,50,200,.75),rgba(15,10,45,.92));padding:16px}
+  #rRank{font-size:110px;line-height:1;color:var(--gold)}
+  .rtitle{font-size:42px}.rtitle.gold{color:var(--gold)}.rtitle.blue{color:#7fd1ff}.rtitle.red{color:#ff7b86}
+  .rewards{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+  .rw{background:var(--panel);border:3px solid var(--ink);border-radius:14px;padding:8px 14px;text-align:center;min-width:84px}
+  .rw b{display:block;font-size:26px;font-weight:400}.rw small{font-size:12px;opacity:.8}
+  #rNew{font-size:20px;color:#9dff7a;text-align:center}
+  .rbtns{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+  .big{border:4px solid var(--ink);border-radius:16px;padding:10px 22px;font-size:24px;box-shadow:0 6px 0 var(--ink)}
+  .big:active{transform:translateY(4px);box-shadow:0 2px 0 var(--ink)}
+  #again{background:linear-gradient(#ffe86b,#ffb800);color:var(--ink)}
+  #home{background:linear-gradient(#6a8cff,#3a55d6);color:#fff}
+  #x2{background:linear-gradient(#5be36a,#22a63a);color:#fff}
+  #x2:disabled{filter:grayscale(1);opacity:.6}
+  .modes{display:flex;gap:8px;width:min(460px,100%)}
+  .modes button{flex:1;border:3px solid var(--ink);border-radius:12px;padding:7px 4px;font-size:15px;color:#fff;background:rgba(20,14,60,.75);box-shadow:0 4px 0 var(--ink)}
+  .modes button.on{background:linear-gradient(#ff8a3d,#e8471f)}
+  #viewBtn{background:linear-gradient(#7d5cff,#5236d6)!important}
+  #leftBox,#scoreBox{align-self:flex-start}
+  #scoreBox{font-size:22px}#scoreBox .b{color:#7fb6ff}#scoreBox .r{color:#ff7b86}#scoreBox small{font-size:14px;opacity:.85;margin-left:6px}
+  #btnView{position:absolute;top:max(10px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);pointer-events:auto;width:auto;padding:0 12px}
+  #btnGad{position:absolute;right:max(52px,calc(env(safe-area-inset-right) + 40px));bottom:max(168px,calc(env(safe-area-inset-bottom) + 158px));width:58px;height:58px;border-radius:50%;pointer-events:auto;
+    background:radial-gradient(#9fe6ff,#2f9fd6);border:3px solid var(--ink);display:flex;align-items:center;justify-content:center;font-size:24px}
+  #btnGad.empty{filter:grayscale(1) brightness(.6)}
+  #gadN{position:absolute;right:-4px;bottom:-4px;background:var(--ink);border-radius:9px;font-size:13px;padding:0 6px}
+  #feed .me{color:#7dff8a}#feed .al{color:#8fc3ff}#feed .fo{color:#ff9aa3}
+  #announce{position:fixed;left:0;right:0;top:26%;text-align:center;font-size:clamp(34px,8vw,58px);pointer-events:none}
+  #cross,#fpvBar,#fpvHint{display:none}
+  body.fpv #cross{display:block;position:fixed;left:50%;top:50%;width:26px;height:26px;margin:-13px 0 0 -13px;pointer-events:none}
+  #cross:before,#cross:after{content:"";position:absolute;background:#fff;box-shadow:0 0 0 1.5px rgba(0,0,0,.6);border-radius:2px}
+  #cross:before{left:12px;top:0;width:2px;height:26px}#cross:after{top:12px;left:0;height:2px;width:26px}
+  #cross.hit{transform:rotate(45deg) scale(1.3)}#cross.hit:before,#cross.hit:after{background:#ff4655}
+  body.fpv #fpvBar{display:flex;flex-direction:column;gap:4px;align-items:center;position:fixed;left:50%;bottom:max(18px,env(safe-area-inset-bottom));transform:translateX(-50%);width:min(240px,46vw);pointer-events:none}
+  .hpb{width:100%;height:18px;border-radius:9px;background:rgba(0,0,0,.55);border:3px solid var(--ink);position:relative;overflow:hidden}
+  #fpHp{display:block;height:100%;background:linear-gradient(#6ff07a,#2fb63b)}
+  #fpHpT{position:absolute;inset:0;text-align:center;font-size:12px;line-height:13px}
+  .ammo{display:flex;gap:4px;width:70%}.ammo i{--f:100%;flex:1;height:8px;border-radius:4px;border:2px solid var(--ink);background:linear-gradient(90deg,#ffa31a var(--f),rgba(0,0,0,.5) var(--f))}
+  body.fpv #fpvHint{display:block;position:fixed;left:0;right:0;bottom:max(70px,calc(env(safe-area-inset-bottom) + 60px));text-align:center;font-size:12px;opacity:.7;pointer-events:none;font-family:system-ui,sans-serif;font-weight:700}
+  @media (pointer:coarse){body.fpv #fpvHint{display:none}}
+  @media (max-height:640px){#stats{display:none}}
+</style>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<script>(function(){try{var W=window.Telegram&&Telegram.WebApp;if(W){W.ready();W.expand();W.disableVerticalSwipes&&W.disableVerticalSwipes();W.requestFullscreen&&W.requestFullscreen();W.setHeaderColor&&W.setHeaderColor("#000000");}}catch(e){}})();</script>
+</head>
+<body>
+<canvas id="c"></canvas>
+<canvas id="o"></canvas>
+
+<div id="loading">
+  <div class="logo"><span class="a">ARENA</span><span class="b">BLITZ</span></div>
+  <div id="loadBar"><i id="loadFill"></i></div>
+  <div class="txt" id="loadTxt">LOADING...</div>
+</div>
+
+<div id="menu" class="hidden">
+  <div class="topbar">
+    <div class="grp"><div class="pill txt">🏆 <span id="tro">0</span></div></div>
+    <div class="road txt"><span id="roadTxt"></span><div class="bar"><i id="roadFill"></i></div></div>
+    <div class="grp"><div class="pill txt">🪙 <span id="coins">0</span></div><button class="icon" id="snd" aria-label="Sound">🔊</button><button class="icon" id="mus" aria-label="Music">🎵</button></div>
+  </div>
+  <div class="bhead"><h1 class="txt" id="bName">SARGE</h1><span class="role" id="bRole">Rifleman</span><div id="dots"></div></div>
+  <div class="mid"><button class="arrow" id="prev" aria-label="Previous brawler">◀</button><button class="arrow" id="next" aria-label="Next brawler">▶</button></div>
+  <div class="bottom">
+    <div id="stats" class="txt">
+      <div class="st">HEALTH <span id="sHpv"></span><div class="bar"><i id="sHp"></i></div></div>
+      <div class="st">DAMAGE <span id="sDmgv"></span><div class="bar"><i id="sDmg"></i></div></div>
+      <div class="st">RANGE <span id="sRngv"></span><div class="bar"><i id="sRng"></i></div></div>
+      <div class="st">SPEED <span id="sSpdv"></span><div class="bar"><i id="sSpd"></i></div></div>
+      <div id="bDesc"></div>
+      <div class="lvrow"><span class="lv" id="bLv">POWER 1</span><button id="upBtn">⬆ 🪙 40</button><span id="lockTxt" class="hidden"></span></div>
+    </div>
+    <div class="modes"><button id="modeSd" class="txt">☠ SHOWDOWN</button><button id="modeTb" class="txt">⚔ 3v3 BRAWL</button><button id="viewBtn" class="txt">🎥 TOP-DOWN</button></div>
+    <button id="play">PLAY<small id="playSub">SHOWDOWN · 8 PLAYERS</small></button>
+    <div id="deskHint" class="hidden">WASD move · Click shoot · Right-click / Space super · Q gadget · V first-person · ←/→ pick brawler</div>
+  </div>
+</div>
+
+<div id="hud" class="hidden">
+  <div class="hudtop">
+    <div class="pill txt" id="leftBox">👥 <span id="leftN">8</span> &nbsp;⚡ <span id="cubeN">0</span></div>
+    <div class="pill txt hidden" id="scoreBox"><span class="b" id="sc0">0</span> : <span class="r" id="sc1">0</span><small id="tbTime">2:30</small></div>
+    <div id="mmWrap" class="hidden"><canvas id="mm" width="116" height="116"></canvas></div>
+  </div>
+  <div id="feed" class="txt"></div>
+  <div id="joyL"><div id="joyLk"></div></div>
+  <button class="icon txt" id="btnView" aria-label="Switch camera view">👁️</button>
+  <div id="btnGad"><span id="gadIcon">➕</span><span id="gadN" class="txt">2</span></div>
+  <div id="btnSup"><div id="supKnob">⚡</div></div>
+  <div id="btnAtk"><div id="atkKnob">🎯</div></div>
+  <div id="count" class="txt hidden"></div>
+  <div id="toast" class="txt hidden"></div>
+  <div id="announce" class="txt hidden"></div>
+  <div id="cross"></div>
+  <div id="fpvBar"><div class="hpb"><i id="fpHp"></i><span id="fpHpT" class="txt"></span></div><div class="ammo"><i id="am0"></i><i id="am1"></i><i id="am2"></i></div></div>
+  <div id="fpvHint" class="txt">Click to aim · Mouse look · WASD move · Click shoot · Right-click/Space super · Q gadget · V view</div>
+</div>
+
+<div id="result" class="hidden">
+  <div id="rRank" class="txt">#1</div>
+  <div id="rTitle" class="rtitle txt">VICTORY!</div>
+  <div class="rewards txt">
+    <div class="rw"><b id="rTro">+10</b><small>🏆 TROPHIES</small></div>
+    <div class="rw"><b id="rCoins">+40</b><small>🪙 COINS</small></div>
+    <div class="rw"><b id="rKills">0</b><small>⚔ KILLS</small></div>
+    <div class="rw" id="rCubesBox"><b id="rCubes">0</b><small>⚡ CUBES</small></div>
+  </div>
+  <div id="rNew" class="txt hidden"></div>
+  <div class="rbtns">
+    <button class="big txt" id="x2">▶ x2 COINS</button>
+    <button class="big" id="again">PLAY AGAIN</button>
+    <button class="big txt" id="home">MENU</button>
+  </div>
+</div>
+
+<script>window.GAME_PORTAL = 'none';</script>
+<script src="game.js"></script>
+</body>
+</html>
