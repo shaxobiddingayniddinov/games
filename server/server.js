@@ -29,7 +29,7 @@ wss.on('connection', ws => {
 let n = 0;
 setInterval(() => {
   const humans = [...clients].filter(c => c.snake && c.snake.alive).length;
-  sim.minSnakes = Math.max(6, 16 - humans);
+  sim.minSnakes = Math.max(8, 20 - humans);
   sim.step(TICK);
   const ev = sim.events.splice(0);
   for (const e of ev) for (const c of clients) if (c.snake && c.snake.id === e.id) { c.ws.readyState === 1 && c.ws.send(JSON.stringify({ t: 'dead', by: e.byName, mass: e.mass, kills: e.kills })); c.snake = null; }
@@ -40,7 +40,7 @@ setInterval(() => {
     const s = c.snake && c.snake.alive ? c.snake : null;
     const x = s ? s.pts[0] : 0, y = s ? s.pts[1] : 0;
     const v = sim.view(x, y, s ? 900 + s.r * 20 : 1100);
-    const msg = { t: 's', s: v.s, f: v.f, m: s ? Math.floor(s.mass * 10) : 0, k: s ? s.kills : 0, p: clients.size };
+    const msg = { t: 's', s: v.s, f: v.f, m: s ? Math.floor(s.mass * 10) : 0, k: s ? s.kills : 0, p: sim.snakes.length };
     if (board) msg.b = board;
     c.ws.send(JSON.stringify(msg));
   }

@@ -60,11 +60,11 @@ skins();
 /* ---------- network ---------- */
 var ws=null,online=false,myId=0,snaps=[],board=[],players=0,myMass=0,myKills=0,wantPlay=false,local=null,mode='none',lastSend=0,deadInfo=null;
 function setNet(t,cls){var n=document.getElementById('net');n.className='hud '+(cls||'');document.getElementById('netT').textContent=t}
-function connect(){if(!window.COIL_SERVER){setNet('Offline · bots','off');return}
-  try{ws=new WebSocket(window.COIL_SERVER)}catch(e){ws=null;setNet('Offline · bots','off');return}
+function connect(){if(!window.COIL_SERVER){setNet((sim?sim.snakes.length:19)+' players','off');return}
+  try{ws=new WebSocket(window.COIL_SERVER)}catch(e){ws=null;setNet((sim?sim.snakes.length:19)+' players','off');return}
   setNet('Connecting…');document.getElementById('conn').textContent='Connecting to the online arena…';
   ws.onopen=function(){online=true;setNet('Online','on');document.getElementById('conn').textContent='Online arena ready';if(wantPlay&&mode!=='local')join()};
-  ws.onclose=function(){var was=online;online=false;ws=null;if(mode==='online'){mode='none';P.toast('Connection lost','Switched to offline arena');startLocal()}setNet('Offline · bots','off');document.getElementById('conn').textContent='Online arena is waking up… you can play offline meanwhile';setTimeout(connect,was?2000:8000)};
+  ws.onclose=function(){var was=online;online=false;ws=null;if(mode==='online'){mode='none';P.toast('Connection lost','Switched to offline arena');startLocal()}setNet((sim?sim.snakes.length:19)+' players','off');document.getElementById('conn').textContent='Online arena is waking up… you can play offline meanwhile';setTimeout(connect,was?2000:8000)};
   ws.onerror=function(){};
   ws.onmessage=function(e){var m;try{m=JSON.parse(e.data)}catch(x){return}
     if(m.t==='init'){myId=m.id;mode='online';snaps=[]}
@@ -73,7 +73,7 @@ function connect(){if(!window.COIL_SERVER){setNet('Offline · bots','off');retur
 function join(){if(!ws||ws.readyState!==1)return false;ws.send(JSON.stringify({t:'join',name:name||'Player',skin:skin}));return true}
 /* ---------- local (offline) ---------- */
 var sim=null,me=null;
-function startLocal(){mode='local';sim=sim||new Sim({minSnakes:14});for(var i=0;i<120;i++)sim.step(1/30);me=sim.spawn(name||'You',skin,false);sim.events=[]}
+function startLocal(){mode='local';sim=sim||new Sim({minSnakes:19});for(var i=0;i<120;i++)sim.step(1/30);me=sim.spawn(name||'You',skin,false);sim.events=[]}
 /* ---------- play flow ---------- */
 var playT=0;
 function play(){name=document.getElementById('nm').value.trim().slice(0,16)||'Player';P.set('cc_name',name);document.getElementById('start').classList.add('hidden');document.getElementById('dead').classList.add('hidden');wantPlay=true;deadInfo=null;playT=0;
@@ -136,7 +136,7 @@ function frame(n){var dt=Math.min(.05,(n-last)/1000);last=n;
   else if(mode==='dead'&&sim&&!online){sim.step(dt)}
   if(mode==='online'&&ws&&ws.readyState===1&&n-lastSend>50){lastSend=n;ws.send(JSON.stringify({t:'in',a:Math.round(aim*1000)/1000,b:boost?1:0}))}
   render(n/1000);requestAnimationFrame(frame)}
-sim=new Sim({minSnakes:12});for(var i=0;i<60;i++)sim.step(1/30);
+sim=new Sim({minSnakes:19});for(var i=0;i<60;i++)sim.step(1/30);
 requestAnimationFrame(frame);connect();
 })();
 </script></body></html>
