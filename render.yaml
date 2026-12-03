@@ -1,0 +1,9 @@
+services:
+  - type: web
+    name: coil-clash
+    runtime: node
+    rootDir: server
+    buildCommand: npm install
+    startCommand: node server.js
+    plan: free
+    healthCheckPath: /

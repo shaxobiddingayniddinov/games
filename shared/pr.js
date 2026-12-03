@@ -15,6 +15,8 @@
     { id: 'm_tier', game: 'merge', ev: 'tier', goal: 5, max: 1, text: 'Grow a 🐱 or bigger pet', reward: 120 },
     { id: 'm_score', game: 'merge', ev: 'score', goal: 3000, max: 1, text: 'Score 3,000 in Merge Pets', reward: 150 },
     { id: 'm_chain', game: 'merge', ev: 'chain', goal: 3, text: 'Make 3 chain merges', reward: 100 },
+    { id: 's_len', game: 'snake', ev: 'len', goal: 300, max: 1, text: 'Grow to 300 in Coil Clash', reward: 120 },
+    { id: 's_kills', game: 'snake', ev: 'kills', goal: 3, text: 'Defeat 3 snakes in Coil Clash', reward: 150 },
     { id: 'p_games', game: 'any', ev: 'play', goal: 5, text: 'Play 5 rounds of any game', reward: 60 },
   ];
   function missions() {

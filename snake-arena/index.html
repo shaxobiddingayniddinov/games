@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Coil Clash</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<script src="../shared/pr.js"></script>
+<script src="config.js"></script>
+<script src="sim.js"></script>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:#07090e;color:#f1ede4;font:700 15px system-ui,-apple-system,sans-serif;touch-action:none;user-select:none;-webkit-user-select:none}
+#c{position:fixed;inset:0;width:100%;height:100%;display:block}
+.hud{position:fixed;pointer-events:none;text-shadow:0 1px 4px rgba(0,0,0,.8)}
+#stat{left:12px;bottom:max(14px,env(safe-area-inset-bottom));font-size:13px}
+#stat b{display:block;font:800 26px Georgia,serif;color:#e0b45c}
+#board{right:10px;top:max(10px,env(safe-area-inset-top));font-size:12px;background:rgba(10,12,18,.55);border-radius:12px;padding:8px 10px;min-width:150px}
+#board div{display:flex;justify-content:space-between;gap:10px;line-height:1.55}#board .me{color:#e0b45c}
+#board .h{font-size:10px;letter-spacing:.12em;color:#8c93a3;margin-bottom:2px}
+#net{left:12px;top:max(10px,env(safe-area-inset-top));font-size:12px;background:rgba(10,12,18,.55);border-radius:99px;padding:5px 10px;display:flex;align-items:center;gap:6px}
+#net i{width:8px;height:8px;border-radius:50%;background:#888;display:block}#net.on i{background:#3ddc84;box-shadow:0 0 8px #3ddc84}#net.off i{background:#e0b45c}
+#mm{position:fixed;right:10px;bottom:max(14px,env(safe-area-inset-bottom));width:96px;height:96px;border-radius:50%;background:rgba(10,12,18,.55);border:1px solid rgba(255,255,255,.12);pointer-events:none}
+#boost{position:fixed;right:118px;bottom:max(22px,env(safe-area-inset-bottom));width:78px;height:78px;border-radius:50%;border:1px solid rgba(255,255,255,.25);background:rgba(224,180,92,.28);color:#fff;font:800 13px system-ui;display:none}
+#boost.on{background:rgba(224,180,92,.75);color:#17130a}
+body.touch #boost{display:block}
+.scr{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:rgba(6,8,12,.82);backdrop-filter:blur(4px);text-align:center;padding:22px;overflow:auto;z-index:5}
+.hidden{display:none!important}
+h1{margin:0;font:800 46px Georgia,serif}h1 i{color:#e0b45c}
+p{margin:0;color:#aab0bd;font-size:14px;font-weight:600}
+input{width:min(280px,100%);border-radius:12px;border:1px solid rgba(255,255,255,.18);background:#151821;color:#fff;font:700 17px system-ui;padding:12px 14px;text-align:center;outline:none}
+.btn{border:0;border-radius:14px;padding:14px 30px;background:#e0b45c;color:#17130a;font:800 17px system-ui;min-width:240px}
+.btn.sec{background:#222733;color:#f1ede4}.btn:active{transform:scale(.97)}
+.skins{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;max-width:320px}
+.sk{width:44px;height:44px;border-radius:50%;border:3px solid transparent;position:relative;cursor:pointer}
+.sk.on{border-color:#fff}.sk.lock:after{content:"🔒";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:16px;background:rgba(0,0,0,.55);border-radius:50%}
+.big{font:800 50px Georgia,serif;color:#e0b45c}
+.topr{position:fixed;top:max(12px,env(safe-area-inset-top));right:14px}
+#conn{font-size:12px;color:#8c93a3}
+</style></head><body>
+<canvas id="c"></canvas>
+<div id="net" class="hud"><i></i><span id="netT">Connecting…</span></div>
+<div id="board" class="hud"></div>
+<div id="stat" class="hud"><b id="len">0</b><span id="kl">Kills 0</span></div>
+<canvas id="mm" width="192" height="192"></canvas>
+<button id="boost">BOOST</button>
+<div id="start" class="scr"><span class="pr-coin topr" data-coins>0</span><h1>Coil <i>Clash</i></h1><p>Eat glowing orbs to grow. Make other snakes crash into your body.<br>Don't hit anyone with your head!</p>
+<input id="nm" maxlength="16" placeholder="Your name"><div class="skins" id="skins"></div><button class="btn" id="go">Play</button><div id="conn"></div><button class="btn sec" id="homeB">← All games</button></div>
+<div id="dead" class="scr hidden"><p id="dby">You crashed</p><div class="big" id="dl">0</div><p id="dk"></p><p id="de" style="color:#e0b45c;font-size:17px"></p><button class="btn" id="again">Play again</button><button class="btn sec" id="share">Challenge a friend</button><button class="btn sec" id="menuB">Menu</button></div>
+<script>
+(function(){
+var P=window.PR,Sim=window.CoilSim,COL=Sim.COLORS,WORLD=Sim.WORLD;
+var SKINP=[0,0,0,0,150,150,300,300,600,1000];
+var isTouch=matchMedia('(pointer:coarse)').matches;if(isTouch)document.body.classList.add('touch');
+var cv=document.getElementById('c'),g=cv.getContext('2d'),W,H,D;function rs(){D=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;cv.width=W*D;cv.height=H*D}addEventListener('resize',rs);rs();
+var mm=document.getElementById('mm').getContext('2d');
+var name=P.get('cc_name','');try{var u=P.T&&P.T.initDataUnsafe&&P.T.initDataUnsafe.user;if(!name&&u)name=(u.first_name||'').slice(0,16)}catch(e){}
+document.getElementById('nm').value=name;
+var skin=P.get('cc_skin',0);
+function skins(){var el=document.getElementById('skins');el.innerHTML='';COL.forEach(function(c,i){var own=SKINP[i]===0||P.owned('coil',i),d=document.createElement('div');d.className='sk'+(skin===i?' on':'')+(own?'':' lock');d.style.background='radial-gradient(circle at 35% 35%,#fff8,'+c+' 45%,'+c+')';d.title=own?'':SKINP[i]+' coins';
+  d.onclick=function(){if(!own){if(!P.spend(SKINP[i])){P.toast('Not enough coins','This color costs '+SKINP[i]);return}P.own('coil',i);P.toast('Unlocked!','New snake color')}skin=i;P.set('cc_skin',i);P.hap();skins()};el.appendChild(d)})}
+skins();
+/* ---------- network ---------- */
+var ws=null,online=false,myId=0,snaps=[],board=[],players=0,myMass=0,myKills=0,wantPlay=false,local=null,mode='none',lastSend=0,deadInfo=null;
+function setNet(t,cls){var n=document.getElementById('net');n.className='hud '+(cls||'');document.getElementById('netT').textContent=t}
+function connect(){if(!window.COIL_SERVER){setNet('Offline · bots','off');return}
+  try{ws=new WebSocket(window.COIL_SERVER)}catch(e){ws=null;setNet('Offline · bots','off');return}
+  setNet('Connecting…');document.getElementById('conn').textContent='Connecting to the online arena…';
+  ws.onopen=function(){online=true;setNet('Online','on');document.getElementById('conn').textContent='Online arena ready';if(wantPlay&&mode!=='local')join()};
+  ws.onclose=function(){var was=online;online=false;ws=null;if(mode==='online'){mode='none';P.toast('Connection lost','Switched to offline arena');startLocal()}setNet('Offline · bots','off');document.getElementById('conn').textContent='Online arena is waking up… you can play offline meanwhile';setTimeout(connect,was?2000:8000)};
+  ws.onerror=function(){};
+  ws.onmessage=function(e){var m;try{m=JSON.parse(e.data)}catch(x){return}
+    if(m.t==='init'){myId=m.id;mode='online';snaps=[]}
+    else if(m.t==='s'){m.at=performance.now();snaps.push(m);if(snaps.length>3)snaps.shift();if(m.b)board=m.b;players=m.p;myMass=m.m;myKills=m.k;setNet('Online · '+players+' players','on')}
+    else if(m.t==='dead'){died({by:m.by,mass:m.mass,kills:m.kills})}}}
+function join(){if(!ws||ws.readyState!==1)return false;ws.send(JSON.stringify({t:'join',name:name||'Player',skin:skin}));return true}
+/* ---------- local (offline) ---------- */
+var sim=null,me=null;
+function startLocal(){mode='local';sim=sim||new Sim({minSnakes:14});for(var i=0;i<120;i++)sim.step(1/30);me=sim.spawn(name||'You',skin,false);sim.events=[]}
+/* ---------- play flow ---------- */
+var playT=0;
+function play(){name=document.getElementById('nm').value.trim().slice(0,16)||'Player';P.set('cc_name',name);document.getElementById('start').classList.add('hidden');document.getElementById('dead').classList.add('hidden');wantPlay=true;deadInfo=null;playT=0;
+  if(online&&join()){mode='wait';setTimeout(function(){if(mode==='wait')startLocal()},2500)}else startLocal()}
+function died(d){if(deadInfo)return;deadInfo=d;mode='dead';var len=Math.floor(d.mass*10),coins=Math.floor(d.mass/2)+d.kills*15;P.add(coins);P.track('snake','len',len);P.track('snake','kills',d.kills);P.track('any','play',1);P.notify('error');P.snd(160,.5,'sawtooth',.08);
+  var best=P.get('cc_best',0);if(len>best)P.set('cc_best',len);
+  setTimeout(function(){document.getElementById('dby').textContent=d.by?'Crashed into '+d.by:'You crashed';document.getElementById('dl').textContent=len;document.getElementById('dk').textContent='Kills: '+d.kills+' · Best: '+Math.max(best,len);document.getElementById('de').textContent='+'+coins+' coins';document.getElementById('dead').classList.remove('hidden')},900)}
+document.getElementById('go').onclick=play;document.getElementById('again').onclick=play;
+document.getElementById('menuB').onclick=function(){document.getElementById('dead').classList.add('hidden');document.getElementById('start').classList.remove('hidden');skins()};
+document.getElementById('homeB').onclick=function(){location.href='../'};
+document.getElementById('share').onclick=function(){P.share('I grew to '+(deadInfo?Math.floor(deadInfo.mass*10):0)+' in Coil Clash! Join me in the arena 🐍')};
+/* ---------- input ---------- */
+var aim=0,boost=false,ptr=null;
+function setAim(x,y){aim=Math.atan2(y-H/2,x-W/2)}
+addEventListener('pointermove',function(e){if(!isTouch||e.pointerId===ptr)setAim(e.clientX,e.clientY)});
+cv.addEventListener('pointerdown',function(e){if(isTouch){if(ptr===null){ptr=e.pointerId;setAim(e.clientX,e.clientY)}}else boost=true});
+addEventListener('pointerup',function(e){if(e.pointerId===ptr)ptr=null;if(!isTouch)boost=false});
+var bb=document.getElementById('boost');bb.addEventListener('pointerdown',function(e){e.stopPropagation();boost=true;bb.classList.add('on')});var bu=function(){boost=false;bb.classList.remove('on')};bb.addEventListener('pointerup',bu);bb.addEventListener('pointerleave',bu);
+addEventListener('keydown',function(e){if(e.code==='Space')boost=true});addEventListener('keyup',function(e){if(e.code==='Space')boost=false});
+/* ---------- render ---------- */
+var cam={x:0,y:0,z:1};
+function decode(a){return{id:a[0],skin:a[1],r:a[2]/10,name:a[3],ang:a[4]/100,pts:a.slice(5)}}
+function viewOnline(){if(!snaps.length)return null;var b=snaps[snaps.length-1],a=snaps.length>1?snaps[snaps.length-2]:b,dtv=Math.max(30,b.at-a.at),k=Math.min(1.25,(performance.now()-b.at)/dtv),am={};
+  a.s.forEach(function(x){am[x[0]]=x});
+  var S=b.s.map(function(x){var s=decode(x),p=am[s.id];if(p&&p.length>6){var hx=p[5]+(x[5]-p[5])*k,hy=p[6]+(x[6]-p[6])*k;s.pts=s.pts.slice();s.pts[0]=hx;s.pts[1]=hy}return s});
+  var F=[];for(var i=0;i<b.f.length;i+=4)F.push({x:b.f[i],y:b.f[i+1],v:b.f[i+2]/10,c:b.f[i+3]});
+  return{snakes:S,food:F,me:myId}}
+function viewLocal(){var S=sim.snakes.map(function(s){var pts=[];for(var j=0;j<s.pts.length;j+=4)pts.push(s.pts[j],s.pts[j+1]);return{id:s.id,skin:s.skin,r:s.r,name:s.name,ang:s.ang,pts:pts}});return{snakes:S,food:sim.food,me:me?me.id:0}}
+function drawSnake(s,isMe,t){var P=s.pts,n=P.length/2,c=COL[s.skin%COL.length],r=s.r;
+  for(var i=n-1;i>=0;i--){var x=P[i*2],y=P[i*2+1];g.fillStyle=i%3===0?shade(c,-.25):c;g.beginPath();g.arc(x,y,r*(i===0?1.05:1),0,6.283);g.fill()}
+  // gloss
+  g.fillStyle='rgba(255,255,255,.18)';for(i=n-1;i>=0;i-=2){g.beginPath();g.arc(P[i*2]-r*.3,P[i*2+1]-r*.3,r*.35,0,6.283);g.fill()}
+  var hx=P[0],hy=P[1],a=s.ang;for(var e=-1;e<=1;e+=2){var ex=hx+Math.cos(a+e*.55)*r*.55,ey=hy+Math.sin(a+e*.55)*r*.55;g.fillStyle='#fff';g.beginPath();g.arc(ex,ey,r*.36,0,6.283);g.fill();g.fillStyle='#111';g.beginPath();g.arc(ex+Math.cos(a)*r*.13,ey+Math.sin(a)*r*.13,r*.18,0,6.283);g.fill()}
+  g.font='700 13px system-ui';g.textAlign='center';g.fillStyle=isMe?'#e0b45c':'rgba(255,255,255,.85)';g.fillText(s.name,hx,hy-r-10)}
+var SH={};function shade(h,k){var key=h+k;if(SH[key])return SH[key];var n=parseInt(h.slice(1),16),r=n>>16&255,gg=n>>8&255,b=n&255;r=Math.round(r*(1+k));gg=Math.round(gg*(1+k));b=Math.round(b*(1+k));return SH[key]='rgb('+r+','+gg+','+b+')'}
+var GLOW={};function glow(c){if(GLOW[c])return GLOW[c];var cc=document.createElement('canvas');cc.width=cc.height=48;var x=cc.getContext('2d'),gr=x.createRadialGradient(24,24,0,24,24,24);gr.addColorStop(0,'#fff');gr.addColorStop(.25,c);gr.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=gr;x.fillRect(0,0,48,48);return GLOW[c]=cc}
+function render(t){var V=mode==='online'?viewOnline():mode==='local'||mode==='dead'&&sim&&!online?viewLocal():mode==='dead'&&snaps.length?viewOnline():sim?viewLocal():null;
+  g.setTransform(D,0,0,D,0,0);g.fillStyle='#07090e';g.fillRect(0,0,W,H);
+  if(!V){bgMenu(t);return}
+  var mine=null;for(var i=0;i<V.snakes.length;i++)if(V.snakes[i].id===V.me)mine=V.snakes[i];
+  if(mine){cam.x+=(mine.pts[0]-cam.x)*.25;cam.y+=(mine.pts[1]-cam.y)*.25;var zt=Math.max(.55,1-(mine.r-10)/60)*Math.min(1,Math.max(W,H)/900);cam.z+=(zt-cam.z)*.05}
+  var z=cam.z;g.setTransform(D*z,0,0,D*z,D*(W/2-cam.x*z),D*(H/2-cam.y*z));
+  // hex-ish grid
+  var x0=cam.x-W/2/z,x1=cam.x+W/2/z,y0=cam.y-H/2/z,y1=cam.y+H/2/z,s=60;g.fillStyle='#0f131c';
+  for(var gx=Math.floor(x0/s)*s;gx<x1;gx+=s)for(var gy=Math.floor(y0/s)*s;gy<y1;gy+=s){g.beginPath();g.arc(gx+((gy/s)&1?s/2:0),gy,3,0,6.283);g.fill()}
+  g.strokeStyle='rgba(224,90,90,.6)';g.lineWidth=8;g.beginPath();g.arc(0,0,WORLD,0,6.283);g.stroke();
+  g.globalCompositeOperation='lighter';for(i=0;i<V.food.length;i++){var f=V.food[i];if(f.x<x0-20||f.x>x1+20||f.y<y0-20||f.y>y1+20)continue;var rr=5+f.v*3.2+Math.sin(t*3+f.x)*1;g.drawImage(glow(COL[f.c%COL.length]),f.x-rr*1.6,f.y-rr*1.6,rr*3.2,rr*3.2)}g.globalCompositeOperation='source-over';
+  V.snakes.sort(function(a,b){return a.r-b.r});for(i=0;i<V.snakes.length;i++){var sn=V.snakes[i];drawSnake(sn,sn.id===V.me,t)}
+  // minimap
+  mm.clearRect(0,0,192,192);mm.fillStyle='rgba(255,255,255,.08)';mm.beginPath();mm.arc(96,96,92,0,6.283);mm.fill();
+  if(mine){mm.fillStyle='#e0b45c';mm.beginPath();mm.arc(96+mine.pts[0]/WORLD*90,96+mine.pts[1]/WORLD*90,6,0,6.283);mm.fill()}
+  // hud
+  var mass=mode==='online'?myMass/10:me&&me.alive?me.mass:0,kills=mode==='online'?myKills:me?me.kills:0;
+  document.getElementById('len').textContent=Math.floor(mass*10);document.getElementById('kl').textContent='Kills '+kills;
+  var bd=mode==='online'?board:sim?sim.board():[],myid=V.me;document.getElementById('board').innerHTML='<div class="h">LEADERBOARD</div>'+bd.map(function(r,i){return '<div class="'+(r[0]===myid?'me':'')+'"><span>'+(i+1)+'. '+String(r[1]).replace(/[<>&]/g,'')+'</span><span>'+r[2]+'</span></div>'}).join('')}
+function bgMenu(t){var z=.8;g.setTransform(D*z,0,0,D*z,D*W/2,D*H/2)}
+var last=performance.now(),acc=0;
+function frame(n){var dt=Math.min(.05,(n-last)/1000);last=n;
+  if(mode==='local'&&me){if(me.alive){me.ta=aim;me.boost=boost}acc+=dt;while(acc>=1/60){sim.step(1/60);acc-=1/60}var ev=sim.events.splice(0);ev.forEach(function(e){if(me&&e.id===me.id)died({by:e.byName,mass:e.mass,kills:e.kills})})}
+  else if(mode==='dead'&&sim&&!online){sim.step(dt)}
+  if(mode==='online'&&ws&&ws.readyState===1&&n-lastSend>50){lastSend=n;ws.send(JSON.stringify({t:'in',a:Math.round(aim*1000)/1000,b:boost?1:0}))}
+  render(n/1000);requestAnimationFrame(frame)}
+sim=new Sim({minSnakes:12});for(var i=0;i<60;i++)sim.step(1/30);
+requestAnimationFrame(frame);connect();
+})();
+</script></body></html>
