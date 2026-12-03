@@ -63,7 +63,16 @@
   function own(game, id) { D.own = D.own || {}; D.own[game] = D.own[game] || {}; D.own[game][id] = 1; save(); }
   function get(k, def) { return D[k] === undefined ? def : D[k]; }
   function set(k, v) { D[k] = v; save(); }
-  window.PR = { T: T, get coins() { return D.coins; }, add: add, spend: spend, track: track, missions: missions, claimMission: claimMission, dailyState: dailyState, claimDaily: claimDaily, toast: toast, hap: hap, notify: notify, share: share, snd: snd, owned: owned, own: own, get: get, set: set, updateBars: updateBars };
+  // ---- Adsgram rewarded ads: put the Block ID from partner.adsgram.ai here ('' = ads off) ----
+  var ADS_BLOCK = '';
+  var adCtl = null, adLoading = null;
+  function adOn() { return !!ADS_BLOCK; }
+  function loadAds() { if (adLoading) return adLoading; adLoading = new Promise(function (res, rej) { if (window.Adsgram) return res(); var s = document.createElement('script'); s.src = 'https://sad.adsgram.ai/js/sad.min.js'; s.onload = res; s.onerror = rej; document.head.appendChild(s); }); return adLoading; }
+  function showAd() { return new Promise(function (res) { if (!ADS_BLOCK) return res(false);
+    loadAds().then(function () { if (!adCtl) adCtl = window.Adsgram.init({ blockId: ADS_BLOCK }); return adCtl.show(); })
+      .then(function (r) { res(!!(r && r.done)); }, function () { adLoading = window.Adsgram ? adLoading : null; toast('No ad right now', 'Try again a bit later'); res(false); }); }); }
+  if (ADS_BLOCK) setTimeout(function () { loadAds().catch(function () { adLoading = null; }); }, 1500);
+  window.PR = { adOn: adOn, showAd: showAd, T: T, get coins() { return D.coins; }, add: add, spend: spend, track: track, missions: missions, claimMission: claimMission, dailyState: dailyState, claimDaily: claimDaily, toast: toast, hap: hap, notify: notify, share: share, snd: snd, owned: owned, own: own, get: get, set: set, updateBars: updateBars };
   document.addEventListener('DOMContentLoaded', updateBars);
   // ---- exit to the hub: Esc on PC, Telegram's native Back button on phones ----
   var me = document.currentScript, inGame = !!(me && /^\.\.\//.test(me.getAttribute('src') || ''));

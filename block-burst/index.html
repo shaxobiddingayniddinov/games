@@ -26,7 +26,7 @@ p{margin:0;color:#cfc8ff;font-size:14px;font-weight:600;max-width:330px}
 <button id="menuBtn">☰</button><span id="coinHud" class="pr-coin" data-coins>0</span>
 <div id="start" class="scr"><span class="pr-coin topr" data-coins>0</span><h1>BLOCK<span>BURST</span></h1><p>Drag blocks onto the board. Fill a whole row or column to blast it. Clear several in a row for huge combos!</p><p id="bst"></p>
 <button class="btn" id="go">PLAY</button><button class="btn sec hidden" id="newG">New game</button><button class="btn sec" id="homeB">← All games</button></div>
-<div id="end" class="scr hidden"><p>NO MORE SPACE!</p><div class="big" id="es">0</div><p id="eb"></p><p id="gain"></p><button class="btn" id="cont">Continue · 🪙 120</button><button class="btn" id="again">Play again</button><button class="btn sec" id="share">Challenge a friend</button><button class="btn sec" id="menuB">Menu</button></div>
+<div id="end" class="scr hidden"><p>NO MORE SPACE!</p><div class="big" id="es">0</div><p id="eb"></p><p id="gain"></p><button class="btn hidden" id="adCont">📺 Continue free</button><button class="btn" id="cont">Continue · 🪙 120</button><button class="btn" id="again">Play again</button><button class="btn sec" id="share">Challenge a friend</button><button class="btn sec" id="menuB">Menu</button></div>
 <script>
 (function(){
 var P=window.PR,N=8;
@@ -81,8 +81,10 @@ function place(pi,cx,cy){var p=tray[pi],sh=SHAPES[p.s];for(var i=0;i<sh.length;i
 function checkOver(){var can=tray.some(function(t){return!t.used&&anyFit(B,SHAPES[t.s])});if(!can)setTimeout(gameOver,500)}
 function gameOver(){if(over)return;over=true;var nb=score>best;if(nb){best=score;P.set('bb_best',best)}var earn=coinsRun+Math.floor(score/80);P.add(earn);coinsRun=0;P.track('blocks','score',score);P.track('any','play',1);P.notify('error');P.snd(180,.5,'sawtooth',.07);
   document.getElementById('es').textContent=score;document.getElementById('eb').textContent=nb?'🏆 NEW BEST!':'Best: '+best;document.getElementById('gain').textContent='+'+earn+' coins';
-  var cb=document.getElementById('cont');cb.classList.toggle('hidden',continued);cb.disabled=P.coins<120;document.getElementById('end').classList.remove('hidden');P.set('bb_run',null)}
-document.getElementById('cont').onclick=function(){if(continued||!P.spend(120))return;continued=true;over=false;
+  var cb=document.getElementById('cont');cb.classList.toggle('hidden',continued);document.getElementById('adCont').classList.toggle('hidden',continued||!P.adOn());cb.disabled=P.coins<120;document.getElementById('end').classList.remove('hidden');P.set('bb_run',null)}
+document.getElementById('adCont').onclick=function(){if(continued)return;P.showAd().then(function(ok){if(ok&&!continued)doCont()})};
+document.getElementById('cont').onclick=function(){if(continued||!P.spend(120))return;doCont()};
+function doCont(){continued=true;over=false;
   // clear the three most crowded rows
   var rs2=[];for(var y=0;y<N;y++){var c=0;for(var x=0;x<N;x++)if(B[y*N+x]>=0)c++;rs2.push([c,y])}rs2.sort(function(a,b){return b[0]-a[0]});rs2.slice(0,3).forEach(function(r){for(var x=0;x<N;x++){if(B[r[1]*N+x]>=0)clearing.push({i:r[1]*N+x,c:B[r[1]*N+x],t:0,d:x*.03});B[r[1]*N+x]=-1}});
   tray=newTray();hide();P.notify('success');saveRun()};

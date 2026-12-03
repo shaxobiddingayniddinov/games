@@ -37,7 +37,7 @@ p{margin:0;color:#c6ccb8;font-size:14px;font-weight:600;max-width:340px}
 <div id="boss" class="hidden">BOSS<div><i></i></div></div>
 <div id="start" class="scr"><span class="pr-coin topr" data-coins>0</span><h1>ZOMBIE<span>LANE</span></h1><p>Drag to steer your squad. Shoot gates to raise their number, pick the best one and wipe out the horde!</p>
 <div class="ups" id="ups"></div><button class="btn" id="go">PLAY · LEVEL 1</button><button class="btn sec" id="homeB">← All games</button></div>
-<div id="end" class="scr hidden"><p id="et">SQUAD WIPED OUT</p><div class="big" id="eb">LEVEL 1</div><p id="ek"></p><p id="gain"></p><button class="btn" id="again">Try again</button><button class="btn sec" id="menuB">Menu</button></div>
+<div id="end" class="scr hidden"><p id="et">SQUAD WIPED OUT</p><div class="big" id="eb">LEVEL 1</div><p id="ek"></p><p id="gain"></p><button class="btn hidden" id="adX2">📺 Watch ad · ×2 coins</button><button class="btn" id="again">Try again</button><button class="btn sec" id="menuB">Menu</button></div>
 <script>
 (function(){
 var P=window.PR;
@@ -86,13 +86,14 @@ function gatePair(y,good){var ops=[];function mkG(pos){var r=Math.random();if(po
   return{t:'g',y:y,L:a,R:b,acc:[0,0],used:false}}
 function start(){lvl=SV.lvl;dist=0;sq={x:200,tx:200,n:3+SV.men*2};bul=[];parts=[];decals=[];texts=[];fireT=0;kills=0;coinsRun=0;buffRate=1;buffDmg=1;build();st='play';
   document.getElementById('start').classList.add('hidden');document.getElementById('end').classList.add('hidden');document.getElementById('lvl').textContent='LEVEL '+lvl;document.getElementById('boss').classList.add('hidden')}
+var lastTotal=0;document.getElementById('adX2').onclick=function(){var b=this;P.showAd().then(function(ok){if(!ok||!lastTotal)return;P.add(lastTotal);document.getElementById('gain').textContent='+'+(lastTotal*2)+' coins (×2)';lastTotal=0;b.classList.add('hidden');P.notify('success')})};
 function finish(win){if(st!=='play')return;st=win?'win':'lose';endT=0;
-  var bonus=win?25+lvl*6:0,total=coinsRun+bonus;P.add(total);P.track('zombie','kills',kills);P.track('any','play',1);
+  var bonus=win?25+lvl*6:0,total=coinsRun+bonus;P.add(total);lastTotal=total;P.track('zombie','kills',kills);P.track('any','play',1);
   if(win){SV.lvl++;SV.best=Math.max(SV.best,SV.lvl);P.track('zombie','level',SV.lvl-1);P.notify('success');P.snd(520,.5,'triangle',.12,1040)}else{P.notify('error');P.snd(140,.6,'sawtooth',.08)}
   SV.kills+=kills;save();
   setTimeout(function(){document.getElementById('et').textContent=win?'LEVEL CLEARED!':'SQUAD WIPED OUT';document.getElementById('et').style.color=win?'#b6ff4a':'#ff6b6b';
     document.getElementById('eb').textContent='LEVEL '+lvl;document.getElementById('ek').textContent='Zombies killed: '+kills+(win?' · Bonus +'+bonus:'');
-    document.getElementById('gain').textContent='+'+total+' coins';document.getElementById('again').textContent=win?'NEXT · LEVEL '+SV.lvl:'Try again';
+    document.getElementById('gain').textContent='+'+total+' coins';document.getElementById('adX2').classList.toggle('hidden',!P.adOn()||total<1);document.getElementById('again').textContent=win?'NEXT · LEVEL '+SV.lvl:'Try again';
     document.getElementById('end').classList.remove('hidden')},win?900:1100)}
 /* ---------- input ---------- */
 var drag=null,keys={};

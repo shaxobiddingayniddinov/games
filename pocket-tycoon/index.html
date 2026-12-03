@@ -75,7 +75,7 @@ header .hb{border:0;background:rgba(255,255,255,.08);color:#fff;border-radius:12
 <li><b>Upgrades ⬆️</b> give ×3 profit. <b>Boost 🚀</b> gives ×2 for 60 s.</li>
 <li>Rich? <b>Investors 💼</b>: start over with a permanent bonus.</li></ol>
 <p>Follow the 🎯 goal at the top — it always shows the next best step.</p><button id="hlc">Got it</button></div></div>
-<div id="wb" class="modal hidden"><div class="box"><h2>Welcome back, boss!</h2><p>Your managers 👔 kept working while you were away (max 8 h)</p><div class="v" id="wbv">$0</div><button id="wbc">Collect</button></div></div>
+<div id="wb" class="modal hidden"><div class="box"><h2>Welcome back, boss!</h2><p>Your managers 👔 kept working while you were away (max 8 h)</p><div class="v" id="wbv">$0</div><button id="wbx" class="hidden">📺 Collect ×2</button><button id="wbc">Collect</button></div></div>
 <div id="inv" class="modal hidden"><div class="box"><h2>💼 Investors</h2><p>Sell your company: your money, businesses and upgrades reset, but every investor gives <b>+5% profit forever</b>. You get 1 investor at $40M earned, 2 at $160M, 3 at $360M…</p><p>Investors now: <b id="ivn">0</b> · bonus <b id="ivb">+0%</b></p><div class="v" id="ivg">+0</div><p>new investors if you sell now</p><button id="ivs">Sell company</button><button class="sec" id="ivc">Close</button></div></div>
 <script>
 (function(){
@@ -115,6 +115,7 @@ function perSec(nb){var s=0;for(var i=0;i<B.length;i++)if(S.b[i].n&&S.b[i].m)s+=
 function newInv(){return Math.max(0,Math.floor(Math.sqrt(S.life/4e7))-S.inv)}
 /* ---------- offline earnings ---------- */
 (function(){var away=Math.min(8*3600,(Date.now()-(S.t||Date.now()))/1000);if(away>60){var e=perSec(1)*away;if(e>0){document.getElementById('wbv').textContent=money(e);document.getElementById('wb').classList.remove('hidden');
+  var wx=document.getElementById('wbx');wx.classList.toggle('hidden',!P.adOn());wx.onclick=function(){P.showAd().then(function(ok){if(!ok)return;earn(e*2);document.getElementById('wb').classList.add('hidden');P.notify('success');P.toast('×2 collected!',money(e*2))})};
   document.getElementById('wbc').onclick=function(){earn(e);document.getElementById('wb').classList.add('hidden');P.snd(880,.3,'triangle',.1,1320);P.notify('success')}}}})();
 function earn(v){S.cash+=v;S.life+=v}
 /* ---------- UI ---------- */
