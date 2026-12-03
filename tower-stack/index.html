@@ -69,6 +69,8 @@ function finish(){state='over';var nbst=score>best;if(nbst){best=score;try{local
 document.getElementById('contYes').onclick=function(){if(!P.spend(100))return;continued=true;falls=[];state='play';show(null);spawn();P.hap('medium')};
 document.getElementById('contNo').onclick=finish;
 function start(){show(null);reset();state='play'}
+// leaving mid-run (Esc / Back): keep the coins and record from this tower
+window.PR_onExit=function(){if(state==='play'||state==='fail'){if(score>best){best=score;try{localStorage.setItem(KEY,best)}catch(e){}}P.add(coinsRun);P.track('tower','score',score);state='over'}};
 document.getElementById('go').onclick=start;document.getElementById('again').onclick=start;
 document.getElementById('menuB').onclick=function(){state='menu';document.getElementById('bst').textContent=best?'Best: '+best:'';show('start')};
 document.getElementById('homeB').onclick=function(){location.href='../'};

@@ -20,8 +20,8 @@
     { id: 'p_games', game: 'any', ev: 'play', goal: 5, text: 'Play 5 rounds of any game', reward: 60 },
     { id: 'z_kills', game: 'zombie', ev: 'kills', goal: 150, text: 'Defeat 150 zombies in Zombie Lane', reward: 100 },
     { id: 'z_level', game: 'zombie', ev: 'level', goal: 3, max: 1, text: 'Clear level 3 in Zombie Lane', reward: 150 },
-    { id: 'h_height', game: 'hop', ev: 'height', goal: 500, max: 1, text: 'Hop 500 m high in Sky Hop', reward: 120 },
-    { id: 'h_coins', game: 'hop', ev: 'coins', goal: 30, text: 'Grab 30 coins in Sky Hop', reward: 80 },
+    { id: 'b_score', game: 'blocks', ev: 'score', goal: 1500, max: 1, text: 'Score 1500 in Block Burst', reward: 120 },
+    { id: 'b_lines', game: 'blocks', ev: 'lines', goal: 25, text: 'Blast 25 lines in Block Burst', reward: 80 },
     { id: 'y_buy', game: 'tycoon', ev: 'buy', goal: 100, text: 'Buy 100 businesses in Pocket Tycoon', reward: 80 },
     { id: 'y_manager', game: 'tycoon', ev: 'manager', goal: 2, text: 'Hire 2 managers in Pocket Tycoon', reward: 120 },
   ];
@@ -63,4 +63,23 @@
   function set(k, v) { D[k] = v; save(); }
   window.PR = { T: T, get coins() { return D.coins; }, add: add, spend: spend, track: track, missions: missions, claimMission: claimMission, dailyState: dailyState, claimDaily: claimDaily, toast: toast, hap: hap, notify: notify, share: share, snd: snd, owned: owned, own: own, get: get, set: set, updateBars: updateBars };
   document.addEventListener('DOMContentLoaded', updateBars);
+  // ---- exit to the hub: Esc on PC, Telegram's native Back button on phones ----
+  var me = document.currentScript, inGame = !!(me && /^\.\.\//.test(me.getAttribute('src') || ''));
+  var leaving = false;
+  function exit() {
+    if (leaving) return; leaving = true;
+    // let the game pause and write its save (games save on blur / pagehide / hidden)
+    try { window.dispatchEvent(new Event('blur')); } catch (e) {}
+    try { window.dispatchEvent(new Event('pagehide')); } catch (e) {}
+    try { if (window.PR_onExit) window.PR_onExit(); } catch (e) {}
+    save();
+    setTimeout(function () { location.href = '../'; }, 60);
+  }
+  window.PR.exit = exit;
+  if (inGame) {
+    addEventListener('keydown', function (e) { if (e.key === 'Escape' || e.code === 'Escape') { e.preventDefault(); e.stopImmediatePropagation(); exit(); } }, true);
+    try { if (T && T.BackButton) { T.BackButton.show(); T.BackButton.onClick(exit); } } catch (e) {}
+  } else {
+    try { if (T && T.BackButton) T.BackButton.hide(); } catch (e) {}
+  }
 })();

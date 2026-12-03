@@ -28,9 +28,27 @@ header .back{border:0;background:rgba(255,255,255,.08);color:#fff;border-radius:
 .buy:disabled{background:#3a4a40;color:#7f9688}
 .mgr{border:0;border-radius:11px;padding:7px 10px;background:#4e8cff;color:#fff;font:900 12px system-ui}.mgr:disabled{background:#2e3c4a;color:#73859a}
 .lockbtn{grid-column:1/3;border:0;border-radius:12px;padding:14px;background:linear-gradient(180deg,#ffd75e,#ffad1f);color:#3a2400;font:900 15px system-ui}.lockbtn:disabled{background:#2b3a31;color:#7f9688}
-nav{display:flex;gap:8px;padding:8px 12px max(10px,env(safe-area-inset-bottom))}
-nav button{flex:1;border:0;border-radius:14px;padding:11px 4px;background:rgba(255,255,255,.08);color:#e9f1ea;font:900 13px system-ui}
+nav{display:flex;gap:7px;padding:8px 12px max(10px,env(safe-area-inset-bottom))}
+nav button{position:relative;flex:1;border:0;border-radius:14px;padding:7px 2px 8px;background:rgba(255,255,255,.08);color:#e9f1ea;font:900 12px system-ui;display:flex;flex-direction:column;align-items:center;gap:2px}
+nav button i{font-style:normal;font-size:20px;line-height:1}
 nav button.on{background:#ffd34a;color:#3a2a00}
+nav button .dot{position:absolute;top:5px;right:8px;min-width:9px;height:9px;border-radius:9px;background:#ff4d5e;box-shadow:0 0 0 2px #0f1a14}
+nav button.act{background:linear-gradient(180deg,#ff7a45,#e0412b);color:#fff}
+#goal{margin:0 12px 6px;padding:9px 12px;border-radius:16px;background:linear-gradient(180deg,rgba(255,255,255,.09),rgba(255,255,255,.04));border:1px solid rgba(255,255,255,.1);display:grid;grid-template-columns:1fr auto;gap:5px 10px;align-items:center}
+#goal .gt{font:800 13.5px system-ui;display:flex;gap:7px;align-items:center;min-width:0}#goal .gt b{font-weight:800;overflow:hidden;text-overflow:ellipsis}
+#goal .gb{grid-column:1;height:7px;border-radius:7px;background:rgba(0,0,0,.35);overflow:hidden}#goal .gb i{display:block;height:100%;width:0;background:linear-gradient(90deg,#ffd34a,#ffad1f);border-radius:7px;transition:width .3s}
+#goal em{grid-column:2;grid-row:1/3;font-style:normal;font:800 11px system-ui;color:#ffd34a;text-align:right;white-space:nowrap}
+#goal button{grid-column:2;grid-row:1/3;border:0;border-radius:12px;padding:9px 14px;background:linear-gradient(180deg,#ffd75e,#ffad1f);color:#3a2400;font:900 14px system-ui;animation:pulse 1s infinite}
+#goal.ready{border-color:#ffd34a;background:linear-gradient(180deg,rgba(255,211,74,.22),rgba(255,211,74,.08))}
+#hand{position:fixed;z-index:11;font-size:34px;pointer-events:none;filter:drop-shadow(0 3px 4px rgba(0,0,0,.6));animation:hand .8s ease-in-out infinite;transform-origin:top left}
+@keyframes hand{50%{transform:translate(4px,10px) scale(.92)}}
+header .hb{border:0;background:rgba(255,255,255,.08);color:#fff;border-radius:12px;width:38px;height:38px;font:900 17px system-ui}
+.tip{font:700 11.5px system-ui;color:#9fb8a8}
+.ups{display:flex;flex-direction:column;gap:8px;max-height:52vh;overflow-y:auto;text-align:left}
+.up{display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.05);border-radius:14px;padding:9px 10px}
+.up div{flex:1;min-width:0}.up b{display:block;font-size:14px}.up small{color:#9fb8a8;font-size:12px}
+.box .up button{padding:9px 12px;font-size:13px;min-width:86px}
+.box ol{margin:0;padding-left:22px;text-align:left;color:#d8e6dc;font-size:14px;font-weight:600;line-height:1.45}.box ol li{margin-bottom:5px}
 .modal{position:fixed;inset:0;background:rgba(5,10,7,.8);backdrop-filter:blur(4px);display:flex;align-items:center;justify-content:center;padding:20px;z-index:10}
 .box{width:min(380px,100%);background:#182a20;border:1px solid rgba(125,255,176,.2);border-radius:22px;padding:20px;text-align:center;display:flex;flex-direction:column;gap:12px}
 .box h2{margin:0;font:900 24px system-ui}.box p{margin:0;color:#a9bfb1;font-size:14px;font-weight:600}.box .v{font:900 34px system-ui;color:#7dffb0}
@@ -42,12 +60,23 @@ nav button.on{background:#ffd34a;color:#3a2a00}
 #intro{position:fixed;inset:0;z-index:12}
 </style></head><body>
 <div id="app">
-<header><button class="back" id="homeB">←</button><div id="cash"><b id="cv">$0</b><small id="ips">$0 / sec</small></div><span class="pr-coin" data-coins>0</span></header>
+<header><button class="back" id="homeB">←</button><div id="cash"><b id="cv">$0</b><small id="ips">$0 / sec</small></div><button class="hb" id="helpB">?</button><span class="pr-coin" data-coins>0</span></header>
+<div id="goal"><div class="gt"><span>🎯</span><b id="gtx"></b></div><div class="gb"><i id="gbi"></i></div><em id="grw"></em><button id="gcl" class="hidden">Claim</button></div>
 <div id="list"></div>
-<nav><button id="amt">BUY x1</button><button id="invB">💼 Investors</button></nav>
+<nav><button id="amt"><i>🛒</i><span>Buy x1</span></button><button id="upB"><i>⬆️</i><span>Upgrades</span></button><button id="boB"><i>🚀</i><span>Boost x2</span></button><button id="invB"><i>💼</i><span>Investors</span></button></nav>
 </div>
-<div id="wb" class="modal hidden"><div class="box"><h2>Welcome back, boss!</h2><p>Your managers kept working while you were away</p><div class="v" id="wbv">$0</div><button id="wbc">Collect</button></div></div>
-<div id="inv" class="modal hidden"><div class="box"><h2>💼 Investors</h2><p>Sell your company to investors. You start over, but every investor gives <b>+5%</b> profit forever.</p><p>Investors now: <b id="ivn">0</b> · bonus <b id="ivb">+0%</b></p><div class="v" id="ivg">+0</div><p>new investors if you sell now</p><button id="ivs">Sell company</button><button class="sec" id="ivc">Close</button></div></div>
+<div id="hand" class="hidden">👆</div>
+<div id="upm" class="modal hidden"><div class="box"><h2>⬆️ Upgrades</h2><p>Each upgrade makes a business earn <b>×3</b> money — forever (until you sell the company).</p><div class="ups" id="upl"></div><button class="sec" id="upc">Close</button></div></div>
+<div id="hlp" class="modal hidden"><div class="box"><h2>How to play</h2><ol>
+<li><b>Tap</b> a business 🍋 to make money.</li>
+<li><b>Buy</b> more of it — every one adds profit.</li>
+<li>Own <b>25, 50, 100…</b> → it works <b>×2 faster</b>.</li>
+<li>Hire a <b>manager 👔</b> — it works by itself, even when the game is closed (up to 8 h).</li>
+<li><b>Upgrades ⬆️</b> give ×3 profit. <b>Boost 🚀</b> gives ×2 for 60 s.</li>
+<li>Rich? <b>Investors 💼</b>: start over with a permanent bonus.</li></ol>
+<p>Follow the 🎯 goal at the top — it always shows the next best step.</p><button id="hlc">Got it</button></div></div>
+<div id="wb" class="modal hidden"><div class="box"><h2>Welcome back, boss!</h2><p>Your managers 👔 kept working while you were away (max 8 h)</p><div class="v" id="wbv">$0</div><button id="wbc">Collect</button></div></div>
+<div id="inv" class="modal hidden"><div class="box"><h2>💼 Investors</h2><p>Sell your company: your money, businesses and upgrades reset, but every investor gives <b>+5% profit forever</b>. You get 1 investor at $40M earned, 2 at $160M, 3 at $360M…</p><p>Investors now: <b id="ivn">0</b> · bonus <b id="ivb">+0%</b></p><div class="v" id="ivg">+0</div><p>new investors if you sell now</p><button id="ivs">Sell company</button><button class="sec" id="ivc">Close</button></div></div>
 <script>
 (function(){
 var P=window.PR;
@@ -63,7 +92,12 @@ var B=[
 var GROW=[1.07,1.15,1.14,1.13,1.12,1.11,1.10,1.09],MILE=[25,50,100,200,300,400,500,600,700,800,900,1000];
 var KEY='pr_tycoon_v1',S;
 try{S=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){S=null}
-if(!S)S={cash:0,life:0,inv:0,b:B.map(function(_,i){return{n:i?0:1,m:0,p:0,run:0}}),t:Date.now(),amt:0};
+var fresh=!S;if(!S)S={cash:0,life:0,inv:0,b:B.map(function(_,i){return{n:i?0:1,m:0,p:0,run:0}}),t:Date.now(),amt:0};
+S.up=S.up||{};S.g=S.g||0;S.taps=S.taps||0;S.bo=S.bo||0;S.bc=S.bc||0;if(!fresh&&S.g===0&&(S.b[0].n>2||S.b[1].n))S.g=6;
+var UP=[];B.forEach(function(b,i){[250,25000,2.5e6].forEach(function(m,t){UP.push({id:'b'+i+'_'+t,i:i,c:b.c*m*(t+1),n:b.i+' '+b.n,d:['Better','Pro','Legendary'][t]+' '+['Lemonade','Hot Dogs','Coffee','Pizza','Gym','Cinema','Hotel','Rockets'][i]})})});
+[2e9,5e12,1e17].forEach(function(c,t){UP.push({id:'all'+t,i:-1,c:c,n:'⭐ Every business',d:['Big ad campaign','Global brand','World monopoly'][t]})});UP.sort(function(a,b){return a.c-b.c});
+function upMul(i){var k=1;for(var j=0;j<UP.length;j++){var u=UP[j];if(S.up[u.id]&&(u.i===i||u.i<0))k*=3}return k}
+function boosting(){return Date.now()<S.bo}
 function save(){S.t=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 /* ---------- numbers ---------- */
 var SUF=['','K','M','B','T','Qa','Qi','Sx','Sp','Oc','No','Dc'];
@@ -72,37 +106,79 @@ function money(v){return'$'+fmt(v)}
 function mult(i){var n=S.b[i].n,k=1;for(var j=0;j<MILE.length;j++)if(n>=MILE[j])k*=2;return k}
 function speed(i){return mult(i)}  // milestones double speed
 function cycleT(i){return Math.max(.12,B[i].t/speed(i))}
-function profit(i){return B[i].r*S.b[i].n*(1+S.inv*.05)}
+function profit(i,nb){return B[i].r*S.b[i].n*(1+S.inv*.05)*upMul(i)*(!nb&&boosting()?2:1)}
 function costN(i,k){var g=GROW[i],n=S.b[i].n;return B[i].c*Math.pow(g,n)*(Math.pow(g,k)-1)/(g-1)}
 function maxN(i){var g=GROW[i],n=S.b[i].n,c=B[i].c*Math.pow(g,n);return Math.max(0,Math.floor(Math.log(S.cash*(g-1)/c+1)/Math.log(g)))}
 var AMTS=[1,10,100,'MAX'];
 function buyK(i){var a=AMTS[S.amt];return a==='MAX'?Math.max(1,maxN(i)):a}
-function perSec(){var s=0;for(var i=0;i<B.length;i++)if(S.b[i].n&&S.b[i].m)s+=profit(i)/cycleT(i);return s}
+function perSec(nb){var s=0;for(var i=0;i<B.length;i++)if(S.b[i].n&&S.b[i].m)s+=profit(i,nb)/cycleT(i);return s}
 function newInv(){return Math.max(0,Math.floor(Math.sqrt(S.life/4e7))-S.inv)}
 /* ---------- offline earnings ---------- */
-(function(){var away=Math.min(8*3600,(Date.now()-(S.t||Date.now()))/1000);if(away>60){var e=perSec()*away;if(e>0){document.getElementById('wbv').textContent=money(e);document.getElementById('wb').classList.remove('hidden');
+(function(){var away=Math.min(8*3600,(Date.now()-(S.t||Date.now()))/1000);if(away>60){var e=perSec(1)*away;if(e>0){document.getElementById('wbv').textContent=money(e);document.getElementById('wb').classList.remove('hidden');
   document.getElementById('wbc').onclick=function(){earn(e);document.getElementById('wb').classList.add('hidden');P.snd(880,.3,'triangle',.1,1320);P.notify('success')}}}})();
 function earn(v){S.cash+=v;S.life+=v}
 /* ---------- UI ---------- */
 var list=document.getElementById('list'),cards=[];
 function build(){list.innerHTML='';cards=[];B.forEach(function(b,i){var d=document.createElement('div');d.className='biz';list.appendChild(d);cards.push(d);render(i,true)})}
 function render(i,full){var d=cards[i],b=B[i],s=S.b[i];
-  if(!s.n){var c=B[i].c;if(full||d.dataset.k!=='lock'){d.dataset.k='lock';d.className='biz lock';d.innerHTML='<div class="ic">'+b.i+'</div><div class="rt"><div class="nm"><span>'+b.n+'</span><em>'+money(b.r)+' / '+b.t+'s</em></div></div><button class="lockbtn">Unlock · '+money(c)+'</button>';d.querySelector('.lockbtn').onclick=function(){buy(i,1)}}
+  if(!s.n){var c=B[i].c;if(full||d.dataset.k!=='lock'){d.dataset.k='lock';d.className='biz lock';d.innerHTML='<div class="ic">'+b.i+'</div><div class="rt"><div class="nm"><span>'+b.n+'</span><em>🔒</em></div><div class="tip">Earns '+money(b.r)+' every '+b.t+'s</div></div><button class="lockbtn">Unlock · '+money(c)+'</button>';d.querySelector('.lockbtn').onclick=function(){buy(i,1)}}
     d.querySelector('.lockbtn').disabled=S.cash<c;return}
   if(full||d.dataset.k!=='open'){d.dataset.k='open';d.className='biz';
     d.innerHTML='<div class="ic"><svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="29" fill="none" stroke="rgba(0,0,0,.35)" stroke-width="5"/><circle class="ring" cx="32" cy="32" r="29" fill="none" stroke="#ffd34a" stroke-width="5" stroke-linecap="round" stroke-dasharray="182.2" stroke-dashoffset="182.2"/></svg>'+b.i+'<span class="cnt"></span></div>'+
-      '<div class="rt"><div class="nm"><span>'+b.n+'</span><em class="tm"></em></div><div class="bar"><i></i><span class="pv"></span></div><div class="acts"><button class="buy"><span class="bk"></span><span class="bc"></span></button><button class="mgr"></button></div></div>';
+      '<div class="rt"><div class="nm"><span>'+b.n+'</span><em class="tm"></em></div><div class="bar"><i></i><span class="pv"></span></div><div class="tip mt"></div><div class="acts"><button class="buy"><span class="bk"></span><span class="bc"></span></button><button class="mgr"></button></div></div>';
     d.querySelector('.ic').onclick=function(e){tap(i,e)};d.querySelector('.bar').onclick=function(e){tap(i,e)};d.querySelector('.buy').onclick=function(){buy(i,buyK(i))};d.querySelector('.mgr').onclick=function(){hire(i)}}
   var k=buyK(i),cost=costN(i,k),nx=0;for(var j=0;j<MILE.length;j++)if(s.n<MILE[j]){nx=MILE[j];break}
   d.querySelector('.cnt').textContent=s.n+(nx?' / '+nx:'');
   d.querySelector('.bk').textContent='Buy x'+k;d.querySelector('.bc').textContent=money(cost);d.querySelector('.buy').disabled=S.cash<cost;
-  var mg=d.querySelector('.mgr');if(s.m){mg.textContent='AUTO ✓';mg.disabled=true}else{mg.textContent='👔 '+money(B[i].m);mg.disabled=S.cash<B[i].m}
+  var mg=d.querySelector('.mgr');if(s.m){mg.textContent='👔 AUTO ✓';mg.disabled=true}else{mg.textContent='👔 Hire '+money(B[i].m);mg.disabled=S.cash<B[i].m}
+  d.querySelector('.mt').textContent=!s.m&&!s.run?'👆 Tap the icon to earn':nx?'Own '+nx+' → ×2 speed':'Max speed!';
   d.querySelector('.pv').textContent=money(profit(i));var ct=cycleT(i);d.querySelector('.tm').textContent=ct<1?'⚡ '+fmt(1/ct)+'/s':(s.run||s.m?Math.ceil(ct*(1-s.p))+'s':ct.toFixed(ct<10?1:0)+'s');
   d.querySelector('.ic').classList.toggle('go',!s.run&&!s.m)}
 function frameUI(){for(var i=0;i<B.length;i++){var s=S.b[i];render(i,false);if(!s.n)continue;var ct=cycleT(i),f=ct<.25&&(s.run||s.m)?1:s.p;var d=cards[i];d.querySelector('.bar i').style.width=(f*100)+'%';d.querySelector('.ring').style.strokeDashoffset=182.2*(1-f)}
   document.getElementById('cv').textContent=money(S.cash);document.getElementById('ips').textContent=money(perSec())+' / sec'+(S.inv?' · 💼 +'+(S.inv*5)+'%':'');
-  var ni=newInv();document.getElementById('invB').textContent='💼 Investors'+(ni>0?' +'+fmt(ni):'')}
-function tap(i,e){var s=S.b[i];if(s.m||s.run||!s.n)return;s.run=1;s.p=0;P.hap('light');P.snd(600,.05,'sine',.05)}
+  var ni=newInv();dot('invB',ni>0);dot('upB',UP.some(function(u){return!S.up[u.id]&&S.cash>=u.c}));
+  var bo=document.getElementById('boB'),now=Date.now();bo.classList.toggle('act',boosting());bo.querySelector('span').textContent=boosting()?'x2 · '+Math.ceil((S.bo-now)/1000)+'s':now<S.bc?'⏳ '+tm((S.bc-now)/1000):'Boost x2';bo.disabled=boosting()||now<S.bc;dot('boB',!bo.disabled);
+  goalUI()}
+function tm(x){x=Math.ceil(x);return Math.floor(x/60)+':'+('0'+x%60).slice(-2)}
+function dot(id,on){var b=document.getElementById(id),d=b.querySelector('.dot');if(on&&!d){d=document.createElement('span');d.className='dot';b.appendChild(d)}else if(!on&&d)d.remove()}
+/* ---------- goals ---------- */
+var TUT=[
+ {t:'Tap the 🍋 lemon to sell lemonade',ok:function(){return S.taps>=1},pr:function(){return[S.taps,1]},cash:5,el:function(){return cards[0].querySelector('.ic')}},
+ {t:'Buy a 2nd Lemonade Stand',ok:function(){return S.b[0].n>=2},pr:function(){return[S.b[0].n,2]},cash:10,el:function(){return cards[0].querySelector('.buy')}},
+ {t:'Own 10 Lemonade Stands',ok:function(){return S.b[0].n>=10},pr:function(){return[S.b[0].n,10]},cash:60,el:function(){return cards[0].querySelector('.buy')}},
+ {t:'Unlock the 🌭 Hot Dog Cart',ok:function(){return S.b[1].n>=1},pr:function(){return[Math.min(S.cash,60),60]},cash:120,el:function(){return cards[1].querySelector('.lockbtn')}},
+ {t:'Hire a manager 👔 (auto money)',ok:function(){return S.b[0].m},pr:function(){return[Math.min(S.cash,1000),1000]},cash:500,el:function(){return cards[0].querySelector('.mgr')}},
+ {t:'Own 25 Lemonade Stands → ×2 speed',ok:function(){return S.b[0].n>=25},pr:function(){return[S.b[0].n,25]},cash:1500,el:function(){return cards[0].querySelector('.buy')}}];
+function genGoal(){var c=[],i,j;for(i=0;i<B.length;i++){var s=S.b[i];if(s.n&&!s.m)c.push({k:'mgr',i:i,c:B[i].m});if(!s.n){c.push({k:'unlock',i:i,c:B[i].c});break}}
+  for(i=0;i<B.length;i++)if(S.b[i].n){var nx=0;for(j=0;j<MILE.length;j++)if(S.b[i].n<MILE[j]){nx=MILE[j];break}if(nx)c.push({k:'n',i:i,v:nx,c:costN(i,nx-S.b[i].n)})}
+  for(j=0;j<UP.length;j++)if(!S.up[UP[j].id]){c.push({k:'up',id:UP[j].id,c:UP[j].c});break}
+  c.sort(function(a,b){return a.c-b.c});var g=c[0]||{k:'cash',c:S.life*2};g.r=Math.max(10,Math.round(g.c*.3));return g}
+function curGoal(){if(S.g<TUT.length){var t=TUT[S.g];return{t:t.t,ok:t.ok(),pr:t.pr(),cash:t.cash,el:t.el()}}
+  if(!S.gk)S.gk=genGoal();var g=S.gk,b=B[g.i]||{},r={cash:g.r};
+  if(g.k==='mgr'){r.t='Hire a manager for '+b.i+' '+b.n;r.ok=!!S.b[g.i].m;r.pr=[Math.min(S.cash,g.c),g.c];r.el=cards[g.i].querySelector('.mgr')}
+  else if(g.k==='unlock'){r.t='Unlock '+b.i+' '+b.n;r.ok=S.b[g.i].n>0;r.pr=[Math.min(S.cash,g.c),g.c];r.el=cards[g.i].querySelector('.lockbtn')}
+  else if(g.k==='n'){r.t='Own '+g.v+' × '+b.i+' '+b.n;r.ok=S.b[g.i].n>=g.v;r.pr=[S.b[g.i].n,g.v];r.el=cards[g.i].querySelector('.buy')}
+  else if(g.k==='up'){var u=UP.filter(function(x){return x.id===g.id})[0];r.t='Buy upgrade: '+u.d;r.ok=!!S.up[g.id];r.pr=[Math.min(S.cash,u.c),u.c];r.el=document.getElementById('upB')}
+  else{r.t='Earn '+money(g.c);r.ok=S.life>=g.c;r.pr=[S.life,g.c]}
+  return r}
+var hand=document.getElementById('hand'),gEl=document.getElementById('goal'),gcl=document.getElementById('gcl'),goalNow;
+function goalUI(){var g=goalNow=curGoal();document.getElementById('gtx').textContent=g.t;document.getElementById('gbi').style.width=Math.min(100,g.pr[0]/g.pr[1]*100)+'%';
+  gEl.classList.toggle('ready',g.ok);gcl.classList.toggle('hidden',!g.ok);document.getElementById('grw').classList.toggle('hidden',g.ok);document.getElementById('grw').textContent='🎁 '+money(g.cash)+' + 5🪙';
+  var el=g.ok?gcl:g.el,show=S.g<TUT.length+1&&el&&!el.disabled&&!document.querySelector('.modal:not(.hidden)');
+  if(show){var r=el.getBoundingClientRect();if(r.width&&r.bottom>0&&r.top<innerHeight){hand.style.left=(r.left+r.width*.55)+'px';hand.style.top=(r.top+r.height*.45)+'px'}else show=false}
+  hand.classList.toggle('hidden',!show)}
+gcl.onclick=function(){var g=curGoal();if(!g.ok)return;earn(g.cash);P.add(5);S.g++;S.gk=null;P.toast('🎯 Goal complete!','+'+money(g.cash)+' · +5 coins');P.notify('success');P.snd(660,.25,'triangle',.1,1320);save()};
+document.getElementById('helpB').onclick=function(){document.getElementById('hlp').classList.remove('hidden')};
+document.getElementById('hlc').onclick=function(){document.getElementById('hlp').classList.add('hidden')};
+/* ---------- upgrades ---------- */
+function upList(){var l=document.getElementById('upl');l.innerHTML='';var shown=0;UP.forEach(function(u){if(S.up[u.id]||shown>=8)return;shown++;var d=document.createElement('div');d.className='up';
+  var locked=u.i>=0&&!S.b[u.i].n;d.innerHTML='<div><b>'+u.d+'</b><small>'+u.n+' earns ×3'+(locked?' · 🔒 unlock first':'')+'</small></div><button>'+money(u.c)+'</button>';
+  var bt=d.querySelector('button');bt.disabled=S.cash<u.c||locked;bt.onclick=function(){if(S.cash<u.c)return;S.cash-=u.c;S.up[u.id]=1;P.track('tycoon','upgrade',1);P.toast('⬆️ '+u.d,u.n+' now earns ×3!');P.notify('success');P.snd(520,.3,'triangle',.1,1040);save();upList()};l.appendChild(d)});
+  if(!shown)l.innerHTML='<p>All upgrades bought! 🏆</p>'}
+document.getElementById('upB').onclick=function(){upList();document.getElementById('upm').classList.remove('hidden')};
+document.getElementById('upc').onclick=function(){document.getElementById('upm').classList.add('hidden')};
+document.getElementById('boB').onclick=function(){var n=Date.now();if(n<S.bc||boosting())return;S.bo=n+60000;S.bc=n+60000+4*60000;P.toast('🚀 Boost on!','All profits ×2 for 60 seconds');P.hap('heavy');P.snd(400,.4,'sawtooth',.06,1200);save()};
+function tap(i,e){var s=S.b[i];if(s.m||s.run||!s.n)return;s.run=1;S.taps++;s.p=0;P.hap('light');P.snd(600,.05,'sine',.05)}
 function buy(i,k){var c=costN(i,k);if(S.cash<c||k<1)return;var s=S.b[i],before=s.n;S.cash-=c;s.n+=k;P.track('tycoon','buy',k);P.snd(700,.08,'square',.04,900);P.hap('light');
   if(before===0){P.toast(B[i].n+' unlocked!','Tap it to earn money');s.p=0}
   for(var j=0;j<MILE.length;j++)if(before<MILE[j]&&s.n>=MILE[j]){P.toast('⚡ '+B[i].n+' x2 speed!','Milestone '+MILE[j]+' · +10 coins');P.add(10);P.notify('success')}
@@ -116,13 +192,13 @@ function tick(n){var dt=Math.min(1,(n-last)/1000);last=n;
     if(s.p>=1){var cyc=Math.floor(s.p);s.p-=cyc;if(!s.m){cyc=1;s.p=0;s.run=0}var v=profit(i)*cyc;earn(v);if(n-(popT[i]||0)>350){popT[i]=n;pop(i,v)}}}
   frameUI();saveT+=dt;if(saveT>3){saveT=0;save()}requestAnimationFrame(tick)}
 /* ---------- nav ---------- */
-var amtB=document.getElementById('amt');function amtTxt(){amtB.textContent='BUY x'+AMTS[S.amt]}amtTxt();
+var amtB=document.getElementById('amt');function amtTxt(){amtB.querySelector('span').textContent='Buy x'+AMTS[S.amt]}amtTxt();
 amtB.onclick=function(){S.amt=(S.amt+1)%AMTS.length;amtTxt();for(var i=0;i<B.length;i++)render(i,false);P.hap('light')};
 document.getElementById('invB').onclick=function(){document.getElementById('ivn').textContent=fmt(S.inv);document.getElementById('ivb').textContent='+'+fmt(S.inv*5)+'%';var ni=newInv();document.getElementById('ivg').textContent='+'+fmt(ni);document.getElementById('ivs').disabled=ni<1;document.getElementById('inv').classList.remove('hidden')};
 document.getElementById('ivc').onclick=function(){document.getElementById('inv').classList.add('hidden')};
-document.getElementById('ivs').onclick=function(){var ni=newInv();if(ni<1)return;S.inv+=ni;S.cash=0;S.b=B.map(function(_,i){return{n:i?0:1,m:0,p:0,run:0}});P.add(Math.min(500,ni*5));P.track('tycoon','prestige',1);P.toast('Company sold!','+'+fmt(ni)+' investors · +'+Math.min(500,ni*5)+' coins');P.notify('success');save();build();document.getElementById('inv').classList.add('hidden')};
+document.getElementById('ivs').onclick=function(){var ni=newInv();if(ni<1)return;S.inv+=ni;S.cash=0;S.up={};S.gk=null;S.bo=0;S.b=B.map(function(_,i){return{n:i?0:1,m:0,p:0,run:0}});P.add(Math.min(500,ni*5));P.track('tycoon','prestige',1);P.toast('Company sold!','+'+fmt(ni)+' investors · +'+Math.min(500,ni*5)+' coins');P.notify('success');save();build();document.getElementById('inv').classList.add('hidden')};
 document.getElementById('homeB').onclick=function(){save();location.href='../'};
-var hidAt=0;addEventListener('visibilitychange',function(){if(document.hidden){hidAt=Date.now();save()}else if(hidAt){var away=Math.min(8*3600,(Date.now()-hidAt)/1000),e=perSec()*away;hidAt=0;last=performance.now();if(away>5&&e>0){earn(e);P.toast('+'+money(e),'Earned while you were away')}}});addEventListener('pagehide',save);
+var hidAt=0;addEventListener('visibilitychange',function(){if(document.hidden){hidAt=Date.now();save()}else if(hidAt){var away=Math.min(8*3600,(Date.now()-hidAt)/1000),e=perSec(1)*away;hidAt=0;last=performance.now();if(away>5&&e>0){earn(e);P.toast('+'+money(e),'Earned while you were away')}}});addEventListener('pagehide',save);
 P.track('any','play',1);
 build();requestAnimationFrame(tick);
 })();
