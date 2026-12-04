@@ -64,7 +64,7 @@
   function get(k, def) { return D[k] === undefined ? def : D[k]; }
   function set(k, v) { D[k] = v; save(); }
   // ---- Adsgram rewarded ads: put the Block ID from partner.adsgram.ai here ('' = ads off) ----
-  var ADS_BLOCK = '';
+  var ADS_BLOCK = '63469';
   var adCtl = null, adLoading = null;
   function adOn() { return !!ADS_BLOCK; }
   function loadAds() { if (adLoading) return adLoading; adLoading = new Promise(function (res, rej) { if (window.Adsgram) return res(); var s = document.createElement('script'); s.src = 'https://sad.adsgram.ai/js/sad.min.js'; s.onload = res; s.onerror = rej; document.head.appendChild(s); }); return adLoading; }
