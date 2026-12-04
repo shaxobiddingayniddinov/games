@@ -27,6 +27,8 @@
     { id: 'a_head', game: 'archer', ev: 'headshot', goal: 3, text: 'Land 3 headshots in Stick Archer', reward: 100 },
     { id: 's_level', game: 'swing', ev: 'level', goal: 4, max: 1, text: 'Clear level 4 in Stick Swing', reward: 120 },
     { id: 'o_stage', game: 'obby', ev: 'stage', goal: 10, max: 1, text: 'Reach stage 10 in Obby Rush', reward: 120 },
+    { id: 'f_score', game: 'flap', ev: 'score', goal: 25, max: 1, text: 'Score 25 in Feather Dash', reward: 120 },
+    { id: 'f_perfect', game: 'flap', ev: 'perfect', goal: 10, text: 'Land 10 perfect passes in Feather Dash', reward: 100 },
     { id: 'y_buy', game: 'tycoon', ev: 'buy', goal: 100, text: 'Buy 100 businesses in Pocket Tycoon', reward: 80 },
     { id: 'y_manager', game: 'tycoon', ev: 'manager', goal: 2, text: 'Hire 2 managers in Pocket Tycoon', reward: 120 },
   ];
