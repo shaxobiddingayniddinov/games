@@ -34,6 +34,8 @@
     { id: 'q_win', game: 'maze', ev: 'win', goal: 2, text: 'Win 2 matches in Maze Clash', reward: 120 },
     { id: 'n_clear', game: 'pulse', ev: 'complete', goal: 2, text: 'Complete 2 levels in Neon Pulse', reward: 120 },
     { id: 'n_try', game: 'pulse', ev: 'attempt', goal: 30, text: 'Make 30 attempts in Neon Pulse', reward: 60 },
+    { id: 't_kill', game: 'turf', ev: 'kill', goal: 3, text: 'Cut 3 rivals in Turf Rush', reward: 120 },
+    { id: 't_claim', game: 'turf', ev: 'claim', goal: 25, text: 'Claim land 25 times in Turf Rush', reward: 70 },
     { id: 'y_buy', game: 'tycoon', ev: 'buy', goal: 100, text: 'Buy 100 businesses in Pocket Tycoon', reward: 80 },
     { id: 'y_manager', game: 'tycoon', ev: 'manager', goal: 2, text: 'Hire 2 managers in Pocket Tycoon', reward: 120 },
   ];
