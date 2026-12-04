@@ -31,6 +31,7 @@
     { id: 'f_perfect', game: 'flap', ev: 'perfect', goal: 10, text: 'Land 10 perfect passes in Feather Dash', reward: 100 },
     { id: 'r_score', game: 'flip', ev: 'score', goal: 30, max: 1, text: 'Score 30 in Mind Flip', reward: 120 },
     { id: 'r_combo', game: 'flip', ev: 'combo', goal: 15, max: 1, text: 'Get a 15 streak in Mind Flip', reward: 100 },
+    { id: 'q_win', game: 'maze', ev: 'win', goal: 2, text: 'Win 2 matches in Maze Clash', reward: 120 },
     { id: 'y_buy', game: 'tycoon', ev: 'buy', goal: 100, text: 'Buy 100 businesses in Pocket Tycoon', reward: 80 },
     { id: 'y_manager', game: 'tycoon', ev: 'manager', goal: 2, text: 'Hire 2 managers in Pocket Tycoon', reward: 120 },
   ];
