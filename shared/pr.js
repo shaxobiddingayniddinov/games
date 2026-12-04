@@ -36,6 +36,7 @@
     { id: 'n_try', game: 'pulse', ev: 'attempt', goal: 30, text: 'Make 30 attempts in Neon Pulse', reward: 60 },
     { id: 't_kill', game: 'turf', ev: 'kill', goal: 3, text: 'Cut 3 rivals in Turf Rush', reward: 120 },
     { id: 't_claim', game: 'turf', ev: 'claim', goal: 25, text: 'Claim land 25 times in Turf Rush', reward: 70 },
+    { id: 'z_online', game: 'maze', ev: 'online', goal: 1, text: 'Play an online match in Maze Clash', reward: 120 },
     { id: 'm_stars', game: 'melody', ev: 'stars3', goal: 1, text: 'Get 3 stars on a song in Melody Tap', reward: 100 },
     { id: 'm_tiles', game: 'melody', ev: 'tiles', goal: 300, text: 'Tap 300 tiles in Melody Tap', reward: 60 },
     { id: 'y_buy', game: 'tycoon', ev: 'buy', goal: 100, text: 'Buy 100 businesses in Pocket Tycoon', reward: 80 },
@@ -89,7 +90,7 @@
   // ---- invites & traffic source: ?ref=<id> / ?src=<tag> from the bot, or t.me/...?startapp=ref_<id> ----
   try { var qs = new URLSearchParams(location.search), sp = (T && T.initDataUnsafe && T.initDataUnsafe.start_param) || '';
     var fresh = !D.first && !(D.daily && D.daily.last) && !Object.keys(D.stats || {}).length; if (!D.first) { D.first = Date.now(); save(); }
-    var ref = qs.get('ref') || (/^ref_(\d+)$/.exec(sp) || [])[1], src = qs.get('src') || (!ref && sp) || '';
+    var ref = qs.get('ref') || (/^ref_(\d+)$/.exec(sp) || [])[1], src = qs.get('src') || (!ref && !/^maze_/.test(sp) && sp) || '';
     if (src && !D.src) { D.src = String(src).replace(/[^\w-]/g, '').slice(0, 40); save(); }
     if (ref && fresh && !D.refBy) { D.refBy = String(ref).slice(0, 20); add(200); setTimeout(function () { toast('🎁 +200 coins', 'Welcome bonus — a friend invited you!'); notify('success'); }, 900); }
   } catch (e) {}

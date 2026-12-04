@@ -22,6 +22,7 @@ const ALL = ['arena-blitz','army-clash','block-burst','bounce-brawl','combo-clim
 // ---------------- texts ----------------
 const L = {
   en: {
+    duel: c => `⚔️ <b>You've been challenged to a Maze Clash duel!</b>\n\nRoom <code>${c}</code> — tap the button to join your friend 👇`, duelBtn: '⚔️ JOIN THE DUEL',
     welcome: n => `🎮 <b>Welcome to Play Rush, ${n}!</b>\n\n<b>${ALL.length}+ free games</b> right inside Telegram — no downloads, no sign-up.\n\n🔥 Arcade · 🧠 Puzzle · ⚔️ Strategy · 🎹 Music · 🏃 3D parkour\n🪙 Earn coins, unlock skins, finish daily missions\n🎁 Free daily bonus every day\n\nTap <b>PLAY NOW</b> and pick a game 👇`,
     refBonus: '🎁 A friend invited you — you get <b>+200 bonus coins</b> on your first launch!',
     play: '🎮 PLAY NOW', games: '🕹 All games', random: '🎲 Random game', invite: '👥 Invite friends', channel: '📢 News & updates', newTag: 'NEW',
@@ -37,6 +38,7 @@ const L = {
     menu: 'Play'
   },
   ru: {
+    duel: c => `⚔️ <b>Тебя вызвали на дуэль в Maze Clash!</b>\n\nКомната <code>${c}</code> — нажми кнопку, чтобы сыграть с другом 👇`, duelBtn: '⚔️ ПРИНЯТЬ ВЫЗОВ',
     welcome: n => `🎮 <b>Добро пожаловать в Play Rush, ${n}!</b>\n\n<b>${ALL.length}+ бесплатных игр</b> прямо в Telegram — без скачивания и регистрации.\n\n🔥 Аркады · 🧠 Головоломки · ⚔️ Стратегии · 🎹 Музыка · 🏃 3D-паркур\n🪙 Зарабатывай монеты, открывай скины, выполняй задания\n🎁 Ежедневный бонус каждый день\n\nЖми <b>ИГРАТЬ</b> и выбирай игру 👇`,
     refBonus: '🎁 Тебя пригласил друг — <b>+200 монет</b> при первом запуске!',
     play: '🎮 ИГРАТЬ', games: '🕹 Все игры', random: '🎲 Случайная игра', invite: '👥 Позвать друзей', channel: '📢 Новости', newTag: 'NEW',
@@ -52,6 +54,7 @@ const L = {
     menu: 'Играть'
   },
   es: {
+    duel: c => `⚔️ <b>¡Te han retado a un duelo en Maze Clash!</b>\n\nSala <code>${c}</code> — toca el botón para jugar con tu amigo 👇`, duelBtn: '⚔️ ACEPTAR DUELO',
     welcome: n => `🎮 <b>¡Bienvenido a Play Rush, ${n}!</b>\n\n<b>Más de ${ALL.length} juegos gratis</b> dentro de Telegram — sin descargas ni registro.\n\n🔥 Arcade · 🧠 Puzzle · ⚔️ Estrategia · 🎹 Música · 🏃 Parkour 3D\n🪙 Gana monedas, desbloquea skins, completa misiones\n🎁 Bono diario gratis\n\nToca <b>JUGAR</b> y elige un juego 👇`,
     refBonus: '🎁 Un amigo te invitó: ¡<b>+200 monedas</b> al empezar!',
     play: '🎮 JUGAR', games: '🕹 Todos los juegos', random: '🎲 Juego aleatorio', invite: '👥 Invitar amigos', channel: '📢 Novedades', newTag: 'NUEVO',
@@ -67,6 +70,7 @@ const L = {
     menu: 'Jugar'
   },
   pt: {
+    duel: c => `⚔️ <b>Você foi desafiado para um duelo no Maze Clash!</b>\n\nSala <code>${c}</code> — toque no botão para jogar com seu amigo 👇`, duelBtn: '⚔️ ACEITAR DUELO',
     welcome: n => `🎮 <b>Bem-vindo ao Play Rush, ${n}!</b>\n\n<b>Mais de ${ALL.length} jogos grátis</b> dentro do Telegram — sem downloads, sem cadastro.\n\n🔥 Arcade · 🧠 Puzzle · ⚔️ Estratégia · 🎹 Música · 🏃 Parkour 3D\n🪙 Ganhe moedas, desbloqueie skins, complete missões\n🎁 Bônus diário grátis\n\nToque em <b>JOGAR</b> e escolha um jogo 👇`,
     refBonus: '🎁 Um amigo te convidou — <b>+200 moedas</b> no primeiro acesso!',
     play: '🎮 JOGAR', games: '🕹 Todos os jogos', random: '🎲 Jogo aleatório', invite: '👥 Convidar amigos', channel: '📢 Novidades', newTag: 'NOVO',
@@ -82,6 +86,7 @@ const L = {
     menu: 'Jogar'
   },
   de: {
+    duel: c => `⚔️ <b>Du wurdest zu einem Maze-Clash-Duell herausgefordert!</b>\n\nRaum <code>${c}</code> — tippe auf den Button, um mit deinem Freund zu spielen 👇`, duelBtn: '⚔️ DUELL ANNEHMEN',
     welcome: n => `🎮 <b>Willkommen bei Play Rush, ${n}!</b>\n\n<b>Über ${ALL.length} kostenlose Spiele</b> direkt in Telegram — kein Download, keine Anmeldung.\n\n🔥 Arcade · 🧠 Puzzle · ⚔️ Strategie · 🎹 Musik · 🏃 3D-Parkour\n🪙 Münzen sammeln, Skins freischalten, Missionen erfüllen\n🎁 Täglicher Gratis-Bonus\n\nTippe auf <b>JETZT SPIELEN</b> 👇`,
     refBonus: '🎁 Ein Freund hat dich eingeladen — <b>+200 Bonus-Münzen</b> beim ersten Start!',
     play: '🎮 JETZT SPIELEN', games: '🕹 Alle Spiele', random: '🎲 Zufallsspiel', invite: '👥 Freunde einladen', channel: '📢 News', newTag: 'NEU',
@@ -97,6 +102,7 @@ const L = {
     menu: 'Spielen'
   },
   fr: {
+    duel: c => `⚔️ <b>Tu as été défié en duel sur Maze Clash !</b>\n\nSalle <code>${c}</code> — appuie sur le bouton pour jouer avec ton ami 👇`, duelBtn: '⚔️ ACCEPTER LE DUEL',
     welcome: n => `🎮 <b>Bienvenue sur Play Rush, ${n} !</b>\n\n<b>Plus de ${ALL.length} jeux gratuits</b> directement dans Telegram — sans téléchargement ni inscription.\n\n🔥 Arcade · 🧠 Puzzle · ⚔️ Stratégie · 🎹 Musique · 🏃 Parkour 3D\n🪙 Gagne des pièces, débloque des skins, réussis des missions\n🎁 Bonus quotidien gratuit\n\nAppuie sur <b>JOUER</b> 👇`,
     refBonus: '🎁 Un ami t\'a invité — <b>+200 pièces</b> au premier lancement !',
     play: '🎮 JOUER', games: '🕹 Tous les jeux', random: '🎲 Jeu au hasard', invite: '👥 Inviter des amis', channel: '📢 Actus', newTag: 'NOUVEAU',
@@ -179,6 +185,11 @@ async function onMessage(env, m) {
   const c = cmd.toLowerCase().replace(/@.*$/, '');
   if (c === '/start') {
     const p = payload.replace(/[^\w-]/g, '').slice(0, 40);
+    const mz = /^maze_([A-Za-z0-9]{5})$/.exec(p);
+    if (mz) { // friend invite to a Maze Clash duel
+      await track(env, m.from, 'maze_invite');
+      return api(env, 'sendMessage', { chat_id: m.chat.id, text: t.duel(mz[1].toUpperCase()), parse_mode: 'HTML', reply_markup: { inline_keyboard: [[{ text: t.duelBtn, web_app: { url: APP + 'maze-clash/?room=' + mz[1].toUpperCase() } }]] } });
+    }
     const q = {};
     if (/^ref_\d+$/.test(p) && p !== 'ref_' + uid) q.ref = p.slice(4);
     else if (p) q.src = p;
