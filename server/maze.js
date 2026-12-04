@@ -1,46 +1,115 @@
-// Maze Clash online: turn-based rooms (invite code or quick match).
-// Clients are deterministic; the server only orders, stores and relays moves so a dropped
-// player can reconnect and catch up. Each client sends moves in its own (rotated) board view.
+// Maze Clash online: authoritative rooms for 2 or 4 players (invite code or quick match).
+// The server keeps the real game state (shared rules in maze-engine.js), checks every move,
+// runs the turn clock, plays bots for empty / abandoned seats and resyncs clients that drift.
+// Coordinates on the wire are canonical (seat 0 at the bottom); each client rotates its own view.
+const E = require('./maze-engine.js');
 const CH = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
 const EMO = ['👍', '😂', '😮', '😡', '🔥', '👋'];
+const BOTS = [['Nova', '🤖'], ['Bolt', '👾'], ['Pixel', '🦾'], ['Orbit', '🛸'], ['Echo', '🤖'], ['Volt', '👾']];
+const TURN = 20e3, GRACE = 6e3, BOT_LVL = 1;
 const rooms = new Map();
-let queue = null; // code of the open quick-match room
-let conns = 0;
+let queue = null, conns = 0;
 
 const send = (ws, o) => { if (ws && ws.readyState === 1) ws.send(JSON.stringify(o)); };
 const clean = (s, n) => String(s || '').replace(/[<>&"'\\\u0000-\u001f]/g, '').trim().slice(0, n);
 function newCode() { let s; do { s = ''; for (let i = 0; i < 5; i++) s += CH[Math.random() * CH.length | 0]; } while (rooms.has(s)); return s; }
-function prof(m) { return { name: clean(m.name, 18) || 'Player', av: clean(m.av, 8) || '😎', tok: clean(m.tok, 40) }; }
-function act(a) {
+function sanitize(a) {
   if (!a || typeof a !== 'object') return null;
   const r = a.r | 0, c = a.c | 0;
   if (a.t === 'm' && r >= 0 && r <= 8 && c >= 0 && c <= 8) return { t: 'm', r, c };
   if (a.t === 'w' && (a.o === 'h' || a.o === 'v') && r >= 0 && r <= 7 && c >= 0 && c <= 7) return { t: 'w', o: a.o, r, c };
+  if (a.t === 'p') return { t: 'p' };
   return null;
 }
-const other = (r, s) => r.p[1 - s] && r.p[1 - s].ws;
-function startMsg(r, s) { const o = r.p[1 - s]; return { t: 'start', side: s, first: r.first, mid: r.mid, code: r.code, opp: { name: o.name, av: o.av } }; }
-function begin(r) {
-  r.state = 'play'; r.mid++; r.log = [[], []]; r.again = [0, 0]; r.t = Date.now();
+const pub = pl => ({ name: pl.name, av: pl.av, bot: pl.bot ? 1 : 0, off: pl.off ? 1 : 0 });
+const humans = r => r.p.filter(pl => !pl.bot);
+const each = (r, fn) => { for (const pl of r.p) if (!pl.bot && pl.ws) fn(pl); };
+const bcast = (r, o, except) => each(r, pl => { if (pl.ws !== except) send(pl.ws, o); });
+
+function lobby(r) { r.p.forEach((pl, i) => { if (!pl.bot) send(pl.ws, { t: 'room', code: r.code, n: r.n, quick: r.quick, you: i, seats: r.p.map(pub) }); }); }
+function startMsg(r, s) { return { t: 'start', code: r.code, mid: r.mid, n: r.n, you: s, first: r.first, seats: r.p.map(pub) }; }
+function syncMsg(r, s) { return { t: 'sync', code: r.code, mid: r.mid, n: r.n, you: s, first: r.first, seats: r.p.map(pub), round: r.round, score: r.score, k: r.k, state: r.state, winner: r.winner, S: E.pack(r.S) }; }
+
+function begin(r, rematch) {
+  if (!rematch) {
+    let b = 0;
+    while (r.p.length < r.n) { const t = BOTS[(Math.random() * BOTS.length + b++) % BOTS.length | 0]; r.p.push({ name: t[0], av: t[1], bot: true, tok: '' }); }
+  }
+  r.state = 'play'; r.mid++; r.round = 0; r.k = 0; r.winner = -1; r.again = new Set(); r.t = Date.now();
+  r.score = new Array(r.n).fill(0);
+  r.S = E.newState(r.n, r.first);
   if (queue === r.code) queue = null;
-  for (let s = 0; s < 2; s++) send(r.p[s].ws, startMsg(r, s));
+  r.p.forEach((pl, s) => { pl.seat = s; if (!pl.bot) send(pl.ws, startMsg(r, s)); });
+  schedule(r, rematch ? 1800 : 3200); // clients show "rival found" + round banner first
 }
-function close(r, why, win) {
+// next turn: bots think, humans get the clock (plus grace for latency/animations)
+function schedule(r, extra) {
+  clearTimeout(r.timer);
+  if (r.state !== 'play' || r.S.win >= 0) return;
+  const s = r.S.turn, pl = r.p[s], mid = r.mid, k = r.k;
+  const fire = fn => () => { if (r.state === 'play' && r.mid === mid && r.k === k && rooms.has(r.code)) fn(); };
+  if (pl.bot) r.timer = setTimeout(fire(() => act(r, s, E.aiMulti(E.clone(r.S), BOT_LVL), null)), extra + 650 + Math.random() * 900);
+  else r.timer = setTimeout(fire(() => act(r, s, E.autoMove(r.S), null)), extra + TURN + GRACE);
+}
+// apply an action for seat s; `from` = the socket that sent it (it has already applied it locally)
+function act(r, s, a, from) {
+  if (r.state !== 'play' || r.S.turn !== s || !E.legal(r.S, a)) { if (from) send(from, syncMsg(r, s)); return false; }
+  E.apply(r.S, a);
+  const k = r.k++; r.t = Date.now();
+  bcast(r, { t: 'act', s, a, k }, from);
+  if (r.S.win >= 0) roundOver(r); else schedule(r, 600);
+  return true;
+}
+function roundOver(r) {
+  clearTimeout(r.timer);
+  const w = r.S.win; r.score[w]++;
+  if (r.score[w] >= (r.n === 2 ? 2 : 1)) { r.state = 'done'; r.winner = w; r.t = Date.now(); return; }
+  const mid = r.mid;
+  r.timer = setTimeout(() => {
+    if (r.mid !== mid || r.state !== 'play' || !rooms.has(r.code)) return;
+    r.round++; r.S = E.newState(r.n, (r.first + r.round) % r.n);
+    bcast(r, { t: 'round', round: r.round, first: r.first, k: r.k });
+    schedule(r, 1600);
+  }, 2600);
+}
+function closeRoom(r, why, win) {
   if (!rooms.has(r.code)) return;
-  rooms.delete(r.code); if (queue === r.code) queue = null;
-  for (const p of r.p) if (p) { clearTimeout(p.drop); send(p.ws, { t: 'end', why, win, state: r.state }); }
+  clearTimeout(r.timer); rooms.delete(r.code); if (queue === r.code) queue = null;
+  for (const pl of r.p) { clearTimeout(pl.drop); if (!pl.bot) send(pl.ws, { t: 'end', why, win }); }
+}
+// a player is gone for good (left, or offline too long)
+function drop(r, pl) {
+  if (!rooms.has(r.code)) return;
+  clearTimeout(pl.drop);
+  if (r.state === 'wait') {
+    r.p.splice(r.p.indexOf(pl), 1);
+    if (!r.p.length) { rooms.delete(r.code); if (queue === r.code) queue = null; } else lobby(r);
+    return;
+  }
+  const s = r.p.indexOf(pl), rest = humans(r).filter(h => h !== pl);
+  if (r.n === 2 || !rest.length) {                         // duel: the other player wins by forfeit
+    closeRoom(r, 'left', r.state === 'play' ? 1 - s : -1); return;
+  }
+  pl.bot = true; pl.ws = null; pl.off = false; pl.tok = '';  // 4 players: a bot takes the seat over
+  r.again.delete(s);
+  bcast(r, Object.assign({ t: 'seat', s }, pub(pl)));
+  if (r.state === 'play' && r.S.turn === s && r.S.win < 0) schedule(r, 0);
+  if (r.state === 'done') maybeRematch(r);
+}
+function maybeRematch(r) {
+  const hs = humans(r);
+  if (r.state === 'done' && hs.length && hs.every(h => r.again.has(h.seat))) { r.first = (r.first + 1) % r.n; begin(r, true); }
 }
 
 function attach(ws) {
-  let room = null, side = -1;
+  let room = null, me = null;
   conns++; ws.alive = true;
   ws.on('pong', () => { ws.alive = true; });
-  const seat = (r, s, m) => { const p = prof(m); p.ws = ws; p.off = false; r.p[s] = p; room = r; side = s; };
-  const leave = () => {
-    const r = room; if (!r) return; room = null;
-    if (r.state === 'wait') { rooms.delete(r.code); if (queue === r.code) queue = null; }
-    else close(r, 'left', 1 - side);
+  const enter = (r, m) => {
+    me = { name: clean(m.name, 18) || 'Player', av: clean(m.av, 8) || '😎', tok: clean(m.tok, 40), ws, off: false, bot: false };
+    r.p.push(me); room = r;
   };
+  const leave = () => { const r = room, pl = me; room = null; me = null; if (r && pl) drop(r, pl); };
   ws.on('message', buf => {
     let m; try { m = JSON.parse(buf); } catch (e) { return; }
     if (!m || typeof m.t !== 'string') return;
@@ -49,67 +118,73 @@ function attach(ws) {
       case 'ping': return send(ws, { t: 'pong' });
       case 'host': case 'quick': {
         leave();
-        const q = m.t === 'quick' && queue && rooms.get(queue);
-        if (q && q.state === 'wait' && !q.p[0].off && q.p[0].tok !== clean(m.tok, 40)) { seat(q, 1, m); return begin(q); }
-        const nr = { code: newCode(), p: [null, null], log: [[], []], first: Math.random() < .5 ? 0 : 1, mid: 0, state: 'wait', again: [0, 0], quick: m.t === 'quick', t: Date.now() };
-        rooms.set(nr.code, nr); seat(nr, 0, m);
+        const tok = clean(m.tok, 40);
+        if (m.t === 'quick') {
+          const q = queue && rooms.get(queue);
+          if (q && q.state === 'wait' && q.p.length === 1 && !q.p[0].off && q.p[0].tok !== tok) { enter(q, m); return begin(q); }
+        }
+        const n = m.t === 'host' && m.n === 4 ? 4 : 2;
+        const nr = { code: newCode(), n, p: [], first: Math.random() * n | 0, mid: 0, round: 0, k: 0, state: 'wait', quick: m.t === 'quick', again: new Set(), score: [], winner: -1, S: null, t: Date.now() };
+        rooms.set(nr.code, nr); enter(nr, m);
         if (nr.quick) queue = nr.code;
-        return send(ws, { t: 'room', code: nr.code, quick: nr.quick });
+        return lobby(nr);
       }
       case 'join': {
         const j = rooms.get(clean(m.code, 8).toUpperCase());
         if (!j) return send(ws, { t: 'err', e: 'nf' });
         if (j === r) return;
-        if (j.state !== 'wait') return send(ws, { t: 'err', e: 'full' });
-        if (j.p[0].tok && j.p[0].tok === clean(m.tok, 40)) return send(ws, { t: 'err', e: 'self' });
-        leave(); seat(j, 1, m); return begin(j);
+        const tok = clean(m.tok, 40), mine = tok && j.p.find(pl => !pl.bot && pl.tok === tok);
+        if (mine) { if (j.p.indexOf(mine) === 0 && j.state === 'wait' && j.p.length === 1) return send(ws, { t: 'err', e: 'self' }); return rejoin(j, mine); }
+        if (j.state !== 'wait' || j.p.length >= j.n) return send(ws, { t: 'err', e: 'full' });
+        leave(); enter(j, m);
+        if (j.p.length === j.n) return begin(j);
+        return lobby(j);
       }
       case 'rejoin': {
-        const j = rooms.get(clean(m.code, 8)), s = m.side === 1 ? 1 : 0, pl = j && j.p[s];
-        if (!pl || !pl.tok || pl.tok !== clean(m.tok, 40)) return send(ws, { t: 'end', why: 'gone' });
-        if (pl.ws && pl.ws !== ws) { pl.ws.removeAllListeners('close'); try { pl.ws.close(); } catch (e) {} }
-        clearTimeout(pl.drop); pl.ws = ws; pl.off = false; room = j; side = s;
-        if (j.state === 'wait') return send(ws, { t: 'room', code: j.code, quick: j.quick });
-        send(other(j, s), { t: 'opp_on' });
-        if ((m.mid | 0) !== j.mid) { send(ws, startMsg(j, s)); j.log[1 - s].forEach((a, i) => send(ws, { t: 'act', a, n: i + 1 })); }
-        else send(ws, { t: 'resume', mine: j.log[s].length, got: m.got | 0, opp: j.log[1 - s].slice(m.got | 0) });
-        if (j.state === 'done' && j.again[1 - s]) send(ws, { t: 'again' });
+        const j = rooms.get(clean(m.code, 8)), tok = clean(m.tok, 40), pl = j && tok && j.p.find(x => !x.bot && x.tok === tok);
+        if (!pl) return send(ws, { t: 'end', why: 'gone' });
+        return rejoin(j, pl);
+      }
+      case 'go': // host starts a 4-player room early; bots fill the empty seats
+        if (r && r.state === 'wait' && r.n === 4 && r.p[0] === me && humans(r).length >= 2) begin(r);
         return;
-      }
       case 'act': {
-        if (!r || r.state !== 'play' || !r.p[1]) return;
-        const a = act(m.a), n = m.n | 0, L = r.log[side];
-        if (!a || n !== L.length + 1) return; // duplicates after a resend are ignored
-        L.push(a); r.t = Date.now();
-        return send(other(r, side), { t: 'act', a, n });
+        if (!r || r.state !== 'play') return;
+        const a = sanitize(m.a), s = r.p.indexOf(me);
+        if (!a || (m.k | 0) !== r.k) return send(ws, syncMsg(r, s));
+        return void act(r, s, a, ws);
       }
-      case 'emo': if (r && r.p[1] && EMO.includes(m.e)) send(other(r, side), { t: 'emo', e: m.e }); return;
-      case 'over': if (r && r.state === 'play') { r.state = 'done'; r.t = Date.now(); } return;
+      case 'resync': if (r && r.state !== 'wait') send(ws, syncMsg(r, r.p.indexOf(me))); return;
+      case 'emo': if (r && EMO.includes(m.e)) bcast(r, { t: 'emo', s: r.p.indexOf(me), e: m.e }, ws); return;
       case 'again': {
         if (!r || r.state !== 'done') return;
-        r.again[side] = 1; r.t = Date.now();
-        if (r.again[0] && r.again[1]) { r.first ^= 1; return begin(r); }
-        return send(other(r, side), { t: 'again' });
+        const s = r.p.indexOf(me); r.again.add(s); r.t = Date.now();
+        bcast(r, { t: 'again', s }, ws);
+        return maybeRematch(r);
       }
-      case 'idle': // opponent let the clock run far past the limit
-        if (r && r.state === 'play' && r.p[1] && Date.now() - r.t > 30000) close(r, 'idle', side);
-        return;
       case 'leave': return leave();
     }
   });
+  function rejoin(j, pl) {
+    if (pl.ws && pl.ws !== ws) { const old = pl.ws; old.removeAllListeners('close'); try { old.close(); } catch (e) {} conns--; }
+    clearTimeout(pl.drop); pl.ws = ws; pl.off = false; room = j; me = pl;
+    if (j.state === 'wait') return lobby(j);
+    const s = j.p.indexOf(pl);
+    send(ws, syncMsg(j, s));
+    bcast(j, Object.assign({ t: 'seat', s }, pub(pl)), ws);
+  }
   ws.on('close', () => {
     conns--;
-    const r = room; if (!r) return;
-    const pl = r.p[side]; if (!pl || pl.ws !== ws) return;
-    pl.off = true; pl.ws = null;
+    const r = room, pl = me; if (!r || !pl || pl.ws !== ws) return;
+    pl.ws = null; pl.off = true;
     if (r.state === 'wait') {
-      if (r.quick) { rooms.delete(r.code); if (queue === r.code) queue = null; return; }
-      pl.drop = setTimeout(() => { if (pl.off && r.state === 'wait') rooms.delete(r.code); }, 10 * 60e3); // invite stays valid while the host shares it
+      if (r.quick) return drop(r, pl);
+      lobby(r);
+      pl.drop = setTimeout(() => drop(r, pl), 10 * 60e3); // invite stays valid while the host shares it
       return;
     }
-    const s = side;
-    send(other(r, s), { t: 'opp_off', sec: r.state === 'play' ? 45 : 0 });
-    pl.drop = setTimeout(() => { if (pl.off) close(r, 'left', 1 - s); }, r.state === 'play' ? 45e3 : 5e3);
+    bcast(r, Object.assign({ t: 'seat', s: r.p.indexOf(pl) }, pub(pl)));
+    pl.drop = setTimeout(() => drop(r, pl), r.state === 'play' ? 45e3 : 20e3);
   });
   ws.on('error', () => {});
 }
@@ -118,14 +193,14 @@ function attach(ws) {
 setInterval(() => {
   const now = Date.now();
   for (const r of rooms.values()) {
-    if ((r.state === 'done' && now - r.t > 5 * 60e3) || now - r.t > 3 * 3600e3) close(r, 'gone', -1);
-    for (const p of r.p) if (p && p.ws) { if (!p.ws.alive) { p.ws.terminate(); continue; } p.ws.alive = false; try { p.ws.ping(); } catch (e) {} }
+    if ((r.state === 'done' && now - r.t > 5 * 60e3) || now - r.t > 3 * 3600e3) { closeRoom(r, 'gone', -1); continue; }
+    for (const pl of r.p) if (pl.ws) { if (!pl.ws.alive) { pl.ws.terminate(); continue; } pl.ws.alive = false; try { pl.ws.ping(); } catch (e) {} }
   }
 }, 25e3).unref();
 
 function stats() {
   let playing = 0, waiting = 0;
-  for (const r of rooms.values()) { if (r.state === 'wait') waiting++; else playing += 2; }
+  for (const r of rooms.values()) { if (r.state === 'wait') waiting++; else playing += humans(r).length; }
   return { ok: true, online: conns, playing, waiting, quick: queue ? 1 : 0 };
 }
 module.exports = { attach, stats };
