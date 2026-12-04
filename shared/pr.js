@@ -86,6 +86,13 @@
     loadAds().then(function () { if (!adCtl) adCtl = window.Adsgram.init({ blockId: ADS_BLOCK }); return adCtl.show(); })
       .then(function (r) { res(!!(r && r.done)); }, function () { adLoading = window.Adsgram ? adLoading : null; toast('No ad right now', 'Try again a bit later'); res(false); }); }); }
   if (ADS_BLOCK) setTimeout(function () { loadAds().catch(function () { adLoading = null; }); }, 1500);
+  // ---- invites & traffic source: ?ref=<id> / ?src=<tag> from the bot, or t.me/...?startapp=ref_<id> ----
+  try { var qs = new URLSearchParams(location.search), sp = (T && T.initDataUnsafe && T.initDataUnsafe.start_param) || '';
+    var fresh = !D.first && !(D.daily && D.daily.last) && !Object.keys(D.stats || {}).length; if (!D.first) { D.first = Date.now(); save(); }
+    var ref = qs.get('ref') || (/^ref_(\d+)$/.exec(sp) || [])[1], src = qs.get('src') || (!ref && sp) || '';
+    if (src && !D.src) { D.src = String(src).replace(/[^\w-]/g, '').slice(0, 40); save(); }
+    if (ref && fresh && !D.refBy) { D.refBy = String(ref).slice(0, 20); add(200); setTimeout(function () { toast('🎁 +200 coins', 'Welcome bonus — a friend invited you!'); notify('success'); }, 900); }
+  } catch (e) {}
   window.PR = { adOn: adOn, showAd: showAd, T: T, get coins() { return D.coins; }, add: add, spend: spend, track: track, missions: missions, claimMission: claimMission, dailyState: dailyState, claimDaily: claimDaily, toast: toast, hap: hap, notify: notify, share: share, snd: snd, owned: owned, own: own, get: get, set: set, updateBars: updateBars };
   document.addEventListener('DOMContentLoaded', updateBars);
   // ---- exit to the hub: Esc on PC, Telegram's native Back button on phones ----
