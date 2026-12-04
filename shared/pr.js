@@ -32,6 +32,8 @@
     { id: 'r_score', game: 'flip', ev: 'score', goal: 30, max: 1, text: 'Score 30 in Mind Flip', reward: 120 },
     { id: 'r_combo', game: 'flip', ev: 'combo', goal: 15, max: 1, text: 'Get a 15 streak in Mind Flip', reward: 100 },
     { id: 'q_win', game: 'maze', ev: 'win', goal: 2, text: 'Win 2 matches in Maze Clash', reward: 120 },
+    { id: 'n_clear', game: 'pulse', ev: 'complete', goal: 2, text: 'Complete 2 levels in Neon Pulse', reward: 120 },
+    { id: 'n_try', game: 'pulse', ev: 'attempt', goal: 30, text: 'Make 30 attempts in Neon Pulse', reward: 60 },
     { id: 'y_buy', game: 'tycoon', ev: 'buy', goal: 100, text: 'Buy 100 businesses in Pocket Tycoon', reward: 80 },
     { id: 'y_manager', game: 'tycoon', ev: 'manager', goal: 2, text: 'Hire 2 managers in Pocket Tycoon', reward: 120 },
   ];
