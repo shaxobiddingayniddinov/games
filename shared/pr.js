@@ -36,6 +36,8 @@
     { id: 'n_try', game: 'pulse', ev: 'attempt', goal: 30, text: 'Make 30 attempts in Neon Pulse', reward: 60 },
     { id: 't_kill', game: 'turf', ev: 'kill', goal: 3, text: 'Cut 3 rivals in Turf Rush', reward: 120 },
     { id: 't_claim', game: 'turf', ev: 'claim', goal: 25, text: 'Claim land 25 times in Turf Rush', reward: 70 },
+    { id: 'm_stars', game: 'melody', ev: 'stars3', goal: 1, text: 'Get 3 stars on a song in Melody Tap', reward: 100 },
+    { id: 'm_tiles', game: 'melody', ev: 'tiles', goal: 300, text: 'Tap 300 tiles in Melody Tap', reward: 60 },
     { id: 'y_buy', game: 'tycoon', ev: 'buy', goal: 100, text: 'Buy 100 businesses in Pocket Tycoon', reward: 80 },
     { id: 'y_manager', game: 'tycoon', ev: 'manager', goal: 2, text: 'Hire 2 managers in Pocket Tycoon', reward: 120 },
   ];
