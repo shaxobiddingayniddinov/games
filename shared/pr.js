@@ -37,6 +37,8 @@
     { id: 't_kill', game: 'turf', ev: 'kill', goal: 3, text: 'Cut 3 rivals in Turf Rush', reward: 120 },
     { id: 't_claim', game: 'turf', ev: 'claim', goal: 25, text: 'Claim land 25 times in Turf Rush', reward: 70 },
     { id: 'z_online', game: 'maze', ev: 'online', goal: 1, text: 'Play an online match in Maze Clash', reward: 120 },
+    { id: 's_bus', game: 'shuttle', ev: 'bus', goal: 20, text: 'Fill 20 buses in Sand Shuttle', reward: 80 },
+    { id: 's_level', game: 'shuttle', ev: 'level', goal: 3, text: 'Clear 3 levels in Sand Shuttle', reward: 100 },
     { id: 'd_clear', game: 'dune', ev: 'clear', goal: 12, text: 'Clear 12 sand lines in Dune Drop', reward: 80 },
     { id: 'd_combo', game: 'dune', ev: 'combo', goal: 1, text: 'Make a ×3 combo in Dune Drop', reward: 100 },
     { id: 'd_score', game: 'dune', ev: 'score', goal: 8000, max: true, text: 'Score 8,000 in one Dune Drop run', reward: 100 },
