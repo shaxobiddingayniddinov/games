@@ -1,0 +1,8 @@
+{
+  "slug": "dune-drop",
+  "title": "Dune Drop",
+  "emoji": "⏳",
+  "tagline": "Falling blocks crumble into sand — connect one color from wall to wall to blast it away!",
+  "features": ["Satisfying sand physics", "Combos and chain clears", "Levels get faster with new colors"],
+  "tags": ["puzzle", "arcade"]
+}

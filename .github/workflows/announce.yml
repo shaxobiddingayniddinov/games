@@ -1,0 +1,42 @@
+# Posts a "new game" message to the Telegram channel whenever a new file appears in announce/.
+# Needs two repository secrets (Settings → Secrets and variables → Actions):
+#   ANNOUNCE_URL  — your bot worker address, e.g. https://playrush-bot.<name>.workers.dev
+#   ANNOUNCE_KEY  — the same random string you saved as ANNOUNCE_KEY in Cloudflare
+# The bot token is NOT needed here — it stays only in Cloudflare.
+name: Announce new games
+on:
+  push:
+    branches: [main]
+    paths: ['announce/*.json']
+  workflow_dispatch:
+    inputs:
+      file:
+        description: 'File to post again, e.g. announce/sand-shuttle.json'
+        required: true
+jobs:
+  post:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Wait for GitHub Pages to publish the cover image
+        run: sleep 100
+      - name: Post to the channel
+        env:
+          URL: ${{ secrets.ANNOUNCE_URL }}
+          KEY: ${{ secrets.ANNOUNCE_KEY }}
+          BEFORE: ${{ github.event.before }}
+          AFTER: ${{ github.sha }}
+          ONE: ${{ github.event.inputs.file }}
+        run: |
+          if [ -z "$URL" ] || [ -z "$KEY" ]; then echo "ANNOUNCE_URL / ANNOUNCE_KEY secrets are not set — skipping"; exit 0; fi
+          if [ -n "$ONE" ]; then files="$ONE"
+          elif [ -z "$BEFORE" ] || [ "$BEFORE" = "0000000000000000000000000000000000000000" ]; then files=$(git diff --name-only --diff-filter=A HEAD~1 HEAD -- 'announce/*.json')
+          else files=$(git diff --name-only --diff-filter=A "$BEFORE" "$AFTER" -- 'announce/*.json'); fi
+          for f in $files; do
+            case "$f" in announce/*.json) ;; *) echo "skip $f"; continue;; esac
+            [ -f "$f" ] || { echo "missing $f"; continue; }
+            echo "posting $f"
+            curl -fsS -X POST "${URL%/}/announce" -H "content-type: application/json" -H "x-announce-key: $KEY" --data-binary @"$f"; echo
+          done

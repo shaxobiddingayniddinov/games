@@ -2,7 +2,8 @@
 // Secrets/vars (set in the Cloudflare dashboard, never in this file):
 //   BOT_TOKEN  (secret, required)  — token from @BotFather
 //   ADMIN_ID   (optional)          — your numeric Telegram id; enables /stats
-//   CHANNEL    (optional)          — e.g. "PlayRushNews" to show a channel button
+//   CHANNEL    (optional)          — e.g. "PlayRushNews": channel button + new-game posts
+//   ANNOUNCE_KEY (secret, optional) — long random string; lets GitHub Actions post new games to CHANNEL
 //   STATS      (optional KV binding) — counts users and where they came from
 // After deploying, open  https://<your-worker>.workers.dev/setup  once.
 
@@ -34,8 +35,10 @@ const L = {
     fallback: 'Tap the button below to play 👇',
     desc: `🎮 Play Rush — ${ALL.length}+ free games inside Telegram!\n\nArcade, puzzle, strategy, music and 3D games. No downloads, no sign-up — tap and play in seconds.\n\n🪙 Earn coins & unlock skins\n🎁 Daily bonus & missions\n🏆 Beat your best scores\n\nPress START to play!`,
     short: `🎮 ${ALL.length}+ free games in Telegram. Tap and play instantly — no downloads!`,
-    cmds: { play: 'Open the games', games: 'Top games', invite: 'Invite friends', help: 'How it works' },
-    menu: 'Play'
+    cmds: { play: 'Open the games', games: 'Top games', invite: 'Invite friends', help: 'How it works', support: 'Support & ideas' }
+,
+    menu: 'Play',
+    supHow: `🛟 <b>Support & ideas</b>\n\nWrite your message right here starting with a hashtag:\n\n<b>#support</b> — something doesn't work\n<b>#idea</b> — a game or feature you want\n\nYou can also post it in the comments of our channel 💬`, ackSup: '✅ Thanks! Your request is registered — we will reply soon.', ackIdea: '💡 Thanks for the idea! The team will read it.', fromAdmin: '💬 <b>Reply from Play Rush support:</b>\n\n', gamePick: '🎮 Tap to start 👇'
   },
   ru: {
     duel: c => `⚔️ <b>Тебя вызвали на дуэль в Maze Clash!</b>\n\nКомната <code>${c}</code> — нажми кнопку, чтобы сыграть с другом 👇`, duelBtn: '⚔️ ПРИНЯТЬ ВЫЗОВ',
@@ -50,8 +53,10 @@ const L = {
     fallback: 'Нажми кнопку ниже, чтобы играть 👇',
     desc: `🎮 Play Rush — ${ALL.length}+ бесплатных игр в Telegram!\n\nАркады, головоломки, стратегии, музыка и 3D. Без скачивания и регистрации — играй за секунды.\n\n🪙 Монеты и скины\n🎁 Ежедневный бонус и задания\n🏆 Бей свои рекорды\n\nНажми СТАРТ!`,
     short: `🎮 ${ALL.length}+ бесплатных игр в Telegram. Играй мгновенно — без скачивания!`,
-    cmds: { play: 'Открыть игры', games: 'Топ игр', invite: 'Позвать друзей', help: 'Помощь' },
-    menu: 'Играть'
+    cmds: { play: 'Открыть игры', games: 'Топ игр', invite: 'Позвать друзей', help: 'Помощь', support: 'Поддержка и идеи' }
+,
+    menu: 'Играть',
+    supHow: `🛟 <b>Поддержка и идеи</b>\n\nНапиши сообщение здесь, начав с хэштега:\n\n<b>#support</b> — что-то не работает\n<b>#idea</b> — игра или функция, которую ты хочешь\n\nМожно также написать в комментариях нашего канала 💬`, ackSup: '✅ Спасибо! Заявка принята — скоро ответим.', ackIdea: '💡 Спасибо за идею! Команда её прочитает.', fromAdmin: '💬 <b>Ответ поддержки Play Rush:</b>\n\n', gamePick: '🎮 Нажми, чтобы начать 👇'
   },
   es: {
     duel: c => `⚔️ <b>¡Te han retado a un duelo en Maze Clash!</b>\n\nSala <code>${c}</code> — toca el botón para jugar con tu amigo 👇`, duelBtn: '⚔️ ACEPTAR DUELO',
@@ -66,8 +71,10 @@ const L = {
     fallback: 'Toca el botón para jugar 👇',
     desc: `🎮 Play Rush — ¡más de ${ALL.length} juegos gratis en Telegram!\n\nArcade, puzzle, estrategia, música y 3D. Sin descargas ni registro.\n\n🪙 Monedas y skins\n🎁 Bono diario y misiones\n🏆 Supera tus récords\n\n¡Pulsa INICIAR!`,
     short: `🎮 Más de ${ALL.length} juegos gratis en Telegram. ¡Juega al instante!`,
-    cmds: { play: 'Abrir juegos', games: 'Top juegos', invite: 'Invitar amigos', help: 'Ayuda' },
-    menu: 'Jugar'
+    cmds: { play: 'Abrir juegos', games: 'Top juegos', invite: 'Invitar amigos', help: 'Ayuda', support: 'Soporte e ideas' }
+,
+    menu: 'Jugar',
+    supHow: `🛟 <b>Soporte e ideas</b>\n\nEscribe tu mensaje aquí empezando con un hashtag:\n\n<b>#support</b> — algo no funciona\n<b>#idea</b> — un juego o función que quieres\n\nTambién puedes escribir en los comentarios de nuestro canal 💬`, ackSup: '✅ ¡Gracias! Tu solicitud está registrada — responderemos pronto.', ackIdea: '💡 ¡Gracias por la idea! El equipo la leerá.', fromAdmin: '💬 <b>Respuesta del soporte de Play Rush:</b>\n\n', gamePick: '🎮 Toca para empezar 👇'
   },
   pt: {
     duel: c => `⚔️ <b>Você foi desafiado para um duelo no Maze Clash!</b>\n\nSala <code>${c}</code> — toque no botão para jogar com seu amigo 👇`, duelBtn: '⚔️ ACEITAR DUELO',
@@ -82,8 +89,10 @@ const L = {
     fallback: 'Toque no botão para jogar 👇',
     desc: `🎮 Play Rush — mais de ${ALL.length} jogos grátis no Telegram!\n\nArcade, puzzle, estratégia, música e 3D. Sem downloads, sem cadastro.\n\n🪙 Moedas e skins\n🎁 Bônus diário e missões\n🏆 Bata seus recordes\n\nToque em INICIAR!`,
     short: `🎮 Mais de ${ALL.length} jogos grátis no Telegram. Jogue na hora!`,
-    cmds: { play: 'Abrir jogos', games: 'Top jogos', invite: 'Convidar amigos', help: 'Ajuda' },
-    menu: 'Jogar'
+    cmds: { play: 'Abrir jogos', games: 'Top jogos', invite: 'Convidar amigos', help: 'Ajuda', support: 'Suporte e ideias' }
+,
+    menu: 'Jogar',
+    supHow: `🛟 <b>Suporte e ideias</b>\n\nEscreva sua mensagem aqui começando com uma hashtag:\n\n<b>#support</b> — algo não funciona\n<b>#idea</b> — um jogo ou recurso que você quer\n\nVocê também pode escrever nos comentários do nosso canal 💬`, ackSup: '✅ Obrigado! Sua solicitação foi registrada — responderemos em breve.', ackIdea: '💡 Obrigado pela ideia! A equipe vai ler.', fromAdmin: '💬 <b>Resposta do suporte Play Rush:</b>\n\n', gamePick: '🎮 Toque para começar 👇'
   },
   de: {
     duel: c => `⚔️ <b>Du wurdest zu einem Maze-Clash-Duell herausgefordert!</b>\n\nRaum <code>${c}</code> — tippe auf den Button, um mit deinem Freund zu spielen 👇`, duelBtn: '⚔️ DUELL ANNEHMEN',
@@ -98,8 +107,10 @@ const L = {
     fallback: 'Tippe unten, um zu spielen 👇',
     desc: `🎮 Play Rush — über ${ALL.length} kostenlose Spiele in Telegram!\n\nArcade, Puzzle, Strategie, Musik und 3D. Kein Download, keine Anmeldung.\n\n🪙 Münzen & Skins\n🎁 Tagesbonus & Missionen\n🏆 Knacke deine Rekorde\n\nTippe auf START!`,
     short: `🎮 Über ${ALL.length} kostenlose Spiele in Telegram. Sofort spielen!`,
-    cmds: { play: 'Spiele öffnen', games: 'Top-Spiele', invite: 'Freunde einladen', help: 'Hilfe' },
-    menu: 'Spielen'
+    cmds: { play: 'Spiele öffnen', games: 'Top-Spiele', invite: 'Freunde einladen', help: 'Hilfe', support: 'Support & Ideen' }
+,
+    menu: 'Spielen',
+    supHow: `🛟 <b>Support & Ideen</b>\n\nSchreib deine Nachricht hier mit einem Hashtag am Anfang:\n\n<b>#support</b> — etwas funktioniert nicht\n<b>#idea</b> — ein Spiel oder Feature, das du willst\n\nDu kannst auch in den Kommentaren unseres Kanals schreiben 💬`, ackSup: '✅ Danke! Deine Anfrage ist registriert — wir antworten bald.', ackIdea: '💡 Danke für die Idee! Das Team liest sie.', fromAdmin: '💬 <b>Antwort vom Play Rush Support:</b>\n\n', gamePick: '🎮 Tippe zum Starten 👇'
   },
   fr: {
     duel: c => `⚔️ <b>Tu as été défié en duel sur Maze Clash !</b>\n\nSalle <code>${c}</code> — appuie sur le bouton pour jouer avec ton ami 👇`, duelBtn: '⚔️ ACCEPTER LE DUEL',
@@ -114,8 +125,10 @@ const L = {
     fallback: 'Appuie sur le bouton pour jouer 👇',
     desc: `🎮 Play Rush — plus de ${ALL.length} jeux gratuits dans Telegram !\n\nArcade, puzzle, stratégie, musique et 3D. Sans téléchargement ni inscription.\n\n🪙 Pièces et skins\n🎁 Bonus quotidien et missions\n🏆 Bats tes records\n\nAppuie sur DÉMARRER !`,
     short: `🎮 Plus de ${ALL.length} jeux gratuits dans Telegram. Joue instantanément !`,
-    cmds: { play: 'Ouvrir les jeux', games: 'Top jeux', invite: 'Inviter des amis', help: 'Aide' },
-    menu: 'Jouer'
+    cmds: { play: 'Ouvrir les jeux', games: 'Top jeux', invite: 'Inviter des amis', help: 'Aide', support: 'Support et idées' }
+,
+    menu: 'Jouer',
+    supHow: `🛟 <b>Support et idées</b>\n\nÉcris ton message ici en commençant par un hashtag :\n\n<b>#support</b> — quelque chose ne marche pas\n<b>#idea</b> — un jeu ou une fonction que tu veux\n\nTu peux aussi écrire dans les commentaires de notre chaîne 💬`, ackSup: '✅ Merci ! Ta demande est enregistrée — nous répondrons bientôt.', ackIdea: '💡 Merci pour l\'idée ! L\'équipe va la lire.', fromAdmin: '💬 <b>Réponse du support Play Rush :</b>\n\n', gamePick: '🎮 Appuie pour commencer 👇'
   }
 };
 const lang = code => { const c = String(code || 'en').slice(0, 2).toLowerCase(); return L[c] ? c : 'en'; };
@@ -178,13 +191,47 @@ function gamesKeyboard(t, q) {
   rows.push([{ text: t.play + ` (${ALL.length}+)`, web_app: { url: appUrl('', q) } }]);
   return { inline_keyboard: rows };
 }
+// ---------------- support & ideas (private chat + channel comments) ----------------
+const TAG_SUP = /#(support|help|bug|yordam|savol|помощь|поддержка)(?![\w])/i, TAG_IDEA = /#(idea|taklif|идея|suggest)(?![\w])/i;
+const isAdmin = (env, id) => env.ADMIN_ID && String(id) === String(env.ADMIN_ID);
+const chan = env => '@' + String(env.CHANNEL || '').replace(/^@/, '');
+async function supportMsg(env, m, t, txt) {
+  const idea = TAG_IDEA.test(txt) && !TAG_SUP.test(txt);
+  await api(env, 'sendMessage', { chat_id: m.chat.id, text: idea ? t.ackIdea : t.ackSup, reply_parameters: { message_id: m.message_id, allow_sending_without_reply: true } });
+  if (env.ADMIN_ID && !isAdmin(env, m.from.id)) {
+    await api(env, 'forwardMessage', { chat_id: env.ADMIN_ID, from_chat_id: m.chat.id, message_id: m.message_id });
+    const who = esc(m.from.first_name || '') + (m.from.username ? ' @' + esc(m.from.username) : '') + ' · id <code>' + m.from.id + '</code>';
+    await api(env, 'sendMessage', { chat_id: env.ADMIN_ID, parse_mode: 'HTML', text: (idea ? '💡 #idea' : '🛟 #support') + ' — ' + who + (m.chat.type === 'private' ? '\n↩️ Reply to the forwarded message to answer.' : '\n💬 In channel comments.') });
+  }
+}
 async function onMessage(env, m) {
-  if (!m.from || m.chat.type !== 'private') return;
-  const t = L[lang(m.from.language_code)], text = (m.text || '').trim(), uid = m.from.id;
+  if (!m.from || m.from.is_bot) return;
+  const t = L[lang(m.from.language_code)], text = (m.text || m.caption || '').trim(), uid = m.from.id;
+  if (m.chat.type === 'group' || m.chat.type === 'supergroup') { // channel discussion group
+    if (TAG_SUP.test(text) || TAG_IDEA.test(text)) await supportMsg(env, m, t, text);
+    return;
+  }
+  if (m.chat.type !== 'private') return;
+  // admin answers a forwarded support message -> send to the user
+  if (isAdmin(env, uid) && m.reply_to_message && m.reply_to_message.forward_origin && m.text && !m.text.startsWith('/')) {
+    const o = m.reply_to_message.forward_origin;
+    if (o.type === 'user' && o.sender_user) {
+      const r = await api(env, 'sendMessage', { chat_id: o.sender_user.id, parse_mode: 'HTML', text: L[lang(o.sender_user.language_code)].fromAdmin + esc(m.text) });
+      return api(env, 'sendMessage', { chat_id: m.chat.id, text: r.ok ? '✅ Sent' : '❌ Could not deliver (user blocked the bot?)' });
+    }
+    return api(env, 'sendMessage', { chat_id: m.chat.id, text: '⚠️ This user hides their account in forwards — answer them in the channel comments instead.' });
+  }
+  if (!text.startsWith('/') && (TAG_SUP.test(text) || TAG_IDEA.test(text))) return supportMsg(env, m, t, text);
   const [cmd, payload = ''] = text.split(/\s+/, 2);
   const c = cmd.toLowerCase().replace(/@.*$/, '');
   if (c === '/start') {
     const p = payload.replace(/[^\w-]/g, '').slice(0, 40);
+    if (p === 'support') return api(env, 'sendMessage', { chat_id: m.chat.id, text: t.supHow, parse_mode: 'HTML' });
+    const gm = /^g_([a-z0-9-]{2,40})$/.exec(p);
+    if (gm) { // "Play" button under a channel post
+      await track(env, m.from, 'channel');
+      return api(env, 'sendMessage', { chat_id: m.chat.id, text: t.gamePick, reply_markup: { inline_keyboard: [[{ text: t.play, web_app: { url: appUrl(gm[1] + '/', { src: 'channel' }) } }], [{ text: t.games, callback_data: 'games' }]] } });
+    }
     const mz = /^maze_([A-Za-z0-9]{5})$/.exec(p);
     if (mz) { // friend invite to a Maze Clash duel
       await track(env, m.from, 'maze_invite');
@@ -207,6 +254,12 @@ async function onMessage(env, m) {
     const share = `https://t.me/share/url?url=${encodeURIComponent(link)}&text=${encodeURIComponent(t.shareMsg)}`;
     return api(env, 'sendMessage', { chat_id: m.chat.id, text: t.inviteText(link), parse_mode: 'HTML', link_preview_options: { is_disabled: true }, reply_markup: { inline_keyboard: [[{ text: t.shareBtn, url: share }]] } });
   }
+  if (c === '/support') return api(env, 'sendMessage', { chat_id: m.chat.id, text: t.supHow, parse_mode: 'HTML' });
+  if (c === '/post_support' && isAdmin(env, uid) && env.CHANNEL) { // pin a "how to reach us" post in the channel
+    const r = await api(env, 'sendMessage', { chat_id: chan(env), parse_mode: 'HTML', text: SUPPORT_POST, reply_markup: { inline_keyboard: [[{ text: '🛟 Write to support', url: `https://t.me/${BOT}?start=support` }], [{ text: '🎮 Play Rush', url: `https://t.me/${BOT}` }]] } });
+    if (r.ok) await api(env, 'pinChatMessage', { chat_id: chan(env), message_id: r.result.message_id, disable_notification: true });
+    return api(env, 'sendMessage', { chat_id: m.chat.id, text: r.ok ? '✅ Posted and pinned in ' + chan(env) : '❌ Failed — is the bot an admin of the channel? ' + esc(r.description || '') });
+  }
   if (c === '/help') return api(env, 'sendMessage', { chat_id: m.chat.id, text: t.help, parse_mode: 'HTML', reply_markup: { inline_keyboard: [[{ text: t.play, web_app: { url: APP } }]] } });
   if (c === '/stats' && env.ADMIN_ID && String(uid) === String(env.ADMIN_ID)) return api(env, 'sendMessage', { chat_id: m.chat.id, text: await stats(env), parse_mode: 'HTML' });
   return api(env, 'sendMessage', { chat_id: m.chat.id, text: t.fallback, reply_markup: { inline_keyboard: [[{ text: t.play, web_app: { url: APP } }]] } });
@@ -215,6 +268,32 @@ async function onCallback(env, cq) {
   const t = L[lang(cq.from.language_code)];
   await api(env, 'answerCallbackQuery', { callback_query_id: cq.id });
   if (cq.data === 'games' && cq.message) await api(env, 'sendMessage', { chat_id: cq.message.chat.id, text: t.gamesTitle, parse_mode: 'HTML', reply_markup: gamesKeyboard(t, {}) });
+}
+
+const SUPPORT_POST = `🛟 <b>Support & ideas — we read everything!</b>
+
+Found a bug or have an idea for a new game? Two ways to reach us:
+
+💬 <b>Comment under any post</b> with <b>#support</b> or <b>#idea</b>
+🤖 <b>Or message the bot</b> — tap the button below and start your message with <b>#support</b> or <b>#idea</b>
+
+🇺🇿 Muammo yoki taklif bo'lsa — <b>#support</b> yoki <b>#idea</b> deb yozing.
+🇷🇺 Ошибка или идея? Пишите с <b>#support</b> или <b>#idea</b>.
+
+Every message gets a reply ✅`;
+
+// ---------------- channel post for a new game (called by GitHub Actions) ----------------
+async function announce(env, a) {
+  const slug = String(a.slug || '');
+  if (!/^[a-z0-9-]{2,40}$/.test(slug)) return { ok: false, error: 'bad slug' };
+  const title = esc(String(a.title || slug).slice(0, 60)), emoji = String(a.emoji || '🎮').slice(0, 4);
+  const feats = (Array.isArray(a.features) ? a.features : []).slice(0, 5).map(f => '• ' + esc(String(f).slice(0, 90))).join('\n');
+  const tags = ['#newgame'].concat((Array.isArray(a.tags) ? a.tags : []).slice(0, 3).map(x => '#' + String(x).replace(/[^\w]/g, '').slice(0, 20))).join(' ');
+  const cap = `${emoji} <b>NEW GAME: ${title}</b>\n\n${esc(String(a.tagline || '').slice(0, 200))}\n\n${feats}${feats ? '\n\n' : ''}▶️ Free, right inside Telegram — no download!\n\n${tags}`;
+  const kb = { inline_keyboard: [[{ text: '▶️ PLAY NOW', url: `https://t.me/${BOT}?start=g_${slug}` }], [{ text: '🛟 Support / ideas', url: `https://t.me/${BOT}?start=support` }]] };
+  let r = await api(env, 'sendPhoto', { chat_id: chan(env), photo: APP + 'img/' + slug + '.jpg?v=' + Date.now(), caption: cap, parse_mode: 'HTML', reply_markup: kb });
+  if (!r.ok) r = await api(env, 'sendMessage', { chat_id: chan(env), text: cap, parse_mode: 'HTML', reply_markup: kb });
+  return { ok: !!r.ok, error: r.description };
 }
 
 // ---------------- one-time setup: webhook, commands, descriptions, menu button ----------------
@@ -240,6 +319,12 @@ export default {
     if (url.pathname === '/setup') {
       const r = await setup(env, url.origin);
       return new Response(r.map(([k, ok]) => (ok ? '✅ ' : '❌ ') + k).join('\n'), { headers: { 'content-type': 'text/plain; charset=utf-8' } });
+    }
+    if (url.pathname === '/announce' && req.method === 'POST') {
+      if (!env.ANNOUNCE_KEY || req.headers.get('x-announce-key') !== env.ANNOUNCE_KEY) return new Response('forbidden', { status: 403 });
+      if (!env.CHANNEL) return new Response('CHANNEL is not set', { status: 500 });
+      const r = await announce(env, await req.json().catch(() => ({})));
+      return new Response(JSON.stringify(r), { status: r.ok ? 200 : 500, headers: { 'content-type': 'application/json' } });
     }
     if (url.pathname === '/tg' && req.method === 'POST') {
       if (req.headers.get('x-telegram-bot-api-secret-token') !== await secretFor(env)) return new Response('forbidden', { status: 403 });

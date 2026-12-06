@@ -1,0 +1,8 @@
+{
+  "slug": "sand-shuttle",
+  "title": "Sand Shuttle",
+  "emoji": "🚌",
+  "tagline": "Tap buses out of a jammed parking lot — they drive under a jar of colorful sand and scoop up their own color!",
+  "features": ["Real falling-sand physics", "Layered sand pictures — plan your moves", "Endless levels, stars and coins", "Don't run out of parking spots!"],
+  "tags": ["puzzle", "sand"]
+}
