@@ -18,7 +18,7 @@ const FEATURED = [
   ['🏃', 'Obby Rush', 'obby-rush/'], ['🐍', 'Coil Clash', 'snake-arena/'],
   ['🧟', 'Zombie Lane', 'zombie-lane/'], ['🏹', 'Stick Archer', 'stick-archer/']
 ];
-const ALL = ['arena-blitz','army-clash','block-burst','bounce-brawl','combo-climb','feather-dash','hexa-pop','horde-hero','maze-clash','melody-tap','merge-pets','mind-flip','neon-pulse','obby-rush','pocket-tycoon','raccoon-rise','snake-arena','stick-archer','stick-swing','terra-conquest','timber-blocks','tower-stack','turf-rush','zombie-lane'];
+const ALL = ['arena-blitz','army-clash','block-burst','bounce-brawl','combo-climb','feather-dash','hexa-pop','horde-hero','mafia','maze-clash','melody-tap','merge-pets','mind-flip','neon-pulse','obby-rush','pocket-tycoon','raccoon-rise','snake-arena','stick-archer','stick-swing','terra-conquest','timber-blocks','tower-stack','turf-rush','zombie-lane'];
 
 // ---------------- texts ----------------
 const L = {
@@ -290,6 +290,12 @@ async function onMessage(env, m) {
     if (mz) { // friend invite to a Maze Clash duel
       await track(env, m.from, 'maze_invite');
       return api(env, 'sendMessage', { chat_id: m.chat.id, text: t.duel(mz[1].toUpperCase()), parse_mode: 'HTML', reply_markup: { inline_keyboard: [[{ text: t.duelBtn, web_app: { url: APP + 'maze-clash/?room=' + mz[1].toUpperCase() } }]] } });
+    }
+    const mf = /^mafia_([A-Za-z0-9]{5})$/.exec(p);
+    if (mf) { // friend invite to a Mafia room
+      await track(env, m.from, 'mafia_invite');
+      const code = mf[1].toUpperCase();
+      return api(env, 'sendMessage', { chat_id: m.chat.id, text: `🎩 <b>MAFIA</b>\n\nRoom / Xona: <code>${code}</code> 👇`, parse_mode: 'HTML', reply_markup: { inline_keyboard: [[{ text: t.play, web_app: { url: APP + 'mafia/?room=' + code } }]] } });
     }
     const q = {};
     if (/^ref_\d+$/.test(p) && p !== 'ref_' + uid) q.ref = p.slice(4);

@@ -49,6 +49,9 @@
     { id: 'h_win', game: 'hole', ev: 'win', goal: 1, text: 'Finish 1st in Gobble Hole', reward: 120 },
     { id: 'h_gulp', game: 'hole', ev: 'gulp', goal: 3, text: 'Swallow 3 rival holes in Gobble Hole', reward: 100 },
     { id: 'y_manager', game: 'tycoon', ev: 'manager', goal: 2, text: 'Hire 2 managers in Pocket Tycoon', reward: 120 },
+    { id: 'mf_play', game: 'mafia', ev: 'play', goal: 2, text: 'Play 2 games of Mafia', reward: 80 },
+    { id: 'mf_win', game: 'mafia', ev: 'win', goal: 1, text: 'Win a game of Mafia', reward: 120 },
+    { id: 'mf_online', game: 'mafia', ev: 'online', goal: 1, text: 'Play an online Mafia game with friends', reward: 150 },
   ];
   function missions() {
     if (D.mis.date !== today()) {
@@ -105,7 +108,7 @@
   // ---- invites & traffic source: ?ref=<id> / ?src=<tag> from the bot, or t.me/...?startapp=ref_<id> ----
   try { var qs = new URLSearchParams(location.search), sp = (T && T.initDataUnsafe && T.initDataUnsafe.start_param) || '';
     var fresh = !D.first && !(D.daily && D.daily.last) && !Object.keys(D.stats || {}).length; if (!D.first) { D.first = Date.now(); save(); }
-    var ref = qs.get('ref') || (/^ref_(\d+)$/.exec(sp) || [])[1], src = qs.get('src') || (!ref && !/^maze_/.test(sp) && sp) || '';
+    var ref = qs.get('ref') || (/^ref_(\d+)$/.exec(sp) || [])[1], src = qs.get('src') || (!ref && !/^(maze|mafia)_/.test(sp) && sp) || '';
     if (src && !D.src) { D.src = String(src).replace(/[^\w-]/g, '').slice(0, 40); save(); }
     if (ref && fresh && !D.refBy) { D.refBy = String(ref).slice(0, 20); add(200); setTimeout(function () { toast('🎁 +200 coins', 'Welcome bonus — a friend invited you!'); notify('success'); }, 900); }
   } catch (e) {}

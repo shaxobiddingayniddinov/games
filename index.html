@@ -101,6 +101,8 @@ header .pr-coin{cursor:pointer;padding-right:6px}header .pr-coin:after{content:"
 
 <h2>All games</h2>
 <div class="grid">
+<a class="card" href="mafia/"><div class="pic"><img src="img/mafia.jpg" alt=""><span class="badge hot">NEW</span><span class="badge">ONLINE</span></div>
+<div class="body"><div><div class="t">Mafia</div><div class="d">Find the mafia · 7 roles · play with friends</div></div><span class="go"><svg viewBox="0 0 14 14"><path d="M3 1l10 6-10 6z" fill="currentColor"/></svg>Play</span></div></a>
 <a class="card" href="gobble-hole/"><div class="pic"><img src="img/gobble-hole.jpg" alt=""><span class="badge hot">NEW</span><span class="badge">3D .IO</span></div>
 <div class="body"><div><div class="t">Gobble Hole</div><div class="d">Swallow the city · grow · beat 5 rivals</div></div><span class="go"><svg viewBox="0 0 14 14"><path d="M3 1l10 6-10 6z" fill="currentColor"/></svg>Play</span></div></a>
 <a class="card" href="sand-shuttle/"><div class="pic"><img src="img/sand-shuttle.jpg" alt=""><span class="badge hot">NEW</span><span class="badge">PUZZLE</span></div>
@@ -157,7 +159,7 @@ header .pr-coin{cursor:pointer;padding-right:6px}header .pr-coin:after{content:"
 </div>
 <footer>@PlayRushGames_bot</footer>
 </div>
-<script>try{var _sp=(window.Telegram&&Telegram.WebApp.initDataUnsafe.start_param)||'',_m=/^maze_([A-Za-z0-9]{5})$/.exec(_sp);if(_m&&!sessionStorage.mzj){sessionStorage.mzj=1;location.replace('maze-clash/?room='+_m[1])}}catch(e){}</script>
+<script>try{var _sp=(window.Telegram&&Telegram.WebApp.initDataUnsafe.start_param)||'',_m=/^maze_([A-Za-z0-9]{5})$/.exec(_sp),_f=/^mafia_([A-Za-z0-9]{5})$/.exec(_sp);if(_m&&!sessionStorage.mzj){sessionStorage.mzj=1;location.replace('maze-clash/?room='+_m[1])}else if(_f&&!sessionStorage.mfj){sessionStorage.mfj=1;location.replace('mafia/?room='+_f[1])}}catch(e){}</script>
 <script>
 try{var T=window.Telegram&&Telegram.WebApp;if(T){T.ready();T.expand();T.disableVerticalSwipes&&T.disableVerticalSwipes();T.setHeaderColor&&T.setHeaderColor('#0b0d12');T.setBackgroundColor&&T.setBackgroundColor('#0b0d12');
 var u=T.initDataUnsafe&&T.initDataUnsafe.user;if(u)document.getElementById('hi').innerHTML='Hello<b>'+String(u.first_name||'').replace(/[<>&]/g,'')+'</b>';
