@@ -148,6 +148,71 @@
     "Mayli... omad sizlarga.", "Meni emas — {p}ni tekshiringlar!",
   ];
 
+  // ─────────────── BOT SUHBATI: kalit so'zlar va javoblar ───────────────
+  const normTxt = (s) => String(s || '').toLowerCase().replace(/[ʻʼ’‘`´]/g, "'").replace(/ё/g, 'е').replace(/\s+/g, ' ');
+  const nameIn = (t, name) => {
+    const n = normTxt(name).replace(/[^a-z'а-яўқғҳ0-9]/g, '');
+    if (n.length < 3) return false;
+    return t.includes(n) || (n.length >= 5 && t.includes(n.slice(0, n.length - 1)));
+  };
+  const KW = {
+    hi: ['salom', 'assalom', 'hello', ' hi ', 'privet', 'привет', 'qalesan', 'qalaysan', 'yaxshimisan', 'qalay', 'здравств', 'hayrli'],
+    maf: ['mafiya', 'mafia', 'mafiy', 'мафи', ' don', 'qotil', "o'ldir", 'oldir', 'aybdor', 'manyak', 'убий'],
+    sus: ['shubha', "yolg'on", 'yolgon', 'aldayap', "g'alati", 'galati', 'sus ', 'подозр', 'врёт', 'врет'],
+    vote: ['ovoz', 'chiqar', 'hayda', 'голос', 'выгон'],
+    who: [' kim ', ' kim?', 'kimda', 'kimni', 'kimga', 'кто', ' who'],
+    why: ['nega', 'nimaga', 'nima uchun', 'почему', ' why'],
+    you: [' sen ', ' sen?', ' siz ', ' siz?', 'sen ', ' senmi', ' sizmi', ' ты ', ' вы '],
+    role: ['roling', 'rolingiz', 'kimsan', 'kimsiz', 'nima rol', 'кто ты', 'роль'],
+    meKom: ['komissarman', 'men komissar', 'sherifman', 'men sherif', 'я комиссар', 'я шериф'],
+    meDoc: ['doktorman', 'men doktor', 'shifokorman', 'men shifokor', 'я доктор'],
+    meCiv: ['men tinch', 'tinchman', 'men oddiy', 'men mafiya emas', 'men mafia emas', 'men emas', 'я мирный', 'я не мафия'],
+    thanks: ['rahmat', 'raxmat', 'tashakkur', 'спасибо', 'thanks'],
+    laugh: ['haha', 'xaxa', 'hah', '😂', '🤣', ' lol', 'ахах', 'хаха'],
+    help: ['yordam', "qanday o'yna", 'qoida', 'tushunmadim', 'помоги', 'правил'],
+    yes: [' ha ', ' xa ', ' ha.', ' ha!', 'rozi', "to'g'ri", 'togri', ' ok', ' да ', 'albatta'],
+    no: ["yo'q", ' yoq', ' нет ', 'kerak emas'],
+    bad: ['ahmoq', 'axmoq', 'tentak', 'jinni', 'iflos', 'дурак', 'идиот', 'тупой', 'туп ', 'debil', 'дебил', 'lox ', 'лох'],
+  };
+  const R_HI = ['Salom, {me}! 👋', "Assalomu alaykum, {me}! Omad bo'lsin 🍀", 'Salom! Bugun mafiyani topamiz 😎', 'Salom {me}, yaxshimisan? 🙂', 'Hayrli kun! Ehtiyot bo\'l, {me} 😉'];
+  const R_LOBBY = ['Qachon boshlaymiz? 😄', "Men tayyorman! 💪", '{me}, bugun kim mafiya bo\'larkin? 🤔', "Zo'r, ko'pchilik bo'ldik!", "Ha, {me}, o'ynaymiz!"];
+  const R_END = ["Yaxshi o'yin bo'ldi! 🤝", 'Yana bir marta? 😄', "{me}, zo'r o'ynading! 👏", 'Keyingisida yutaman 😤', 'Rahmat hammaga! 🙌'];
+  const R_DEAD = ["👻 Bu yerdan hammasi ko'rinib turibdi...", 'Endi faqat kuzatamiz 😅', "Eh, meni ham o'ldirishdi 😢", '{me}, tiriklar adashmasin-da...', 'Shh... ular eshitmaydi 🤫'];
+  const R_BAD = ["Iltimos, odob bilan gaplashaylik 🙏", "Qo'pol so'z kerak emas, {me} 🙂", 'Tinchlaning! Bu shunchaki o\'yin 😊'];
+  const R_MAF_OK = ['Kelishdik, {t} 🔪', 'Zo\'r tanlov. {t} — bugungi nishon 🎯', "Ha, {t}. Men ham shuni o'ylagandim 😏", 'Ok, {t}ni olamiz 🤫'];
+  const R_MAF_SUG = ['Menimcha {x}ni olamiz 🎯', '{x} xavfli, komissar bo\'lishi mumkin 🤔', "{x}ni taklif qilaman. Rozimisan?"];
+  const R_MAF_TALK = ['Ehtiyot bo\'l, kunduzi bizni sezib qolishmasin 🤫', "Nom yoz — kimni olamiz?", 'Hozircha {x} ko\'nglimga yoqmayapti 🎯', 'Tinch turamiz, hech kim sezmaydi 😎'];
+  const R_DEF = ["Men?! Yo'q, men tinch aholiman, qasamyod! 😤", '{me}, adashyapsan. Men begunohman 😢', 'Nega aynan men? Dalil bormi? 🤨', "Men emas! Menimcha {x}ni tekshirish kerak 🤔", 'Hey, men shaharning tarafidaman! 🙏'];
+  const R_DEF_MAF = ['Men? Kulgili 😂 Men oddiy fuqaroman.', "{me}, o'zing shubhali gapiryapsan-ku 🤨", "Nega menga? Aslida {x} juda g'alati harakat qilyapti!", "Yolg'on! Men tinch aholiman 😤", 'Diqqatni chalg\'itma, {me}. Asl mafiya — {x} 👀'];
+  const R_KOM_REVEAL = ['Ochiq aytaman: men komissarman! 🕵️ {x} — mafiya! Tekshirganman!', 'Men komissarman 🔎 Tekshiruv natijasi: {x} — jinoyatchi!'];
+  const R_KOM_CLEAN = ["Men komissarman 🕵️ {x}ni tekshirdim — u tinch. Shoshilmanglar!", 'Mendan shubhalanmang, men komissarman. {x} toza chiqdi ✅'];
+  const R_AGREE = ['Ha, {t} menga ham shubhali 🤔', "To'g'ri, {t} kecha g'alati gapirdi 👀", "Rozi! {t}ga ovoz beraman ✋", '{me} haq. {t}ni chiqaraylik!', 'Men ham {t}ni kuzatyapman 👀'];
+  const R_DISAGREE = ["Yo'q, {t} yaxshi odam. {me}, adashyapsan 🙄", "Shoshilmaylik, {t}ga qarshi dalil yo'q", '{t}? Menimcha emas. Boshqasini qidiraylik 🤔'];
+  const R_DOUBT = ['{me}, dalil bormi? 🤨', "Hmm, {t}... bilmadim, ishonchim komil emas", "Shoshilmaylik, {t} hali ko'p gapirmadi", 'Avval eshitaylik, {t} nima deydi? 🤔'];
+  const R_AGREE_KNOW = ['Tasdiqlayman! {t} — mafiya, aniq bilaman 🔎', "Men ham bilaman: {t} jinoyatchi! Ovoz beringlar! ✋"];
+  const R_DENY_KNOW = ["Yo'q! {t} tinch, men aniq bilaman ✅", '{t} begunoh. Vaqtni boy bermaylik ⏳'];
+  const R_CLAIM_KOM = ['Komissar? Unda kimni tekshirding? 🤔', "Yaxshi, {me}. Natijalarni ayt!", "Rostdan komissarmisan? Isbotla 😉"];
+  const R_CLAIM_MAF = ["Hmm, {me} komissarmi? Shubhali... 🤨", 'Har kim ham komissar bo\'lishi mumkin-ku 😏', "Isbot qani, {me}?"];
+  const R_FAKE_KOM = ["Yolg'on! Komissar — menman! 🕵️ {me}, nega aldayapsan?", "Qiziq... men ham o'zimni komissar deb bilardim 🤨"];
+  const R_CLAIM_CIV = ['Ishonaman, {me} 🙂', "Hamma shunday deydi-ku 😏", "Mayli, {me}. Unda kimdan shubhalanasan?", 'Yaxshi. Kuzatib turamiz 👀'];
+  const R_CLAIM_DOUBT = ['Hamma shunday deydi 😏', "Tinch bo'lsang, kimdan shubhalanasan?", 'Hmm... ko\'ramiz, {me} 👀'];
+  const R_CLAIM_LIE = ["{me}, yolg'on gapirma. Men bilaman! 😠", 'Ishonmanglar! {me} aldayapti 🤥'];
+  const R_CLAIM_TRUE = ['Tasdiqlayman, {me} haq ✅', "Ha, {me} tinch. Men bilaman 👍"];
+  const R_ROLE = ['Men oddiy tinch aholiman 👨‍🌾', "Men tinchman. Siz-chi? 🤔", 'Rolimni aytmayman 😉 Lekin mafiya emasman!'];
+  const R_ROLE_MAF = ['Men tinch aholiman, albatta 😇', "Oddiy fuqaroman. Nima edi? 🙂", "Rolim sir, lekin men shahar tarafidaman 😌"];
+  const R_ROLE_KOM = ['Hozircha aytmayman 🤫 Vaqti kelsa bilasizlar.', "Men muhim odamman 😉 Mafiya menga tegmasin."];
+  const R_WHO_ONE = ['Menimcha {x} 🤔', "{x}dan shubhalanyapman 👀", 'Aniq bilmayman... lekin {x} jim o\'tiribdi 🤨'];
+  const R_WHY = ["Chunki kecha juda jim edi 🤔", 'Ovozlarni qara — hammasi aniq bo\'ladi 👀', "Sezgim shunday deyapti 😅"];
+  const R_OK = ['Mayli 👍', 'Ok!', 'Tushunarli 🙂', "Ha, rozi ✋", 'Hmm, ko\'ramiz 🤔'];
+  const R_DIRECT = ['{me}, qiziq fikr 🤔', "Ha, {me}, eshityapman 👂", 'Hmm... {me}, nima demoqchisan? 🤨', 'Gaping to\'g\'ri, {me} 👍', '{me}, menimcha {x}ga e\'tibor berish kerak 👀'];
+  const R_KNOW_BAD = ['Men bilaman: {x} — mafiya! 🔎', "{x}! Aniq. Ovozni unga beringlar ✋"];
+  const R_SUSPECT = ['Menimcha {x} 🤔', "{x} juda jim o'tiribdi 👀", 'Hozircha {x}dan shubhalanaman', "Bilmadim... balki {x}? 🤷"];
+  const R_THX = ['Arzimaydi 😊', 'Marhamat! 🙂', 'Doim xizmatda 😎'];
+  const R_LOL = ['😂😂', 'Haha, zo\'r 😄', 'Kulgili, lekin mafiya hali oramizda 😏', '🤣'];
+  const R_HELP = ["Kunduzi kimdan shubhalansang — o'shanga ovoz ber ✋", "Kim nima deganini eslab qol. Ovozlar tarixi — eng yaxshi dalil 🧠", 'Mafiyani topish uchun savol ber va kuzat 👀'];
+  const R_ABOUT = ['{t}? Hmm... kuzatib turibman 👀', "{t} haqida o'ylab ko'rish kerak 🤔", 'Menimcha {t} emas, {x} shubhaliroq 🤨', '{t}, sen nima deysan? 🙂'];
+  const R_GENERIC = ['{me}, qiziq fikr 🤔', 'Hmm... 🧐', "Men hali qaror qilmadim", '{me}, sen kimdan shubhalanasan? 👀', "Menimcha {x}ga e'tibor berish kerak", 'Shoshilmaylik, yaxshilab o\'ylaylik 🤔', 'Rozi 👍', "Kim birinchi bo'lib ayblovni boshlaydi? 😅"];
+
   // ─────────────────────── O'YIN SINFI ───────────────────────
   class MafiaGame {
     constructor(opts = {}) {
@@ -179,6 +244,8 @@
 
     _resetGameState() {
       this.nightActions = {};
+      this._sus = {};
+      this._lastBot = null;
       this.votes = {};
       this.ready = new Set();
       this.alibiId = null;
@@ -200,7 +267,7 @@
       this._timers.clear();
       this._main = null;
     }
-    destroy() { this._clearTimers(); this.onUpdate = () => {}; this.onEvent = () => {}; }
+    destroy() { this._clearTimers(); if (this._talk) { this._talk.forEach((t) => clearTimeout(t)); this._talk.clear(); } this.onUpdate = () => {}; this.onEvent = () => {}; }
 
     _changed() {
       this.lastActivity = this.now();
@@ -716,6 +783,7 @@
       this.chatLog.push({ id: ++this.seq, uid: p.id, name: p.name, text, ch, ts: this.now() });
       if (this.chatLog.length > 200) this.chatLog.splice(0, this.chatLog.length - 200);
       this._changed();
+      if (!p.isBot) { try { this._botsHear(p, text, ch); } catch (e) { /* bot javobi o'yinni buzmasin */ } }
     }
 
     // ─────────── VIEW ───────────
@@ -799,7 +867,8 @@
               const kom = a.targets.find((id) => k[id] === 'komissar');
               const mates = this.alive().filter((p) => team(p.role) === 'mafia' && p.id !== bot.id);
               const matePick = mates.map((m) => (this.nightActions[m.id] || {}).kill).find(Boolean);
-              t = kom || (matePick && Math.random() < 0.7 ? matePick : this._botTarget(bot, a.targets));
+              const agreed = bot._agreeR === this.round && a.targets.includes(bot._agree) ? bot._agree : null;
+              t = agreed || kom || (matePick && Math.random() < 0.7 ? matePick : this._botTarget(bot, a.targets));
             } else if (a.type === 'donCheck') {
               t = this._botTarget(bot, a.targets.filter((id) => !k[id]));
             } else if (a.type === 'check' || a.type === 'shoot') {
@@ -853,7 +922,10 @@
           } else {
             const r = Math.random();
             const lead = targets.slice().sort((a, b) => (t[b] || 0) - (t[a] || 0))[0];
-            if (r < 0.12) choice = 'skip';
+            const sus = this._sus || {};
+            const hot = targets.filter((id) => (sus[id] || 0) >= 2).sort((a, b) => sus[b] - sus[a])[0];
+            if (hot && Math.random() < 0.5) choice = hot;
+            else if (r < 0.12) choice = 'skip';
             else if (r < 0.55 && lead && t[lead]) choice = lead;
             else choice = pick(targets);
           }
@@ -865,6 +937,188 @@
     _botsLastWord() {
       const c = this.player(this.condemnedId);
       if (c && c.isBot) this._timer(() => { if (this.phase === 'lastword') this._botSay(c, BOT_LAST); }, 1500 + rnd(3000));
+    }
+
+    // ─────────── BOTLAR SUHBATI (odamning gapiga javob) ───────────
+    /** Odam chatga yozganda botlar uni "tinglab", mazmuniga qarab javob beradi */
+    _botsHear(p, text, ch) {
+      if (!this.allowBots || p.isBot) return;
+      const t = ' ' + normTxt(text) + ' ';
+      const now = this.now();
+      this._sus = this._sus || {};
+      // kimlar javob bera oladi (shu kanalda yoza oladigan botlar)
+      let pool;
+      if (ch === 'mafia') pool = this.players.filter((b) => b.isBot && b.alive && team(b.role) === 'mafia');
+      else if (ch === 'dead') pool = this.players.filter((b) => b.isBot && !b.alive);
+      else if (this.phase === 'lobby' || this.phase === 'ended') pool = this.players.filter((b) => b.isBot);
+      else pool = this.players.filter((b) => b.isBot && b.alive);
+      if (!pool.length) return;
+      // kim tilga olindi
+      const named = this.players.filter((q) => q.id !== p.id && nameIn(t, q.name));
+      const namedBots = named.filter((q) => pool.includes(q));
+      const target = named.find((q) => q.alive) || named[0];
+      const has = (k) => KW[k].some((w) => t.includes(w));
+      const say = (bot, list, vars, delay) => {
+        this._talkLater(() => {
+          if (!this._canBotSay(bot, ch)) return;
+          let s = pick(list).replace(/\{me\}/g, p.name).replace(/\{t\}/g, (vars && vars.t) || 'u').replace(/\{x\}/g, (vars && vars.x) || 'kimdir');
+          try { this.chat(bot.id, s); } catch (e) { /* ignore */ }
+          this._lastBot = bot.id;
+        }, delay);
+      };
+      const d1 = 1100 + rnd(1600), d2 = d1 + 1400 + rnd(1800);
+      const others = (ex) => shuffle(pool.filter((b) => !ex.includes(b)));
+      const suspectFor = (bot) => this._botSuspect(bot, [p.id]);
+
+      // ── dag'al so'zlar ──
+      if (has('bad')) { say(pick(pool), R_BAD, null, d1); return; }
+
+      // ── o'liklar chati ──
+      if (ch === 'dead') { if (Math.random() < 0.75) say(pick(pool), R_DEAD, null, d1); return; }
+
+      // ── lobby yoki o'yin tugagan ──
+      if (this.phase === 'lobby' || this.phase === 'ended') {
+        const list = this.phase === 'ended' ? R_END : has('hi') ? R_HI : R_LOBBY;
+        const bs = others([]).slice(0, has('hi') ? 2 : 1);
+        bs.forEach((b, i) => say(b, list, null, i ? d2 : d1));
+        return;
+      }
+
+      // ── kechasi mafiya chati: sheriklar bilan kelishish ──
+      if (ch === 'mafia') {
+        const tgt = target && target.alive && team(target.role) !== 'mafia' ? target : null;
+        pool.forEach((b, i) => {
+          if (tgt) {
+            b._agree = tgt.id; b._agreeR = this.round;
+            this._timer(() => {
+              const a = this.nightActions[b.id] || {};
+              if (this.phase === 'night' && b.alive && a.kill !== tgt.id) { try { this.action(b.id, 'kill', tgt.id); } catch (e) { /* */ } }
+            }, d1 + i * 500);
+            if (i < 2) say(b, R_MAF_OK, { t: tgt.name }, i ? d2 : d1);
+          } else if (i < 1) {
+            const mine = (this.nightActions[b.id] || {}).kill;
+            const sug = mine ? this.player(mine) : this.player(suspectFor(b));
+            say(b, has('who') || t.includes('?') ? R_MAF_SUG : R_MAF_TALK, { x: sug ? sug.name : 'kimdir' }, d1);
+          }
+        });
+        return;
+      }
+
+      // ── kunduzi (umumiy chat) ──
+      const accuse = has('maf') || has('vote') || has('sus');
+      const ask = has('who') || has('why') || t.includes('?');
+      // gap kimga qaratilgan? (nomi aytilgan bot yoki "sen/siz" bo'lsa — oxirgi gapirgan bot)
+      let addressed = namedBots[0] || null;
+      if (!addressed && has('you') && this._lastBot) { const lb = this.player(this._lastBot); if (lb && pool.includes(lb)) addressed = lb; }
+
+      // 1) o'zi haqida da'vo: "men komissarman", "men tinchman"
+      if (has('meKom') || has('meDoc') || has('meCiv')) {
+        const kind = has('meKom') ? 'kom' : has('meDoc') ? 'doc' : 'civ';
+        const bs = others([]).slice(0, 2);
+        bs.forEach((b, i) => {
+          const maf = team(b.role) === 'mafia';
+          let list;
+          if (kind === 'kom' && b.role === 'komissar') list = R_FAKE_KOM;
+          else if (maf) list = kind === 'civ' ? R_CLAIM_DOUBT : R_CLAIM_MAF;
+          else list = (b.known && b.known[p.id]) ? (team(b.known[p.id]) === 'mafia' ? R_CLAIM_LIE : R_CLAIM_TRUE) : (kind === 'civ' ? R_CLAIM_CIV : R_CLAIM_KOM);
+          say(b, list, null, i ? d2 : d1);
+        });
+        return;
+      }
+
+      // 2) kimnidir ayblash / ovozga chaqirish
+      if (target && accuse) {
+        this._sus[target.id] = (this._sus[target.id] || 0) + 2;
+        const ex = [];
+        if (target.isBot && pool.includes(target)) {
+          ex.push(target);
+          const maf = team(target.role) === 'mafia';
+          const kom = target.role === 'komissar' && target.known && Object.keys(target.known).length;
+          if (kom && Math.random() < 0.6) {
+            const bad = Object.keys(target.known).map((id) => this.player(id)).find((q) => q && q.alive && (team(q.role) === 'mafia' || q.role === 'maniac'));
+            say(target, bad ? R_KOM_REVEAL : R_KOM_CLEAN, { x: bad ? bad.name : this.player(Object.keys(target.known)[0]).name }, d1);
+            if (bad) this._sus[bad.id] = (this._sus[bad.id] || 0) + 3;
+          } else say(target, maf ? R_DEF_MAF : R_DEF, { x: (this.player(suspectFor(target)) || p).name }, d1);
+        }
+        const c = others(ex)[0];
+        if (c) {
+          const known = c.known && c.known[target.id];
+          let list;
+          if (known && known !== 'notkom' && known !== 'komissar') list = team(known) === 'mafia' || known === 'maniac' ? R_AGREE_KNOW : R_DENY_KNOW;
+          else if (team(c.role) === 'mafia') list = team(target.role) === 'mafia' ? R_DISAGREE : R_AGREE;
+          else list = Math.random() < 0.55 ? R_AGREE : R_DOUBT;
+          say(c, list, { t: target.name }, target.isBot ? d2 : d1);
+          if (list === R_AGREE || list === R_AGREE_KNOW) this._sus[target.id] += 1;
+        }
+        return;
+      }
+
+      // 3) to'g'ridan-to'g'ri botga savol / gap
+      if (addressed) {
+        const maf = team(addressed.role) === 'mafia';
+        let list;
+        if (accuse || has('you') && has('maf')) list = maf ? R_DEF_MAF : R_DEF;
+        else if (has('role')) list = maf ? R_ROLE_MAF : addressed.role === 'komissar' ? R_ROLE_KOM : R_ROLE;
+        else if (has('who')) list = R_WHO_ONE;
+        else if (has('why')) list = R_WHY;
+        else if (has('hi')) list = R_HI;
+        else if (has('yes') || has('no')) list = R_OK;
+        else list = R_DIRECT;
+        say(addressed, list, { x: (this.player(suspectFor(addressed)) || p).name }, d1);
+        return;
+      }
+
+      // 4) "kim mafiya?" — umumiy savol
+      if (ask && (has('maf') || has('who'))) {
+        others([]).slice(0, 2).forEach((b, i) => {
+          const sid = suspectFor(b), s = this.player(sid);
+          const knowsBad = s && b.known && b.known[sid] && (team(b.known[sid]) === 'mafia' || b.known[sid] === 'maniac');
+          say(b, knowsBad ? R_KNOW_BAD : R_SUSPECT, { x: s ? s.name : 'hech kim' }, i ? d2 : d1);
+          if (s) this._sus[sid] = (this._sus[sid] || 0) + (knowsBad ? 2 : 0.5);
+        });
+        return;
+      }
+
+      // 5) boshqa holatlar
+      const b = pick(pool);
+      if (has('hi')) { others([]).slice(0, 2).forEach((x, i) => say(x, R_HI, null, i ? d2 : d1)); return; }
+      if (has('thanks')) { say(b, R_THX, null, d1); return; }
+      if (has('laugh')) { say(b, R_LOL, null, d1); return; }
+      if (has('help')) { say(b, R_HELP, null, d1); return; }
+      if (target) { say(b, R_ABOUT, { t: target.name, x: (this.player(suspectFor(b)) || p).name }, d1); return; }
+      if (has('yes') || has('no')) { if (Math.random() < 0.6) say(b, R_OK, null, d1); return; }
+      if (now - (this._lastHear || 0) < 2500 && Math.random() < 0.5) return; // ketma-ket ko'p yozilsa — har biriga javob shart emas
+      this._lastHear = now;
+      if (Math.random() < 0.85) say(b, R_GENERIC, { x: (this.player(suspectFor(b)) || p).name }, d1);
+    }
+
+    /** Javob taymeri: faza almashsa ham o'chmaydi (kanal baribir tekshiriladi) */
+    _talkLater(fn, ms) {
+      this._talk = this._talk || new Set();
+      const t = setTimeout(() => { this._talk.delete(t); try { fn(); } catch (e) { /* */ } }, ms);
+      this._talk.add(t);
+    }
+
+    _canBotSay(bot, ch) {
+      if (!bot || !this.player(bot.id)) return false;
+      const c = this._chatChannel(bot).ch;
+      return c === ch;
+    }
+
+    /** Bot kimdan shubhalanadi: bilgani > odamlar ayblagani > tasodif */
+    _botSuspect(bot, avoid = []) {
+      const al = this.alive().filter((q) => q.id !== bot.id && !avoid.includes(q.id));
+      if (!al.length) return null;
+      const maf = team(bot.role) === 'mafia';
+      if (maf) { const town = al.filter((q) => team(q.role) !== 'mafia'); return (pick(town) || pick(al)).id; }
+      const k = bot.known || {};
+      const bad = al.find((q) => k[q.id] && (team(k[q.id]) === 'mafia' || k[q.id] === 'maniac'));
+      if (bad) return bad.id;
+      const sus = this._sus || {};
+      const cand = al.filter((q) => !(k[q.id] && team(k[q.id]) === 'town'));
+      const top = cand.slice().sort((a, b) => (sus[b.id] || 0) - (sus[a.id] || 0))[0];
+      if (top && (sus[top.id] || 0) >= 2 && Math.random() < 0.7) return top.id;
+      return (pick(cand) || pick(al)).id;
     }
   }
 
