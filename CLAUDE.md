@@ -1,0 +1,52 @@
+# Play Rush — project memory for Claude
+
+## The owner
+- Speaks **Uzbek**. Answer in **short, simple Uzbek**. No long explanations.
+- Wants games that are **big, polished, very juicy, not pixel-looking**, with strong animations.
+- When asked to "copy" a known game: build an **ORIGINAL game in that genre** (own name, art, characters, levels, look) and say so briefly. Never a 1:1 copy.
+- Children play the hub too, so games must be kid-friendly.
+- Do not add more ads (ads annoy players). **No ads at all for players in Uzbekistan** (handled in `shared/pr.js`).
+
+## What this is
+Telegram Mini App game hub.
+- Bot: **@PlayRushGames_bot**. Site (GitHub Pages): https://shaxobiddingayniddinov.github.io/games/
+- Repo: `shaxobiddingayniddinov/games`, branch `main`. GitHub Pages deploys on push.
+- Every game is one self-contained `<slug>/index.html` that loads `https://telegram.org/js/telegram-web-app.js` and `../shared/pr.js`.
+- `index.html` = the hub (daily reward, invite banner, missions, featured, "All games" grid). Covers live in `img/<slug>.jpg` (640x360 JPEG).
+- `shared/pr.js` = `window.PR`: coins wallet, `add` / `spend`, daily reward, missions `POOL` (`{id, game, ev, goal, text, reward, max?}`), `track(game, ev, n)`, `toast`, `hap`, `notify`, `share`, `get` / `set`, `showAd` / `adOn` (Adsgram, rewarded only), `shop()` (Telegram Stars coin shop), `claimStars`.
+- Good recent templates for new games: `sand-shuttle/`, `dune-drop/`.
+- `server/` + `render.yaml`: online server for Maze Clash (hosted on Render).
+
+## Bot backend (Cloudflare Worker `playrush-bot`)
+- Code: `bot/worker.js`. URL: https://playrush-bot.shaxobiddingayniddinov1234.workers.dev
+- Bindings: `BOT_TOKEN` (secret), `ANNOUNCE_KEY` (secret), `ADMIN_ID` (owner's Telegram id), KV `STATS` (namespace `playrush-stats`). Cron `0 4 * * *` = daily report at 09:00 Tashkent.
+- Endpoints: `/tg` webhook, `/setup` (run once after deploy changes to webhook/commands), `/announce` (GitHub Action, batched with `?cursor=`), `/invoice` + `/claim` (Stars shop, checks signed initData), `/hit` (daily active ping).
+- Features: welcome + deep links (`?start=<src>`, `ref_<id>`, `g_<slug>`, `maze_<room>`), #support / #idea forwarding to admin (admin replies to the forwarded message to answer), new-game broadcast to all users, Stars payments (packs c1–c4: 50/150/350/750⭐ → 1k/3.5k/9k/21k coins), `/refund`, `/paysupport`, referral reward (+500 coins to the inviter, +200 to the friend), admin `/stats`, `/notify on|off` (new-subscriber alerts), daily report.
+- KV keys: `u:<id>` users, `d:<YYYY-MM-DD>` day summary, `act:<day>:<id>` active, `b:<id>` blocked, `cr:<uid>:<charge|refN>` unclaimed coins, `pay:<charge>`, `a:<slug>` announced, `c:users`, `c:stars`, `cfg:notify`.
+- Free KV limit is ~1000 writes/day; the report warns when it gets close (then the Workers Paid plan, $5/month, is needed).
+- **Deploying the worker**: only from sessions in the cloud environment **"games"**, where the Cloudflare API token is stored (the proxy injects it for api.cloudflare.com). Upload with `PUT /accounts/<id>/workers/scripts/playrush-bot` (multipart: metadata + `worker.js`). Keep the bindings: `inherit` for BOT_TOKEN, ANNOUNCE_KEY and ADMIN_ID, plus the `kv_namespace` STATS. Test against a mocked Telegram API and KV before deploying.
+- The channel (`CHANNEL` var) is **paused for now**: new-game posts go from the bot to its users.
+
+## Announcements
+New file `announce/<slug>.json` → `.github/workflows/announce.yml` → worker `/announce` → the bot messages every user once. The format is in `announce/README.md`. Repo secrets: `ANNOUNCE_URL`, `ANNOUNCE_KEY`.
+
+## Daily automatic game
+A scheduled task ("Play Rush: daily new game") runs every day at **08:20 Tashkent** in a fresh session. It researches trends on YouTube, Twitch, Poki and CrazyGames, builds one original game, tests it, adds the hub card, cover, missions and announce file, then pushes to `main`. Its notes are in `research/trends.md`.
+
+## Skills
+`.claude/skills/` holds 69 skills. Highlights:
+- game design: `game-design-fundamentals`, `onboarding-and-teaching`, `difficulty-and-balancing`, genre skills;
+- feel: `game-feel`, `game-feel-and-juice`, `impeccable`, `taste-skill`, Emil Kowalski's animation skills;
+- engines: Phaser, PixiJS, three.js;
+- video: HyperFrames;
+- testing: `webapp-testing`.
+
+## Testing a game
+- Run `python3 -m http.server 8790` from the repo root.
+- Use Playwright `devices['iPhone 13']`, stub `telegram.org` and `sad.adsgram.ai`, and use each game's `?debug` hook.
+- Require zero page errors and ~60 fps, and look at screenshots before pushing.
+- Kill the server afterwards.
+
+## Rules
+- Never ask for, print or store secrets (bot token, API keys) in chat or in the repo. The owner adds them in Cloudflare or GitHub settings, or through the secure credential form.
+- Commit and push to `main` when work is done. Commit messages end with the session's attribution lines and never contain model names.
