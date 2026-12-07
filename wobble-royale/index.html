@@ -576,13 +576,15 @@ var R5={id:'fruit',type:'surv',name:'Fruit Fall',ico:'🍉',tip:'Run away from t
   if(al.length&&Math.random()<.5){var c=pick(al);tx=c.x+c.vx*.7+rr(-1.2,1.2);tz=c.z+c.vz*.7+rr(-1.2,1.2)}else{tx=rr(-10,10);tz=rr(-10,10)}
   tx=clamp(tx,-10.5,10.5);tz=clamp(tz,-10.5,10.5);var k=pick(FRUITS),m=new THREE.Mesh(SPH,k.m);m.scale.setScalar(2.7);m.add(new THREE.Mesh(STEMG,matV));m.rotation.set(rr(-.3,.3),rr(0,TAU),rr(-.3,.3));lvl.add(m);
   var wk=new THREE.Mesh(new THREE.PlaneGeometry(5.6,5.6).rotateX(-PI/2),matWarn);wk.position.set(tx,.04,tz);wk.renderOrder=2;lvl.add(wk);
-  var f={x:tx,z:tz,y:40,t:1.35,T:1.35,m:m,wk:wk,k:k,roll:false,vx:0,vz:0,vy:0,r:1.35,hz:null};me.fr.push(f);m.position.set(tx,40,tz)},
+  var f={x:tx,z:tz,y:27,t:1.5,T:1.5,sx:tx+rr(-4,4),sz:tz-13,dx:tx,dz:tz,m:m,wk:wk,k:k,roll:false,vx:0,vz:0,vy:0,r:1.35,hz:null};me.fr.push(f);m.position.set(f.sx,27,f.sz);
+  if(near(f,14))tone(1100,1.3,'sine',.035,260)},
  update:function(t,dt){var me=this,el=phase==='play'?roundT:0;
   if(phase==='play'){me.spT-=dt;if(me.spT<=0){me.spT=Math.max(.45,1.25-el*.014);me.spawnFruit();if(el>30&&Math.random()<.35)me.spawnFruit()}
    if(el>me.dropT&&me.order.length>5){me.dropT=el+2.8;shakeSeg(me.order.shift())}}
   dropSegs(me.tl,dt);
   for(var i=me.fr.length-1;i>=0;i--){var f=me.fr[i];
-   if(!f.roll&&!f.fall){f.t-=dt;var u=Math.max(0,f.t/f.T);f.y=1.35+38*u*u;var s=.35+.65*(1-u);f.wk.scale.set(s,1,s);f.wk.visible=groundAt(f.x,f.z,1)>-1;
+   if(!f.roll&&!f.fall){f.t-=dt;var u=Math.max(0,f.t/f.T),pr=1-u,e=.3*pr+.7*pr*pr;f.y=1.35+25.6*(1-e);f.dx=f.sx+(f.x-f.sx)*e;f.dz=f.sz+(f.z-f.sz)*e;f.m.rotation.x+=dt*5;f.m.rotation.z+=dt*2;
+    if(Math.random()<.7)spawnP(f.dx+rr(-.6,.6),f.y+rr(-.6,.6),f.dz+rr(-.6,.6),0,rr(.5,2),0,rr(.25,.45),f.k.j,-2);var s=.35+.65*(1-u);f.wk.scale.set(s,1,s);f.wk.visible=groundAt(f.x,f.z,1)>-1;
     if(f.t<=0){lvl.remove(f.wk);f.wk.geometry.dispose();var g=groundAt(f.x,f.z,2);
      if(g>-1){f.y=g+1.35;f.roll=true;var a=Math.random()*TAU,sp=rr(4.5,7);f.vx=Math.sin(a)*sp;f.vz=Math.cos(a)*sp;f.sq=.5;
       chars.forEach(function(c){if(!c.alive||c.res>0)return;var dx=c.x-f.x,dz=c.z-f.z,d=Math.sqrt(dx*dx+dz*dz);if(d<2.9&&Math.abs(c.y-g)<2){knock(c,dx/(d||1),dz/(d||1),9.5,7,.7)}});
@@ -592,7 +594,7 @@ var R5={id:'fruit',type:'surv',name:'Fruit Fall',ico:'🍉',tip:'Run away from t
    else if(f.roll){f.x+=f.vx*dt;f.z+=f.vz*dt;var gg=groundAt(f.x,f.z,f.y);if(gg<-1){f.roll=false;f.fall=true;f.vy=0}
     var sp2=Math.sqrt(f.vx*f.vx+f.vz*f.vz)||1;f.m.rotateOnWorldAxis(tP.set(f.vz/sp2,0,-f.vx/sp2),sp2*dt/1.35);f.hz.x=f.x;f.hz.z=f.z;f.hz.dir=[f.vx/sp2,f.vz/sp2]}
    if(f.fall){f.vy-=30*dt;f.y+=f.vy*dt;if(f.hz){f.hz.y=f.y;if(f.y<-3){f.hz.off=true}}}
-   if(f.sq>0){f.sq=Math.max(0,f.sq-dt*3)}var sy=1-f.sq*.5,sx=1+f.sq*.3;f.m.scale.set(2.7*sx,2.7*sy,2.7*sx);f.m.position.set(f.x,f.y-(f.roll?1.35*f.sq*.5:0),f.z);
+   if(f.sq>0){f.sq=Math.max(0,f.sq-dt*3)}var sy=1-f.sq*.5,sx=1+f.sq*.3;f.m.scale.set(2.7*sx,2.7*sy,2.7*sx);if(!f.roll&&!f.fall&&f.t>0)f.m.position.set(f.dx,f.y,f.dz);else f.m.position.set(f.x,f.y-(f.roll?1.35*f.sq*.5:0),f.z);
    if(f.y<-30){lvl.remove(f.m);if(f.hz)HAZ.splice(HAZ.indexOf(f.hz),1);if(f.wk.parent)lvl.remove(f.wk);me.fr.splice(i,1)}}},
  progress:function(c){return c.alive?1:0},checkFinish:function(){},fallen:function(c){R2.fallen(c)},cpUpdate:function(){},
  botThink:function(c,dt){fruitBot(c,dt)},status:function(){return R2.status()}};
