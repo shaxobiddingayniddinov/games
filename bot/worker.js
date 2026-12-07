@@ -539,6 +539,58 @@ async function setup(env, origin) {
   return out;
 }
 
+// ---------------- Mafia: AI replies for bots (Workers AI binding "AI") ----------------
+// Mini App -> POST /ai {init, game} -> one short Uzbek reply in the bot's voice, or {ok:false} (the game then uses its own templates).
+const AI_MODELS = ['@cf/meta/llama-4-scout-17b-16e-instruct', '@cf/meta/llama-3.3-70b-instruct-fp8-fast']; // first = main, second = backup
+const aiHits = new Map();
+const ROLE_UZ = { civilian: 'tinch aholi', don: 'mafiya boshlig\'i (Don)', mafia: 'mafiya a\'zosi', komissar: 'komissar (kechasi o\'yinchilarni tekshiradi)', doctor: 'shifokor (kechasi davolaydi)', lover: 'ma\'shuqa', maniac: 'manyak (yolg\'iz qotil)', notkom: 'komissar emas' };
+const AI_BAD = /(ahmoq|axmoq|tentak|jinni|iflos|haromi|qanjiq|jalab|сука|бля|хуй|пизд|еба|дурак|идиот|fuck|shit|bitch|http|www\.|@\w)/i;
+function aiPrompt(g) {
+  const b = g.bot || {}, team = b.team === 'mafia' ? 'mafia' : b.team === 'maniac' ? 'maniac' : 'town';
+  const alive = (g.players || []).filter(p => p.alive).map(p => p.name).join(', ');
+  const dead = (g.players || []).filter(p => !p.alive).map(p => p.name).join(', ') || 'hech kim';
+  const known = (b.known || []).map(k => `${k.name} — ${ROLE_UZ[k.role] || k.role}`).join('; ');
+  const mates = (b.mates || []).join(', ');
+  let secret = `Sening yashirin roling: ${ROLE_UZ[b.role] || 'tinch aholi'}.`;
+  if (team === 'mafia') secret += ` Sheriklaring: ${mates || 'yo\'q'}. Mafiya ekaningni HECH QACHON tan olma, o'zingni tinch aholi deb ko'rsat, shubhani boshqalarga (sheriklaringga emas) burib yubor.`;
+  else if (team === 'maniac') secret += ' Buni hech kimga aytma, o\'zingni tinch aholi deb ko\'rsat.';
+  else secret += ' Mafiyani topishga harakat qil.';
+  if (known) secret += ` Sen aniq bilasan: ${known}.`;
+  if (b.suspect) secret += ` Hozir eng ko'p ${b.suspect}dan shubhalanyapsan.`;
+  const where = g.ch === 'mafia' ? 'Hozir kecha, sen mafiya sheriklaring bilan maxfiy chatdasan (u yerda ochiq gapirsa bo\'ladi).'
+    : g.ch === 'dead' ? 'Sen o\'ldirilgansan, o\'liklar chatida gaplashyapsan.'
+    : g.phase === 'vote' ? 'Hozir ovoz berish vaqti.' : 'Hozir kunduzgi muhokama.';
+  return `Sen Telegramdagi "Mafia" o'yinida o'ynayotgan odamsan. Isming ${b.name}. ${secret}\n` +
+    `${where} ${g.round || 1}-kun. Tirik o'yinchilar: ${alive}. O'lganlar: ${dead}.\n` +
+    `QOIDALAR: faqat o'zbek tilida, lotin yozuvida yoz. Juda qisqa: 1-2 gap, 20 so'zdan oshmasin. Oddiy o'yinchidek, jonli va samimiy gapir, ba'zan emoji qo'y. ` +
+    `Sun'iy intellekt yoki bot ekaningni aytma. Bolalar ham o'ynaydi: hech qachon so'kinma, qo'pol va yomon mavzularga kirma, shunday gap bo'lsa muloyimlik bilan o'yinga qaytar. ` +
+    `O'yinga aloqasi yo'q savolga ham qisqa, do'stona javob berib, gapni o'yinga burib qo'y. Faqat javob matnini yoz, ismingni oldiga qo'yma.`;
+}
+async function aiReply(env, b) {
+  if (!env.AI) return jres({ ok: false, error: 'no ai' }, 503);
+  const u = await webAppUser(env, b.init);
+  if (!u) return jres({ ok: false, error: 'open the game from the bot' }, 403);
+  const uid = 'u' + u.id;
+  const now = Date.now(), h = aiHits.get(uid) || { n: 0, t: now };
+  if (now - h.t > 600000) { h.n = 0; h.t = now; }
+  if (++h.n > 40) return jres({ ok: false, error: 'slow down' }, 429);
+  aiHits.set(uid, h); if (aiHits.size > 5000) aiHits.clear();
+  const g = b.game || {}, chat = (g.chat || []).slice(-10).map(m => String(m).slice(0, 220));
+  const msgs = [{ role: 'system', content: aiPrompt(g) }, { role: 'user', content: `Chatdagi oxirgi gaplar:\n${chat.join('\n')}\n\nEndi ${g.bot && g.bot.name} sifatida oxirgi gapga javob yoz.` }];
+  try {
+    const opts = { messages: msgs, max_tokens: 80, temperature: 0.8 };
+    let r;
+    try { r = await env.AI.run(AI_MODELS[0], opts); } catch (e) { r = await env.AI.run(AI_MODELS[1], opts); }
+    let t = String((r && r.response) || '').replace(/\s+/g, ' ').trim();
+    const nm = String((g.bot && g.bot.name) || '');
+    if (nm && t.toLowerCase().startsWith(nm.toLowerCase() + ':')) t = t.slice(nm.length + 1).trim();
+    t = t.replace(/^["'«“]+|["'»”]+$/g, '').trim();
+    if (t.length > 220) t = t.slice(0, 220).replace(/\s+\S*$/, '') + '…';
+    if (!t || AI_BAD.test(t)) return jres({ ok: false, error: 'filtered' });
+    return jres({ ok: true, text: t });
+  } catch (e) { console.log('ai error', e && e.message); return jres({ ok: false, error: 'ai error' }, 502); }
+}
+
 export default {
   async scheduled(ev, env, ctx) { // daily report to the admin (cron set in Cloudflare: 0 4 * * * = 09:00 Tashkent)
     if (env.ADMIN_ID && env.BOT_TOKEN) ctx.waitUntil(stats(env).then(text => api(env, 'sendMessage', { chat_id: env.ADMIN_ID, text: '☀️ <b>Kunlik hisobot</b>\n\n' + text, parse_mode: 'HTML' })));
@@ -550,12 +602,13 @@ export default {
       const r = await setup(env, url.origin);
       return new Response(r.map(([k, ok]) => (ok ? '✅ ' : '❌ ') + k).join('\n'), { headers: { 'content-type': 'text/plain; charset=utf-8' } });
     }
-    if (['/invoice', '/claim', '/hit'].includes(url.pathname) && req.method === 'OPTIONS') return new Response(null, { status: 204, headers: CORS });
+    if (['/invoice', '/claim', '/hit', '/ai'].includes(url.pathname) && req.method === 'OPTIONS') return new Response(null, { status: 204, headers: CORS });
     if (url.pathname === '/hit' && req.method === 'POST') { // the Mini App says "this user played today"
       const u = await webAppUser(env, (await req.json().catch(() => ({}))).init);
       if (u) await markActive(env, u.id);
       return jres({ ok: !!u });
     }
+    if (url.pathname === '/ai' && req.method === 'POST') return aiReply(env, await req.json().catch(() => ({})));
     if (url.pathname === '/invoice' && req.method === 'POST') return invoice(env, await req.json().catch(() => ({})));
     if (url.pathname === '/claim' && req.method === 'POST') return claim(env, await req.json().catch(() => ({})));
     if (url.pathname === '/announce' && req.method === 'POST') {
