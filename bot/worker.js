@@ -28,7 +28,8 @@ const L = {
     refBonus: '🎁 A friend invited you — you get <b>+200 bonus coins</b> on your first launch!',
     play: '🎮 PLAY NOW', games: '🕹 All games', random: '🎲 Random game', invite: '👥 Invite friends', channel: '📢 News & updates', newTag: 'NEW',
     gamesTitle: '🕹 <b>Top games</b> — tap one to start instantly:',
-    inviteText: link => `👥 <b>Invite friends to Play Rush!</b>\n\nYour personal link:\n${link}\n\nYour friend gets <b>+200 coins</b> to start. Share it in chats and groups 👇`,
+    inviteText: link => `👥 <b>Invite friends to Play Rush!</b>\n\nYour personal link:\n${link}\n\nYour friend gets <b>+200 coins</b> to start, and <b>you get +500 coins</b> for every friend who joins! Share it in chats and groups 👇`,
+    refGot: n => `🎉 <b>${n} joined Play Rush with your link!</b>\n\n+500 🪙 coins are waiting for you — open the games to collect them.`,
     shareMsg: 'Play 20+ free games right in Telegram 🎮🔥',
     shareBtn: '📤 Share with friends',
     help: `❓ <b>How it works</b>\n\n• Tap <b>PLAY NOW</b> or the <b>Play</b> button next to the message field\n• Every game is free and runs inside Telegram\n• Coins you earn are shared across all games — spend them on skins & themes\n• Claim your <b>daily bonus</b> and complete <b>missions</b> in the game hub\n\nCommands:\n/play — open the games\n/games — top games\n/invite — invite friends\n/help — this message`,
@@ -46,7 +47,8 @@ const L = {
     refBonus: '🎁 Тебя пригласил друг — <b>+200 монет</b> при первом запуске!',
     play: '🎮 ИГРАТЬ', games: '🕹 Все игры', random: '🎲 Случайная игра', invite: '👥 Позвать друзей', channel: '📢 Новости', newTag: 'NEW',
     gamesTitle: '🕹 <b>Топ игр</b> — нажми, чтобы начать:',
-    inviteText: link => `👥 <b>Зови друзей в Play Rush!</b>\n\nТвоя ссылка:\n${link}\n\nДруг получит <b>+200 монет</b> на старт 👇`,
+    inviteText: link => `👥 <b>Зови друзей в Play Rush!</b>\n\nТвоя ссылка:\n${link}\n\nДруг получит <b>+200 монет</b> на старт, а <b>ты — +500 монет</b> за каждого друга 👇`,
+    refGot: n => `🎉 <b>${n} пришёл в Play Rush по твоей ссылке!</b>\n\n+500 🪙 монет ждут тебя — открой игры, чтобы забрать.`,
     shareMsg: 'Больше 20 бесплатных игр прямо в Telegram 🎮🔥',
     shareBtn: '📤 Поделиться',
     help: `❓ <b>Как это работает</b>\n\n• Нажми <b>ИГРАТЬ</b> или кнопку <b>Play</b> рядом с полем ввода\n• Все игры бесплатные и работают внутри Telegram\n• Монеты общие для всех игр — трать на скины и темы\n• Забирай <b>ежедневный бонус</b> и выполняй <b>задания</b>\n\n/play — открыть игры\n/games — топ игр\n/invite — позвать друзей\n/help — помощь`,
@@ -64,7 +66,8 @@ const L = {
     refBonus: '🎁 Un amigo te invitó: ¡<b>+200 monedas</b> al empezar!',
     play: '🎮 JUGAR', games: '🕹 Todos los juegos', random: '🎲 Juego aleatorio', invite: '👥 Invitar amigos', channel: '📢 Novedades', newTag: 'NUEVO',
     gamesTitle: '🕹 <b>Top juegos</b> — toca uno para empezar:',
-    inviteText: link => `👥 <b>¡Invita a tus amigos a Play Rush!</b>\n\nTu enlace:\n${link}\n\nTu amigo recibe <b>+200 monedas</b> 👇`,
+    inviteText: link => `👥 <b>¡Invita a tus amigos a Play Rush!</b>\n\nTu enlace:\n${link}\n\nTu amigo recibe <b>+200 monedas</b> y <b>tú +500</b> por cada amigo que entre 👇`,
+    refGot: n => `🎉 <b>¡${n} entró a Play Rush con tu enlace!</b>\n\n+500 🪙 monedas te esperan — abre los juegos para recogerlas.`,
     shareMsg: 'Más de 20 juegos gratis dentro de Telegram 🎮🔥',
     shareBtn: '📤 Compartir',
     help: `❓ <b>Cómo funciona</b>\n\n• Toca <b>JUGAR</b> o el botón <b>Play</b> junto al campo de mensaje\n• Todos los juegos son gratis\n• Las monedas sirven en todos los juegos: skins y temas\n• Reclama tu <b>bono diario</b> y completa <b>misiones</b>\n\n/play · /games · /invite · /help`,
@@ -82,7 +85,8 @@ const L = {
     refBonus: '🎁 Um amigo te convidou — <b>+200 moedas</b> no primeiro acesso!',
     play: '🎮 JOGAR', games: '🕹 Todos os jogos', random: '🎲 Jogo aleatório', invite: '👥 Convidar amigos', channel: '📢 Novidades', newTag: 'NOVO',
     gamesTitle: '🕹 <b>Top jogos</b> — toque para começar:',
-    inviteText: link => `👥 <b>Convide amigos para o Play Rush!</b>\n\nSeu link:\n${link}\n\nSeu amigo ganha <b>+200 moedas</b> 👇`,
+    inviteText: link => `👥 <b>Convide amigos para o Play Rush!</b>\n\nSeu link:\n${link}\n\nSeu amigo ganha <b>+200 moedas</b> e <b>você +500</b> por cada amigo que entrar 👇`,
+    refGot: n => `🎉 <b>${n} entrou no Play Rush pelo seu link!</b>\n\n+500 🪙 moedas esperam por você — abra os jogos para pegar.`,
     shareMsg: 'Mais de 20 jogos grátis dentro do Telegram 🎮🔥',
     shareBtn: '📤 Compartilhar',
     help: `❓ <b>Como funciona</b>\n\n• Toque em <b>JOGAR</b> ou no botão <b>Play</b> ao lado do campo de mensagem\n• Todos os jogos são grátis\n• As moedas valem em todos os jogos: skins e temas\n• Pegue o <b>bônus diário</b> e complete <b>missões</b>\n\n/play · /games · /invite · /help`,
@@ -100,7 +104,8 @@ const L = {
     refBonus: '🎁 Ein Freund hat dich eingeladen — <b>+200 Bonus-Münzen</b> beim ersten Start!',
     play: '🎮 JETZT SPIELEN', games: '🕹 Alle Spiele', random: '🎲 Zufallsspiel', invite: '👥 Freunde einladen', channel: '📢 News', newTag: 'NEU',
     gamesTitle: '🕹 <b>Top-Spiele</b> — tippen und sofort losspielen:',
-    inviteText: link => `👥 <b>Lade Freunde zu Play Rush ein!</b>\n\nDein Link:\n${link}\n\nDein Freund bekommt <b>+200 Münzen</b> 👇`,
+    inviteText: link => `👥 <b>Lade Freunde zu Play Rush ein!</b>\n\nDein Link:\n${link}\n\nDein Freund bekommt <b>+200 Münzen</b> und <b>du +500</b> für jeden Freund, der mitmacht 👇`,
+    refGot: n => `🎉 <b>${n} ist über deinen Link zu Play Rush gekommen!</b>\n\n+500 🪙 Münzen warten auf dich — öffne die Spiele, um sie abzuholen.`,
     shareMsg: 'Über 20 kostenlose Spiele direkt in Telegram 🎮🔥',
     shareBtn: '📤 Teilen',
     help: `❓ <b>So funktioniert's</b>\n\n• Tippe auf <b>JETZT SPIELEN</b> oder den <b>Play</b>-Button neben dem Eingabefeld\n• Alle Spiele sind kostenlos\n• Münzen gelten in allen Spielen — für Skins & Themes\n• Hol dir den <b>Tagesbonus</b> und erfülle <b>Missionen</b>\n\n/play · /games · /invite · /help`,
@@ -118,7 +123,8 @@ const L = {
     refBonus: '🎁 Un ami t\'a invité — <b>+200 pièces</b> au premier lancement !',
     play: '🎮 JOUER', games: '🕹 Tous les jeux', random: '🎲 Jeu au hasard', invite: '👥 Inviter des amis', channel: '📢 Actus', newTag: 'NOUVEAU',
     gamesTitle: '🕹 <b>Top jeux</b> — appuie pour commencer :',
-    inviteText: link => `👥 <b>Invite tes amis sur Play Rush !</b>\n\nTon lien :\n${link}\n\nTon ami reçoit <b>+200 pièces</b> 👇`,
+    inviteText: link => `👥 <b>Invite tes amis sur Play Rush !</b>\n\nTon lien :\n${link}\n\nTon ami reçoit <b>+200 pièces</b> et <b>toi +500</b> pour chaque ami qui rejoint 👇`,
+    refGot: n => `🎉 <b>${n} a rejoint Play Rush avec ton lien !</b>\n\n+500 🪙 pièces t'attendent — ouvre les jeux pour les récupérer.`,
     shareMsg: 'Plus de 20 jeux gratuits dans Telegram 🎮🔥',
     shareBtn: '📤 Partager',
     help: `❓ <b>Comment ça marche</b>\n\n• Appuie sur <b>JOUER</b> ou sur le bouton <b>Play</b> à côté du champ de message\n• Tous les jeux sont gratuits\n• Les pièces servent dans tous les jeux : skins et thèmes\n• Récupère ton <b>bonus quotidien</b> et fais les <b>missions</b>\n\n/play · /games · /invite · /help`,
@@ -156,7 +162,7 @@ function appUrl(path, params) {
 // Keys: u:<id> user · d:<YYYY-MM-DD> day summary (new users, sources, languages, latest names)
 //       act:<day>:<id> active today (expires) · b:<id> blocked the bot · c:users / c:stars totals · cfg:notify
 const dayKey = ms => new Date((ms || Date.now()) + 5 * 3600e3).toISOString().slice(0, 10); // Tashkent date
-async function track(env, user, src) {
+async function track(env, user, src, refId) {
   if (!env.STATS) return;
   try {
     const key = 'u:' + user.id;
@@ -173,6 +179,13 @@ async function track(env, user, src) {
     d.src[s] = (d.src[s] || 0) + 1; d.lang[lc] = (d.lang[lc] || 0) + 1;
     d.last = [[name, uname, s, lc, Date.now()]].concat(d.last || []).slice(0, 25);
     await env.STATS.put(dk, JSON.stringify(d), { expirationTtl: 400 * 86400 });
+    if (refId && String(refId) !== String(user.id)) { // reward the friend who invited them (+500, collected in the Mini App)
+      const inv = JSON.parse(await env.STATS.get('u:' + refId) || 'null');
+      if (inv) {
+        await env.STATS.put('cr:' + refId + ':ref' + user.id, '500');
+        await api(env, 'sendMessage', { chat_id: refId, parse_mode: 'HTML', text: L[lang(inv.l)].refGot(esc(name) || '🙂'), reply_markup: { inline_keyboard: [[{ text: L[lang(inv.l)].play, web_app: { url: APP } }]] } });
+      }
+    }
     const total = +(await env.STATS.get('c:users') || 0) + 1;
     await env.STATS.put('c:users', String(total));
     if (env.ADMIN_ID && String(user.id) !== String(env.ADMIN_ID) && await env.STATS.get('cfg:notify') !== 'off')
@@ -281,7 +294,7 @@ async function onMessage(env, m) {
     const q = {};
     if (/^ref_\d+$/.test(p) && p !== 'ref_' + uid) q.ref = p.slice(4);
     else if (p) q.src = p;
-    await track(env, m.from, q.ref ? 'ref' : q.src);
+    await track(env, m.from, q.ref ? 'ref' : q.src, q.ref);
     let cap = t.welcome(esc(m.from.first_name || 'player'));
     if (q.ref) cap += '\n\n' + t.refBonus;
     const r = await api(env, 'sendPhoto', { chat_id: m.chat.id, photo: WELCOME_IMG, caption: cap, parse_mode: 'HTML', reply_markup: mainKeyboard(t, env, { uid, q }) });
@@ -378,13 +391,13 @@ async function claim(env, b) {
   if (!u) return jres({ ok: false, error: 'auth' }, 403);
   if (!env.STATS) return jres({ ok: false, error: 'no KV' }, 500);
   const list = await env.STATS.list({ prefix: 'cr:' + u.id + ':' });
-  let coins = 0;
+  let coins = 0, ref = 0;
   for (const k of list.keys) {
     const v = +(await env.STATS.get(k.name) || 0);
     await env.STATS.delete(k.name);
-    coins += v;
+    if (k.name.includes(':ref')) ref += v; else coins += v;
   }
-  return jres({ ok: true, coins });
+  return jres({ ok: true, coins: coins + ref, ref });
 }
 function parsePayload(s) {
   const a = String(s || '').split(':');

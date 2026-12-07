@@ -76,7 +76,7 @@
   function toast(t, d) { if (!tbox) { tbox = document.createElement('div'); tbox.className = 'pr-toast'; document.body.appendChild(tbox); } var e = document.createElement('div'); e.innerHTML = '<b>' + t + '</b>' + (d || ''); tbox.appendChild(e); setTimeout(function () { e.remove(); }, 3100); }
   function hap(t) { try { T.HapticFeedback.impactOccurred(t || 'light'); } catch (e) {} }
   function notify(t) { try { T.HapticFeedback.notificationOccurred(t || 'success'); } catch (e) {} }
-  function share(text) { var u = 'https://t.me/PlayRushGames_bot', l = 'https://t.me/share/url?url=' + encodeURIComponent(u) + '&text=' + encodeURIComponent(text); try { T.openTelegramLink(l); } catch (e) { window.open(l); } }
+  function share(text) { var uid = 0; try { uid = T.initDataUnsafe.user.id; } catch (e) {} var u = 'https://t.me/PlayRushGames_bot' + (uid ? '?start=ref_' + uid : ''), l = 'https://t.me/share/url?url=' + encodeURIComponent(u) + '&text=' + encodeURIComponent(text); try { T.openTelegramLink(l); } catch (e) { window.open(l); } }
   var AC = null;
   function snd(f, d, type, v, f2) { try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); var o = AC.createOscillator(), a = AC.createGain(), t0 = AC.currentTime; o.type = type || 'sine'; o.frequency.setValueAtTime(f, t0); if (f2) o.frequency.exponentialRampToValueAtTime(f2, t0 + d); a.gain.setValueAtTime(v || .1, t0); a.gain.exponentialRampToValueAtTime(.0001, t0 + d); o.connect(a); a.connect(AC.destination); o.start(); o.stop(t0 + d + .02); } catch (e) {} }
   function owned(game, id) { D.own = D.own || {}; return !!(D.own[game] && D.own[game][id]); }
@@ -123,7 +123,11 @@
   function claim(tries) {
     var id = initData(); if (!id) return Promise.resolve(0);
     return post('/claim', { init: id }).then(function (j) {
-      if (j && j.coins > 0) { add(j.coins); coinBurst(j.coins); notify('success'); toast('⭐ +' + j.coins.toLocaleString('en-US') + ' coins', 'Thank you for your purchase!'); return j.coins; }
+      if (j && j.coins > 0) { add(j.coins); coinBurst(j.coins); notify('success');
+        var bought = j.coins - (j.ref || 0);
+        if (bought > 0) toast('⭐ +' + bought.toLocaleString('en-US') + ' coins', 'Thank you for your purchase!');
+        if (j.ref > 0) toast('👥 +' + j.ref.toLocaleString('en-US') + ' coins', (j.ref / 500) + ' friend(s) joined with your link!');
+        return j.coins; }
       if (tries > 0) return new Promise(function (res) { setTimeout(function () { res(claim(tries - 1)); }, 1200); });
       return 0;
     }, function () { return 0; });
