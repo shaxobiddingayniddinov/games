@@ -151,29 +151,64 @@ function appUrl(path, params) {
   return APP + (path || '') + (q ? '?' + q : '');
 }
 
-// ---------------- stats (optional KV) ----------------
+// ---------------- stats & reports (KV) ----------------
+// Free KV allows ~1000 writes/day: a new user costs 3 writes, an active user 1 write per day.
+// Keys: u:<id> user · d:<YYYY-MM-DD> day summary (new users, sources, languages, latest names)
+//       act:<day>:<id> active today (expires) · b:<id> blocked the bot · c:users / c:stars totals · cfg:notify
+const dayKey = ms => new Date((ms || Date.now()) + 5 * 3600e3).toISOString().slice(0, 10); // Tashkent date
 async function track(env, user, src) {
   if (!env.STATS) return;
   try {
     const key = 'u:' + user.id;
+    await markActive(env, user.id);
     if (await env.STATS.get(key)) return;
+    const name = String(user.first_name || '').slice(0, 40), uname = String(user.username || '').slice(0, 40), lc = String(user.language_code || '??').slice(0, 2).toLowerCase(), s = src || 'direct';
+    const rec = JSON.stringify({ t: Date.now(), l: lc, s, n: name, u: uname });
     if (await env.STATS.get('b:' + user.id)) { // came back after blocking the bot — not a new user
-      await env.STATS.put(key, JSON.stringify({ t: Date.now(), l: user.language_code || '', s: src || '' }));
-      await env.STATS.delete('b:' + user.id); return;
+      await env.STATS.put(key, rec); await env.STATS.delete('b:' + user.id); return;
     }
-    await env.STATS.put(key, JSON.stringify({ t: Date.now(), l: user.language_code || '', s: src || '' }));
-    const bump = async k => { const v = +(await env.STATS.get(k) || 0); await env.STATS.put(k, String(v + 1)); };
-    await bump('c:users');
-    await bump('c:src:' + (src || 'direct'));
-    await bump('c:lang:' + lang(user.language_code));
+    await env.STATS.put(key, rec);
+    const dk = 'd:' + dayKey(), d = JSON.parse(await env.STATS.get(dk) || '{}');
+    d.n = (d.n || 0) + 1; d.src = d.src || {}; d.lang = d.lang || {};
+    d.src[s] = (d.src[s] || 0) + 1; d.lang[lc] = (d.lang[lc] || 0) + 1;
+    d.last = [[name, uname, s, lc, Date.now()]].concat(d.last || []).slice(0, 25);
+    await env.STATS.put(dk, JSON.stringify(d), { expirationTtl: 400 * 86400 });
+    const total = +(await env.STATS.get('c:users') || 0) + 1;
+    await env.STATS.put('c:users', String(total));
+    if (env.ADMIN_ID && String(user.id) !== String(env.ADMIN_ID) && await env.STATS.get('cfg:notify') !== 'off')
+      await api(env, 'sendMessage', { chat_id: env.ADMIN_ID, parse_mode: 'HTML', disable_notification: true, text: `🆕 <b>Yangi obunachi:</b> ${esc(name) || '—'}${uname ? ' (@' + esc(uname) + ')' : ''}\n📣 ${esc(s)} · 🌍 ${esc(lc)} · 👥 Jami: <b>${total}</b>\n<i>/stats — hisobot · /notify off — o'chirish</i>` });
   } catch (e) { console.log('kv', e.message); }
+}
+async function markActive(env, id) { // one key per user per day
+  if (!env.STATS || !id) return;
+  try { const k = 'act:' + dayKey() + ':' + id; if (!(await env.STATS.get(k))) await env.STATS.put(k, '1', { expirationTtl: 3 * 86400 }); } catch (e) {}
+}
+async function countPrefix(env, prefix) {
+  let n = 0, cursor;
+  do { const r = await env.STATS.list({ prefix, cursor }); n += r.keys.length; cursor = r.list_complete ? null : r.cursor; } while (cursor);
+  return n;
 }
 async function stats(env) {
   if (!env.STATS) return 'KV binding STATS is not set up.';
-  const list = await env.STATS.list({ prefix: 'c:' });
-  const rows = await Promise.all(list.keys.map(async k => [k.name.slice(2), await env.STATS.get(k.name)]));
-  rows.sort((a, b) => a[0].localeCompare(b[0]));
-  return '📊 <b>Play Rush stats</b>\n\n' + rows.map(r => `${esc(r[0])}: <b>${r[1]}</b>`).join('\n');
+  const now = Date.now(), today = dayKey(now), yest = dayKey(now - 86400e3);
+  const days = [];
+  for (let i = 6; i >= 0; i--) { const k = dayKey(now - i * 86400e3); days.push([k, JSON.parse(await env.STATS.get('d:' + k) || '{}')]); }
+  const [total, blocked, actT, actY, stars] = await Promise.all([env.STATS.get('c:users'), countPrefix(env, 'b:'), countPrefix(env, 'act:' + today + ':'), countPrefix(env, 'act:' + yest + ':'), env.STATS.get('c:stars')]);
+  const T = days[6][1], Y = days[5][1], week = days.reduce((a, d) => a + (d[1].n || 0), 0), max = Math.max(1, ...days.map(d => d[1].n || 0));
+  const top = o => Object.entries(o || {}).sort((a, b) => b[1] - a[1]).slice(0, 6).map(([k, v]) => `${esc(k)} ${v}`).join(' · ') || '—';
+  const hm = t => new Date(t + 5 * 3600e3).toISOString().slice(11, 16);
+  const recent = days.slice().reverse().flatMap(d => d[1].last || []).slice(0, 10);
+  let out = `📊 <b>Play Rush — hisobot</b> · ${today}\n\n` +
+    `👥 Jami obunachilar: <b>${+(total || 0)}</b>${blocked ? `  (🚫 bloklagan: ${blocked})` : ''}\n` +
+    `🆕 Yangi: bugun <b>${T.n || 0}</b> · kecha <b>${Y.n || 0}</b> · 7 kun <b>${week}</b>\n` +
+    `🎮 Faol (bot yoki o'yin ochgan): bugun <b>${actT}</b> · kecha <b>${actY}</b>\n` +
+    `⭐ Stars jami: <b>${+(stars || 0)}</b>\n\n` +
+    `📈 <b>Yangi obunachilar, 7 kun:</b>\n<code>` + days.map(([k, d]) => `${k.slice(5)} ${'█'.repeat(Math.round((d.n || 0) / max * 12)) || '·'} ${d.n || 0}`).join('\n') + `</code>\n\n` +
+    `🌍 Bugungi tillar: ${top(T.lang)}\n📣 Bugungi manbalar: ${top(T.src)}`;
+  if (recent.length) out += `\n\n🙋 <b>So'nggi obunachilar:</b>\n` + recent.map(r => `• ${esc(r[0]) || '—'}${r[1] ? ' (@' + esc(r[1]) + ')' : ''} — ${esc(r[2])} · ${hm(r[4])}`).join('\n');
+  const writes = (T.n || 0) * 3 + actT;
+  if (writes > 700) out += `\n\n⚠️ Bugun ~${writes} ta KV yozuvi — bepul limit 1000/kun. Cloudflare Workers Paid ($5/oy) ga o'tish vaqti keldi.`;
+  return out;
 }
 
 // ---------------- handlers ----------------
@@ -217,6 +252,7 @@ async function onMessage(env, m) {
     return;
   }
   if (m.chat.type !== 'private') return;
+  await markActive(env, uid);
   // admin answers a forwarded support message -> send to the user
   if (isAdmin(env, uid) && m.reply_to_message && m.reply_to_message.forward_origin && m.text && !m.text.startsWith('/')) {
     const o = m.reply_to_message.forward_origin;
@@ -272,10 +308,16 @@ async function onMessage(env, m) {
     return api(env, 'sendMessage', { chat_id: m.chat.id, text: r.ok ? '✅ Posted and pinned in ' + chan(env) : '❌ Failed — is the bot an admin of the channel? ' + esc(r.description || '') });
   }
   if (c === '/help') return api(env, 'sendMessage', { chat_id: m.chat.id, text: t.help, parse_mode: 'HTML', reply_markup: { inline_keyboard: [[{ text: t.play, web_app: { url: APP } }]] } });
-  if (c === '/stats' && env.ADMIN_ID && String(uid) === String(env.ADMIN_ID)) return api(env, 'sendMessage', { chat_id: m.chat.id, text: await stats(env), parse_mode: 'HTML' });
+  if (c === '/stats' && isAdmin(env, uid)) return api(env, 'sendMessage', { chat_id: m.chat.id, text: await stats(env), parse_mode: 'HTML' });
+  if (c === '/notify' && isAdmin(env, uid) && env.STATS) { // new-subscriber alerts on/off
+    const off = /off|o'chir|ochir/i.test(payload);
+    await env.STATS.put('cfg:notify', off ? 'off' : 'on');
+    return api(env, 'sendMessage', { chat_id: m.chat.id, text: off ? '🔕 Yangi obunachi xabarlari o\'chirildi. Yoqish: /notify on' : '🔔 Har bir yangi obunachi haqida xabar keladi. O\'chirish: /notify off' });
+  }
   return api(env, 'sendMessage', { chat_id: m.chat.id, text: t.fallback, reply_markup: { inline_keyboard: [[{ text: t.play, web_app: { url: APP } }]] } });
 }
 async function onCallback(env, cq) {
+  await markActive(env, cq.from.id);
   const t = L[lang(cq.from.language_code)];
   await api(env, 'answerCallbackQuery', { callback_query_id: cq.id });
   if (cq.data === 'games' && cq.message) await api(env, 'sendMessage', { chat_id: cq.message.chat.id, text: t.gamesTitle, parse_mode: 'HTML', reply_markup: gamesKeyboard(t, {}) });
@@ -430,6 +472,9 @@ async function setup(env, origin) {
 }
 
 export default {
+  async scheduled(ev, env, ctx) { // daily report to the admin (cron set in Cloudflare: 0 4 * * * = 09:00 Tashkent)
+    if (env.ADMIN_ID && env.BOT_TOKEN) ctx.waitUntil(stats(env).then(text => api(env, 'sendMessage', { chat_id: env.ADMIN_ID, text: '☀️ <b>Kunlik hisobot</b>\n\n' + text, parse_mode: 'HTML' })));
+  },
   async fetch(req, env) {
     const url = new URL(req.url);
     if (!env.BOT_TOKEN) return new Response('BOT_TOKEN is not set', { status: 500 });
@@ -437,7 +482,12 @@ export default {
       const r = await setup(env, url.origin);
       return new Response(r.map(([k, ok]) => (ok ? '✅ ' : '❌ ') + k).join('\n'), { headers: { 'content-type': 'text/plain; charset=utf-8' } });
     }
-    if ((url.pathname === '/invoice' || url.pathname === '/claim') && req.method === 'OPTIONS') return new Response(null, { status: 204, headers: CORS });
+    if (['/invoice', '/claim', '/hit'].includes(url.pathname) && req.method === 'OPTIONS') return new Response(null, { status: 204, headers: CORS });
+    if (url.pathname === '/hit' && req.method === 'POST') { // the Mini App says "this user played today"
+      const u = await webAppUser(env, (await req.json().catch(() => ({}))).init);
+      if (u) await markActive(env, u.id);
+      return jres({ ok: !!u });
+    }
     if (url.pathname === '/invoice' && req.method === 'POST') return invoice(env, await req.json().catch(() => ({})));
     if (url.pathname === '/claim' && req.method === 'POST') return claim(env, await req.json().catch(() => ({})));
     if (url.pathname === '/announce' && req.method === 'POST') {

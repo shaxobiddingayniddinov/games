@@ -170,6 +170,8 @@
     '.pr-note{text-align:center;color:#8f897c;font-size:11.5px;margin:14px 0 0}' +
     '.pr-fly{position:fixed;z-index:100;width:22px;height:22px;margin:-11px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff3c4,#f2c25a 50%,#a8782a);box-shadow:0 0 14px rgba(242,194,90,.8);transition:transform .65s cubic-bezier(.5,-.3,.7,1),opacity .65s;pointer-events:none}' +
     '.pr-bump{animation:prBump .3s}@keyframes prBump{50%{transform:scale(1.25)}}';
+  // "played today" ping for the owner's daily report (once per day per device)
+  try { if (initData() && localStorage.getItem('pr_hit') !== String(today())) { localStorage.setItem('pr_hit', String(today())); setTimeout(function () { post('/hit', { init: initData() }).catch(function () {}); }, 2500); } } catch (e) {}
   window.PR = { adOn: adOn, showAd: showAd, T: T, get coins() { return D.coins; }, add: add, spend: spend, track: track, missions: missions, claimMission: claimMission, dailyState: dailyState, claimDaily: claimDaily, toast: toast, hap: hap, notify: notify, share: share, snd: snd, owned: owned, own: own, get: get, set: set, updateBars: updateBars, shop: shop, claimStars: claim };
   document.addEventListener('DOMContentLoaded', updateBars);
   // ---- exit to the hub: Esc on PC, Telegram's native Back button on phones ----
