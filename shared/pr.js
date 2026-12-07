@@ -85,6 +85,13 @@
   function set(k, v) { D[k] = v; save(); }
   // ---- Adsgram rewarded ads: put the Block ID from partner.adsgram.ai here ('' = ads off) ----
   var ADS_BLOCK = '63469';
+  // No ads for players in Uzbekistan (Adsgram pays almost nothing there): detected by the phone's time zone or Uzbek Telegram language.
+  function noAdsRegion() {
+    try { if (/^Asia\/(Tashkent|Samarkand)$/.test(Intl.DateTimeFormat().resolvedOptions().timeZone || '')) return true; } catch (e) {}
+    try { var u = T && T.initDataUnsafe && T.initDataUnsafe.user; if (u && /^uz/i.test(u.language_code || '')) return true; } catch (e) {}
+    return false;
+  }
+  if (noAdsRegion()) ADS_BLOCK = '';
   var adCtl = null, adLoading = null;
   function adOn() { return !!ADS_BLOCK; }
   function loadAds() { if (adLoading) return adLoading; adLoading = new Promise(function (res, rej) { if (window.Adsgram) return res(); var s = document.createElement('script'); s.src = 'https://sad.adsgram.ai/js/sad.min.js'; s.onload = res; s.onerror = rej; document.head.appendChild(s); }); return adLoading; }
