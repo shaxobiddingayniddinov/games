@@ -1,4 +1,5 @@
-# Posts a "new game" message to the Telegram channel whenever a new file appears in announce/.
+# Sends a "new game" message from the bot to all its users (and to the channel, if CHANNEL is set)
+# whenever a new file appears in announce/.
 # Needs two repository secrets (Settings → Secrets and variables → Actions):
 #   ANNOUNCE_URL  — your bot worker address, e.g. https://playrush-bot.<name>.workers.dev
 #   ANNOUNCE_KEY  — the same random string you saved as ANNOUNCE_KEY in Cloudflare
@@ -22,7 +23,7 @@ jobs:
           fetch-depth: 0
       - name: Wait for GitHub Pages to publish the cover image
         run: sleep 100
-      - name: Post to the channel
+      - name: Send the announcement
         env:
           URL: ${{ secrets.ANNOUNCE_URL }}
           KEY: ${{ secrets.ANNOUNCE_KEY }}
@@ -38,5 +39,14 @@ jobs:
             case "$f" in announce/*.json) ;; *) echo "skip $f"; continue;; esac
             [ -f "$f" ] || { echo "missing $f"; continue; }
             echo "posting $f"
-            curl -fsS -X POST "${URL%/}/announce" -H "content-type: application/json" -H "x-announce-key: $KEY" --data-binary @"$f"; echo
+            cur=""; n=0
+            while :; do
+              q=$(jq -rn --arg c "$cur" '$c|@uri')
+              res=$(curl -sS -X POST "${URL%/}/announce?cursor=$q" -H "content-type: application/json" -H "x-announce-key: $KEY" --data-binary @"$f") || { echo "request failed"; break; }
+              echo "$res"
+              cur=$(echo "$res" | jq -r '.next // ""' 2>/dev/null || echo "")
+              n=$((n+1))
+              if [ -z "$cur" ] || [ "$n" -ge 3000 ]; then break; fi
+              sleep 1
+            done
           done

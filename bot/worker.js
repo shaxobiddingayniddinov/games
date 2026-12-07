@@ -3,8 +3,8 @@
 //   BOT_TOKEN  (secret, required)  — token from @BotFather
 //   ADMIN_ID   (optional)          — your numeric Telegram id; enables /stats
 //   CHANNEL    (optional)          — e.g. "PlayRushNews": channel button + new-game posts
-//   ANNOUNCE_KEY (secret, optional) — long random string; lets GitHub Actions post new games to CHANNEL
-//   STATS      (optional KV binding) — counts users and where they came from
+//   ANNOUNCE_KEY (secret, optional) — long random string; lets GitHub Actions announce new games
+//   STATS      (optional KV binding) — counts users; also the user list for new-game messages from the bot
 // After deploying, open  https://<your-worker>.workers.dev/setup  once.
 
 const BOT = 'PlayRushGames_bot';
@@ -157,6 +157,10 @@ async function track(env, user, src) {
   try {
     const key = 'u:' + user.id;
     if (await env.STATS.get(key)) return;
+    if (await env.STATS.get('b:' + user.id)) { // came back after blocking the bot — not a new user
+      await env.STATS.put(key, JSON.stringify({ t: Date.now(), l: user.language_code || '', s: src || '' }));
+      await env.STATS.delete('b:' + user.id); return;
+    }
     await env.STATS.put(key, JSON.stringify({ t: Date.now(), l: user.language_code || '', s: src || '' }));
     const bump = async k => { const v = +(await env.STATS.get(k) || 0); await env.STATS.put(k, String(v + 1)); };
     await bump('c:users');
@@ -282,18 +286,51 @@ Found a bug or have an idea for a new game? Two ways to reach us:
 
 Every message gets a reply ✅`;
 
-// ---------------- channel post for a new game (called by GitHub Actions) ----------------
-async function announce(env, a) {
+// ---------------- new-game announcement (called by GitHub Actions, in batches) ----------------
+// Sends the post to every bot user (KV "u:<id>" keys) and, if CHANNEL is set, to the channel.
+// Free Workers allow ~50 requests per call, so each call sends one batch and returns `next`;
+// the workflow calls again with ?cursor=<next> until `next` is empty.
+const BATCH = 35;
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+async function announce(env, a, cursor) {
   const slug = String(a.slug || '');
   if (!/^[a-z0-9-]{2,40}$/.test(slug)) return { ok: false, error: 'bad slug' };
   const title = esc(String(a.title || slug).slice(0, 60)), emoji = String(a.emoji || '🎮').slice(0, 4);
   const feats = (Array.isArray(a.features) ? a.features : []).slice(0, 5).map(f => '• ' + esc(String(f).slice(0, 90))).join('\n');
   const tags = ['#newgame'].concat((Array.isArray(a.tags) ? a.tags : []).slice(0, 3).map(x => '#' + String(x).replace(/[^\w]/g, '').slice(0, 20))).join(' ');
-  const cap = `${emoji} <b>NEW GAME: ${title}</b>\n\n${esc(String(a.tagline || '').slice(0, 200))}\n\n${feats}${feats ? '\n\n' : ''}▶️ Free, right inside Telegram — no download!\n\n${tags}`;
-  const kb = { inline_keyboard: [[{ text: '▶️ PLAY NOW', url: `https://t.me/${BOT}?start=g_${slug}` }], [{ text: '🛟 Support / ideas', url: `https://t.me/${BOT}?start=support` }]] };
-  let r = await api(env, 'sendPhoto', { chat_id: chan(env), photo: APP + 'img/' + slug + '.jpg?v=' + Date.now(), caption: cap, parse_mode: 'HTML', reply_markup: kb });
-  if (!r.ok) r = await api(env, 'sendMessage', { chat_id: chan(env), text: cap, parse_mode: 'HTML', reply_markup: kb });
-  return { ok: !!r.ok, error: r.description };
+  const body = `${emoji} <b>NEW GAME: ${title}</b>\n\n${esc(String(a.tagline || '').slice(0, 200))}\n\n${feats}${feats ? '\n\n' : ''}▶️ Free, right inside Telegram — no download!`;
+  let photo = APP + 'img/' + slug + '.jpg?v=' + (a.v || slug.length);
+  const out = { ok: true, sent: 0, gone: 0, failed: 0, next: '' };
+  const send = async (chat_id, caption, kb) => {
+    let r;
+    for (let i = 0; i < 2; i++) {
+      r = await api(env, 'sendPhoto', { chat_id, photo, caption, parse_mode: 'HTML', reply_markup: kb });
+      if (r.error_code === 429) { await sleep(Math.min(5, (r.parameters && r.parameters.retry_after) || 1) * 1000); continue; }
+      break;
+    }
+    if (r.ok) { const ph = r.result && r.result.photo; if (ph && ph.length) photo = ph[ph.length - 1].file_id; return r; } // reuse the uploaded picture
+    if (r.error_code === 400 && /photo|file|image|url/i.test(r.description || '')) r = await api(env, 'sendMessage', { chat_id, text: caption, parse_mode: 'HTML', reply_markup: kb });
+    return r;
+  };
+  if (!cursor && env.CHANNEL) {
+    const kb = { inline_keyboard: [[{ text: '▶️ PLAY NOW', url: `https://t.me/${BOT}?start=g_${slug}` }], [{ text: '🛟 Support / ideas', url: `https://t.me/${BOT}?start=support` }]] };
+    out.channel = !!(await send(chan(env), body + '\n\n' + tags, kb)).ok;
+  }
+  if (!env.STATS) { out.users = 'KV binding STATS is not set up'; return out; }
+  if (!cursor && !a.force && await env.STATS.get('a:' + slug)) { out.users = 'already sent'; return out; }
+  const list = await env.STATS.list({ prefix: 'u:', limit: BATCH, cursor: cursor || undefined });
+  const kb = { inline_keyboard: [[{ text: '▶️ PLAY NOW', web_app: { url: appUrl(slug + '/', { src: 'news' }) } }], [{ text: '🕹 All games', web_app: { url: appUrl('', { src: 'news' }) } }]] };
+  for (const k of list.keys) {
+    const id = k.name.slice(2);
+    const r = await send(id, body, kb);
+    if (r.ok) out.sent++;
+    else if (r.error_code === 403 || /chat not found|deactivated/i.test(r.description || '')) { // blocked the bot — stop messaging them
+      await env.STATS.delete(k.name); await env.STATS.put('b:' + id, '1'); out.gone++;
+    } else out.failed++;
+  }
+  out.next = list.list_complete ? '' : (list.cursor || '');
+  if (!out.next) await env.STATS.put('a:' + slug, String(Date.now()));
+  return out;
 }
 
 // ---------------- one-time setup: webhook, commands, descriptions, menu button ----------------
@@ -322,9 +359,8 @@ export default {
     }
     if (url.pathname === '/announce' && req.method === 'POST') {
       if (!env.ANNOUNCE_KEY || req.headers.get('x-announce-key') !== env.ANNOUNCE_KEY) return new Response('forbidden', { status: 403 });
-      if (!env.CHANNEL) return new Response('CHANNEL is not set', { status: 500 });
-      const r = await announce(env, await req.json().catch(() => ({})));
-      return new Response(JSON.stringify(r), { status: r.ok ? 200 : 500, headers: { 'content-type': 'application/json' } });
+      const r = await announce(env, await req.json().catch(() => ({})), url.searchParams.get('cursor') || '');
+      return new Response(JSON.stringify(r), { status: r.ok ? 200 : 400, headers: { 'content-type': 'application/json' } });
     }
     if (url.pathname === '/tg' && req.method === 'POST') {
       if (req.headers.get('x-telegram-bot-api-secret-token') !== await secretFor(env)) return new Response('forbidden', { status: 403 });
