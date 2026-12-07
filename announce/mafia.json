@@ -1,0 +1,8 @@
+{
+  "slug": "mafia",
+  "title": "Mafia",
+  "emoji": "🎩",
+  "tagline": "The classic party game is here — find the mafia before they find you! Play online with friends or with bots.",
+  "features": ["7 roles: mafia, doctor, detective and more", "Online rooms — invite friends with one link", "Practice with bots any time"],
+  "tags": ["party", "online"]
+}
