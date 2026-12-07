@@ -130,7 +130,8 @@
     var id = initData(); if (!id) return Promise.resolve(0);
     return post('/claim', { init: id }).then(function (j) {
       if (j && j.coins > 0) { add(j.coins); coinBurst(j.coins); notify('success');
-        var bought = j.coins - (j.ref || 0);
+        var bought = j.coins - (j.ref || 0) - (j.vip || 0);
+        if (j.vip > 0) toast('🎁 VIP +' + j.vip.toLocaleString('en-US') + ' coins', 'A VIP gift for you!');
         if (bought > 0) toast('⭐ +' + bought.toLocaleString('en-US') + ' coins', 'Thank you for your purchase!');
         if (j.ref > 0) toast('👥 +' + j.ref.toLocaleString('en-US') + ' coins', (j.ref / 500) + ' friend(s) joined with your link!');
         return j.coins; }
@@ -204,6 +205,6 @@
     try { if (T && T.BackButton) T.BackButton.hide(); } catch (e) {}
     // hub: tap the coin counter to open the shop; pick up coins from purchases that finished while the app was closed
     document.addEventListener('click', function (e) { if (e.target.closest && e.target.closest('.pr-coin')) shop(); });
-    try { if (initData() && !sessionStorage.getItem('pr_claimed')) { sessionStorage.setItem('pr_claimed', '1'); setTimeout(function () { claim(0); }, 1500); } } catch (e) {}
+    try { if (initData() && (!sessionStorage.getItem('pr_claimed') || /[?&]claim=1/.test(location.search))) { sessionStorage.setItem('pr_claimed', '1'); setTimeout(function () { claim(0); }, 1500); } } catch (e) {}
   }
 })();

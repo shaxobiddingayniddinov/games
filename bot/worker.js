@@ -297,6 +297,8 @@ async function onMessage(env, m) {
       const code = mf[1].toUpperCase();
       return api(env, 'sendMessage', { chat_id: m.chat.id, text: `🎩 <b>MAFIA</b>\n\nRoom / Xona: <code>${code}</code> 👇`, parse_mode: 'HTML', reply_markup: { inline_keyboard: [[{ text: t.play, web_app: { url: APP + 'mafia/?room=' + code } }]] } });
     }
+    const vm = /^vip_([A-Za-z0-9]{6,12})$/.exec(p);
+    if (vm) return vipRedeem(env, m, vm[1]);
     const q = {};
     if (/^ref_\d+$/.test(p) && p !== 'ref_' + uid) q.ref = p.slice(4);
     else if (p) q.src = p;
@@ -327,6 +329,7 @@ async function onMessage(env, m) {
     return api(env, 'sendMessage', { chat_id: m.chat.id, text: r.ok ? '✅ Posted and pinned in ' + chan(env) : '❌ Failed — is the bot an admin of the channel? ' + esc(r.description || '') });
   }
   if (c === '/help') return api(env, 'sendMessage', { chat_id: m.chat.id, text: t.help, parse_mode: 'HTML', reply_markup: { inline_keyboard: [[{ text: t.play, web_app: { url: APP } }]] } });
+  if ((c === '/vip' || c === '/vipoff' || c === '/viplist') && isAdmin(env, uid) && env.STATS) return vipAdmin(env, m, c, text);
   if (c === '/stats' && isAdmin(env, uid)) return api(env, 'sendMessage', { chat_id: m.chat.id, text: await stats(env), parse_mode: 'HTML' });
   if (c === '/notify' && isAdmin(env, uid) && env.STATS) { // new-subscriber alerts on/off
     const off = /off|o'chir|ochir/i.test(payload);
@@ -335,6 +338,52 @@ async function onMessage(env, m) {
   }
   return api(env, 'sendMessage', { chat_id: m.chat.id, text: t.fallback, reply_markup: { inline_keyboard: [[{ text: t.play, web_app: { url: APP } }]] } });
 }
+// ---------------- VIP gift links (admin) ----------------
+// /vip [coins] -> one-time link t.me/<bot>?start=vip_<code>; only the first person who opens it gets the coins (collected in the Mini App)
+const fmtN = n => Number(n).toLocaleString('en-US');
+async function vipAdmin(env, m, c, text) {
+  const a = text.split(/\s+/).slice(1), chat = m.chat.id;
+  if (c === '/vipoff') {
+    const code = String(a[0] || '').replace(/[^A-Za-z0-9]/g, ''), k = 'vip:' + code, v = JSON.parse(await env.STATS.get(k) || 'null');
+    if (!v) return api(env, 'sendMessage', { chat_id: chat, text: '❌ Bunday kod yo\'q. Ro\'yxat: /viplist' });
+    v.off = 1; await env.STATS.put(k, JSON.stringify(v));
+    return api(env, 'sendMessage', { chat_id: chat, text: `🚫 ${code} o'chirildi${v.used ? ' (allaqachon ishlatilgan edi)' : ''}.` });
+  }
+  if (c === '/viplist') {
+    const list = await env.STATS.list({ prefix: 'vip:' }), rows = [];
+    for (const k of list.keys.slice(-20)) { const v = JSON.parse(await env.STATS.get(k.name) || 'null'); if (v) rows.push(`${v.off ? '🚫' : v.used >= v.max ? '✅' : '🎁'} <code>${k.name.slice(4)}</code> · ${fmtN(v.c)} 🪙 · ${v.off ? 'o\'chirilgan' : v.used >= v.max ? 'ishlatilgan' : 'kutmoqda'}`); }
+    return api(env, 'sendMessage', { chat_id: chat, parse_mode: 'HTML', text: rows.length ? '🎁 <b>VIP havolalar</b>\n\n' + rows.join('\n') + '\n\nO\'chirish: /vipoff KOD' : 'Hali VIP havola yo\'q. Yaratish: /vip 1000' });
+  }
+  const coins = Math.max(1, Math.min(100000, parseInt(a[0], 10) || 1000)), max = 1;
+  const abc = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789', rb = crypto.getRandomValues(new Uint8Array(8));
+  const code = [...rb].map(b => abc[b % abc.length]).join('');
+  await env.STATS.put('vip:' + code, JSON.stringify({ c: coins, max, used: 0, t: Date.now() }));
+  const link = `https://t.me/${BOT}?start=vip_${code}`;
+  const share = `https://t.me/share/url?url=${encodeURIComponent(link)}&text=${encodeURIComponent(`🎁 Senga Play Rush'da VIP sovg'a: +${fmtN(coins)} coin! Ochish uchun bos 👇`)}`;
+  return api(env, 'sendMessage', { chat_id: chat, parse_mode: 'HTML', link_preview_options: { is_disabled: true },
+    text: `🎁 <b>Bir martalik VIP havola</b>\n💰 ${fmtN(coins)} coin\n\n<code>${link}</code>\n\nFaqat birinchi ochgan odam ${fmtN(coins)} coin oladi. Keyin havola ishlamaydi, boshqalarga yuborilsa ham hech narsa bermaydi.\nYana havola: /vip ${coins} · O'chirish: /vipoff ${code} · Ro'yxat: /viplist`,
+    reply_markup: { inline_keyboard: [[{ text: '📤 Yuborish', url: share }]] } });
+}
+async function vipRedeem(env, m, code) {
+  const uid = m.from.id, chat = m.chat.id;
+  await track(env, m.from, 'vip');
+  let text, ok = false;
+  const k = 'vip:' + code, v = env.STATS ? JSON.parse(await env.STATS.get(k) || 'null') : null;
+  if (!v || v.off) text = '😕 Bu VIP havola ishlamaydi.\nThis VIP link is not valid.';
+  else if (await env.STATS.get('vu:' + code + ':' + uid)) text = '✅ Siz bu sovg\'ani allaqachon olgansiz.\nYou already got this gift.';
+  else if (v.used >= v.max) text = '⌛ Bu VIP havola allaqachon ishlatilgan.\nThis VIP link has already been used.';
+  else {
+    v.used++; ok = true;
+    await env.STATS.put(k, JSON.stringify(v));
+    await env.STATS.put('vu:' + code + ':' + uid, '1');
+    await env.STATS.put('cr:' + uid + ':vip' + code, String(v.c));
+    text = `🎁 <b>VIP sovg'a! · VIP gift!</b>\n\n<b>+${fmtN(v.c)} 🪙 coin</b> sizni kutmoqda — o'yinlarni oching, tangalar avtomatik qo'shiladi.\nOpen the games — the coins are added automatically.`;
+    if (env.ADMIN_ID && !isAdmin(env, uid)) await api(env, 'sendMessage', { chat_id: env.ADMIN_ID, parse_mode: 'HTML', disable_notification: true,
+      text: `🎁 VIP: <b>${esc(String(m.from.first_name || '—').slice(0, 40))}</b>${m.from.username ? ' (@' + esc(m.from.username) + ')' : ''} +${fmtN(v.c)} 🪙 oldi · bir martalik havola ishlatildi · <code>${code}</code>` });
+  }
+  return api(env, 'sendMessage', { chat_id: chat, text, parse_mode: 'HTML', reply_markup: { inline_keyboard: [[{ text: L[lang(m.from.language_code)].play, web_app: { url: APP + (ok ? '?claim=1' : '') } }]] } });
+}
+
 async function onCallback(env, cq) {
   await markActive(env, cq.from.id);
   const t = L[lang(cq.from.language_code)];
@@ -397,13 +446,13 @@ async function claim(env, b) {
   if (!u) return jres({ ok: false, error: 'auth' }, 403);
   if (!env.STATS) return jres({ ok: false, error: 'no KV' }, 500);
   const list = await env.STATS.list({ prefix: 'cr:' + u.id + ':' });
-  let coins = 0, ref = 0;
+  let coins = 0, ref = 0, vip = 0;
   for (const k of list.keys) {
     const v = +(await env.STATS.get(k.name) || 0);
     await env.STATS.delete(k.name);
-    if (k.name.includes(':ref')) ref += v; else coins += v;
+    if (k.name.includes(':ref')) ref += v; else if (k.name.includes(':vip')) vip += v; else coins += v;
   }
-  return jres({ ok: true, coins: coins + ref, ref });
+  return jres({ ok: true, coins: coins + ref + vip, ref, vip });
 }
 function parsePayload(s) {
   const a = String(s || '').split(':');
