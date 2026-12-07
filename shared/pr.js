@@ -99,7 +99,71 @@
     if (src && !D.src) { D.src = String(src).replace(/[^\w-]/g, '').slice(0, 40); save(); }
     if (ref && fresh && !D.refBy) { D.refBy = String(ref).slice(0, 20); add(200); setTimeout(function () { toast('🎁 +200 coins', 'Welcome bonus — a friend invited you!'); notify('success'); }, 900); }
   } catch (e) {}
-  window.PR = { adOn: adOn, showAd: showAd, T: T, get coins() { return D.coins; }, add: add, spend: spend, track: track, missions: missions, claimMission: claimMission, dailyState: dailyState, claimDaily: claimDaily, toast: toast, hap: hap, notify: notify, share: share, snd: snd, owned: owned, own: own, get: get, set: set, updateBars: updateBars };
+  // ---- Telegram Stars coin shop: PR.shop() opens it; the bot worker makes the invoice and confirms the payment ----
+  var API = 'https://playrush-bot.shaxobiddingayniddinov1234.workers.dev';
+  var PACKS = [{ id: 'c1', stars: 50, coins: 1000 }, { id: 'c2', stars: 150, coins: 3500, tag: '+17%' }, { id: 'c3', stars: 350, coins: 9000, tag: 'POPULAR', hot: 1 }, { id: 'c4', stars: 750, coins: 21000, tag: 'BEST VALUE', hot: 1 }];
+  function post(path, body) { return fetch(API + path, { method: 'POST', headers: { 'content-type': 'text/plain' }, body: JSON.stringify(body) }).then(function (r) { return r.json(); }); }
+  function initData() { try { return (T && T.initData) || ''; } catch (e) { return ''; } }
+  function coinBurst(n) {
+    var to = document.querySelector('.pr-coin'), r = to ? to.getBoundingClientRect() : { left: innerWidth - 60, top: 20, width: 40, height: 20 };
+    for (var i = 0; i < Math.min(18, 6 + n / 1500); i++) (function (i) {
+      var c = document.createElement('i'); c.className = 'pr-fly'; var sx = innerWidth / 2 + (Math.random() - .5) * 160, sy = innerHeight * .55 + (Math.random() - .5) * 120;
+      c.style.left = sx + 'px'; c.style.top = sy + 'px'; document.body.appendChild(c);
+      setTimeout(function () { c.style.transform = 'translate(' + (r.left + r.width / 2 - sx) + 'px,' + (r.top + r.height / 2 - sy) + 'px) scale(.5)'; c.style.opacity = '.2'; }, 30 + i * 45);
+      setTimeout(function () { c.remove(); if (to) { to.classList.remove('pr-bump'); void to.offsetWidth; to.classList.add('pr-bump'); } snd(900 + i * 40, .08, 'triangle', .05); }, 700 + i * 45);
+    })(i);
+  }
+  function claim(tries) {
+    var id = initData(); if (!id) return Promise.resolve(0);
+    return post('/claim', { init: id }).then(function (j) {
+      if (j && j.coins > 0) { add(j.coins); coinBurst(j.coins); notify('success'); toast('⭐ +' + j.coins.toLocaleString('en-US') + ' coins', 'Thank you for your purchase!'); return j.coins; }
+      if (tries > 0) return new Promise(function (res) { setTimeout(function () { res(claim(tries - 1)); }, 1200); });
+      return 0;
+    }, function () { return 0; });
+  }
+  var shopEl;
+  function shop() {
+    if (shopEl) return;
+    hap('medium');
+    shopEl = document.createElement('div'); shopEl.className = 'pr-shop';
+    shopEl.innerHTML = '<div class="pr-sheet"><button class="pr-x" aria-label="Close">✕</button><div class="pr-sh"><div class="pr-big"></div><b>Coin Shop</b><small>Pay with Telegram Stars ⭐ · coins work in every game</small></div><div class="pr-packs">' +
+      PACKS.map(function (p, i) { return '<button class="pr-pack' + (p.hot ? ' hot' : '') + '" data-p="' + p.id + '" style="animation-delay:' + (.05 + i * .06) + 's">' + (p.tag ? '<em>' + p.tag + '</em>' : '') + '<span class="pr-stack s' + i + '"></span><strong>' + p.coins.toLocaleString('en-US') + '</strong><span class="pr-buy">⭐ ' + p.stars + '</span></button>'; }).join('') +
+      '</div><p class="pr-note">Secure payment inside Telegram. Problems? Write <b>#support</b> to the bot.</p></div>';
+    document.body.appendChild(shopEl);
+    requestAnimationFrame(function () { shopEl.classList.add('on'); });
+    function close() { if (!shopEl) return; var e = shopEl; shopEl = null; e.classList.remove('on'); setTimeout(function () { e.remove(); }, 350); }
+    shopEl.addEventListener('click', function (e) {
+      if (e.target === shopEl || e.target.closest('.pr-x')) return close();
+      var b = e.target.closest('.pr-pack'); if (!b || b.classList.contains('busy')) return;
+      var id = initData(); if (!id || !T || !T.openInvoice) { toast('Open Play Rush from the bot', 'Stars payments work inside Telegram'); return; }
+      hap('light'); b.classList.add('busy');
+      post('/invoice', { pack: b.getAttribute('data-p'), init: id }).then(function (j) {
+        b.classList.remove('busy');
+        if (!j || !j.ok) { toast('Shop is unavailable', 'Please try again a bit later'); return; }
+        T.openInvoice(j.link, function (st) {
+          if (st === 'paid') { close(); claim(6); }
+          else if (st === 'failed') toast('Payment failed', 'No Stars were charged');
+        });
+      }, function () { b.classList.remove('busy'); toast('No connection', 'Check your internet and try again'); });
+    });
+  }
+  css.textContent += '.pr-shop{position:fixed;inset:0;z-index:98;background:rgba(5,6,10,0);backdrop-filter:blur(0);-webkit-backdrop-filter:blur(0);display:flex;align-items:flex-end;justify-content:center;transition:background .3s,backdrop-filter .3s}.pr-shop.on{background:rgba(5,6,10,.62);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}' +
+    '.pr-sheet{position:relative;width:100%;max-width:480px;background:linear-gradient(180deg,#22201a,#121318 45%);border:1px solid rgba(224,180,92,.4);border-bottom:0;border-radius:26px 26px 0 0;padding:20px 16px calc(18px + env(safe-area-inset-bottom));color:#f1ede4;font-family:system-ui,sans-serif;transform:translateY(105%);transition:transform .42s cubic-bezier(.2,1.25,.35,1);box-shadow:0 -20px 60px rgba(0,0,0,.5)}.pr-shop.on .pr-sheet{transform:none}' +
+    '.pr-x{position:absolute;right:12px;top:12px;width:34px;height:34px;border-radius:50%;border:0;background:rgba(255,255,255,.08);color:#f1ede4;font-size:16px}' +
+    '.pr-sh{text-align:center;margin-bottom:14px}.pr-sh b{display:block;font:800 24px Georgia,serif;margin-top:6px}.pr-sh small{color:#a9a294;font-size:12.5px}' +
+    '.pr-big{width:64px;height:64px;margin:0 auto;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff3c4,#f2c25a 45%,#a8782a);box-shadow:0 0 0 5px rgba(224,180,92,.18),0 0 40px rgba(242,194,90,.55),inset 0 -4px 0 rgba(0,0,0,.18);animation:prSpin 3s ease-in-out infinite}' +
+    '@keyframes prSpin{0%,100%{transform:rotateY(0) translateY(0)}50%{transform:rotateY(180deg) translateY(-4px)}}' +
+    '.pr-packs{display:grid;grid-template-columns:1fr 1fr;gap:10px}.pr-pack{position:relative;border:1px solid rgba(255,255,255,.1);background:linear-gradient(160deg,rgba(255,255,255,.07),rgba(255,255,255,.02));border-radius:18px;padding:16px 8px 12px;color:#f1ede4;display:flex;flex-direction:column;align-items:center;gap:6px;opacity:0;animation:prPk .5s cubic-bezier(.2,1.4,.4,1) forwards;transition:transform .12s}.pr-pack:active{transform:scale(.95)}' +
+    '.pr-pack.hot{border-color:rgba(242,194,90,.7);background:linear-gradient(160deg,rgba(242,194,90,.22),rgba(255,255,255,.03));box-shadow:0 0 24px rgba(242,194,90,.18)}.pr-pack.busy{opacity:.6!important;pointer-events:none}' +
+    '@keyframes prPk{from{opacity:0;transform:translateY(24px) scale(.9)}to{opacity:1;transform:none}}' +
+    '.pr-pack em{position:absolute;top:-9px;left:50%;transform:translateX(-50%);font:900 10px system-ui;letter-spacing:.5px;font-style:normal;background:linear-gradient(90deg,#f2c25a,#ffe08a);color:#3a2a08;padding:3px 9px;border-radius:99px;white-space:nowrap}' +
+    '.pr-pack strong{font:900 22px system-ui,sans-serif}.pr-buy{font:800 14px system-ui;background:linear-gradient(180deg,#ffd769,#e9a92b);color:#3a2604;border-radius:99px;padding:7px 16px;box-shadow:0 4px 0 #a86d10}' +
+    '.pr-stack{position:relative;width:44px;height:36px}.pr-stack:before,.pr-stack:after{content:"";position:absolute;left:8px;width:28px;height:28px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff3c4,#f2c25a 50%,#a8782a);box-shadow:inset 0 -3px 0 rgba(0,0,0,.18)}.pr-stack:before{top:8px}.pr-stack:after{top:0}' +
+    '.pr-stack.s1:before{left:0}.pr-stack.s1:after{left:14px}.pr-stack.s2,.pr-stack.s3{filter:drop-shadow(0 0 10px rgba(242,194,90,.6))}.pr-stack.s3{transform:scale(1.15)}' +
+    '.pr-note{text-align:center;color:#8f897c;font-size:11.5px;margin:14px 0 0}' +
+    '.pr-fly{position:fixed;z-index:100;width:22px;height:22px;margin:-11px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff3c4,#f2c25a 50%,#a8782a);box-shadow:0 0 14px rgba(242,194,90,.8);transition:transform .65s cubic-bezier(.5,-.3,.7,1),opacity .65s;pointer-events:none}' +
+    '.pr-bump{animation:prBump .3s}@keyframes prBump{50%{transform:scale(1.25)}}';
+  window.PR = { adOn: adOn, showAd: showAd, T: T, get coins() { return D.coins; }, add: add, spend: spend, track: track, missions: missions, claimMission: claimMission, dailyState: dailyState, claimDaily: claimDaily, toast: toast, hap: hap, notify: notify, share: share, snd: snd, owned: owned, own: own, get: get, set: set, updateBars: updateBars, shop: shop, claimStars: claim };
   document.addEventListener('DOMContentLoaded', updateBars);
   // ---- exit to the hub: Esc on PC, Telegram's native Back button on phones ----
   var me = document.currentScript, inGame = !!(me && /^\.\.\//.test(me.getAttribute('src') || ''));
@@ -119,5 +183,8 @@
     try { if (T && T.BackButton) { T.BackButton.show(); T.BackButton.onClick(exit); } } catch (e) {}
   } else {
     try { if (T && T.BackButton) T.BackButton.hide(); } catch (e) {}
+    // hub: tap the coin counter to open the shop; pick up coins from purchases that finished while the app was closed
+    document.addEventListener('click', function (e) { if (e.target.closest && e.target.closest('.pr-coin')) shop(); });
+    try { if (initData() && !sessionStorage.getItem('pr_claimed')) { sessionStorage.setItem('pr_claimed', '1'); setTimeout(function () { claim(0); }, 1500); } } catch (e) {}
   }
 })();

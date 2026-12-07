@@ -210,6 +210,7 @@ async function supportMsg(env, m, t, txt) {
 }
 async function onMessage(env, m) {
   if (!m.from || m.from.is_bot) return;
+  if (m.successful_payment) return onPaid(env, m);
   const t = L[lang(m.from.language_code)], text = (m.text || m.caption || '').trim(), uid = m.from.id;
   if (m.chat.type === 'group' || m.chat.type === 'supergroup') { // channel discussion group
     if (TAG_SUP.test(text) || TAG_IDEA.test(text)) await supportMsg(env, m, t, text);
@@ -258,6 +259,12 @@ async function onMessage(env, m) {
     const share = `https://t.me/share/url?url=${encodeURIComponent(link)}&text=${encodeURIComponent(t.shareMsg)}`;
     return api(env, 'sendMessage', { chat_id: m.chat.id, text: t.inviteText(link), parse_mode: 'HTML', link_preview_options: { is_disabled: true }, reply_markup: { inline_keyboard: [[{ text: t.shareBtn, url: share }]] } });
   }
+  if (c === '/paysupport') return api(env, 'sendMessage', { chat_id: m.chat.id, parse_mode: 'HTML', text: '⭐ <b>Payment support</b>\n\nProblem with a Stars purchase? Write here starting with <b>#support</b> and describe it — we answer every message and refund when something went wrong.' });
+  if (c === '/refund' && isAdmin(env, uid)) { // /refund <user_id> <charge_id>
+    const [, ru, rc] = text.split(/\s+/);
+    const r = await api(env, 'refundStarPayment', { user_id: +ru, telegram_payment_charge_id: rc });
+    return api(env, 'sendMessage', { chat_id: m.chat.id, text: r.ok ? '✅ Refunded' : '❌ ' + (r.description || 'failed') });
+  }
   if (c === '/support') return api(env, 'sendMessage', { chat_id: m.chat.id, text: t.supHow, parse_mode: 'HTML' });
   if (c === '/post_support' && isAdmin(env, uid) && env.CHANNEL) { // pin a "how to reach us" post in the channel
     const r = await api(env, 'sendMessage', { chat_id: chan(env), parse_mode: 'HTML', text: SUPPORT_POST, reply_markup: { inline_keyboard: [[{ text: '🛟 Write to support', url: `https://t.me/${BOT}?start=support` }], [{ text: '🎮 Play Rush', url: `https://t.me/${BOT}` }]] } });
@@ -285,6 +292,79 @@ Found a bug or have an idea for a new game? Two ways to reach us:
 🇷🇺 Ошибка или идея? Пишите с <b>#support</b> или <b>#idea</b>.
 
 Every message gets a reply ✅`;
+
+// ---------------- Telegram Stars shop (coin packs) ----------------
+// Flow: Mini App -> POST /invoice (signed initData) -> createInvoiceLink (XTR) -> Telegram.WebApp.openInvoice
+// -> pre_checkout_query (checked here) -> successful_payment (credit saved in KV "cr:<uid>:<charge>")
+// -> Mini App -> POST /claim -> coins are added once. Needs the STATS KV binding.
+const PACKS = {
+  c1: { stars: 50, coins: 1000, title: '1,000 coins' },
+  c2: { stars: 150, coins: 3500, title: '3,500 coins' },
+  c3: { stars: 350, coins: 9000, title: '9,000 coins' },
+  c4: { stars: 750, coins: 21000, title: '21,000 coins' }
+};
+const CORS = { 'access-control-allow-origin': 'https://shaxobiddingayniddinov.github.io', 'access-control-allow-methods': 'POST, OPTIONS', 'access-control-allow-headers': 'content-type', 'access-control-max-age': '86400' };
+const jres = (o, status) => new Response(JSON.stringify(o), { status: status || 200, headers: Object.assign({ 'content-type': 'application/json' }, CORS) });
+const hex = b => [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join('');
+async function hmac(key, msg) {
+  const k = await crypto.subtle.importKey('raw', typeof key === 'string' ? new TextEncoder().encode(key) : key, { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
+  return crypto.subtle.sign('HMAC', k, new TextEncoder().encode(msg));
+}
+// Checks Telegram.WebApp.initData; returns the user object or null.
+async function webAppUser(env, init) {
+  if (!init || typeof init !== 'string' || init.length > 4096) return null;
+  const p = new URLSearchParams(init), hash = p.get('hash');
+  if (!hash) return null;
+  p.delete('hash');
+  const dcs = [...p.entries()].sort((a, b) => (a[0] < b[0] ? -1 : 1)).map(([k, v]) => k + '=' + v).join('\n');
+  const sig = hex(await hmac(await hmac('WebAppData', env.BOT_TOKEN), dcs));
+  if (sig !== hash) return null;
+  if (Date.now() / 1000 - +(p.get('auth_date') || 0) > 7 * 86400) return null;
+  try { const u = JSON.parse(p.get('user') || 'null'); return u && u.id ? u : null; } catch (e) { return null; }
+}
+async function invoice(env, b) {
+  const pk = PACKS[b.pack];
+  if (!pk) return jres({ ok: false, error: 'bad pack' }, 400);
+  const u = await webAppUser(env, b.init);
+  if (!u) return jres({ ok: false, error: 'open the game from the bot' }, 403);
+  const payload = ['pr', b.pack, u.id, Date.now().toString(36)].join(':');
+  const r = await api(env, 'createInvoiceLink', { title: '🪙 ' + pk.title, description: `${pk.title} for all Play Rush games — skins, revives and more.`, payload, currency: 'XTR', prices: [{ label: pk.title, amount: pk.stars }], photo_url: APP + 'img/coins.jpg', photo_width: 640, photo_height: 360 });
+  return r.ok ? jres({ ok: true, link: r.result }) : jres({ ok: false, error: r.description || 'telegram error' }, 502);
+}
+async function claim(env, b) {
+  const u = await webAppUser(env, b.init);
+  if (!u) return jres({ ok: false, error: 'auth' }, 403);
+  if (!env.STATS) return jres({ ok: false, error: 'no KV' }, 500);
+  const list = await env.STATS.list({ prefix: 'cr:' + u.id + ':' });
+  let coins = 0;
+  for (const k of list.keys) {
+    const v = +(await env.STATS.get(k.name) || 0);
+    await env.STATS.delete(k.name);
+    coins += v;
+  }
+  return jres({ ok: true, coins });
+}
+function parsePayload(s) {
+  const a = String(s || '').split(':');
+  return a[0] === 'pr' && PACKS[a[1]] ? { pack: a[1], uid: a[2] } : null;
+}
+async function onPreCheckout(env, q) {
+  const pl = parsePayload(q.invoice_payload);
+  const ok = !!(pl && q.currency === 'XTR' && q.total_amount === PACKS[pl.pack].stars && String(q.from.id) === pl.uid && env.STATS);
+  return api(env, 'answerPreCheckoutQuery', ok ? { pre_checkout_query_id: q.id, ok: true } : { pre_checkout_query_id: q.id, ok: false, error_message: 'This offer has expired — please try again from the game.' });
+}
+async function onPaid(env, m) {
+  const sp = m.successful_payment, pl = parsePayload(sp.invoice_payload), ch = sp.telegram_payment_charge_id;
+  if (!pl || !env.STATS) return;
+  if (await env.STATS.get('pay:' + ch)) return; // already handled
+  const pk = PACKS[pl.pack];
+  await env.STATS.put('pay:' + ch, JSON.stringify({ u: m.from.id, p: pl.pack, s: sp.total_amount, t: Date.now() }));
+  await env.STATS.put('cr:' + m.from.id + ':' + ch, String(pk.coins));
+  const bump = async k => { const v = +(await env.STATS.get(k) || 0); await env.STATS.put(k, String(v + sp.total_amount)); };
+  await bump('c:stars');
+  await api(env, 'sendMessage', { chat_id: m.chat.id, parse_mode: 'HTML', text: `✅ <b>Thank you!</b> +${pk.coins.toLocaleString('en-US')} 🪙 coins are added to your Play Rush wallet.`, reply_markup: { inline_keyboard: [[{ text: '🎮 PLAY', web_app: { url: APP } }]] } });
+  if (env.ADMIN_ID) await api(env, 'sendMessage', { chat_id: env.ADMIN_ID, text: `⭐ +${sp.total_amount} Stars — ${pk.title} — user ${m.from.id}\n/refund ${m.from.id} ${ch}` });
+}
 
 // ---------------- new-game announcement (called by GitHub Actions, in batches) ----------------
 // Sends the post to every bot user (KV "u:<id>" keys) and, if CHANNEL is set, to the channel.
@@ -337,7 +417,7 @@ async function announce(env, a, cursor) {
 async function setup(env, origin) {
   const out = [];
   const secret = await secretFor(env);
-  out.push(['setWebhook', (await api(env, 'setWebhook', { url: origin + '/tg', secret_token: secret, allowed_updates: ['message', 'callback_query'], drop_pending_updates: true })).ok]);
+  out.push(['setWebhook', (await api(env, 'setWebhook', { url: origin + '/tg', secret_token: secret, allowed_updates: ['message', 'callback_query', 'pre_checkout_query'], drop_pending_updates: true })).ok]);
   for (const code of Object.keys(L)) {
     const t = L[code], lc = code === 'en' ? undefined : code;
     const cmds = Object.entries(t.cmds).map(([command, description]) => ({ command, description }));
@@ -357,6 +437,9 @@ export default {
       const r = await setup(env, url.origin);
       return new Response(r.map(([k, ok]) => (ok ? '✅ ' : '❌ ') + k).join('\n'), { headers: { 'content-type': 'text/plain; charset=utf-8' } });
     }
+    if ((url.pathname === '/invoice' || url.pathname === '/claim') && req.method === 'OPTIONS') return new Response(null, { status: 204, headers: CORS });
+    if (url.pathname === '/invoice' && req.method === 'POST') return invoice(env, await req.json().catch(() => ({})));
+    if (url.pathname === '/claim' && req.method === 'POST') return claim(env, await req.json().catch(() => ({})));
     if (url.pathname === '/announce' && req.method === 'POST') {
       if (!env.ANNOUNCE_KEY || req.headers.get('x-announce-key') !== env.ANNOUNCE_KEY) return new Response('forbidden', { status: 403 });
       const r = await announce(env, await req.json().catch(() => ({})), url.searchParams.get('cursor') || '');
@@ -368,6 +451,7 @@ export default {
       try {
         if (u && u.message) await onMessage(env, u.message);
         else if (u && u.callback_query) await onCallback(env, u.callback_query);
+        else if (u && u.pre_checkout_query) await onPreCheckout(env, u.pre_checkout_query);
       } catch (e) { console.log('handler error', e && e.message); }
       return new Response('ok');
     }
