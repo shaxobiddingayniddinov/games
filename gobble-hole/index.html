@@ -376,7 +376,7 @@ function placeHole(h){for(var t=0;t<40;t++){var x=(R()*2-1)*(HALF-6),z=(R()*2-1)
 function updHoleMesh(h,dt){var d=h.dr*(1+h.bump*.06),D=h.dr*1.7+2;if(h.dying>0){d*=Math.max(0,1-h.dying/0.45)}
  var vis=h.alive||h.dying>0;h.g.visible=vis;h.lab.visible=vis&&d>.2;if(!vis)return;
  h.g.position.set(h.x,0,h.z);h.mask.scale.set(d,d,1);h.wall.scale.set(d,D,d);h.wall.position.y=-D/2;h.floor.scale.set(d,d,1);h.floor.position.y=-D+.02;h.sw.scale.set(d*1.9,d*1.9,1);h.sw.position.y=-D*.5;h.sw.rotation.z+=dt*(2.4-Math.min(1.4,h.dr*.05));
- h.rim.scale.set(d,d,1);if(h.ghost)h.ghost.scale.set(d,d,1);h.glow.scale.set(d*3.3,d*3.3,1);
+ h.rim.scale.set(d,d,1);if(h.ghost){h.ghost.scale.set(d,d,1);h.ghost.material.opacity=h.safe>0?.35+.45*Math.abs(Math.sin(h.safe*9)):.55}h.glow.scale.set(d*3.3,d*3.3,1);
  var lw=2.6+d*.55;h.lab.scale.set(lw,lw/4,1);h.lab.position.set(h.x,.4,h.z-d-.9-lw*.12)}
 
 // ---------- particles ----------
@@ -400,7 +400,7 @@ var TIERS=[['car','🚗 Now you can gulp cars!'],['icecream','🍦 Trucks & kios
 function clearHoles(){holes.forEach(killHoleMesh);holes=[];player=null}
 function setupRound(demo){clearHoles();genWorld((Math.random()*1e9)|0);var names=NAMES.slice().sort(function(){return Math.random()-.5}),cols=BCOL.slice().sort(function(){return Math.random()-.5});
  if(!demo){var sm=[0,5,11,18,27,38][UPS.s];player=mkHole(myName,PCOL,true,sm);player.spd=1+UPS.v*.06;player.base=sm;holes.push(player);player.x=0;player.z=LS[2]+RW/2+11.5+10.6;}
- var nb=demo?6:5;for(var i=0;i<nb;i++){var b=mkHole(names[i],cols[i],false,0);b.skill=.78+Math.random()*.2;b.spd=.86+b.skill*.1;holes.push(b);placeHole(b)}
+ var nb=demo?6:5;for(var i=0;i<nb;i++){var b=mkHole(names[i],cols[i],false,0);b.skill=.75+Math.random()*.2;b.spd=.8+b.skill*.08;holes.push(b);placeHole(b)}
  if(!demo){player.x=LS[2]+RW/2+11.5;player.z=LS[2]+RW/2+11.5+10.6}
  holes.forEach(function(h){h.dr=h.R;updHoleMesh(h,0)});tier=0;if(player){while(tier<TIERS.length&&player.R>=TIERS[tier].R)tier++}}
 
@@ -413,19 +413,19 @@ function eatCheck(h){var r=h.dr,lim=r*.92,x0=clamp(((h.x-r-8+GO)/CS)|0,0,GN-1),x
  for(var j=0;j<MOV.length;j++)tryEat(h,MOV[j],r,lim)}
 function tryEat(h,o,r,lim){if(o.st)return;var dx=o.x-h.x,dz=o.z-h.z,rr=r+o.r;if(dx>rr||dx<-rr||dz>rr||dz<-rr)return;var d2=dx*dx+dz*dz;if(d2>rr*rr)return;var d=Math.sqrt(d2);
  if(o.r<lim){if(d<r-o.r*.35)startFall(o,h)}else if(d<r+o.r*.15&&o.r<r*1.9){if(o.wob<=0)WOB.push(o);o.wob=1;o.wh=h}}
-function consume(o){o.st=2;setM(o);var h=o.hole;if(!h)return;h.mass+=o.pts;h.R=rOf(h.mass);h.bump=Math.min(1,h.bump+.35+o.r*.1);
+function consume(o){o.st=2;setM(o);var h=o.hole;if(!h)return;h.mass+=h.p?o.pts:o.pts*.75;h.R=rOf(h.mass);h.bump=Math.min(1,h.bump+.35+o.r*.1);
  if(h.p&&state==='play'){h.eaten++;combo++;comboT=.75;if(combo>maxCombo)maxCombo=combo;SFX.gulp(o.r,combo);floatTxt('+'+o.pts*10,o.pts>=20);if(o.pts>=4&&performance.now()-hapT>90){hapT=performance.now();PR.hap('light')}scBump()}}
 function updFalling(dt){for(var i=FALL.length-1;i>=0;i--){var o=FALL[i],h=o.hole;o.vy-=34*dt;o.y+=o.vy*dt;var f=Math.min(1,dt*(2.2+4/(o.r+1)));o.x+=(h.x-o.x)*f;o.z+=(h.z-o.z)*f;o.tilt=Math.min(1.35,o.tilt+dt*(2.2+1.5/(o.r+.5)));
   var endY=-(h.dr*1.25+o.h*.9+1);if(o.y<endY*.6)o.sc=Math.max(0,1-(o.y-endY*.6)/(endY*.4));if(o.y<=endY||o.sc<=.02){FALL.splice(i,1);consume(o)}else setM(o)}}
 function updWob(dt){for(var i=WOB.length-1;i>=0;i--){var o=WOB[i];if(o.st){WOB.splice(i,1);continue}o.wob-=dt*2.2;o.wt+=dt;if(o.wob<=0){o.wob=0;o.tilt=0;WOB.splice(i,1);setM(o);continue}var h=o.wh,dx=h.x-o.x,dz=h.z-o.z,d=Math.sqrt(dx*dx+dz*dz)||1;o.ax=dz/d;o.az=-dx/d;o.tilt=(.07+Math.sin(o.wt*22)*.05)*o.wob*Math.min(1,10/o.h+.3);setM(o)}}
 function holeVsHole(dt){for(var i=0;i<holes.length;i++){var a=holes[i];if(!a.alive)continue;for(var j=i+1;j<holes.length;j++){var b=holes[j];if(!b.alive)continue;var dx=b.x-a.x,dz=b.z-a.z,d=Math.sqrt(dx*dx+dz*dz)||.01;
   var big=a.dr>=b.dr?a:b,sm=big===a?b:a;
-  if(big.dr>sm.dr*1.15&&d<big.dr-sm.dr*.35){gulpHole(big,sm);continue}
+  if(big.dr>sm.dr*1.25&&d<big.dr-sm.dr*.4&&!(sm.safe>0)){gulpHole(big,sm);continue}
   var min=(a.dr+b.dr)*.9;if(d<min){var push=(min-d)*.5,nx=dx/d,nz=dz/d,wa=b.dr/(a.dr+b.dr),wb=1-wa;a.x-=nx*push*wa*2;a.z-=nz*push*wa*2;b.x+=nx*push*wb*2;b.z+=nz*push*wb*2}}}}
-function gulpHole(big,sm){sm.alive=false;sm.dying=.001;sm.eater=big;sm.rt=sm.p?2.6:3.2;var gain=sm.mass*.5+30;big.mass+=gain;big.R=rOf(big.mass);big.bump=1;big.rivals++;ringFx(big,sm.col,30);
+function gulpHole(big,sm){sm.alive=false;sm.dying=.001;sm.eater=big;sm.rt=sm.p?2.6:3.2;var gain=sm.mass*(big.p?.5:.3)+(big.p?30:12);if(sm.p)DBG.lost++;big.mass+=gain;big.R=rOf(big.mass);big.bump=1;big.rivals++;ringFx(big,sm.col,30);
  if(big.p){SFX.rival();PR.notify('success');banner('GULP!','You swallowed '+sm.name+' 😋');shake=Math.max(shake,1.2);floatTxt('+'+Math.round(gain*10),true)}
  if(sm.p){SFX.lost();PR.notify('error');PR.hap('heavy');show('dead');combo=0}}
-function respawn(h){h.alive=true;h.dying=0;h.mass=Math.max(h.base,h.mass*.55);h.R=rOf(h.mass);h.dr=h.R*.3;h.rv=0;h.vx=h.vz=0;placeHole(h);if(h.p){hide('dead');banner('BACK!','Grow again, fast!');camX=h.x;camZ=h.z}}
+function respawn(h){h.alive=true;h.dying=0;h.safe=3;h.mass=Math.max(h.base,h.mass*.55);h.R=rOf(h.mass);h.dr=h.R*.3;h.rv=0;h.vx=h.vz=0;placeHole(h);if(h.p){hide('dead');banner('BACK!','Grow again, fast!');camX=h.x;camZ=h.z}}
 
 // ---------- input ----------
 var inX=0,inZ=0,jId=null,jx=0,jy=0,keys={};
@@ -439,15 +439,17 @@ addEventListener('keydown',function(e){keys[e.key]=1;if(e.key==='Escape'&&state=
 function keyDir(){var x=(keys.ArrowRight||keys.d?1:0)-(keys.ArrowLeft||keys.a?1:0),z=(keys.ArrowDown||keys.s?1:0)-(keys.ArrowUp||keys.w?1:0);if(x||z){var l=Math.sqrt(x*x+z*z);return[x/l,z/l]}return null}
 
 // ---------- AI ----------
-function think(b){var bx=0,bz=0,bs=0,fx=0,fz=0,threat=0,i;
+var DBG={think:0,huntP:0,lost:0};
+function think(b){var bx=0,bz=0,bs=0,fx=0,fz=0,threat=0,i,hT=null,huntOk=state!=='play'||roundT-timeLeft>20;if(b.hcd>0)huntOk=false;
  for(i=0;i<holes.length;i++){var o=holes[i];if(o===b||!o.alive)continue;var dx=o.x-b.x,dz=o.z-b.z,d=Math.sqrt(dx*dx+dz*dz)||1;
   if(o.dr>b.dr*1.12&&d<o.dr+14){var w=(o.dr+14-d)/(o.dr+14);fx-=dx/d*w;fz-=dz/d*w;threat+=w}
-  else if(b.dr>o.dr*1.2&&d<24){var s=(o.mass*.5+30)/(d+4)*1.3*b.skill;if(s>bs){bs=s;bx=o.x;bz=o.z}}}
+  else if(huntOk&&b.dr>o.dr*1.3&&d<b.dr+o.dr+8&&!(o.safe>0)){var s=(o.mass*.3+10)/(d+6)*b.skill*(o.p?.45:1);if(s>bs){bs=s;bx=o.x;bz=o.z;hT=o}}}
  var r=b.dr,lim=r*.9,rad=18+r,x0=clamp(((b.x-rad+GO)/CS)|0,0,GN-1),x1=clamp(((b.x+rad+GO)/CS)|0,0,GN-1),z0=clamp(((b.z-rad+GO)/CS)|0,0,GN-1),z1=clamp(((b.z+rad+GO)/CS)|0,0,GN-1);
  for(var gz=z0;gz<=z1;gz++)for(var gx=x0;gx<=x1;gx++){var c=GRID[gx+gz*GN];for(i=0;i<c.length;i++){var ob=c[i];if(ob.st||ob.r>=lim)continue;var ddx=ob.x-b.x,ddz=ob.z-b.z,dd=Math.sqrt(ddx*ddx+ddz*ddz);var sc=ob.pts/(dd+3)*(.7+Math.random()*.6);if(sc>bs){bs=sc;bx=ob.x;bz=ob.z}}}
  var tx=0,tz=0;if(bs>0){var ex=bx-b.x,ez=bz-b.z,el=Math.sqrt(ex*ex+ez*ez)||1;tx=ex/el;tz=ez/el}else{b.wa=(b.wa||Math.random()*TAU)+(Math.random()-.5)*1.4;tx=Math.cos(b.wa);tz=Math.sin(b.wa);if(Math.abs(b.x)>HALF-5)tx=-Math.sign(b.x);if(Math.abs(b.z)>HALF-5)tz=-Math.sign(b.z)}
- if(threat>0){tx=tx*(1-Math.min(1,threat))+fx*2.4;tz=tz*(1-Math.min(1,threat))+fz*2.4}
- var l=Math.sqrt(tx*tx+tz*tz)||1;b.tx=tx/l;b.tz=tz/l;b.tt=.25+Math.random()*.35*(1.4-b.skill)}
+ if(threat>0&&!b.careless){tx=tx*(1-Math.min(1,threat))+fx*2.4;tz=tz*(1-Math.min(1,threat))+fz*2.4}
+ DBG.think++;if(hT&&bs>0&&bx===hT.x&&bz===hT.z){b.hunt=(b.hunt||0)+(b.tt0||.4);if(hT.p)DBG.huntP++;if(b.hunt>3.5){b.hunt=0;b.hcd=9}}else b.hunt=0;
+ var l=Math.sqrt(tx*tx+tz*tz)||1;b.tx=tx/l;b.tz=tz/l;b.tt=b.tt0=.3+Math.random()*.35*(1.4-b.skill)}
 
 // ---------- update ----------
 function speedOf(h){return(6.6+h.dr*.62)*h.spd}
@@ -455,6 +457,7 @@ function updHole(h,dt){
  if(!h.alive){if(h.dying>0){h.dying+=dt;var e=h.eater;if(e){h.x+=(e.x-h.x)*Math.min(1,dt*6);h.z+=(e.z-h.z)*Math.min(1,dt*6)}if(h.dying>.45)h.dying=0}h.rt-=dt;if(h.rt<=0&&state==='play')respawn(h);return}
  var dx=0,dz=0;
  if(h.p&&!h.auto){var kd=keyDir();if(kd){dx=kd[0];dz=kd[1]}else{dx=inX;dz=inZ}}else{h.tt-=dt;if(h.tt<=0)think(h);dx=h.tx;dz=h.tz}
+ if(h.safe>0)h.safe-=dt;if(h.hcd>0)h.hcd-=dt;
  var sp=speedOf(h),f=Math.min(1,dt*(h.p?9:5));h.vx+=(dx*sp-h.vx)*f;h.vz+=(dz*sp-h.vz)*f;h.x=clamp(h.x+h.vx*dt,-LIM,LIM);h.z=clamp(h.z+h.vz*dt,-LIM,LIM);
  h.rv+=((h.R-h.dr)*70-h.rv*11)*dt;h.dr+=h.rv*dt;if(h.dr<.3)h.dr=.3;h.bump=Math.max(0,h.bump-dt*3.5);
  eatCheck(h)}
@@ -543,7 +546,7 @@ function frame(now){requestAnimationFrame(frame);var dt=Math.min(.05,(now-last)/
 setupRound(true);updMenu();requestAnimationFrame(frame);
 
 if(DEBUG)window.__gh={get st(){return{state:state,time:timeLeft,objs:OBJ.length,falling:FALL.length,fps:Math.round(fpsA),dpr:DPR,player:player&&{x:player.x,z:player.z,mass:player.mass,R:player.R,alive:player.alive,eaten:player.eaten},holes:holes.map(function(h){return{n:h.name,m:Math.round(h.mass),R:+h.R.toFixed(2),alive:h.alive}})}},
- start:startGame,setMass:function(m){if(player){player.mass=m;player.R=rOf(m)}},setTime:function(t){timeLeft=t},move:function(x,z){inX=x;inZ=z},tp:function(x,z){if(player){player.x=x;player.z=z;camX=x;camZ=z}},toMenu:toMenu,info:function(){return{calls:RD.info.render.calls,tris:RD.info.render.triangles}},sim:function(sec,auto){if(player)player.auto=!!auto;var n=Math.round(sec*30);for(var i=0;i<n;i++){gameTick(1/30);step(1/30)}return this.st},kinds:KINDS,cam:cam,holes:function(){return holes}};
+ start:startGame,setMass:function(m){if(player){player.mass=m;player.R=rOf(m)}},setTime:function(t){timeLeft=t},move:function(x,z){inX=x;inZ=z},tp:function(x,z){if(player){player.x=x;player.z=z;camX=x;camZ=z}},toMenu:toMenu,dbg:DBG,info:function(){return{calls:RD.info.render.calls,tris:RD.info.render.triangles}},sim:function(sec,auto,careless){if(player){player.auto=!!auto;player.careless=!!careless}var n=Math.round(sec*30);for(var i=0;i<n;i++){gameTick(1/30);step(1/30)}return this.st},kinds:KINDS,cam:cam,holes:function(){return holes}};
 })();
 </script>
 </body></html>
