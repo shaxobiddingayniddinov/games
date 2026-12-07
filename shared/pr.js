@@ -45,6 +45,9 @@
     { id: 'm_stars', game: 'melody', ev: 'stars3', goal: 1, text: 'Get 3 stars on a song in Melody Tap', reward: 100 },
     { id: 'm_tiles', game: 'melody', ev: 'tiles', goal: 300, text: 'Tap 300 tiles in Melody Tap', reward: 60 },
     { id: 'y_buy', game: 'tycoon', ev: 'buy', goal: 100, text: 'Buy 100 businesses in Pocket Tycoon', reward: 80 },
+    { id: 'h_eat', game: 'hole', ev: 'eat', goal: 400, text: 'Gulp 400 things in Gobble Hole', reward: 80 },
+    { id: 'h_win', game: 'hole', ev: 'win', goal: 1, text: 'Finish 1st in Gobble Hole', reward: 120 },
+    { id: 'h_gulp', game: 'hole', ev: 'gulp', goal: 3, text: 'Swallow 3 rival holes in Gobble Hole', reward: 100 },
     { id: 'y_manager', game: 'tycoon', ev: 'manager', goal: 2, text: 'Hire 2 managers in Pocket Tycoon', reward: 120 },
   ];
   function missions() {
