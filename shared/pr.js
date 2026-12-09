@@ -57,6 +57,8 @@
     { id: 'y_manager', game: 'tycoon', ev: 'manager', goal: 2, text: 'Hire 2 managers in Pocket Tycoon', reward: 120 },
     { id: 'mf_play', game: 'mafia', ev: 'play', goal: 2, text: 'Play 2 games of Mafia', reward: 80 },
     { id: 'mf_win', game: 'mafia', ev: 'win', goal: 1, text: 'Win a game of Mafia', reward: 120 },
+    { id: 'pp_dist', game: 'plunge', ev: 'dist', goal: 600, max: 1, text: 'Slide 600 m in Penguin Plunge', reward: 120 },
+    { id: 'pp_fish', game: 'plunge', ev: 'fish', goal: 80, text: 'Catch 80 fish in Penguin Plunge', reward: 100 },
     { id: 'mf_online', game: 'mafia', ev: 'online', goal: 1, text: 'Play an online Mafia game with friends', reward: 150 },
   ];
   function missions() {

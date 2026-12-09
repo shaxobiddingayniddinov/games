@@ -1,0 +1,4 @@
+{ "slug": "penguin-plunge", "title": "Penguin Plunge", "emoji": "🐧",
+  "tagline": "Sled down a snowy mountain, dodge trees and jump giant ramps!",
+  "features": ["Drag to steer, tap to jump", "Catch fish and grab shield gifts", "Fly off ramps for big air", "Unlock 4 sled styles", "Beat your best distance"],
+  "tags": ["arcade", "3d", "runner"] }
