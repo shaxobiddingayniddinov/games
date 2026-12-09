@@ -50,3 +50,9 @@ A scheduled task ("Play Rush: daily new game") runs every day at **08:20 Tashken
 ## Rules
 - Never ask for, print or store secrets (bot token, API keys) in chat or in the repo. The owner adds them in Cloudflare or GitHub settings, or through the secure credential form.
 - Commit and push to `main` when work is done. Commit messages end with the session's attribution lines and never contain model names.
+
+## Owner feedback on quality (important)
+- **Penguin Plunge (2026-12-09) was rejected by the owner**: "very low quality and no fun". It was a shallow one-mechanic endless slider built in ~25 minutes. Do NOT make games like that and do NOT use it as a template.
+- Every new game must have real depth: several mechanics or variety, progression (levels, upgrades, unlocks, goals), a strong hook in the first minute and a reason to come back. Prefer rich genres (battle, strategy, puzzle with levels, party, tycoon, roguelike) over bare endless runners/sliders.
+- Spend 40-50 minutes: design, build, polish graphics, animation, SFX and controls as separate passes, then test on two phone sizes and look at screenshots. If it is not clearly better than Toy Siege / Gobble Hole / Wobble Royale quality, do not push it.
+- Good templates: `toy-siege/`, `gobble-hole/`, `wobble-royale/`.
