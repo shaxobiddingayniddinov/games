@@ -34,12 +34,18 @@ New file `announce/<slug>.json` → `.github/workflows/announce.yml` → worker 
 A scheduled task ("Play Rush: daily new game (this session)") runs every day at **10:01 Tashkent** in the owner's main session (which has push access). It picks the genre from the App Store / Google Play top charts (top-downloaded, rated 4.5+, viral), builds one original game, tests it, adds the hub card, cover, missions and announce file, then pushes to `main`. Its notes are in `research/trends.md`.
 
 ## Skills
-`.claude/skills/` holds 69 skills. Highlights:
+`.claude/skills/` holds 77 skills. Highlights:
 - game design: `game-design-fundamentals`, `onboarding-and-teaching`, `difficulty-and-balancing`, genre skills;
 - feel: `game-feel`, `game-feel-and-juice`, `impeccable`, `taste-skill`, Emil Kowalski's animation skills;
 - engines: Phaser, PixiJS, three.js;
 - video: HyperFrames;
 - testing: `webapp-testing`.
+- 3D game tech (2026-12-10, adapted from repos in a "game studio with Claude Code" reel; all tested): `jolt-physics-web`, `recast-navmesh-web`, `terrain-web`, `vfx-particles-web`, `voxel-world-web`, `character-animation-web`, `fast-3d-web`, `procedural-textures-web`. Each has `references/*.js` to copy into a game.
+
+## Shared 3D libraries (load only in games that need them)
+- `shared/three.min.js`: three.js r158 global build.
+- `shared/jolt/jolt.min.js` + `jolt-physics.wasm.wasm`: Jolt Physics (WASM, ~900 KB gzip). `await initJolt()`.
+- `shared/recast.min.js`: Recast/Detour navmesh + crowd (WASM inlined, ~240 KB gzip). `window.RecastNav`.
 
 ## Testing a game
 - Run `python3 -m http.server 8790` from the repo root.
