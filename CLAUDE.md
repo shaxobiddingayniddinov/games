@@ -4,7 +4,7 @@
 - Speaks **Uzbek**. Answer in **short, simple Uzbek**. No long explanations.
 - Wants games that are **big, polished, very juicy, not pixel-looking**, with strong animations.
 - When asked to "copy" a known game: build an **ORIGINAL game in that genre** (own name, art, characters, levels, look) and say so briefly. Never a 1:1 copy.
-- Children play the hub too, so games must be kid-friendly.
+- Audience is **universal: teens 12+ and young adults 16+**. Content stays clean (no gore, no adult content), but the style must NOT be childish or baby-cute.
 - Do not add more ads (ads annoy players). **No ads at all for players in Uzbekistan** (handled in `shared/pr.js`).
 
 ## What this is
@@ -31,7 +31,7 @@ Telegram Mini App game hub.
 New file `announce/<slug>.json` → `.github/workflows/announce.yml` → worker `/announce` → the bot messages every user once. The format is in `announce/README.md`. Repo secrets: `ANNOUNCE_URL`, `ANNOUNCE_KEY`.
 
 ## Daily automatic game
-A scheduled task ("Play Rush: daily new game") runs every day at **08:20 Tashkent** in a fresh session. It researches trends on YouTube, Twitch, Poki and CrazyGames, builds one original game, tests it, adds the hub card, cover, missions and announce file, then pushes to `main`. Its notes are in `research/trends.md`.
+A scheduled task ("Play Rush: daily new game (this session)") runs every day at **10:01 Tashkent** in the owner's main session (which has push access). It picks the genre from the App Store / Google Play top charts (top-downloaded, rated 4.5+, viral), builds one original game, tests it, adds the hub card, cover, missions and announce file, then pushes to `main`. Its notes are in `research/trends.md`.
 
 ## Skills
 `.claude/skills/` holds 69 skills. Highlights:
@@ -55,4 +55,5 @@ A scheduled task ("Play Rush: daily new game") runs every day at **08:20 Tashken
 - **Penguin Plunge (2026-12-09) was rejected by the owner**: "very low quality and no fun". It was a shallow one-mechanic endless slider built in ~25 minutes. Do NOT make games like that and do NOT use it as a template.
 - Every new game must have real depth: several mechanics or variety, progression (levels, upgrades, unlocks, goals), a strong hook in the first minute and a reason to come back. Prefer rich genres (battle, strategy, puzzle with levels, party, tycoon, roguelike) over bare endless runners/sliders.
 - Spend 40-50 minutes: design, build, polish graphics, animation, SFX and controls as separate passes, then test on two phone sizes and look at screenshots. If it is not clearly better than Toy Siege / Gobble Hole / Wobble Royale quality, do not push it.
-- Good templates: `toy-siege/`, `gobble-hole/`, `wobble-royale/`, `jelly-brigade/` (auto-battler: canvas, async battle engine, balance simulator behind `?debug`).
+- **Jelly Brigade (2026-12-10): the owner did not like the genre/approach** — "too much for small kids". Keep it in the hub (do not delete), but do not repeat its cute pastel style. Next games: genres from App Store / Google Play top-downloaded, highly rated viral hits, made for 12+ and 16+.
+- Good templates: `toy-siege/`, `gobble-hole/`, `wobble-royale/`; `jelly-brigade/` only for code structure (async battle engine, balance simulator behind `?debug`), not for style.
