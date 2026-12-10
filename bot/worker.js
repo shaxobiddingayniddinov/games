@@ -18,7 +18,7 @@ const FEATURED = [
   ['🏃', 'Obby Rush', 'obby-rush/'], ['🐍', 'Coil Clash', 'snake-arena/'],
   ['🧟', 'Zombie Lane', 'zombie-lane/'], ['🏹', 'Stick Archer', 'stick-archer/']
 ];
-const ALL = ['arena-blitz','army-clash','block-burst','bounce-brawl','combo-climb','feather-dash','hexa-pop','gobble-hole','horde-hero','mafia','maze-clash','melody-tap','merge-pets','mind-flip','neon-pulse','obby-rush','penguin-plunge','pocket-tycoon','raccoon-rise','snake-arena','stick-archer','stick-swing','terra-conquest','timber-blocks','tower-stack','turf-rush','wobble-royale','zombie-lane'];
+const ALL = ['arena-blitz','army-clash','block-burst','bounce-brawl','combo-climb','feather-dash','hexa-pop','gobble-hole','horde-hero','jelly-brigade','mafia','maze-clash','melody-tap','merge-pets','mind-flip','neon-pulse','obby-rush','penguin-plunge','pocket-tycoon','raccoon-rise','snake-arena','stick-archer','stick-swing','terra-conquest','timber-blocks','tower-stack','turf-rush','wobble-royale','zombie-lane'];
 
 // ---------------- texts ----------------
 const L = {
