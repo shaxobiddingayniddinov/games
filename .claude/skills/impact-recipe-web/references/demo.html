@@ -1,7 +1,7 @@
 <!DOCTYPE html><html><head><meta name="viewport" content="width=device-width,initial-scale=1"><title>Impact recipe demo</title>
 <style>html,body{margin:0;height:100%;background:#0b1024;overflow:hidden;font-family:system-ui}canvas{position:fixed;inset:0;width:100%;height:100%}
 #ui{position:fixed;left:0;right:0;bottom:24px;text-align:center;color:#9fd0ff;font-weight:800}button{font:inherit;padding:10px 16px;border-radius:12px;border:0;background:#ff7a1f;color:#fff;margin:4px}</style></head>
-<body><canvas id="gl"></canvas><canvas id="hud"></canvas><div id="ui"><button id="b1">Cast</button><button id="b2">Crit</button><button id="b3">Gun</button><label style="color:#fff"><input type="checkbox" id="plain"> plain (no juice)</label></div>
+<body><canvas id="gl"></canvas><canvas id="hud"></canvas><div id="ui"><button id="b1">Cast</button><button id="b2">Crit</button><button id="b3">Gun</button><button id="b4">Sword</button><label style="color:#fff"><input type="checkbox" id="plain"> plain (no juice)</label></div>
 <!-- load from the repo root: /.claude/skills/impact-recipe-web/references/demo.html -->
 <script src="../../../../shared/three.min.js"></script><script src="impact.js"></script>
 <script>
@@ -24,14 +24,20 @@ function gunfire(n,kill){var i=0;(function one(){var dx=target.position.x-caster
  Gk.bullet(mz,target.position,{spread:.05,onHit:function(B,ux,uz){if(last){Gk.kill(target,ux,uz);Gk.splat(target.position.x+ux*.8,target.position.z+uz*.8,0x7a5cff,.7);setTimeout(reset,2200);return}
   K.react(target,ux,uz);Gk.sfx.thud();K.number(target.position.x,1.9,target.position.z,rnd(9,14)|0,false);if(Math.random()<.6)Gk.splat(target.position.x+ux*rnd(.4,1.2),target.position.z+uz*rnd(.4,1.2),0x7a5cff,rnd(.25,.45))}});
  if(++i<n)setTimeout(one,110)})()}
+var SW=createSwipe(sc,{color:0x8fd0ff,life:.22}),swing=null,piv=new THREE.Group(),blade=new THREE.Mesh(new THREE.BoxGeometry(1.1,.05,.12),new THREE.MeshLambertMaterial({color:0xe8f4ff,emissive:0x223344}));blade.position.x=.75;piv.add(blade);piv.visible=false;sc.add(piv);
+function sword(){var home=caster.position.clone();caster.position.set(target.position.x-1.7,.75,target.position.z+.9);piv.position.set(caster.position.x,.95,caster.position.z);piv.visible=true;
+ var aim=Math.atan2(target.position.z-caster.position.z,target.position.x-caster.position.x),c=piv.position.clone();K.sfx.whoosh();
+ swing=slashArc(SW,c,1.9,aim-1.5,aim+1.4,.2,piv,{hit:function(a){var dx=Math.cos(aim),dz=Math.sin(aim);K.react(target,dx,dz);K.burst(target.position.x-dx*.4,.95,target.position.z-dz*.4,dx,dz,0x8fd0ff,false);K.number(target.position.x,1.9,target.position.z,rnd(30,44)|0,Math.random()<.3)},
+  done:function(){setTimeout(function(){piv.visible=false;caster.position.copy(home)},500)}})}
+document.getElementById('b4').onclick=sword;
 function reset(){target.rotation.set(0,0,0);target.position.set(1.4,.75,-1.2);target.userData.imp.dying=false;target.scale.set(1,1,1);hp=100}
 document.getElementById('b3').onclick=function(){gunfire(5,false)};
 function rnd(a,b){return a+Math.random()*(b-a)}
 var last=performance.now(),T=0;window.__frames=0;
-function loop(now){requestAnimationFrame(loop);var dt=Math.min(.05,(now-last)/1000);last=now;dt=Gk.timeScale(dt);gun.position.copy(caster.position).add(new THREE.Vector3(.55,.05,-.25));gun.rotation.y=-Math.atan2(target.position.z-caster.position.z,target.position.x-caster.position.x);T+=dt;__frames++;
+function loop(now){requestAnimationFrame(loop);var dt=Math.min(.05,(now-last)/1000);last=now;dt=Gk.timeScale(dt)*(window.__ts||1);gun.position.copy(caster.position).add(new THREE.Vector3(.55,.05,-.25));gun.rotation.y=-Math.atan2(target.position.z-caster.position.z,target.position.x-caster.position.x);T+=dt;__frames++;
  if(charging){charging+=dt/.5;if(!plain)K.charge(caster.position.clone().add(new THREE.Vector3(.5,.2,-.3)),0xff8a2a,Math.min(1,charging));if(charging>=1){charging=0;release()}}
- K.update(dt);cam.position.set(0,6.5,10.5);Gk.applyCamera(cam);RD.render(sc,cam);var d=Math.min(devicePixelRatio,2);hx.setTransform(d,0,0,d,0,0);hx.clearRect(0,0,innerWidth,innerHeight);
+ if(swing&&!swing.update(dt))swing=null;SW.update(dt);K.update(dt);cam.position.set(0,6.5,10.5);Gk.applyCamera(cam);RD.render(sc,cam);var d=Math.min(devicePixelRatio,2);hx.setTransform(d,0,0,d,0,0);hx.clearRect(0,0,innerWidth,innerHeight);
  hx.fillStyle='#1b2244';hx.fillRect(innerWidth/2+40,60,90,8);hx.fillStyle=hp>30?'#6fe37a':'#ff5a5a';hx.fillRect(innerWidth/2+40,60,90*Math.max(0,hp)/100,8);K.drawNumbers(hx,innerWidth,innerHeight)}
 requestAnimationFrame(loop);
-window.__demo={gun:gunfire,cast:cast,setPlain:function(v){plain=v},kill:function(){hp=1}};
+window.__demo={SW:function(){return SW},sword:sword,gun:gunfire,cast:cast,setPlain:function(v){plain=v},kill:function(){hp=1}};
 </script></body></html>

@@ -5,7 +5,9 @@ description: >
   the 8-step MAGIC ATTACK (charge, core, trail, burst, reaction, sound, aftermath, damage
   numbers, then burn to ashes) and the 7-step GUNFIRE (muzzle flash + gun kick, tracer bullets
   with spread, hit flash/squash/knockback, recoil + camera kick, shells and splats on the floor,
-  crack-whiz-thud-ping sounds, freeze then throw the body). Learned from two "how to make it
+  crack-whiz-thud-ping sounds, freeze then throw the body), and the 5-step SWORD SWIPE (trace the
+  tip, arc down to the hilt, ribbon mesh, faded tail, tiled slash texture with a panned mask).
+  Learned from three "how to make it
   feel good" reels. Use for every new attack, weapon, spell or hit in a Play Rush game, and when
   the owner says an attack "feels like nothing". Not for UI button feel (emil-design-eng) or
   general shake/hit-stop theory (game-feel).
@@ -40,6 +42,17 @@ Same attack, same damage. Without these steps it "feels like nothing"; with them
 | 6 | Sound | crack (shot), whiz (bullet), thud (hit), ping (shell) | few synths, pitch nudged ±10 % |
 | 7 | Kill | freeze ~80 ms, then throw the body; it stays lying | the last bullet hits hardest |
 
+## Sword swipe: 5 steps
+| # | Step | What | Numbers |
+|---|------|------|---------|
+| 1 | Trace the tip | record the blade tip every frame through the whole swing | sample by distance (0.12 m), not by frame |
+| 2 | Make an arc | the arc runs from the tip almost down to the hilt | inner edge at ~22 % of the radius |
+| 3 | Make it a mesh | fill the arc as a ribbon (2 verts per sample) with UVs, so a texture goes on it | ≤28 samples |
+| 4 | Fade the tail | alpha 0 at the start, blend in toward the blade | smoothstep(0, 0.65) along the arc |
+| 5 | Slash × mask | tile a streak texture, pan a mask along it | pan 4 /s, trail life 0.2 s |
+Swing itself: ease-out (fast start, soft end), 0.15–0.25 s; the hit lands at ~45 % of the swing,
+then flash + burst + number on the target as in the magic recipe.
+
 Content rule (12+, clean): **no blood**. Splats use the enemy's own goo/energy colour
 (purple slime, blue sparks, oil), never red gore.
 
@@ -56,12 +69,16 @@ const Gk = addGunKit(K);
 Gk.muzzle(gun, muzzlePos, dx, dz); Gk.recoil(hero, dx, dz); Gk.shell(gun.position, dx, dz);
 Gk.bullet(muzzlePos, target.position, { spread: .05, onHit(B, ux, uz) { K.react(target, ux, uz); Gk.splat(x, z, 0x7a5cff); }});
 Gk.kill(target, ux, uz);
+const sw = createSwipe(scene, { color: 0x8fd0ff });
+let swing = slashArc(sw, heroPos, 1.9, aim - 1.5, aim + 1.4, .2, swordPivot, { hit() { K.react(target, dx, dz); } });
+// per frame: if (swing && !swing.update(dt)) swing = null; sw.update(dt);
+// or with a real animated blade: sw.sample(tipWorldPos, hiltWorldPos) each frame of the swing
 // per frame:
 dt = Gk.timeScale(dt);  game(dt);  K.update(dt);
 camera.position.copy(base); Gk.applyCamera(camera); renderer.render(scene, camera);
 K.drawNumbers(hudCtx, innerWidth, innerHeight);
 ```
-`references/demo.html` shows both recipes (buttons Cast / Crit / Gun, "plain" checkbox for the
+`references/demo.html` shows all three recipes (buttons Cast / Crit / Gun / Sword, "plain" checkbox for the
 before/after). Open from the repo root server: `/.claude/skills/impact-recipe-web/references/demo.html`.
 
 ## Rules

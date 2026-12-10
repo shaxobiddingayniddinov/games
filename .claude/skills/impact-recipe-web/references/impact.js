@@ -180,3 +180,69 @@ function addGunKit(K) {
   });
   return Gk;
 }
+
+/* ===== Sword recipe: "make sword swipes in 5 steps" =====
+ *   const sw = createSwipe(scene, { color: 0x9fd8ff, life: .22 });
+ *   // while the blade swings, every frame:  sw.sample(tipWorldPos, hiltWorldPos)   (1 trace the tip)
+ *   sw.update(dt)                                                                     // per frame
+ *   // or let it swing for you around a character:
+ *   K.slash = slashArc(sw, center, radius, fromAngle, toAngle, duration, swordPivot) ...
+ * Steps: 1 trace the tip each frame, 2 the arc runs from the tip almost down to the hilt,
+ * 3 the samples become a ribbon mesh with UVs (texture goes on it), 4 alpha 0 at the tail
+ * blending in toward the blade, 5 a tiled slash-streak texture with a mask panned along it.
+ */
+function createSwipe(scene, o) {
+  o = o || {}; var MAXS = o.samples || 28, life = o.life || .22;
+  // 5: slash streak texture (thin bright lines along the arc), tiled
+  var cv = document.createElement('canvas'); cv.width = 256; cv.height = 64; var c = cv.getContext('2d');
+  c.fillStyle = '#222'; c.fillRect(0, 0, 256, 64);
+  for (var i = 0; i < 26; i++) { var y = Math.random() * 64, w = Math.random() * 1.8 + .4, a = Math.random() * .7 + .3; c.fillStyle = 'rgba(255,255,255,' + a + ')'; c.fillRect(Math.random() * 120, y, 80 + Math.random() * 176, w); }
+  var streak = new THREE.CanvasTexture(cv); streak.wrapS = streak.wrapT = THREE.RepeatWrapping;
+  var geo = new THREE.BufferGeometry(), pos = new Float32Array(MAXS * 2 * 3), uv = new Float32Array(MAXS * 2 * 2), idx = [];
+  for (var s = 0; s < MAXS - 1; s++) { var a0 = s * 2, b0 = a0 + 1, a1 = a0 + 2, b1 = a0 + 3; idx.push(a0, b0, a1, b0, b1, a1); }
+  geo.setIndex(idx); geo.setAttribute('position', new THREE.BufferAttribute(pos, 3)); geo.setAttribute('uv', new THREE.BufferAttribute(uv, 2)); geo.setDrawRange(0, 0);
+  var mat = new THREE.ShaderMaterial({
+    uniforms: { tex: { value: streak }, col: { value: new THREE.Color(o.color || 0x9fd8ff) }, pan: { value: 0 }, fade: { value: 1 } },
+    vertexShader: 'varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+    fragmentShader: 'uniform sampler2D tex;uniform vec3 col;uniform float pan,fade;varying vec2 vUv;void main(){' +
+      'float tail=smoothstep(0.,.65,vUv.x);' +                               // 4 alpha 0 at the start, blend in
+      'float edge=smoothstep(0.,.3,vUv.y)*(.65+.35*smoothstep(.55,1.,vUv.y));' + // brighter at the tip, soft near the hilt
+      'float s=texture2D(tex,vec2(vUv.x*2.-pan,vUv.y)).r;' +                // 5 tiled slash texture...
+      'float mask=smoothstep(pan-.9,pan,vUv.x+.25);' +                       // ...with a mask panned along it
+      'float a=tail*edge*(.55+.9*s)*mask*fade;vec3 c=mix(col,vec3(1.),smoothstep(.7,1.,vUv.y)*tail);gl_FragColor=vec4(c*a*1.5,min(1.,a));}',
+    transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide
+  });
+  var mesh = new THREE.Mesh(geo, mat); mesh.frustumCulled = false; scene.add(mesh);
+  var S = [], age = 0, live = false;
+  var W = {
+    mesh: mesh,
+    // 1 trace the tip (and 2: the hilt end of the arc). Call every frame while swinging.
+    sample: function (tip, hilt) { if (!live) { S.length = 0; live = true; }
+      var n = S.length;   // sample by distance, not by frame: the arc looks the same at 30, 60 or 120 fps
+      if (n > 1 && S[n - 2].t.distanceTo(tip) < (o.step || .12)) { S[n - 1].t.copy(tip); S[n - 1].h.copy(hilt); } else { S.push({ t: tip.clone(), h: hilt.clone() }); if (S.length > MAXS) S.shift(); }
+      age = 0; },
+    end: function () { live = false; },
+    reset: function () { mat.uniforms.pan.value = 0; },
+    update: function (dt) {
+      age += dt; mat.uniforms.pan.value += dt * 4; mat.uniforms.fade.value = Math.max(0, 1 - Math.max(0, age - .03) / life);
+      if (age > .05) live = false;
+      var n = S.length; geo.setDrawRange(0, n > 1 ? (n - 1) * 6 : 0); if (n < 2) return;
+      for (var i = 0; i < n; i++) { var k = i / (n - 1), p = S[i];   // 3 make it a mesh: inner edge near the hilt, outer edge at the tip
+        pos.set([p.h.x, p.h.y, p.h.z, p.t.x, p.t.y, p.t.z], i * 6); uv.set([k, 0, k, 1], i * 4); }
+      geo.attributes.position.needsUpdate = true; geo.attributes.uv.needsUpdate = true; geo.computeBoundingSphere();
+    }
+  };
+  return W;
+}
+/* Swing a sword around a character and feed the swipe. pivot (optional) = Object3D the blade hangs on.
+ * Returns {update(dt)}; done() fires at the end, hit(angle) at the midpoint. */
+function slashArc(sw, center, radius, a0, a1, dur, pivot, cb) {
+  cb = cb || {}; var t = 0, hilt = radius * .22, y = center.y, hitDone = false, T = new THREE.Vector3(), Hh = new THREE.Vector3();
+  sw.reset();
+  return { update: function (dt) {
+    if (t > dur) return false; t += dt; var k = Math.min(1, t / dur), e = 1 - Math.pow(1 - k, 3), a = a0 + (a1 - a0) * e;   // ease-out swing
+    T.set(center.x + Math.cos(a) * radius, y, center.z + Math.sin(a) * radius); Hh.set(center.x + Math.cos(a) * hilt, y, center.z + Math.sin(a) * hilt);
+    sw.sample(T, Hh); if (pivot) pivot.rotation.y = -a;
+    if (!hitDone && k > .45) { hitDone = true; cb.hit && cb.hit(a); }
+    if (k >= 1) { sw.end(); cb.done && cb.done(); } return true; } };
+}

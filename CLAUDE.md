@@ -37,7 +37,7 @@ A scheduled task ("Play Rush: daily new game (this session)") runs every day at 
 `.claude/skills/` holds 79 skills. Highlights:
 - **`game-studio-review`**: run its role checklists (creative director → QA → performance) on every new game before pushing; fix every FAIL;
 - game design: `game-design-fundamentals`, `onboarding-and-teaching`, `difficulty-and-balancing`, genre skills;
-- feel: **`impact-recipe-web`** (8-step magic attack + 7-step gunfire, tested code; apply to every new game's main attack), `game-feel`, `game-feel-and-juice`, `impeccable`, `taste-skill`, Emil Kowalski's animation skills;
+- feel: **`impact-recipe-web`** (8-step magic attack + 7-step gunfire + 5-step sword swipe, tested code; apply to every new game's main attack), `game-feel`, `game-feel-and-juice`, `impeccable`, `taste-skill`, Emil Kowalski's animation skills;
 - engines: Phaser, PixiJS, three.js;
 - video: HyperFrames;
 - testing: `webapp-testing`.
