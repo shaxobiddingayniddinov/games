@@ -1,0 +1,4 @@
+{ "slug": "riftbow", "title": "Riftbow: Dungeon Hunter", "emoji": "🏹",
+  "tagline": "Move to dodge, stand still to shoot. Clear the rift dungeon room by room and beat the bosses!",
+  "features": ["3 chapters, 30 rooms and 3 bosses", "20 skills: multishot, ricochet, fire, lightning", "Level up every run and build your own combo", "Talents and 3 weapons to unlock", "3D graphics, one-finger controls"],
+  "tags": ["roguelike", "action", "archer"] }
