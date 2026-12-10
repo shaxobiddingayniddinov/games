@@ -34,7 +34,8 @@ New file `announce/<slug>.json` → `.github/workflows/announce.yml` → worker 
 A scheduled task ("Play Rush: daily new game (this session)") runs every day at **10:01 Tashkent** in the owner's main session (which has push access). It picks the genre from the App Store / Google Play top charts (top-downloaded, rated 4.5+, viral), builds one original game, tests it, adds the hub card, cover, missions and announce file, then pushes to `main`. Its notes are in `research/trends.md`.
 
 ## Skills
-`.claude/skills/` holds 78 skills. Highlights:
+`.claude/skills/` holds 79 skills. Highlights:
+- **`game-studio-review`**: run its role checklists (creative director → QA → performance) on every new game before pushing; fix every FAIL;
 - game design: `game-design-fundamentals`, `onboarding-and-teaching`, `difficulty-and-balancing`, genre skills;
 - feel: **`impact-recipe-web`** (8-step magic attack + 7-step gunfire, tested code; apply to every new game's main attack), `game-feel`, `game-feel-and-juice`, `impeccable`, `taste-skill`, Emil Kowalski's animation skills;
 - engines: Phaser, PixiJS, three.js;
