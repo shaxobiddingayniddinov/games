@@ -1,0 +1,37 @@
+<!DOCTYPE html><html><head><meta name="viewport" content="width=device-width,initial-scale=1"><title>Impact recipe demo</title>
+<style>html,body{margin:0;height:100%;background:#0b1024;overflow:hidden;font-family:system-ui}canvas{position:fixed;inset:0;width:100%;height:100%}
+#ui{position:fixed;left:0;right:0;bottom:24px;text-align:center;color:#9fd0ff;font-weight:800}button{font:inherit;padding:10px 16px;border-radius:12px;border:0;background:#ff7a1f;color:#fff;margin:4px}</style></head>
+<body><canvas id="gl"></canvas><canvas id="hud"></canvas><div id="ui"><button id="b1">Cast</button><button id="b2">Crit</button><button id="b3">Gun</button><label style="color:#fff"><input type="checkbox" id="plain"> plain (no juice)</label></div>
+<!-- load from the repo root: /.claude/skills/impact-recipe-web/references/demo.html -->
+<script src="../../../../shared/three.min.js"></script><script src="impact.js"></script>
+<script>
+var RD=new THREE.WebGLRenderer({canvas:document.getElementById('gl'),antialias:true}),hud=document.getElementById('hud'),hx=hud.getContext('2d');
+var sc=new THREE.Scene(),cam=new THREE.PerspectiveCamera(45,1,.1,100);cam.position.set(0,6.5,10.5);cam.lookAt(0,.6,0);
+sc.add(new THREE.HemisphereLight(0x8fa8ff,0x10142a,1.4));var dl=new THREE.DirectionalLight(0xffffff,1.6);dl.position.set(3,6,4);sc.add(dl);
+var grid=new THREE.GridHelper(12,24,0x31407a,0x1c2550);sc.add(grid);
+function pill(col,x,z){var m=new THREE.Mesh(new THREE.CapsuleGeometry(.45,.6,6,14),new THREE.MeshLambertMaterial({color:col,emissive:0x000000}));m.position.set(x,.75,z);sc.add(m);return m}
+var caster=pill(0xff7a1f,-1.5,1.4),target=pill(0x7a5cff,1.4,-1.2),hp=100;
+var K=createImpactKit(sc,cam),Gk=addGunKit(K),charging=0,plain=false,gun=new THREE.Mesh(new THREE.BoxGeometry(.5,.14,.14),new THREE.MeshLambertMaterial({color:0x445066}));sc.add(gun);
+function resize(){var w=innerWidth,h=innerHeight,d=Math.min(devicePixelRatio,2);RD.setPixelRatio(d);RD.setSize(w,h,false);hud.width=w*d;hud.height=h*d;cam.aspect=w/h;cam.updateProjectionMatrix()}resize();addEventListener('resize',resize);
+function cast(crit){if(charging)return;charging=.01;window.__crit=crit}
+document.getElementById('b1').onclick=function(){cast(false)};document.getElementById('b2').onclick=function(){cast(true)};document.getElementById('plain').onchange=function(e){plain=e.target.checked};
+function release(){var crit=window.__crit,hand=caster.position.clone().add(new THREE.Vector3(.5,.2,-.3));
+ if(plain){var dot=new THREE.Mesh(new THREE.SphereGeometry(.06),new THREE.MeshBasicMaterial({color:0xffc080}));dot.position.copy(hand);sc.add(dot);var t0=performance.now();(function mv(){var k=(performance.now()-t0)/500;dot.position.lerpVectors(hand,target.position,Math.min(1,k));if(k<1)requestAnimationFrame(mv);else{sc.remove(dot);hp-=12}})();return}
+ K.fire(hand,target.position.clone().setY(.85),{color:0xff7a1f,speed:8,size:.5,onHit:function(S){var d=crit?121:rnd(24,32)|0;hp-=d/3;var L=Math.hypot(S.vx,S.vz);K.react(target,S.vx/L,S.vz/L);K.number(target.position.x,1.9,target.position.z,d,crit);
+  if(hp<=0){K.ashes(target,function(){setTimeout(function(){target.visible=true;target.scale.set(1,1,1);target.position.y=.75;target.userData.imp.dying=false;hp=100},1200)})}else K.burn(target,1.4)}})}
+function gunfire(n,kill){var i=0;(function one(){var dx=target.position.x-caster.position.x,dz=target.position.z-caster.position.z,L=Math.hypot(dx,dz);dx/=L;dz/=L;var mz=gun.position.clone().add(new THREE.Vector3(dx*.3,0,dz*.3));
+ Gk.muzzle(gun,mz,dx,dz);Gk.recoil(caster,dx,dz,.6);Gk.shell(gun.position,dx,dz);var last=kill&&i===n-1;
+ Gk.bullet(mz,target.position,{spread:.05,onHit:function(B,ux,uz){if(last){Gk.kill(target,ux,uz);Gk.splat(target.position.x+ux*.8,target.position.z+uz*.8,0x7a5cff,.7);setTimeout(reset,2200);return}
+  K.react(target,ux,uz);Gk.sfx.thud();K.number(target.position.x,1.9,target.position.z,rnd(9,14)|0,false);if(Math.random()<.6)Gk.splat(target.position.x+ux*rnd(.4,1.2),target.position.z+uz*rnd(.4,1.2),0x7a5cff,rnd(.25,.45))}});
+ if(++i<n)setTimeout(one,110)})()}
+function reset(){target.rotation.set(0,0,0);target.position.set(1.4,.75,-1.2);target.userData.imp.dying=false;target.scale.set(1,1,1);hp=100}
+document.getElementById('b3').onclick=function(){gunfire(5,false)};
+function rnd(a,b){return a+Math.random()*(b-a)}
+var last=performance.now(),T=0;window.__frames=0;
+function loop(now){requestAnimationFrame(loop);var dt=Math.min(.05,(now-last)/1000);last=now;dt=Gk.timeScale(dt);gun.position.copy(caster.position).add(new THREE.Vector3(.55,.05,-.25));gun.rotation.y=-Math.atan2(target.position.z-caster.position.z,target.position.x-caster.position.x);T+=dt;__frames++;
+ if(charging){charging+=dt/.5;if(!plain)K.charge(caster.position.clone().add(new THREE.Vector3(.5,.2,-.3)),0xff8a2a,Math.min(1,charging));if(charging>=1){charging=0;release()}}
+ K.update(dt);cam.position.set(0,6.5,10.5);Gk.applyCamera(cam);RD.render(sc,cam);var d=Math.min(devicePixelRatio,2);hx.setTransform(d,0,0,d,0,0);hx.clearRect(0,0,innerWidth,innerHeight);
+ hx.fillStyle='#1b2244';hx.fillRect(innerWidth/2+40,60,90,8);hx.fillStyle=hp>30?'#6fe37a':'#ff5a5a';hx.fillRect(innerWidth/2+40,60,90*Math.max(0,hp)/100,8);K.drawNumbers(hx,innerWidth,innerHeight)}
+requestAnimationFrame(loop);
+window.__demo={gun:gunfire,cast:cast,setPlain:function(v){plain=v},kill:function(){hp=1}};
+</script></body></html>
