@@ -61,6 +61,8 @@
     { id: 'jb_round', game: 'jelly', ev: 'round', goal: 8, max: 1, text: 'Reach round 8 in Jelly Brigade', reward: 120 },
     { id: 'rf_kills', game: 'rift', ev: 'kill', goal: 150, text: 'Defeat 150 monsters in Riftbow', reward: 120 },
     { id: 'rf_room', game: 'rift', ev: 'room', goal: 10, max: 1, text: 'Reach the boss room in Riftbow', reward: 150 },
+    { id: 'sd_kills', game: 'storm', ev: 'kill', goal: 15, text: 'Eliminate 15 rivals in Storm Drop', reward: 120 },
+    { id: 'sd_top3', game: 'storm', ev: 'top3', goal: 2, text: 'Finish top 3 twice in Storm Drop', reward: 150 },
     { id: 'pp_dist', game: 'plunge', ev: 'dist', goal: 600, max: 1, text: 'Slide 600 m in Penguin Plunge', reward: 120 },
     { id: 'pp_fish', game: 'plunge', ev: 'fish', goal: 80, text: 'Catch 80 fish in Penguin Plunge', reward: 100 },
     { id: 'mf_online', game: 'mafia', ev: 'online', goal: 1, text: 'Play an online Mafia game with friends', reward: 150 },

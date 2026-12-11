@@ -14,3 +14,8 @@ Not in hub: auto-battler -> chosen. Building "Jelly Brigade" (original jelly her
 Owner feedback: Jelly Brigade too childish; games must be 12+/16+ and based on top-downloaded, highly rated store hits.
 Store check: Archero 2 (4.6, 5M+), 8 Ball Pool (4.8, 1B+), Hill Climb Racing 2 (4.5), Royal Match (4.6). Owner picked the Archero-style option.
 Built "Riftbow: Dungeon Hunter" (original 3D dungeon archer roguelike: move to dodge, stand still to auto-shoot; 3 chapters x 10 rooms, shrine rooms, 3 bosses, 20 stacking skills, talents, 3 weapons, dark neon style).
+
+## 2026-12-11
+Sources: Sensor Tower / PocketGamer.biz Nov 2026 (Free Fire #1 downloads 5th month, Block Blast #2, Roblox, PUBG Mobile #4 and fastest growth, Bus Fever Party #5; Fortnite best mobile month ever, 8.7M installs), App Store US Dec 8 (Tidy Room, Tidy House, Block Out; puzzle = 32 of top 100), Rotate Rings 14M Play installs. Brawl Stars about 4.6 on App Store.
+Shortlist: 1) top-down battle royale shooter (Free Fire / PUBG / Fortnite / Brawl Stars) 2) bus/car jam colour puzzle (Bus Fever) 3) tidy/sort room puzzle 4) ring-rotate puzzle 5) block puzzle (already in hub).
+Hub has puzzles, bus sand puzzle and block puzzle, but no battle royale -> chosen. Building "Storm Drop" (original 16-player top-down holo-arena battle royale: plane drop, loot 5 guns x 4 rarities, shrinking storm, 4 heroes with supers, trophies and 7 ranks).
