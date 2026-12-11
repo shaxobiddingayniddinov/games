@@ -31,7 +31,7 @@ Telegram Mini App game hub.
 New file `announce/<slug>.json` → `.github/workflows/announce.yml` → worker `/announce` → the bot messages every user once. The format is in `announce/README.md`. Repo secrets: `ANNOUNCE_URL`, `ANNOUNCE_KEY`.
 
 ## Daily automatic game
-A scheduled task ("Play Rush: daily new game (this session)") runs every day at **10:01 Tashkent** in the owner's main session (which has push access). It picks the genre from the App Store / Google Play top charts (top-downloaded, rated 4.5+, viral), builds one original game, tests it, adds the hub card, cover, missions and announce file, then pushes to `main`. Its notes are in `research/trends.md`.
+**STOPPED by the owner on 2026-12-11** (the scheduled task is disabled; do not turn it back on unless the owner asks). It was a scheduled task ("Play Rush: daily new game (this session)") that ran every day at **10:01 Tashkent** in the owner's main session (which has push access). It picked the genre from the App Store / Google Play top charts (top-downloaded, rated 4.5+, viral), builds one original game, tests it, adds the hub card, cover, missions and announce file, then pushes to `main`. Its notes are in `research/trends.md`.
 
 ## Skills
 `.claude/skills/` holds 79 skills. Highlights:
