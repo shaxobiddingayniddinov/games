@@ -54,7 +54,7 @@ const Toon = {
     m.customProgramCacheKey = () => 'toonline';
     return this.lineMat = m;
   },
-  // lvl: 1 heroes, 2 bosses / camps / buildings, 3 lane creeps; the quality setting says how far down to go
+  // lvl: 1 heroes, 2 bosses / camps / buildings, 3 lane creeps, 9 never (thin-boned skeletons would drown in ink); the quality setting says how far down to go
   outline(root, lvl) {
     if (HEADLESS || !root || lvl > (Q.lines || 0)) return root;
     const list = [];

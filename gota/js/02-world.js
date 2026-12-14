@@ -487,6 +487,13 @@ function creepModel(type, team) {
     const gl = glow(TEAM_COL[team], 2.2, .6); gl.position.y = 4.2; body.add(gl);
     root.userData = { body }; teamRing(root, team, 1.5, 1.75); return root;
   }
+  const own = (team ? 'moon_' : 'sun_') + type;
+  if (ASSETS.chars[own]) {
+    const root = charModel(own, type === 'melee' ? 2.6 : 2.45, team, { shadow: !IS_TOUCH, line: team ? 9 : 3 });
+    const ud = root.userData; ud.ring = teamRing(root, team, .8, 1); ud.ring.material.opacity = .45;
+    playAnim(ud, 'Idle'); if (ud.cur) ud.cur.time = Math.random() * 2;
+    return root;
+  }
   const C = CREEP_RIG[type][team];
   const root = charModel(C.key, type === 'melee' ? 2.6 : 2.45, team, { tint: C.tint, eyes: C.eyes, weapons: C.weapons, shadow: !IS_TOUCH, line: 3 });
   const ud = root.userData; ud.ring = teamRing(root, team, .8, 1); ud.ring.material.opacity = .45;
@@ -495,6 +502,8 @@ function creepModel(type, team) {
 }
 function golemModel(big) {
   if (!ASSETS.ok) return golemModelP();
+  const own = big ? 'camp_big' : 'camp_small';
+  if (ASSETS.chars[own]) { const r = charModel(own, big ? 3.1 : 2.4, 2, { shadow: !IS_TOUCH, line: 9 }); playAnim(r.userData, 'Idle'); if (r.userData.cur) r.userData.cur.time = Math.random() * 2; return r; }
   const root = charModel(big ? 'skmage' : 'skminion', big ? 3.1 : 2.4, 2, { tint: 0xd8ffd0, eyes: 0x9bff5a, weapons: big ? [['handslotr', 'Skeleton_Staff']] : [['handslotr', 'Skeleton_Axe']], shadow: !IS_TOUCH });
   const ud = root.userData; playAnim(ud, 'Idle'); if (ud.cur) ud.cur.time = Math.random() * 2;
   return root;

@@ -127,13 +127,15 @@ const glbUrl = name => (ON_ARTIFACT && GLB_URL[name]) ? '/_blob/' + GLB_URL[name
 const ASSETS = { ok: false, chars: {}, props: {}, clips: { adv: {}, skl: {} }, own: {} };
 const CHAR_FILES = ['knight', 'mage', 'ranger', 'barbarian', 'rogue', 'skwarrior', 'skrogue', 'skminion', 'skmage'];
 const SKL_CHARS = { skwarrior: 1, skrogue: 1, skminion: 1, skmage: 1 };
+// our own rigged Blender models (each GLB carries its own clips); a missing file falls back to the old pack
+const OWN_CHARS = [...HERO_IDS.map(id => 'hero_' + id), 'sun_melee', 'sun_ranged', 'moon_melee', 'moon_ranged', 'camp_small', 'camp_big', 'boss_gold', 'boss_buff'];
 function loadAssets(onProgress) {
   const inject = window.__ASSET_LOADER;
   if ((HEADLESS && !inject) || !T.GLTFLoader) return Promise.resolve(false);
   const files = [...CHAR_FILES, 'props'];
   // our own Blender-made models: a missing one only means its old stand-in is used
   // hero_<id>.glb: our own rigged heroes, each with its own clips (ASSETS.own[key])
-  const extra = ['treetower', ...HERO_IDS.map(id => 'hero_' + id)];
+  const extra = ['treetower', ...OWN_CHARS];
   const loader = inject ? null : new T.GLTFLoader(); let done = 0; const total = files.length + extra.length;
   const one = name => inject ? inject(name).then(g => [name, g]) : new Promise((res, rej) => loader.load(glbUrl(name), g => { done++; onProgress && onProgress(done / total); res([name, g]); }, undefined, rej));
   const opt = name => one(name).catch(e => { done++; console.warn('optional model', name, e); return null; });
@@ -141,7 +143,7 @@ function loadAssets(onProgress) {
     for (const [name, g] of list.filter(Boolean)) {
       g.scene.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; if (o.material) { o.material.side = o.material.alphaTest > 0 ? T.DoubleSide : T.FrontSide; if ('metalness' in o.material) { o.material.metalness = 0; o.material.roughness = .85; } o.material = Toon.convert(o.material); } } });
       if (name === 'props') { for (const c of g.scene.children) ASSETS.props[c.name] = c; continue; }
-      if (/^hero_/.test(name)) { ASSETS.chars[name] = g.scene; const cl = ASSETS.own[name] = {}; for (const c of g.animations) cl[c.name] = c; continue; }
+      if (OWN_CHARS.includes(name)) { ASSETS.chars[name] = g.scene; const cl = ASSETS.own[name] = {}; for (const c of g.animations) cl[c.name] = c; continue; }
       if (extra.includes(name)) { ASSETS.props[name] = g.scene; continue; }
       ASSETS.chars[name] = g.scene;
       if (name === 'knight') for (const c of g.animations) ASSETS.clips.adv[c.name] = c;

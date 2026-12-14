@@ -141,7 +141,8 @@ ABIL.soya = [
 function bossModel(key) {
   const B = BOSS[key], gold = key === 'gold';
   let root;
-  if (ASSETS.ok) {
+  if (ASSETS.chars['boss_' + key]) { root = charModel('boss_' + key, B.h, 2, { shadow: true }); playAnim(root.userData, 'Idle'); }
+  else if (ASSETS.ok) {
     root = charModel(gold ? 'skwarrior' : 'skmage', B.h, 2, { tint: B.tint, eyes: B.eyes, shadow: true, weapons: gold ? [['handslotr', 'Skeleton_Blade'], ['handslotl', 'Skeleton_Shield_Small_A']] : [['handslotr', 'Skeleton_Staff']] });
     playAnim(root.userData, 'Idle');
   } else { root = golemModel(true); root.scale.setScalar(1.8); }
