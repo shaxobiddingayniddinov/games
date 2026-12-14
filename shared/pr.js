@@ -66,9 +66,9 @@
     { id: 'pp_dist', game: 'plunge', ev: 'dist', goal: 600, max: 1, text: 'Slide 600 m in Penguin Plunge', reward: 120 },
     { id: 'pp_fish', game: 'plunge', ev: 'fish', goal: 80, text: 'Catch 80 fish in Penguin Plunge', reward: 100 },
     { id: 'mf_online', game: 'mafia', ev: 'online', goal: 1, text: 'Play an online Mafia game with friends', reward: 150 },
-    { id: 'tj_win', game: 'toj', ev: 'win', goal: 1, text: 'Win a match in Toj Jangi', reward: 150 },
-    { id: 'tj_kills', game: 'toj', ev: 'kill', goal: 8, text: 'Defeat 8 heroes in Toj Jangi', reward: 120 },
-    { id: 'tj_towers', game: 'toj', ev: 'tower', goal: 4, text: 'Destroy 4 towers in Toj Jangi', reward: 100 },
+    { id: 'tj_win', game: 'toj', ev: 'win', goal: 1, text: 'Win a match in Gota', reward: 150 },
+    { id: 'tj_kills', game: 'toj', ev: 'kill', goal: 8, text: 'Defeat 8 heroes in Gota', reward: 120 },
+    { id: 'tj_towers', game: 'toj', ev: 'tower', goal: 4, text: 'Destroy 4 towers in Gota', reward: 100 },
   ];
   function missions() {
     if (D.mis.date !== today()) {

@@ -1,7 +1,7 @@
 'use strict';
 // ===== H: Play Rush hub (Telegram Mini App): Telegram full screen and landscape, coins and daily missions =====
-// Active only when the game is served from the hub folder (…/toj-jangi/); the standalone build ignores it.
-const IN_HUB = /\/toj-jangi\//.test(location.pathname);
+// Active only when the game is served from the hub folder (…/gota/); the standalone build ignores it.
+const IN_HUB = /\/(gota|toj-jangi)\//.test(location.pathname);
 const HUB_GAME = 'toj';                      // mission key in shared/pr.js
 const COINS_WIN = 150, COINS_LOSS = 40, COINS_PER_KILL = 10;
 
