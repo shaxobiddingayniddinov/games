@@ -149,9 +149,14 @@ function paintGround(size) {
   paintBlight(g, size, S, W);
   // river
   g.save(); g.translate(size / 2, size / 2); g.rotate(Math.PI / 4);
-  const rw = 15 * S; const rg = g.createLinearGradient(0, -rw, 0, rw);
-  rg.addColorStop(0, 'rgba(40,70,60,0)'); rg.addColorStop(.25, '#2d6f86'); rg.addColorStop(.5, '#3f9bb5'); rg.addColorStop(.75, '#2d6f86'); rg.addColorStop(1, 'rgba(40,70,60,0)');
-  g.fillStyle = rg; g.fillRect(-size, -rw, size * 2, rw * 2); g.restore();
+  const rw = 12 * S; const rg = g.createLinearGradient(0, -rw, 0, rw);
+  rg.addColorStop(0, 'rgba(60,62,44,0)'); rg.addColorStop(.3, 'rgba(78,74,52,.85)'); rg.addColorStop(.5, '#4d5a4c'); rg.addColorStop(.7, 'rgba(78,74,52,.85)'); rg.addColorStop(1, 'rgba(60,62,44,0)'); // muddy creek bed seen through the water
+  g.fillStyle = rg;
+  for (let t = -RIVER_END; t < RIVER_END; t += 2) { // narrowing toward both dry ends
+    const w = clamp((riverW(t / Math.SQRT2, t / Math.SQRT2) - .3) / .7, 0, 1); if (w <= 0) continue; // ends where the water does
+    g.save(); g.translate(t * S, 0); g.scale(1, w); g.fillRect(0, -rw, 2 * S + 1, rw * 2); g.restore();
+  }
+  g.restore();
   // lanes
   const path = l => { g.beginPath(); l.p.forEach((p, i) => i ? g.lineTo(W(p.x), W(p.z)) : g.moveTo(W(p.x), W(p.z))); };
   g.lineCap = 'round'; g.lineJoin = 'round';
@@ -232,7 +237,7 @@ function forestPoints() {
   const ok = (x, z) => {
     if (Math.abs(x) > HALF - 3 || Math.abs(z) > HALF - 3) return false;
     for (const l of LANES) if (laneProj(l, x, z).d < 10) return false;
-    if (riverDist(x, z) < 9) return false;
+    if (riverDist(x, z) < 9 && gy(x, z) < -.2) return false;
     if (slopeAt(x, z) > .4 || onRamp(x, z)) return false; // cliffs carry rocks, ramps stay open
     for (const b of BASE) if (Math.hypot(x - b.x, z - b.z) < 38) return false;
     for (const c of CAMPS) if (Math.hypot(x - c.x, z - c.z) < (c.boss ? 13 : 9)) return false;
@@ -265,7 +270,7 @@ function buildTerrain() {
     for (let i = 0; i < 70; i++) { rg.fillStyle = `rgba(220,250,255,${rand(.05, .25)})`; rg.fillRect(rand(0, 64), rand(0, 256), rand(1, 3), rand(8, 30)); }
     riverTex = new T.CanvasTexture(rc); riverTex.wrapS = riverTex.wrapT = T.RepeatWrapping; riverTex.repeat.set(1, 10);
   }
-  const river = new T.Mesh(new T.PlaneGeometry(16, MAP * 1.42), new T.MeshBasicMaterial({ map: riverTex, transparent: true, opacity: .16, depthWrite: false, blending: T.AdditiveBlending }));
+  const river = new T.Mesh(new T.PlaneGeometry(10, RIVER_END * 2), new T.MeshBasicMaterial({ map: riverTex, transparent: true, opacity: .1, depthWrite: false, blending: T.AdditiveBlending }));
   river.rotation.x = -Math.PI / 2; river.rotation.z = Math.PI / 4; river.position.y = WATER_Y + .03; scene.add(river);
   // the water fills the valley; the banks rise through it, so its edge follows the relief
   scene.add(makeWater()); initMotes();
@@ -316,7 +321,7 @@ function buildTerrain() {
   const gn = Q.grass; grassMat = new T.MeshStandardMaterial({ color: 0xffffff, flatShading: true, roughness: .8 }); if (typeof windify === 'function') windify(grassMat, .35);
   const grass = new T.InstancedMesh(new T.ConeGeometry(.22, 1, 3).translate(0, .5, 0), grassMat, gn); let gi = 0;
   for (let i = 0; i < gn * 4 && gi < gn; i++) {
-    const x = rand(-HALF + 6, HALF - 6), z = rand(-HALF + 6, HALF - 6); let ok = riverDist(x, z) > 8.5; if (!ok) continue;
+    const x = rand(-HALF + 6, HALF - 6), z = rand(-HALF + 6, HALF - 6); let ok = riverDist(x, z) > 8.5 || gy(x, z) > -.1; if (!ok) continue;
     for (const l of LANES) if (laneProj(l, x, z).d < 6) { ok = false; break; } if (!ok || BASE.some(b => Math.hypot(x - b.x, z - b.z) < 30)) continue;
     const dead = isBlight(x, z); if (dead && Math.random() < .6) continue; if (slopeAt(x, z) > .45) continue;
     const s = rand(.5, 1.2) * (dead ? .8 : 1); m4.compose(pv.set(x, gy(x, z) - .05, z), q.setFromEuler(new T.Euler(rand(-.25, .25), rand(0, 6), rand(-.25, .25))), sv.set(s, s, s)); grass.setMatrixAt(gi, m4);
@@ -376,7 +381,7 @@ function buildNature(pts) {
   if (hasDead) {
     const bones = [];
     for (let i = 0; i < 400 && bones.length < 110; i++) {
-      const x = rand(-HALF + 8, HALF - 8), z = rand(-HALF + 8, HALF - 8); if (!isBlight(x, z) || riverDist(x, z) < 8) continue;
+      const x = rand(-HALF + 8, HALF - 8), z = rand(-HALF + 8, HALF - 8); if (!isBlight(x, z) || (riverDist(x, z) < 8 && gy(x, z) < -.1)) continue;
       if (LANES.some(l => laneProj(l, x, z).d < 5.5)) continue;
       bones.push({ x, z, s: rand(.9, 1.5), ry: rand(0, 6.28) });
     }
@@ -391,7 +396,7 @@ function buildNature(pts) {
   for (const k in mt) instanceProp(k, mt[k], { cast: false });
   // water plants on the river
   const lil = [], pl = [];
-  for (let i = 0; i < 90; i++) { const t = rand(-HALF * 1.35, HALF * 1.35), off = rand(-6, 6); const x = t / Math.SQRT2 + off / Math.SQRT2, z = t / Math.SQRT2 - off / Math.SQRT2; if (Math.abs(x) > HALF - 4 || Math.abs(z) > HALF - 4) continue; if (LANES.some(l => laneProj(l, x, z).d < 7)) continue; (i % 3 ? lil : pl).push({ x, z, s: rand(4, 7), ry: rand(0, 6.28), y: WATER_Y + .02 }); }
+  for (let i = 0; i < 90; i++) { const t = rand(-RIVER_END + 20, RIVER_END - 20), off = rand(-4, 4); const x = t / Math.SQRT2 + off / Math.SQRT2, z = t / Math.SQRT2 - off / Math.SQRT2; if (Math.abs(x) > HALF - 4 || Math.abs(z) > HALF - 4) continue; if (LANES.some(l => laneProj(l, x, z).d < 7) || gy(x, z) > WATER_Y - .15) continue; (i % 3 ? lil : pl).push({ x, z, s: rand(4, 7), ry: rand(0, 6.28), y: WATER_Y + .02 }); }
   instanceProp('lily', lil, { cast: false }); instanceProp('plant', pl, { cast: false });
   // base buildings and camp props
   for (let t = 0; t < 2; t++) {

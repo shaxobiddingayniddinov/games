@@ -43,7 +43,7 @@ function makeGradePass() {
 // the half on the blight's side is murkier and violet
 let waterMat = null;
 function makeWater() {
-  const geo = new T.PlaneGeometry(30, MAP * 1.42, 20, 300);
+  const geo = new T.PlaneGeometry(24, (RIVER_END + 6) * 2, 16, 240);
   const m = new T.Mesh(geo); m.rotation.x = -Math.PI / 2; m.rotation.z = Math.PI / 4; m.position.y = WATER_Y; m.updateMatrixWorld(true);
   const pos = geo.attributes.position, n = pos.count, depth = new Float32Array(n), dead = new Float32Array(n), v = new T.Vector3();
   for (let i = 0; i < n; i++) { v.fromBufferAttribute(pos, i).applyMatrix4(m.matrixWorld); depth[i] = WATER_Y - gy(v.x, v.z); dead[i] = clamp((v.x - v.z) / 9 + .5, 0, 1); }
@@ -83,8 +83,8 @@ function makeWater() {
         col = mix(col, sky, clamp(fres * .6, 0., .4));
         vec3 H = normalize(uSun + V); col += vec3(1., .93, .8) * pow(max(dot(n, H), 0.), 90.) * 1.;   // sun glints
         float foam = smoothstep(.16, .0, vDepth) * (.45 + .55 * noise(p * 2.4 + uTime * .9));
-        col = mix(col, vec3(.9, .97, 1.), foam * .7);
-        gl_FragColor = vec4(col, clamp(mix(.45, .88, d) + foam * .3 + fres * .15, 0., 1.));
+        col = mix(col, vec3(.9, .97, 1.), foam * .5);
+        gl_FragColor = vec4(col, clamp(mix(.12, .5, d) + foam * .18 + fres * .1, 0., .8));
         #include <tonemapping_fragment>
         #include <colorspace_fragment>
         #include <fog_fragment>

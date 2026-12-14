@@ -3,8 +3,15 @@
 // The game stays a 2D simulation on (x, z); gy(x, z) gives the ground height for drawing and for the uphill miss chance.
 // Cliffs are made solid by a row of small obstacles along them, so movement and path finding need no change.
 // The relief is point-symmetric (x, z) -> (-x, -z), so both sides get the same ground.
-const WATER_Y = -.62, RIVER_BED = -1.15;   // shallow ford: units wade through, knee deep
+const WATER_Y = -.62, RIVER_BED = -1.15;   // a creek: knee deep in the channel
+const MID_BED = -.82;                       // where the mid lane crosses, the lane only dips a little under the water
+// the creek runs along the diagonal but narrows and dries out well before the top and bottom lanes,
+// whose corners sit higher (at |t| about 162); t is the distance along the river from the map centre
+const RIVER_FADE = 96, RIVER_END = 138;
+function riverW(x, z) { return 1 - sstep(RIVER_FADE, RIVER_END, Math.abs(x + z) / Math.SQRT2); }
 const CLIFF_W = 1.8, RAMP_W = 12;           // width of a cliff face and of a ramp, map units
+// a ramp lengthens with the height it climbs, so it never gets steeper than a walkable slope; it starts inside the edge and runs out past it
+const rampW = p => RAMP_W * Math.max(1, p.h / 2.4);
 const SLOPE_WALL = .62;                     // steeper than this (rise per unit) is a cliff nobody climbs
 const UPHILL_MISS = .25, UPHILL_DH = 1.4;   // a ranged attack on a target this much higher misses one time in four
 // raw 240-grid coordinates (scaled by mk), Sun side only; the Moon gets their point mirrors.
@@ -33,14 +40,14 @@ function rawHeight(x, z, PL) {
   const ld = laneDist(x, z);
   let top = 0, plat = 0;
   for (const p of PL) {
-    const dx = x - p.x, dz = z - p.z, d = Math.hypot(dx, dz); if (d > p.r * 1.2 + 2) continue;
+    const dx = x - p.x, dz = z - p.z, d = Math.hypot(dx, dz); if (d > p.r * 1.16 + rampW(p) + 2) continue;
     const a = Math.atan2(dz, dx);
     // the hills' outline wobbles so they do not look turned on a lathe (point-symmetric: the phase turns with the mirror)
     const r = p.r * (1 + .1 * Math.sin(3 * a + p.ph) + .06 * Math.sin(5 * a + p.ph * 2.3));
     let ramp = 0; for (const ra of p.ramps) ramp = Math.max(ramp, sstep(.5, .2, angDiff(a, ra)));
     if (ld < 9) ramp = Math.max(ramp, sstep(9, 5.5, ld)); // a lane always climbs by a ramp
-    const w = lerp(CLIFF_W, RAMP_W, ramp);
-    const k = 1 - sstep(r - w, r, d);
+    const w = lerp(CLIFF_W, rampW(p), ramp), inner = r - w * lerp(1, .45, ramp);
+    const k = 1 - sstep(inner, inner + w, d);
     if (p.h * k > top) { top = p.h * k; plat = Math.max(plat, k); }
   }
   // rolling hills (adir) away from lanes, plateaus, camps and the river; symmetric by averaging with the mirrored spot
@@ -51,8 +58,12 @@ function rawHeight(x, z, PL) {
   hill *= 1 - sstep(HALF - 20, HALF - 6, Math.max(Math.abs(x), Math.abs(z)));
   let h = top + hill;
   // river valley: a broad dip with soft banks
-  const rd = riverDist(x, z), rv = 1 - sstep(4.5, 12, rd);
-  h = lerp(h, RIVER_BED, rv);
+  const rw = riverW(x, z);
+  if (rw > 0) {
+    const rd = riverDist(x, z) / Math.max(rw, .35), rv = (1 - sstep(3, 9.5, rd)) * Math.min(1, rw * 1.6);
+    const bed = lerp(RIVER_BED, MID_BED, sstep(11, 3, laneProj(LANES[1], x, z).d));
+    h = lerp(h, bed, rv);
+  }
   return h;
 }
 
@@ -79,7 +90,7 @@ let _pl = null;
 function onRamp(x, z) {
   const ld = laneDist(x, z);
   for (const p of (_pl || (_pl = plateauList()))) {
-    const dx = x - p.x, dz = z - p.z, d = Math.hypot(dx, dz); if (d > p.r * 1.2 + 4 || d < p.r * .8 - RAMP_W - 2) continue;
+    const dx = x - p.x, dz = z - p.z, d = Math.hypot(dx, dz); if (d > p.r * 1.16 + rampW(p) + 4 || d < p.r * .84 - rampW(p) - 2) continue;
     const a = Math.atan2(dz, dx); let ramp = 0; for (const ra of p.ramps) ramp = Math.max(ramp, sstep(.6, .25, angDiff(a, ra)));
     if (ramp > .1 || ld < 11) return true;
   }
@@ -89,7 +100,7 @@ function onRamp(x, z) {
 function cliffPoints() {
   const out = [], step = 1.4;
   for (let z = -HALF + 2; z < HALF - 2; z += step) for (let x = -HALF + 2; x < HALF - 2; x += step) {
-    if (slopeAt(x, z) < SLOPE_WALL || riverDist(x, z) < 12) continue;
+    if (slopeAt(x, z) < SLOPE_WALL || riverDist(x, z) < 12 || onRamp(x, z)) continue; // a ramp is never walled off
     out.push({ x, z, h: gy(x, z) });
   }
   return out;
