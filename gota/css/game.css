@@ -22,12 +22,12 @@ h1{font:700 clamp(38px,6vw,58px)/1 Philosopher,serif;margin:0;letter-spacing:.5p
 .tag b{color:var(--sun)}.tag i{color:var(--moon);font-style:normal;font-weight:800}
 h2{font:700 15px Nunito;margin:4px 0 0;color:var(--mute)}
 #heroes{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
-.hc .hd{display:none!important}.hc .hn{font-size:clamp(11px,1.15vw,15px);padding:2px 4px 0;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:clip;letter-spacing:-.4px}.hc .hr{font-size:10px;padding:0 4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}.hc .ha{padding:4px 8px 0;gap:3px;flex-wrap:wrap}.hc .ha i{width:22px;height:22px}#hdesc{margin-top:-4px;min-height:2.8em}#hdesc b{color:#ffe2a8}
+.hc .hd{display:none!important}.hc .hn{font-size:clamp(11px,1.15vw,15px);padding:2px 4px 0;max-width:100%;white-space:normal;line-height:1.08;min-height:2.16em;display:flex;align-items:flex-end;letter-spacing:-.3px}.hc .hr{font-size:10px;padding:0 4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}.hc .ha{padding:4px 8px 0;gap:3px;flex-wrap:wrap}.hc .ha i{width:22px;height:22px}#hdesc{margin-top:-4px;min-height:2.8em}#hdesc b{color:#ffe2a8}
 .hc{display:flex;flex-direction:column;align-items:flex-start;text-align:left;padding:0 0 12px;border-radius:14px;border:1px solid var(--line);background:linear-gradient(180deg,rgba(255,200,120,.07),rgba(0,0,0,.25));overflow:hidden;transition:transform .15s,border-color .15s,box-shadow .15s}
 .hc:hover{transform:translateY(-2px)}
 .hc.on{border-color:var(--sun);box-shadow:0 0 0 1px var(--sun),0 8px 30px rgba(255,170,60,.25)}
 .hc img{width:100%;aspect-ratio:1;object-fit:cover;background:radial-gradient(circle at 50% 60%,rgba(255,190,100,.35),rgba(0,0,0,0) 70%)}
-.hc .hn{font:700 19px Philosopher,serif;padding:2px 12px 0}
+.hc .hn{font-family:Philosopher,serif;font-weight:700}
 .hc .hr{font-size:12.5px;color:var(--sun);padding:0 12px;font-weight:800}
 .hc .hd{font-size:13px;color:#d6cab6;padding:6px 12px 8px;line-height:1.35}
 .hc .ha{display:flex;gap:6px;padding:0 12px;color:#ffe2a8}

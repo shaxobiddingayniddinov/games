@@ -239,27 +239,27 @@ const DATA_I18N = {
       sakrash: ['Скачок', 'Прыжок на 8 шагов по джойстику или по направлению взгляда.'],
     },
     heroes: {
-      temirqal: ['Темиркал', 'Воин · ближний бой', 'Железный богатырь со щитом. Стоит впереди, оглушает врагов и защищает команду.', [
+      temirqal: ['Железный Страж', 'Воин · ближний бой', 'Железный богатырь со щитом. Стоит впереди, оглушает врагов и защищает команду.', [
         ['Натиск щитом', 'Рывок вперёд: бьёт врагов на пути и оглушает на 1 секунду.'],
         ['Рёв', 'Наносит урон врагам вокруг и замедляет их, себе добавляет броню.'],
         ['Разлом земли', 'Раскалывает землю, нанося большой урон врагам по линии.'],
         ['Железный вихрь', '3,5 секунды вращается, непрерывно бьёт всех вокруг. Скорость растёт.']]],
-      yelqanot: ['Елканот', 'Лучник · дальний бой', 'Лучник с крыльями ветра. Стреляет издалека, быстро уходит, копьё пробивает всю линию.', [
+      yelqanot: ['Ветрокрыл', 'Лучник · дальний бой', 'Лучник с крыльями ветра. Стреляет издалека, быстро уходит, копьё пробивает всю линию.', [
         ['Пять стрел', 'Выпускает 5 стрел веером.'],
         ['Шаг ветра', 'Прыжок на 10 шагов и ускорение на 2 секунды.'],
         ['Стрела-капкан', 'Сковывает первого задетого врага на 1,5 секунды.'],
         ['Копьё бури', 'Копьё летит очень далеко и пробивает всех на пути.']]],
-      alanga: ['Аланга', 'Маг · дальний бой', 'Маг огня и льда. Мощные заклинания сражают нескольких врагов разом.', [
+      alanga: ['Пламя', 'Маг · дальний бой', 'Маг огня и льда. Мощные заклинания сражают нескольких врагов разом.', [
         ['Огненный шар', 'Огненный шар, взрывающийся при попадании.'],
         ['Ледяное кольцо', 'Замораживает врагов вокруг и сковывает на 1,4 секунды.'],
         ['Искровой скачок', 'Телепорт на 11 шагов, в точке приземления взрываются искры.'],
         ['Небесный камень', 'С неба в выбранную точку падает камень: бьёт и оглушает всех.']]],
-      boron: ['Буронбек', 'Воин · топор', 'Степной богатырь с топором и щитом. Врывается в гущу врагов и сотрясает землю.', [
+      boron: ['Буревой', 'Воин · топор', 'Степной богатырь с топором и щитом. Врывается в гущу врагов и сотрясает землю.', [
         ['Бросок топора', 'Бросает топор вперёд: ранит и замедляет всех на пути.'],
         ['Кровавая ярость', '5 секунд: скорость атаки +50% и 25% вампиризма с каждого удара.'],
         ['Удар в прыжке', 'Прыжок в выбранную точку: урон и замедление вокруг.'],
         ['Землетрясение', 'Трижды бьёт по земле, оглушая всех в большом круге.']]],
-      soya: ['Соя', 'Убийца · арбалет', 'Арбалетчик, скрытый в тенях. Подкрадывается невидимым и уничтожает в мгновение.', [
+      soya: ['Тень', 'Убийца · арбалет', 'Арбалетчик, скрытый в тенях. Подкрадывается невидимым и уничтожает в мгновение.', [
         ['Ядовитый болт', 'Наносит урон и 3 секунды жжёт ядом.'],
         ['Теневая завеса', '3 секунды невидимости и +35% скорости. Следующий удар усилен.'],
         ['Прыжок назад', 'Отпрыгивает назад и выпускает 3 болта во врагов впереди.'],
@@ -286,27 +286,27 @@ const DATA_I18N = {
       sakrash: ['Blink', 'Jumps 8 steps toward the joystick or the facing direction.'],
     },
     heroes: {
-      temirqal: ['Temirqal', 'Warrior · melee', 'An iron knight with a shield. Holds the front line, stuns enemies and protects the team.', [
+      temirqal: ['Iron Warden', 'Warrior · melee', 'An iron knight with a shield. Holds the front line, stuns enemies and protects the team.', [
         ['Shield Charge', 'Dashes forward, hitting enemies in the path and stunning them for 1 second.'],
         ['Roar', 'Damages and slows nearby enemies and adds armor to the caster.'],
         ['Earth Rift', 'Splits the ground, dealing heavy damage to enemies in a line.'],
         ['Iron Whirl', 'Spins for 3.5 seconds, hitting everyone around nonstop. Gains speed.']]],
-      yelqanot: ['Yelqanot', 'Archer · ranged', 'A wind-winged archer. Shoots from afar, escapes fast, and the spear pierces the whole lane.', [
+      yelqanot: ['Windwing', 'Archer · ranged', 'A wind-winged archer. Shoots from afar, escapes fast, and the spear pierces the whole lane.', [
         ['Five Arrows', 'Fires 5 arrows in a fan.'],
         ['Wind Step', 'Leaps 10 steps and speeds up for 2 seconds.'],
         ['Snare Arrow', 'Roots the first enemy hit for 1.5 seconds.'],
         ['Storm Spear', 'A spear that flies very far and pierces everyone in its path.']]],
-      alanga: ['Alanga', 'Mage · ranged', 'A mage of fire and ice. Powerful spells fell several enemies at once.', [
+      alanga: ['Blaze', 'Mage · ranged', 'A mage of fire and ice. Powerful spells fell several enemies at once.', [
         ['Fireball', 'A fireball that explodes on impact.'],
         ['Ice Ring', 'Freezes nearby enemies, rooting them for 1.4 seconds.'],
         ['Spark Jump', 'Teleports 11 steps; sparks explode at the landing spot.'],
         ['Sky Stone', 'A stone falls from the sky on the chosen spot, hitting and stunning everyone.']]],
-      boron: ['Boronbek', 'Warrior · axe', 'A steppe warrior with axe and shield. Leaps into the enemy and shakes the ground.', [
+      boron: ['Stormlord', 'Warrior · axe', 'A steppe warrior with axe and shield. Leaps into the enemy and shakes the ground.', [
         ['Axe Throw', 'Throws the axe forward, damaging and slowing everyone in its path.'],
         ['Blood Rage', 'For 5 seconds: +50% attack speed and 25% lifesteal on every hit.'],
         ['Leap Strike', 'Leaps to the chosen spot, damaging and slowing around.'],
         ['Earthquake', 'Strikes the ground three times, stunning everyone in a wide circle.']]],
-      soya: ['Soya', 'Assassin · crossbow', 'A crossbow assassin hidden in shadows. Sneaks in unseen and strikes in an instant.', [
+      soya: ['Shade', 'Assassin · crossbow', 'A crossbow assassin hidden in shadows. Sneaks in unseen and strikes in an instant.', [
         ['Poison Bolt', 'Deals damage and burns with poison for 3 seconds.'],
         ['Shadow Veil', 'Invisible for 3 seconds and 35% faster. The next hit is empowered.'],
         ['Back Flip', 'Flips backwards and fires 3 bolts at enemies ahead.'],
