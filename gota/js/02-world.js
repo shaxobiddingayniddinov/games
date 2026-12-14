@@ -464,8 +464,8 @@ function teamRing(root, team, r1 = 1.25, r2 = 1.55) {
 }
 function heroModel(id, team) {
   if (!ASSETS.ok) return heroModelP(id, team);
-  const R = HERO_RIG[id];
-  const root = charModel(R.key, 3.7, team, { tint: R.tint[team], line: 1 });
+  const R = HERO_RIG[id], own = ASSETS.chars['hero_' + id];
+  const root = own ? charModel('hero_' + id, 3.7, team, { team, line: 1 }) : charModel(R.key, 3.7, team, { tint: R.tint[team], line: 1 });
   const ud = root.userData; ud.ring = teamRing(root, team);
   // a small team flame over the head so sides read at a glance
   const gl = glow(TEAM_COL[team], 1.6, .55); gl.position.y = 4.4; root.add(gl); ud.mark = gl;

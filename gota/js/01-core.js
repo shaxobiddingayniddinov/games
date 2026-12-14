@@ -124,7 +124,7 @@ const GLB_URL = {knight:'c386912e4ee770f42e0ff6dfe62b0da2',mage:'a398df5829cdab3
 const ON_ARTIFACT = /claude|anthropic/.test(location.hostname) && !/localhost/.test(location.hostname);
 const glbUrl = name => (ON_ARTIFACT && GLB_URL[name]) ? '/_blob/' + GLB_URL[name] : 'assets/' + name + '.glb';
 // ===== A2: 3D model assets (KayKit packs by Kay Lousberg, CC0) =====
-const ASSETS = { ok: false, chars: {}, props: {}, clips: { adv: {}, skl: {} } };
+const ASSETS = { ok: false, chars: {}, props: {}, clips: { adv: {}, skl: {} }, own: {} };
 const CHAR_FILES = ['knight', 'mage', 'ranger', 'barbarian', 'rogue', 'skwarrior', 'skrogue', 'skminion', 'skmage'];
 const SKL_CHARS = { skwarrior: 1, skrogue: 1, skminion: 1, skmage: 1 };
 function loadAssets(onProgress) {
@@ -132,7 +132,8 @@ function loadAssets(onProgress) {
   if ((HEADLESS && !inject) || !T.GLTFLoader) return Promise.resolve(false);
   const files = [...CHAR_FILES, 'props'];
   // our own Blender-made models: a missing one only means its old stand-in is used
-  const extra = ['treetower'];
+  // hero_<id>.glb: our own rigged heroes, each with its own clips (ASSETS.own[key])
+  const extra = ['treetower', ...HERO_IDS.map(id => 'hero_' + id)];
   const loader = inject ? null : new T.GLTFLoader(); let done = 0; const total = files.length + extra.length;
   const one = name => inject ? inject(name).then(g => [name, g]) : new Promise((res, rej) => loader.load(glbUrl(name), g => { done++; onProgress && onProgress(done / total); res([name, g]); }, undefined, rej));
   const opt = name => one(name).catch(e => { done++; console.warn('optional model', name, e); return null; });
@@ -140,6 +141,7 @@ function loadAssets(onProgress) {
     for (const [name, g] of list.filter(Boolean)) {
       g.scene.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; if (o.material) { o.material.side = o.material.alphaTest > 0 ? T.DoubleSide : T.FrontSide; if ('metalness' in o.material) { o.material.metalness = 0; o.material.roughness = .85; } o.material = Toon.convert(o.material); } } });
       if (name === 'props') { for (const c of g.scene.children) ASSETS.props[c.name] = c; continue; }
+      if (/^hero_/.test(name)) { ASSETS.chars[name] = g.scene; const cl = ASSETS.own[name] = {}; for (const c of g.animations) cl[c.name] = c; continue; }
       if (extra.includes(name)) { ASSETS.props[name] = g.scene; continue; }
       ASSETS.chars[name] = g.scene;
       if (name === 'knight') for (const c of g.animations) ASSETS.clips.adv[c.name] = c;
@@ -190,6 +192,11 @@ function charModel(key, height, team, opts = {}) {
   m.traverse(o => {
     if (!o.isMesh) return;
     o.castShadow = opts.shadow !== false; o.receiveShadow = false;
+    if (opts.team !== undefined) {  // own heroes: recolour the team cloth and the glow per side
+      const nm = o.material.name || '';
+      if (/TeamCloth/.test(nm)) { o.material = o.material.clone(); o.material.color = new T.Color(TEAM_COL[opts.team]).lerp(new T.Color(0xffffff), .1); Toon.rim(o.material); }
+      else if (/TeamGlow/.test(nm)) o.material = new T.MeshBasicMaterial({ color: new T.Color(TEAM_COL[opts.team]).lerp(new T.Color(0xffffff), .55) });
+    }
     if (tint !== undefined || opts.eyes) {
       o.material = o.material.clone();
       if (tint !== undefined) o.material.color.multiply(new T.Color(tint));
@@ -200,7 +207,7 @@ function charModel(key, height, team, opts = {}) {
   if (opts.weapons) for (const [bone, prop, s] of opts.weapons) { const b = m.getObjectByName(bone); if (b) { const w = propClone(prop, s || 1); b.add(w); } }
   root.add(m); Toon.outline(root, opts.line || 2);
   const mixer = new T.AnimationMixer(m);
-  const clips = ASSETS.clips[SKL_CHARS[key] ? 'skl' : 'adv'];
+  const clips = ASSETS.own[key] || ASSETS.clips[SKL_CHARS[key] ? 'skl' : 'adv'];
   root.userData = { mixer, clips, actions: {}, cur: null, model: m, rig: true };
   return root;
 }
