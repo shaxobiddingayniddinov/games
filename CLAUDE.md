@@ -19,7 +19,7 @@ Telegram Mini App game hub.
 
 ## Bot backend (Cloudflare Worker `playrush-bot`)
 - Code: `bot/worker.js`. URL: https://playrush-bot.shaxobiddingayniddinov1234.workers.dev
-- Bindings: `BOT_TOKEN` (secret), `ANNOUNCE_KEY` (secret), `ADMIN_ID` (owner's Telegram id), KV `STATS` (namespace `playrush-stats`). Cron `0 4 * * *` = daily report at 09:00 Tashkent.
+- Bindings: `BOT_TOKEN` (secret), `ANNOUNCE_KEY` (secret), `ADMIN_ID` (owner's Telegram id), KV `STATS` (namespace `playrush-stats`). Daily report cron (`0 4 * * *`, 09:00 Tashkent) was **removed on 2026-12-14 at the owner's request**; do not add it back unless asked (admin `/stats` still works on demand).
 - Endpoints: `/tg` webhook, `/setup` (run once after deploy changes to webhook/commands), `/announce` (GitHub Action, batched with `?cursor=`), `/invoice` + `/claim` (Stars shop, checks signed initData), `/hit` (daily active ping).
 - Features: welcome + deep links (`?start=<src>`, `ref_<id>`, `g_<slug>`, `maze_<room>`), #support / #idea forwarding to admin (admin replies to the forwarded message to answer), new-game broadcast to all users, Stars payments (packs c1–c4: 50/150/350/750⭐ → 1k/3.5k/9k/21k coins), `/refund`, `/paysupport`, referral reward (+500 coins to the inviter, +200 to the friend), admin `/stats`, `/notify on|off` (new-subscriber alerts), daily report.
 - KV keys: `u:<id>` users, `d:<YYYY-MM-DD>` day summary, `act:<day>:<id>` active, `b:<id>` blocked, `cr:<uid>:<charge|refN>` unclaimed coins, `pay:<charge>`, `a:<slug>` announced, `c:users`, `c:stars`, `cfg:notify`.

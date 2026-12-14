@@ -592,7 +592,7 @@ async function aiReply(env, b) {
 }
 
 export default {
-  async scheduled(ev, env, ctx) { // daily report to the admin (cron set in Cloudflare: 0 4 * * * = 09:00 Tashkent)
+  async scheduled(ev, env, ctx) { // daily report to the admin; cron removed in Cloudflare on 2026-12-14 (owner asked), so this does not run
     if (env.ADMIN_ID && env.BOT_TOKEN) ctx.waitUntil(stats(env).then(text => api(env, 'sendMessage', { chat_id: env.ADMIN_ID, text: '☀️ <b>Kunlik hisobot</b>\n\n' + text, parse_mode: 'HTML' })));
   },
   async fetch(req, env) {
