@@ -52,11 +52,14 @@ function buildMenu() {
 function startGame() {
   Snd.init(); Snd.startMusic(); Snd.play('horn');
   $('menu').hidden = true; $('hud').hidden = false; document.body.classList.add('playing'); if (IS_TOUCH) document.body.classList.add('touch');
-  const myLane = HEROES[pick].lane;
-  for (const id of HERO_IDS) { const h = makeHero(id, 0, id === pick); if (id === pick) player = h; }
-  for (const id of HERO_IDS) makeHero(id, 1, false);
+  // online, every phone builds the same lineup in the same order (unit ids must match); seats say whose hero is whose
+  for (const tm of [0, 1]) for (const id of HERO_IDS) {
+    const mine = NET.on ? Net.mine(tm, id) : tm === 0 && id === pick, h = makeHero(id, tm, mine);
+    if (mine) player = h; if (NET.on) Net.bindHero(h);
+  }
+  const myLane = HEROES[player.hid].lane;
   buildHud(); resize(); Ctl.start(); started = true; camTarget = { x: player.x, z: player.z };
-  announce(t('intro', { hero: HEROES[pick].name, lane: LANE_NAMES[myLane] }), TEAM_CSS[0]);
+  announce(t('intro', { hero: HEROES[player.hid].name, lane: LANE_NAMES[myLane] }), TEAM_CSS[player.team]);
   setTimeout(() => announce(t('kill_toj'), '#fff'), 2600);
 }
 function buildHud() {
@@ -305,7 +308,7 @@ function animateUnits(dt) {
 function frame(now) {
   requestAnimationFrame(frame);
   const dt = Math.min(.05, (now - lastT) / 1000 || .016); lastT = now;
-  if (started && !paused) update(dt); else if (!started) updateFx(0);
+  if (started && (!paused || NET.on)) update(dt); // an online match never stops for one phone else if (!started) updateFx(0);
   if (riverTex) riverTex.offset.y -= dt * .12;
   { const fz = started ? Math.max(1, camZoom()) : 1; scene.fog.far = started ? 190 * fz : 330; scene.fog.near = started ? 90 * fz : 160; }
   for (const b of banners) b.rotation.y = b.userData.base + Math.sin(now / 600 + b.userData.ph) * .25;
@@ -331,7 +334,7 @@ function boot() {
   if (HEADLESS) return;
   aimRing = new T.Mesh(new T.RingGeometry(.97, 1, 64), new T.MeshBasicMaterial({ color: 0x9fe8ff, transparent: true, opacity: .6, depthWrite: false })); aimRing.rotation.x = -Math.PI / 2; aimRing.visible = false; scene.add(aimRing);
   try { makePortraits(); } catch (e) { }
-  Ctl.init(); buildMenu(); initInput(); resize(); addEventListener('resize', resize);
+  Ctl.init(); buildMenu(); Net.initMenu(); initInput(); // the lobby needs the localized team names, so after localizeData resize(); addEventListener('resize', resize);
   $('play').onclick = () => { startGame(); };
   $('again').onclick = () => { try { location.reload(); } catch (e) { } };
   $('loading').hidden = true;

@@ -5,6 +5,7 @@ const { WebSocketServer } = require('ws');
 const Sim = require('./sim.js');
 const Maze = require('./maze.js');
 const Mafia = require('./mafia.js');
+const Gota = require('./gota.js');
 const PORT = process.env.PORT || 8080, TICK = 1 / 30, MAX = 80, VIEW = 1400, LINGER = 75;
 const sim = new Sim({ minSnakes: 20, trackFood: true });
 sim.fa.length = 0;
@@ -12,9 +13,17 @@ const clients = new Set();
 const t0 = Date.now(); const now = () => Date.now() - t0;
 const server = http.createServer((req, res) => {
   if ((req.url || '').startsWith('/mafia')) { res.writeHead(200, { 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': '*', 'Cache-Control': 'no-store' }); res.end(JSON.stringify(Mafia.stats())); return; }
+  if ((req.url || '').startsWith('/gota')) { res.writeHead(200, { 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': '*', 'Cache-Control': 'no-store' }); res.end(JSON.stringify(Gota.stats())); return; }
   if ((req.url || '').startsWith('/maze')) { res.writeHead(200, { 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': '*', 'Cache-Control': 'no-store' }); res.end(JSON.stringify(Maze.stats())); return; }
   res.writeHead(200, { 'Content-Type': 'text/plain', 'Access-Control-Allow-Origin': '*' }); res.end('coil-clash ok ' + clients.size + ' players'); });
-const wss = new WebSocketServer({ server, maxPayload: 2048, perMessageDeflate: false });
+const wss = new WebSocketServer({ noServer: true, maxPayload: 2048, perMessageDeflate: false });
+// Gota hosts send whole-match snapshots, so its sockets get a larger message limit of their own
+const wssGota = new WebSocketServer({ noServer: true, maxPayload: 64 * 1024, perMessageDeflate: false });
+wssGota.on('connection', ws => Gota.attach(ws));
+server.on('upgrade', (req, socket, head) => {
+  const w = (req.url || '').startsWith('/gota') ? wssGota : wss;
+  w.handleUpgrade(req, socket, head, ws => w.emit('connection', ws, req));
+});
 const send = (c, o) => { if (c.ws.readyState === 1) c.ws.send(typeof o === 'string' ? o : JSON.stringify(o)); };
 wss.on('connection', (ws, req) => {
   if ((req.url || '').startsWith('/mafia')) return Mafia.attach(ws);

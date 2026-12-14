@@ -29,7 +29,7 @@ class Unit {
   }
   curSpeed() { let s = this.speed * (1 + (this.items ? this.stat('spd') : 0)); if (gameT < this.speedBuffUntil) s *= 1 + this.speedBuff; if (gameT < this.slowUntil) s *= this.slowF; if (this.spinUntil > gameT) s *= 1.3; return s; }
   curArmor() { return this.armor + (this.items ? this.stat('armor') : 0) + (gameT < this.armorBuffUntil ? this.armorBuff : 0); }
-  curDmg() { return (this.dmg + (this.items ? this.stat('dmg') : 0)) * (this.team === 1 && this.kind === 'hero' && !this.isPlayer ? diff.dmg : 1) * (this.team < 2 && gameT < teamBuff[this.team] ? 1.2 : 1); }
+  curDmg() { return (this.dmg + (this.items ? this.stat('dmg') : 0)) * (this.team === 1 && this.kind === 'hero' && !this.isPlayer && !this.remote ? diff.dmg : 1) * (this.team < 2 && gameT < teamBuff[this.team] ? 1.2 : 1); }
   hidden() { return gameT < this.stealthUntil; }
   stat(k) { let v = 0; for (const it of this.items) v += it.s[k] || 0; return v; }
 }
@@ -62,7 +62,7 @@ function giveXp(h, v) {
     if (h.isPlayer) { Snd.play('level'); announce(t('lvl_up', { n: h.level }) + (h.level === 5 ? t('ult_open') : ''), '#fff3a0'); }
   }
 }
-function giveGold(h, v, x, z) { v = Math.round(v * (h.team === 1 ? diff.gold : 1)); h.gold += v; h.totalGold += v; if (h.isPlayer && v > 0) { floatText(x ?? h.x, z ?? h.z, '+' + v, '#ffd54a'); Snd.play('gold'); } }
+function giveGold(h, v, x, z) { v = Math.round(v * (h.team === 1 && !h.isPlayer && !h.remote ? diff.gold : 1)); h.gold += v; h.totalGold += v; if (h.isPlayer && v > 0) { floatText(x ?? h.x, z ?? h.z, '+' + v, '#ffd54a'); Snd.play('gold'); } }
 
 // ---------- buildings ----------
 function setupMap() {

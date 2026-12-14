@@ -97,7 +97,7 @@ function heroUpdate(h, dt) {
   if (tickLeap(h, dt)) return;
   if (h.spinUntil > gameT) { h.spinTick -= dt; if (h.spinTick <= 0) { h.spinTick = .5; for (const u of enemiesIn(h.team, h.x, h.z, 6)) dealDamage(h, u, 45 + 28 * h.spinL, 'magic'); Snd.play('hit', h); } h.face += dt * 18; }
   if (h.stunned()) return;
-  if (h.isPlayer && !autopilot) playerControl(h, dt); else { h.think -= dt; if (h.think <= 0) { h.think = (h.team === 1 ? diff.think : .3) * rand(.8, 1.2); botThink(h); } }
+  if (h.remote) remoteControl(h, dt); else if (h.isPlayer && !autopilot) playerControl(h, dt); else { h.think -= dt; if (h.think <= 0) { h.think = (h.team === 1 ? diff.think : .3) * rand(.8, 1.2); botThink(h); } }
   // act
   if (h.target && !validTarget(h, h.target)) h.target = null;
   if (h.target) {
