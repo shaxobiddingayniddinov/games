@@ -215,3 +215,27 @@ body.tg #camback{top:calc(58px + var(--tg-safe-area-inset-top,0px) + var(--tg-co
 .seat img{grid-row:1/3;width:30px;height:30px;border-radius:8px;object-fit:cover;background:rgba(255,255,255,.08)}
 .seat span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:800}.seat small{color:var(--mute)}.seat i{font-style:normal;color:#ffcf70;font-weight:700}
 .seat.me span{color:#7dff8a}
+/* unit info panel (js/10-select.js) */
+#sel{position:absolute;right:10px;bottom:10px;width:268px;padding:9px 10px 10px;border-radius:16px;background:var(--panel);border:1px solid var(--line);border-top:3px solid var(--rel,#fff);box-shadow:0 10px 30px rgba(0,0,0,.45);display:flex;flex-direction:column;gap:5px;z-index:3}
+#sel[hidden]{display:none}
+#sel .sh{display:flex;align-items:center;gap:8px}
+#sel .sp{position:relative;flex:none}
+#selimg{width:52px;height:52px;border-radius:11px;object-fit:cover;display:block;background:radial-gradient(circle at 50% 60%,rgba(255,190,100,.3),rgba(0,0,0,.45) 70%);border:1px solid var(--rel,var(--line))}
+#sellv{position:absolute;right:-5px;bottom:-5px;min-width:21px;height:21px;border-radius:50%;display:grid;place-items:center;background:#2a1d10;border:2px solid var(--rel,var(--sun));font:900 11px Nunito}
+#sel .sn{flex:1;min-width:0;display:flex;flex-direction:column}
+#selname{font:700 15px Philosopher,serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#selsub{font-size:11px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#sel .x{flex:none;align-self:flex-start;width:26px;height:26px;border-radius:8px;border:1px solid var(--line);background:rgba(0,0,0,.3);color:#e9dcc6;font:700 16px/1 Nunito;padding:0}
+#sel .bar{height:14px}#sel .bar span{font-size:10.5px}
+#selhp{background:linear-gradient(180deg,#7be38a,#36a84c)}#selmp{background:linear-gradient(180deg,#7fb0ff,#3567d6)}
+#selst{display:grid;grid-template-columns:1fr 1fr;gap:3px 10px;font-size:11.5px;margin-top:2px}
+#selst div{display:flex;justify-content:space-between;gap:6px;border-bottom:1px dashed rgba(255,226,170,.1);padding-bottom:1px}
+#selst span{color:var(--mute);min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#selst b{font-weight:800;white-space:nowrap}
+#selst i{font-style:normal;color:#7dff8a}#selst em{font-style:normal;color:#ff8a8a}
+#selst .g{color:#7be38a}#selst .b{color:#8fb6ff}#selst .y{color:#ffd54a}#selst .p{color:#c9a8ff}
+#selfx{display:flex;flex-wrap:wrap;gap:4px 8px;font:800 11px Nunito}
+#selinv{display:grid;grid-template-columns:repeat(6,1fr);gap:4px}#selinv .slot{width:100%;height:28px;font-size:10px}
+body.touch #sel{right:auto;bottom:auto;left:calc(8px + env(safe-area-inset-left));top:calc(clamp(104px,30vh,150px) + 26px);width:220px;padding:6px 8px 8px;gap:4px;pointer-events:none}
+body.touch #sel .x{pointer-events:auto;width:30px;height:30px}
+body.touch #selimg{width:40px;height:40px}body.touch #selname{font-size:13px}
+body.touch #selst{font-size:10.5px;gap:2px 8px}body.touch #selinv .slot{height:20px;font-size:8px}
