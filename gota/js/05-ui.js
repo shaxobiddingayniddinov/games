@@ -136,8 +136,9 @@ function initInput() {
 }
 
 // ---------- resize ----------
+let lastW = 0, lastH = 0;
 function resize() {
-  const w = innerWidth, h = innerHeight; renderer.setSize(w, h); Toon.resize(w, h, renderer.getPixelRatio()); if (composer) { composer.setSize(w, h); } camera.aspect = w / h; camera.fov = w < h ? 62 : 45; camera.updateProjectionMatrix();
+  const w = lastW = innerWidth, h = lastH = innerHeight; renderer.setSize(w, h); Toon.resize(w, h, renderer.getPixelRatio()); if (composer) { composer.setSize(w, h); } camera.aspect = w / h; camera.fov = w < h ? 62 : 45; camera.updateProjectionMatrix();
   const dpr = Math.min(devicePixelRatio || 1, 2); overlay.width = w * dpr; overlay.height = h * dpr; overlay.style.width = w + 'px'; overlay.style.height = h + 'px'; octx.setTransform(dpr, 0, 0, dpr, 0, 0);
   const mm = $('mmc'); const ms = mm.clientWidth || 180; mm.width = ms * dpr; mm.height = ms * dpr; mmBg = null;
 }
@@ -308,7 +309,9 @@ function animateUnits(dt) {
 function frame(now) {
   requestAnimationFrame(frame);
   const dt = Math.min(.05, (now - lastT) / 1000 || .016); lastT = now;
-  if (started && (!paused || NET.on)) update(dt); // an online match never stops for one phone else if (!started) updateFx(0);
+  // an online match never stops for one phone; a window that changed size without telling (Telegram desktop) is caught here too
+  if (innerWidth !== lastW || innerHeight !== lastH) resize();
+  if (started && (!paused || NET.on)) update(dt); else if (!started) updateFx(0);
   if (riverTex) riverTex.offset.y -= dt * .12;
   { const fz = started ? Math.max(1, camZoom()) : 1; scene.fog.far = started ? 190 * fz : 330; scene.fog.near = started ? 90 * fz : 160; }
   for (const b of banners) b.rotation.y = b.userData.base + Math.sin(now / 600 + b.userData.ph) * .25;
@@ -334,7 +337,8 @@ function boot() {
   if (HEADLESS) return;
   aimRing = new T.Mesh(new T.RingGeometry(.97, 1, 64), new T.MeshBasicMaterial({ color: 0x9fe8ff, transparent: true, opacity: .6, depthWrite: false })); aimRing.rotation.x = -Math.PI / 2; aimRing.visible = false; scene.add(aimRing);
   try { makePortraits(); } catch (e) { }
-  Ctl.init(); buildMenu(); Net.initMenu(); initInput(); // the lobby needs the localized team names, so after localizeData resize(); addEventListener('resize', resize);
+  // the online lobby needs the localized team names, so it is built after localizeData
+  Ctl.init(); buildMenu(); Net.initMenu(); initInput(); resize(); addEventListener('resize', resize);
   $('play').onclick = () => { startGame(); };
   $('again').onclick = () => { try { location.reload(); } catch (e) { } };
   $('loading').hidden = true;
