@@ -323,7 +323,7 @@ function animateUnits(dt) {
 }
 function frame(now) {
   requestAnimationFrame(frame);
-  const dt = Math.min(.05, (now - lastT) / 1000 || .016); lastT = now;
+  const dt = Math.min(.05, (now - lastT) / 1000 || .016); lastT = now; tickMood(dt, !started);
   // an online match never stops for one phone; a window that changed size without telling (Telegram desktop) is caught here too
   if (innerWidth !== lastW || innerHeight !== lastH) resize();
   if (started && (!paused || NET.on)) update(dt); else if (!started) updateFx(0);

@@ -265,11 +265,10 @@ function buildTerrain() {
     for (let i = 0; i < 70; i++) { rg.fillStyle = `rgba(220,250,255,${rand(.05, .25)})`; rg.fillRect(rand(0, 64), rand(0, 256), rand(1, 3), rand(8, 30)); }
     riverTex = new T.CanvasTexture(rc); riverTex.wrapS = riverTex.wrapT = T.RepeatWrapping; riverTex.repeat.set(1, 10);
   }
-  const river = new T.Mesh(new T.PlaneGeometry(16, MAP * 1.42), new T.MeshBasicMaterial({ map: riverTex, transparent: true, opacity: .55, depthWrite: false, blending: T.AdditiveBlending }));
+  const river = new T.Mesh(new T.PlaneGeometry(16, MAP * 1.42), new T.MeshBasicMaterial({ map: riverTex, transparent: true, opacity: .16, depthWrite: false, blending: T.AdditiveBlending }));
   river.rotation.x = -Math.PI / 2; river.rotation.z = Math.PI / 4; river.position.y = WATER_Y + .03; scene.add(river);
-  // the water itself fills the valley; the banks rise through it, so its edge follows the relief
-  const water = new T.Mesh(new T.PlaneGeometry(30, MAP * 1.42), new T.MeshStandardMaterial({ color: 0x3f9fb4, emissive: 0x0c3440, roughness: .25, metalness: 0, transparent: true, opacity: .55, depthWrite: false }));
-  water.rotation.x = -Math.PI / 2; water.rotation.z = Math.PI / 4; water.position.y = WATER_Y; water.renderOrder = -1; scene.add(water);
+  // the water fills the valley; the banks rise through it, so its edge follows the relief
+  scene.add(makeWater()); initMotes();
   buildCliffRocks(cliffs);
 
   // trees
