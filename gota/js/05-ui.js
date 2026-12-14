@@ -137,7 +137,7 @@ function initInput() {
 
 // ---------- resize ----------
 function resize() {
-  const w = innerWidth, h = innerHeight; renderer.setSize(w, h); if (composer) { composer.setSize(w, h); } camera.aspect = w / h; camera.fov = w < h ? 62 : 45; camera.updateProjectionMatrix();
+  const w = innerWidth, h = innerHeight; renderer.setSize(w, h); Toon.resize(w, h, renderer.getPixelRatio()); if (composer) { composer.setSize(w, h); } camera.aspect = w / h; camera.fov = w < h ? 62 : 45; camera.updateProjectionMatrix();
   const dpr = Math.min(devicePixelRatio || 1, 2); overlay.width = w * dpr; overlay.height = h * dpr; overlay.style.width = w + 'px'; overlay.style.height = h + 'px'; octx.setTransform(dpr, 0, 0, dpr, 0, 0);
   const mm = $('mmc'); const ms = mm.clientWidth || 180; mm.width = ms * dpr; mm.height = ms * dpr; mmBg = null;
 }

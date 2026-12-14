@@ -18,9 +18,9 @@ const FOUNT = [{ x: -100, z: 100 }, { x: 100, z: -100 }];
 
 // ---------- graphics quality presets (menu: Past / O'rta / Yuqori) ----------
 const QUALITY = {
-  past: { name: 'Past', pr: 1, shadows: false, shadowMap: 1024, bloom: false, grade: false, grass: 1600, ground: 1024, ambient: .4, pmax: 600 },
-  orta: { name: "O'rta", pr: 1.5, shadows: true, shadowMap: 1024, bloom: true, grade: true, grass: 3200, ground: 1536, ambient: .75, pmax: 1200 },
-  yuqori: { name: 'Yuqori', pr: 2, shadows: true, shadowMap: 2048, bloom: true, grade: true, grass: 6500, ground: 2048, ambient: 1, pmax: 2200 },
+  past: { name: 'Past', lines: 1, pr: 1, shadows: false, shadowMap: 1024, bloom: false, grade: false, grass: 1600, ground: 1024, ambient: .4, pmax: 600 },
+  orta: { name: "O'rta", lines: 2, pr: 1.5, shadows: true, shadowMap: 1024, bloom: true, grade: true, grass: 3200, ground: 1536, ambient: .75, pmax: 1200 },
+  yuqori: { name: 'Yuqori', lines: 3, pr: 2, shadows: true, shadowMap: 2048, bloom: true, grade: true, grass: 6500, ground: 2048, ambient: 1, pmax: 2200 },
 };
 let QKEY = (() => { try { return localStorage.getItem('toj_q') || (IS_TOUCH ? 'orta' : 'yuqori'); } catch (e) { return 'orta'; } })();
 if (!QUALITY[QKEY]) QKEY = 'orta';
@@ -135,7 +135,7 @@ function loadAssets(onProgress) {
   const one = name => inject ? inject(name).then(g => [name, g]) : new Promise((res, rej) => loader.load(glbUrl(name), g => { done++; onProgress && onProgress(done / files.length); res([name, g]); }, undefined, rej));
   return Promise.all(files.map(one)).then(list => {
     for (const [name, g] of list) {
-      g.scene.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; if (o.material) { o.material.side = T.FrontSide; if ('metalness' in o.material) { o.material.metalness = 0; o.material.roughness = .85; } } } });
+      g.scene.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; if (o.material) { o.material.side = T.FrontSide; if ('metalness' in o.material) { o.material.metalness = 0; o.material.roughness = .85; } o.material = Toon.convert(o.material); } } });
       if (name === 'props') { for (const c of g.scene.children) ASSETS.props[c.name] = c; continue; }
       ASSETS.chars[name] = g.scene;
       if (name === 'knight') for (const c of g.animations) ASSETS.clips.adv[c.name] = c;
@@ -190,10 +190,11 @@ function charModel(key, height, team, opts = {}) {
       o.material = o.material.clone();
       if (tint !== undefined) o.material.color.multiply(new T.Color(tint));
       if (opts.eyes && /Eyes/.test(o.name)) { o.material.emissive = new T.Color(opts.eyes); o.material.emissiveIntensity = 2.2; }
+      Toon.rim(o.material);
     }
   });
   if (opts.weapons) for (const [bone, prop, s] of opts.weapons) { const b = m.getObjectByName(bone); if (b) { const w = propClone(prop, s || 1); b.add(w); } }
-  root.add(m);
+  root.add(m); Toon.outline(root, opts.line || 2);
   const mixer = new T.AnimationMixer(m);
   const clips = ASSETS.clips[SKL_CHARS[key] ? 'skl' : 'adv'];
   root.userData = { mixer, clips, actions: {}, cur: null, model: m, rig: true };

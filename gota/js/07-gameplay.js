@@ -213,6 +213,7 @@ function onHeroKill(victim, killer) {
 function setGhost(m, on) {
   const ud = m.userData; if (!!ud.ghost === on) return; ud.ghost = on;
   m.traverse(o => {
+    if (o.userData.outline) { o.visible = !on; return; } // a see-through hero keeps no ink line
     if (!o.isMesh || o === ud.ring || !o.material || o.material.blending === T.AdditiveBlending) return;
     const mt = o.material, base = mt.userData.ghostBase || (mt.userData.ghostBase = { transparent: mt.transparent, opacity: mt.opacity });
     mt.transparent = on || base.transparent; mt.opacity = on ? base.opacity * .38 : base.opacity; mt.needsUpdate = true;

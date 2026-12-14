@@ -90,7 +90,7 @@ function findPath(x0, z0, x1, z1) {
 
 // ---------- materials & helpers ----------
 const _mats = {};
-function M(col, o = {}) { const k = col + JSON.stringify(o); return _mats[k] || (_mats[k] = new T.MeshStandardMaterial(Object.assign({ color: col, flatShading: true, roughness: .75, metalness: .05 }, o))); }
+function M(col, o = {}) { const k = col + JSON.stringify(o); return _mats[k] || (_mats[k] = Toon.convert(new T.MeshStandardMaterial(Object.assign({ color: col, flatShading: true, roughness: .75, metalness: .05 }, o)))); }
 function E(col, intensity = 1.6) { return M(col, { emissive: col, emissiveIntensity: intensity, roughness: .4 }); }
 function mesh(geo, mat, x = 0, y = 0, z = 0, cast = true) { const m = new T.Mesh(geo, mat); m.position.set(x, y, z); m.castShadow = cast; m.receiveShadow = true; return m; }
 let glowTex = null;
@@ -465,7 +465,7 @@ function teamRing(root, team, r1 = 1.25, r2 = 1.55) {
 function heroModel(id, team) {
   if (!ASSETS.ok) return heroModelP(id, team);
   const R = HERO_RIG[id];
-  const root = charModel(R.key, 3.7, team, { tint: R.tint[team] });
+  const root = charModel(R.key, 3.7, team, { tint: R.tint[team], line: 1 });
   const ud = root.userData; ud.ring = teamRing(root, team);
   // a small team flame over the head so sides read at a glance
   const gl = glow(TEAM_COL[team], 1.6, .55); gl.position.y = 4.4; root.add(gl); ud.mark = gl;
@@ -488,7 +488,7 @@ function creepModel(type, team) {
     root.userData = { body }; teamRing(root, team, 1.5, 1.75); return root;
   }
   const C = CREEP_RIG[type][team];
-  const root = charModel(C.key, type === 'melee' ? 2.6 : 2.45, team, { tint: C.tint, eyes: C.eyes, weapons: C.weapons, shadow: !IS_TOUCH });
+  const root = charModel(C.key, type === 'melee' ? 2.6 : 2.45, team, { tint: C.tint, eyes: C.eyes, weapons: C.weapons, shadow: !IS_TOUCH, line: 3 });
   const ud = root.userData; ud.ring = teamRing(root, team, .8, 1); ud.ring.material.opacity = .45;
   playAnim(ud, ud.clips.Idle_Combat ? 'Idle_Combat' : 'Idle'); if (ud.cur) ud.cur.time = Math.random() * 2;
   return root;
@@ -508,7 +508,7 @@ function towerModel(team, big) {
   const gl = glow(tc, 7, .7); gl.position.y = top + 1.6; g.add(gl);
   g.add(mesh(GC('tbase', () => G.cyl(3.2, 3.6, .35, 10)), M(team ? 0x6f7f92 : 0x9c8a66), 0, .17, 0));
   g.userData = { crystal: cr, glow: gl, top: top + 1.6 };
-  return g;
+  return Toon.outline(g, 2);
 }
 function tojModel(team) {
   if (!ASSETS.ok) return tojModelP(team);
@@ -522,7 +522,7 @@ function tojModel(team) {
   crown.add(mesh(new T.OctahedronGeometry(1.4, 0), E(tc, 2.4), 0, .5, 0, false));
   g.add(crown); const gl = glow(tc, 16, .6); gl.position.y = 21.5; g.add(gl);
   g.userData = { crown, glow: gl, top: 23, crownY: 21 };
-  return g;
+  return Toon.outline(g, 2);
 }
 function fountainModel(team) {
   const g = fountainModelP(team);
