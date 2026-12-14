@@ -126,7 +126,7 @@ const Ctl = {
   // ---------- layout of touch buttons ----------
   layout() {
     const s = this.s = clamp(Math.min(innerHeight / 420, innerWidth / 820), .7, 1.2);
-    const tc = $('tc'); if (!tc) return; tc.style.setProperty('--s', s);
+    const tc = $('tc'); if (!tc) return; tc.style.setProperty('--s', s); $('hud').style.setProperty('--s', s); // the touch hero bar sits between the joystick and the buttons
     const AX = 104, AY = 92;
     const put = (el, cx, cy, size) => { if (!el) return; el.style.width = el.style.height = size * s + 'px'; el.style.right = (cx - size / 2) * s + 'px'; el.style.bottom = (cy - size / 2) * s + 'px'; };
     const arc = (el, deg, r, size) => { const a = deg * Math.PI / 180; put(el, AX - r * Math.cos(a), AY + r * Math.sin(a), size); };
