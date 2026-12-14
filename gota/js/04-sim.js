@@ -38,7 +38,7 @@ function doAttack(u, t) {
 function resolveCollisions(u) {
   if (u.isBld || u.kind === 'fount') return;
   nearObstacles(u.x, u.z, o => { const dx = u.x - o.x, dz = u.z - o.z, rr = o.r + u.r * .8, dd = dx * dx + dz * dz; if (dd < rr * rr && dd > 1e-6) { const d = Math.sqrt(dd), k = (rr - d) / d; u.x += dx * k; u.z += dz * k; } });
-  u.x = clamp(u.x, -113, 113); u.z = clamp(u.z, -113, 113);
+  u.x = clamp(u.x, -EDGE, EDGE); u.z = clamp(u.z, -EDGE, EDGE);
 }
 function separate(dt) {
   const mv = units.filter(u => u.alive && !u.isBld && u.kind !== 'fount');

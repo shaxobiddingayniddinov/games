@@ -301,7 +301,7 @@ function animateUnits(dt) {
       if (ud.ring) ud.ring.material.opacity = u.isPlayer ? .9 : .55;
       const sc = u.hitFlash > 0 ? 1.06 : 1; if (ud.body) ud.body.scale.setScalar(sc);
     } else if (u.kind === 'tower') {
-      if (ud.crystal) { ud.crystal.rotation.y += dt * 1.2; ud.crystal.position.y = ud.top + Math.sin(gameT * 2 + u.id) * .25; ud.glow.material.opacity = u.invuln() ? .35 : .75; }
+      if (ud.crystal) { ud.crystal.rotation.y += dt * 1.2; ud.crystal.position.y = ud.top + Math.sin(gameT * 2 + u.id) * .25; ud.glow.material.opacity = u.invuln() ? .35 : .75; if (!u.alive) ud.crystal.visible = false; }
       if (ud.tree && u.alive) {
         // the living tree breathes, sways its crown and turns to face what it is shooting (or the enemy base when idle)
         const ph = gameT * 1.1 + u.id;
@@ -340,7 +340,7 @@ function frame(now) {
     camera.position.set(camTarget.x + sx, 44 * zz, camTarget.z + 30 * zz + sz); camera.lookAt(camTarget.x + sx * .5, 0, camTarget.z - 2 + sz * .5);
     sun.position.set(camTarget.x - 30, 70, camTarget.z + 40); sun.target.position.set(camTarget.x, 0, camTarget.z);
   } else {
-    menuAng += dt * .05; const R = 120; camera.position.set(Math.cos(menuAng) * R, 70, Math.sin(menuAng) * R); camera.lookAt(0, 0, 0);
+    menuAng += dt * .05; const R = 120 * MAP_K; camera.position.set(Math.cos(menuAng) * R, 70, Math.sin(menuAng) * R); camera.lookAt(0, 0, 0);
     sun.position.set(-30, 90, 40); sun.target.position.set(0, 0, 0);
   }
   if (composer) composer.render(); else renderer.render(scene, camera);

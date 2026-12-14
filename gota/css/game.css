@@ -1,4 +1,4 @@
-:root{color-scheme:dark;--sun:#ffb547;--moon:#74d3ff;--panel:rgba(20,15,28,.84);--line:rgba(255,226,170,.18);--ink:#f6efe2;--mute:#b9ad9a;--hp:#4fd16a;--mp:#4f8dff}
+:root{color-scheme:dark;--sun:#ffb547;--moon:#a77bff;--panel:rgba(20,15,28,.84);--line:rgba(255,226,170,.18);--ink:#f6efe2;--mute:#b9ad9a;--hp:#4fd16a;--mp:#4f8dff}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;overflow:hidden;background:#0d1a17;color:var(--ink);font:15px/1.45 Nunito,system-ui,sans-serif;user-select:none;-webkit-user-select:none;touch-action:none}
 button{font:inherit;color:inherit;cursor:pointer}

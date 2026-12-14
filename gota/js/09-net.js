@@ -136,9 +136,9 @@ const Net = {
     const k = c[0];
     if (k === 'j') { h.joy = fin(c[1]) && fin(c[2]) && Math.hypot(c[1], c[2]) >= .15 ? [clamp(c[1], -1, 1), clamp(c[2], -1, 1)] : null; return; }
     if (!h.alive) return;
-    if (k === 'm' && fin(c[1]) && fin(c[2])) { h.target = null; h.joy = null; h.amove = null; h.hold = false; setGoal(h, clamp(c[1], -113, 113), clamp(c[2], -113, 113), true); h.idle = false; }
+    if (k === 'm' && fin(c[1]) && fin(c[2])) { h.target = null; h.joy = null; h.amove = null; h.hold = false; setGoal(h, clamp(c[1], -EDGE, EDGE), clamp(c[2], -EDGE, EDGE), true); h.idle = false; }
     else if (k === 'a') { const t = units.find(u => u.id === c[1]); if (t && validTarget(h, t)) { h.target = t; h.amove = null; h.hold = false; h.path = null; h.idle = true; } }
-    else if (k === 'am' && fin(c[1]) && fin(c[2])) { h.target = null; h.joy = null; h.hold = false; h.amove = { x: clamp(c[1], -113, 113), z: clamp(c[2], -113, 113) }; setGoal(h, h.amove.x, h.amove.z, true); h.idle = false; }
+    else if (k === 'am' && fin(c[1]) && fin(c[2])) { h.target = null; h.joy = null; h.hold = false; h.amove = { x: clamp(c[1], -EDGE, EDGE), z: clamp(c[2], -EDGE, EDGE) }; setGoal(h, h.amove.x, h.amove.z, true); h.idle = false; }
     else if (k === 'h') { stopMove(h); h.target = null; h.amove = null; h.hold = true; h.idle = true; }
     else if (k === 'st') { stopMove(h); h.target = null; h.amove = null; h.hold = false; h.idle = false; }
     else if (k === 'c' && [0, 1, 2, 3].includes(c[1]) && fin(c[2]) && fin(c[3])) { if (castAbility(h, c[1], c[2], c[3])) h.recallT = 0; }

@@ -8,19 +8,21 @@ const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
 const lerp = (a, b, t) => a + (b - a) * t;
 const d2 = (a, b) => { const dx = a.x - b.x, dz = a.z - b.z; return dx * dx + dz * dz; };
 const dst = (a, b) => Math.sqrt(d2(a, b));
-const HALF = 120, MAP = 240;
-const TEAM_COL = [0xffb547, 0x74d3ff];
-const TEAM_CSS = ['#ffb547', '#74d3ff'];
+// the map is laid out on a 240 grid and scaled by MAP_K (MAP must stay a multiple of 8 for the nav grids)
+const MAP_K = 1.4, HALF = 120 * MAP_K, MAP = 240 * MAP_K, EDGE = HALF - 7;
+const mk = v => Math.round(v * MAP_K * 10) / 10;
+const TEAM_COL = [0xffb547, 0xa77bff];
+const TEAM_CSS = ['#ffb547', '#a77bff'];
 const TEAM_NAME = ['Quyosh', 'Oy'];
 const IS_TOUCH = !HEADLESS && !!(window.matchMedia && matchMedia('(pointer: coarse)').matches);
-const BASE = [{ x: -84, z: 84 }, { x: 84, z: -84 }];
-const FOUNT = [{ x: -100, z: 100 }, { x: 100, z: -100 }];
+const BASE = [{ x: mk(-84), z: mk(84) }, { x: mk(84), z: mk(-84) }];
+const FOUNT = [{ x: mk(-100), z: mk(100) }, { x: mk(100), z: mk(-100) }];
 
 // ---------- graphics quality presets (menu: Past / O'rta / Yuqori) ----------
 const QUALITY = {
-  past: { name: 'Past', lines: 1, pr: 1, shadows: false, shadowMap: 1024, bloom: false, grade: false, grass: 1600, ground: 1024, ambient: .4, pmax: 600 },
-  orta: { name: "O'rta", lines: 2, pr: 1.5, shadows: true, shadowMap: 1024, bloom: true, grade: true, grass: 3200, ground: 1536, ambient: .75, pmax: 1200 },
-  yuqori: { name: 'Yuqori', lines: 3, pr: 2, shadows: true, shadowMap: 2048, bloom: true, grade: true, grass: 6500, ground: 2048, ambient: 1, pmax: 2200 },
+  past: { name: 'Past', lines: 1, pr: 1, shadows: false, shadowMap: 1024, bloom: false, grade: false, grass: 2600, trees: 1300, ground: 1536, ambient: .4, pmax: 600 },
+  orta: { name: "O'rta", lines: 2, pr: 1.5, shadows: true, shadowMap: 1024, bloom: true, grade: true, grass: 5200, trees: 2000, ground: 2048, ambient: .75, pmax: 1200 },
+  yuqori: { name: 'Yuqori', lines: 3, pr: 2, shadows: true, shadowMap: 2048, bloom: true, grade: true, grass: 9500, trees: 2800, ground: 2048, ambient: 1, pmax: 2200 },
 };
 let QKEY = (() => { try { return localStorage.getItem('toj_q') || (IS_TOUCH ? 'orta' : 'yuqori'); } catch (e) { return 'orta'; } })();
 if (!QUALITY[QKEY]) QKEY = 'orta';
@@ -135,14 +137,16 @@ function loadAssets(onProgress) {
   const files = [...CHAR_FILES, 'props'];
   // our own Blender-made models: a missing one only means its old stand-in is used
   // hero_<id>.glb: our own rigged heroes, each with its own clips (ASSETS.own[key])
-  const extra = ['treetower', ...OWN_CHARS];
+  // blight.glb: props of the Moon clan's dead lands (withered trees, bones, spike rocks)
+  // undeadtower.glb: the Moon clan's bone spire (tools/blender/undead_tower.py)
+  const extra = ['treetower', 'undeadtower', 'blight', ...OWN_CHARS];
   const loader = inject ? null : new T.GLTFLoader(); let done = 0; const total = files.length + extra.length;
   const one = name => inject ? inject(name).then(g => [name, g]) : new Promise((res, rej) => loader.load(glbUrl(name), g => { done++; onProgress && onProgress(done / total); res([name, g]); }, undefined, rej));
   const opt = name => one(name).catch(e => { done++; console.warn('optional model', name, e); return null; });
   return Promise.all([...files.map(one), ...extra.map(opt)]).then(list => {
     for (const [name, g] of list.filter(Boolean)) {
       g.scene.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; if (o.material) { o.material.side = o.material.alphaTest > 0 ? T.DoubleSide : T.FrontSide; if ('metalness' in o.material) { o.material.metalness = 0; o.material.roughness = .85; } o.material = Toon.convert(o.material); } } });
-      if (name === 'props') { for (const c of g.scene.children) ASSETS.props[c.name] = c; continue; }
+      if (name === 'props' || name === 'blight') { for (const c of g.scene.children) ASSETS.props[c.name] = c; continue; }
       if (OWN_CHARS.includes(name)) { ASSETS.chars[name] = g.scene; const cl = ASSETS.own[name] = {}; for (const c of g.animations) cl[c.name] = c; continue; }
       if (extra.includes(name)) { ASSETS.props[name] = g.scene; continue; }
       ASSETS.chars[name] = g.scene;

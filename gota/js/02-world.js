@@ -1,6 +1,6 @@
 'use strict';
 // ===== B: world, terrain, navigation, models =====
-let composer = null, renderer, scene, camera, sun, hemi, overlay, octx, camTarget = { x: -84, z: 84 };
+let composer = null, renderer, scene, camera, sun, hemi, overlay, octx, camTarget = { x: 0, z: 0 };
 const LANES_RAW = [
   [[-80, 70], [-90, 30], [-90, -58], [-82, -82], [-58, -90], [30, -90], [70, -80]],
   [[-74, 74], [0, 0], [74, -74]],
@@ -8,7 +8,7 @@ const LANES_RAW = [
 ];
 const LANE_NAMES = ['Yuqori', "O'rta", 'Pastki'];
 const LANES = LANES_RAW.map(pts => {
-  const p = pts.map(([x, z]) => ({ x, z })); const seg = []; let L = 0;
+  const p = pts.map(([x, z]) => ({ x: mk(x), z: mk(z) })); const seg = []; let L = 0;
   for (let i = 0; i < p.length - 1; i++) { const a = p[i], b = p[i + 1]; const len = Math.hypot(b.x - a.x, b.z - a.z); seg.push({ a, b, len, s0: L }); L += len; }
   return { p, seg, L };
 });
@@ -42,7 +42,7 @@ function buildNav() {
   navBlocked.fill(0);
   for (let j = 0; j < GN; j++) for (let i = 0; i < GN; i++) {
     const x = -HALF + (i + .5) * CELL, z = -HALF + (j + .5) * CELL;
-    if (Math.abs(x) > 113 || Math.abs(z) > 113) { navBlocked[j * GN + i] = 1; continue; }
+    if (Math.abs(x) > EDGE || Math.abs(z) > EDGE) { navBlocked[j * GN + i] = 1; continue; }
     nearObstacles(x, z, o => { if ((o.x - x) ** 2 + (o.z - z) ** 2 < (o.r + 1.1) ** 2) navBlocked[j * GN + i] = 1; });
   }
 }
@@ -146,6 +146,7 @@ function paintGround(size) {
     g.fillStyle = sunSide < 0 ? `hsla(${rand(65, 95)},${rand(30, 50)}%,${rand(30, 48)}%,.10)` : `hsla(${rand(150, 190)},${rand(25, 45)}%,${rand(28, 44)}%,.10)`;
     g.beginPath(); g.arc(x, y, r, 0, 6.3); g.fill();
   }
+  paintBlight(g, size, S, W);
   // river
   g.save(); g.translate(size / 2, size / 2); g.rotate(Math.PI / 4);
   const rw = 15 * S; const rg = g.createLinearGradient(0, -rw, 0, rw);
@@ -162,23 +163,90 @@ function paintGround(size) {
     g.beginPath(); g.arc(W(p.x + rand(-4, 4)), W(p.z + rand(-4, 4)), rand(.2, .7) * S, 0, 6.3); g.fill();
   }
   // bases
-  [[BASE[0], '#d8c08c', '#b59456'], [BASE[1], '#9fb6cc', '#6c88a8']].forEach(([b, c1, c2], t) => {
+  [[BASE[0], '#d8c08c', '#b59456'], [BASE[1], '#8d8199', '#4f4560']].forEach(([b, c1, c2], t) => {
     g.fillStyle = 'rgba(30,24,14,.35)'; g.beginPath(); g.arc(W(b.x), W(b.z), 31 * S, 0, 6.3); g.fill();
     g.fillStyle = c2; g.beginPath(); g.arc(W(b.x), W(b.z), 29 * S, 0, 6.3); g.fill();
     for (let r = 27; r > 4; r -= 4.5) { g.strokeStyle = c1; g.lineWidth = 1.6 * S; g.beginPath(); g.arc(W(b.x), W(b.z), r * S, 0, 6.3); g.stroke(); }
     for (let a = 0; a < 16; a++) { const an = a / 16 * Math.PI * 2; g.strokeStyle = c1; g.lineWidth = .8 * S; g.beginPath(); g.moveTo(W(b.x + Math.cos(an) * 5), W(b.z + Math.sin(an) * 5)); g.lineTo(W(b.x + Math.cos(an) * 29), W(b.z + Math.sin(an) * 29)); g.stroke(); }
-    const f = FOUNT[t]; g.fillStyle = t ? '#4f7fae' : '#c99b45'; g.beginPath(); g.arc(W(f.x), W(f.z), 9 * S, 0, 6.3); g.fill();
+    const f = FOUNT[t]; g.fillStyle = t ? '#5b3f8a' : '#c99b45'; g.beginPath(); g.arc(W(f.x), W(f.z), 9 * S, 0, 6.3); g.fill();
   });
   // flowers
   for (let i = 0; i < 1400; i++) {
-    const x = rand(-HALF, HALF), z = rand(-HALF, HALF); const sunSide = x - z < 0;
+    const x = rand(-HALF, HALF), z = rand(-HALF, HALF); const sunSide = x - z < 0; if (!sunSide) continue; // nothing blooms in the blight
     g.fillStyle = sunSide ? ['#f4d35e', '#ee964b', '#f95738', '#fff'][i % 4] : ['#a0c4ff', '#bdb2ff', '#caffbf', '#fff'][i % 4];
     g.globalAlpha = .7; g.beginPath(); g.arc(W(x), W(z), rand(.15, .4) * S, 0, 6.3); g.fill(); g.globalAlpha = 1;
   }
   return c;
 }
 
+// the Moon clan's half (x > z) is dead land: ashen violet soil, cracks, bone flecks and faint glowing pools.
+// Its edge runs ragged along the river, so the river bed hides the seam.
+const BLIGHT_EDGE = 6; // how far the blight reaches past the river's centre line, map units
+const isBlight = (x, z) => x - z > BLIGHT_EDGE * Math.SQRT2 * (0.6 + 0.4 * Math.sin(x * .13) * Math.cos(z * .11));
+function paintBlight(g, size, S, W) {
+  g.save();
+  g.beginPath(); // the Moon triangle, its river side wavy
+  const steps = 60; // along the river from the top-left corner to the bottom-right, then the top-right corner
+  for (let i = 0; i <= steps; i++) { const t = i / steps, v = -HALF + t * MAP, off = (BLIGHT_EDGE + 3 * Math.sin(t * 37) + 2 * Math.sin(t * 91)) * Math.SQRT2; g.lineTo(W(v + off / 2), W(v - off / 2)); }
+  g.lineTo(size, 0); g.closePath(); g.clip();
+  const bg = g.createLinearGradient(size, 0, size * .5, size * .5);
+  bg.addColorStop(0, '#2a2433'); bg.addColorStop(.6, '#3a3343'); bg.addColorStop(1, '#4a4350');
+  g.fillStyle = bg; g.fillRect(0, 0, size, size);
+  for (let i = 0; i < 3200; i++) { // ash and soot blotches
+    const x = Math.random() * size, y = Math.random() * size; if (x < y) continue;
+    g.fillStyle = `hsla(${rand(255, 290)},${rand(8, 22)}%,${rand(14, 34)}%,.16)`; g.beginPath(); g.arc(x, y, rand(3, 22) * S, 0, 6.3); g.fill();
+  }
+  g.lineCap = 'round';
+  for (let i = 0; i < 520; i++) { // cracks: short crooked dark lines
+    let x = Math.random() * size, y = Math.random() * size; if (x < y) continue;
+    g.strokeStyle = `rgba(12,8,18,${rand(.35, .7)})`; g.lineWidth = rand(.25, .7) * S; g.beginPath(); g.moveTo(x, y);
+    let a = rand(0, 6.28); for (let k = 0; k < 6; k++) { a += rand(-.9, .9); x += Math.cos(a) * rand(1.5, 4) * S; y += Math.sin(a) * rand(1.5, 4) * S; g.lineTo(x, y); }
+    g.stroke();
+  }
+  for (let i = 0; i < 90; i++) { // faint violet pools where the blight seeps up
+    const x = Math.random() * size, y = Math.random() * size; if (x < y + 12 * S) continue;
+    const r = rand(4, 11) * S, rg = g.createRadialGradient(x, y, 0, x, y, r);
+    rg.addColorStop(0, 'rgba(160,90,230,.38)'); rg.addColorStop(.5, 'rgba(110,60,170,.18)'); rg.addColorStop(1, 'rgba(60,30,90,0)');
+    g.fillStyle = rg; g.beginPath(); g.arc(x, y, r, 0, 6.3); g.fill();
+  }
+  for (let i = 0; i < 1600; i++) { // bone flecks
+    const x = Math.random() * size, y = Math.random() * size; if (x < y) continue;
+    g.fillStyle = `rgba(${rand(200, 235)},${rand(195, 225)},${rand(175, 200)},.55)`; g.beginPath(); g.arc(x, y, rand(.12, .3) * S, 0, 6.3); g.fill();
+  }
+  g.restore();
+}
 let riverTex, treeMeshes = [], grassMat = null;
+// woods: a few crossed waves make dense groves and open glades; walkways keep every camp reachable
+// from the nearest lanes and from the camps next to it
+function forestPoints() {
+  const ph = Array.from({ length: 6 }, () => rand(0, 6.28));
+  const dens = (x, z) => Math.sin(x * .061 + ph[0]) * Math.sin(z * .057 + ph[1]) + .55 * Math.sin((x + z) * .097 + ph[2]) + .45 * Math.sin((x - z) * .121 + ph[3]) + .3 * Math.sin(x * .19 + ph[4]) * Math.cos(z * .17 + ph[5]);
+  const ways = [];
+  const camps = CAMPS.filter(c => !c.boss);
+  for (const c of [...camps, ...CAMPS.filter(c => c.boss)]) {
+    const near = LANES.map(l => { const p = laneProj(l, c.x, c.z); return { d: p.d, p: laneAt(l, p.s) }; }).sort((a, b) => a.d - b.d);
+    for (const n of near.slice(0, c.boss ? 3 : 2)) ways.push([c, n.p]);
+    for (const o of camps) if (o !== c && Math.sign(o.x - o.z) === Math.sign(c.x - c.z) && Math.hypot(o.x - c.x, o.z - c.z) < 50) ways.push([c, o]);
+  }
+  const segD = (x, z, a, b) => { const vx = b.x - a.x, vz = b.z - a.z, L2 = vx * vx + vz * vz || 1; const t = clamp(((x - a.x) * vx + (z - a.z) * vz) / L2, 0, 1); return Math.hypot(x - a.x - vx * t, z - a.z - vz * t); };
+  const ok = (x, z) => {
+    if (Math.abs(x) > HALF - 3 || Math.abs(z) > HALF - 3) return false;
+    for (const l of LANES) if (laneProj(l, x, z).d < 10) return false;
+    if (riverDist(x, z) < 9) return false;
+    for (const b of BASE) if (Math.hypot(x - b.x, z - b.z) < 38) return false;
+    for (const c of CAMPS) if (Math.hypot(x - c.x, z - c.z) < (c.boss ? 13 : 9)) return false;
+    for (const w of ways) if (segD(x, z, w[0], w[1]) < 3.4) return false;
+    return true;
+  };
+  const pts = [], step = 3.2;
+  for (let x = -HALF + 3; x < HALF - 3; x += step) for (let z = -HALF + 3; z < HALF - 3; z += step) {
+    const px = x + rand(-1, 1), pz = z + rand(-1, 1);
+    if (ok(px, pz)) pts.push({ x: px, z: pz, s: rand(.8, 1.35), d: dens(px, pz) + (Math.max(Math.abs(px), Math.abs(pz)) < mk(86) ? .6 : 0) }); // the jungle inside the lanes is filled first
+  }
+  // over the quality's budget the sparsest spots go first, so groves stay thick and glades open up
+  const n = Q.trees || 2000;
+  return pts.length > n ? pts.sort((a, b) => b.d - a.d).slice(0, n) : pts;
+}
 const decor = [];
 function buildTerrain() {
   // ground
@@ -194,36 +262,25 @@ function buildTerrain() {
     for (let i = 0; i < 70; i++) { rg.fillStyle = `rgba(220,250,255,${rand(.05, .25)})`; rg.fillRect(rand(0, 64), rand(0, 256), rand(1, 3), rand(8, 30)); }
     riverTex = new T.CanvasTexture(rc); riverTex.wrapS = riverTex.wrapT = T.RepeatWrapping; riverTex.repeat.set(1, 10);
   }
-  const river = new T.Mesh(new T.PlaneGeometry(16, 340), new T.MeshBasicMaterial({ map: riverTex, transparent: true, opacity: .55, depthWrite: false, blending: T.AdditiveBlending }));
+  const river = new T.Mesh(new T.PlaneGeometry(16, MAP * 1.42), new T.MeshBasicMaterial({ map: riverTex, transparent: true, opacity: .55, depthWrite: false, blending: T.AdditiveBlending }));
   river.rotation.x = -Math.PI / 2; river.rotation.z = Math.PI / 4; river.position.y = .06; scene.add(river);
 
   // trees
-  const pts = [];
-  const okTree = (x, z) => {
-    if (Math.abs(x) > 117 || Math.abs(z) > 117) return false;
-    for (const l of LANES) if (laneProj(l, x, z).d < 10) return false;
-    if (riverDist(x, z) < 9) return false;
-    for (const b of BASE) if (Math.hypot(x - b.x, z - b.z) < 34) return false;
-    for (const c of CAMPS) if (Math.hypot(x - c.x, z - c.z) < 9) return false;
-    for (const p of pts) if ((p.x - x) ** 2 + (p.z - z) ** 2 < 10) return false;
-    return true;
-  };
-  for (let i = 0; i < 5200 && pts.length < 620; i++) { const x = rand(-117, 117), z = rand(-117, 117); if (okTree(x, z)) pts.push({ x, z, s: rand(.8, 1.35) }); }
-  for (let a = -118; a <= 118; a += 3.4) for (const [x, z] of [[a, -118], [a, 118], [-118, a], [118, a]]) { if (pts.every(p => (p.x - x) ** 2 + (p.z - z) ** 2 > 9)) pts.push({ x, z, s: rand(1, 1.5) }); }
+  const pts = forestPoints();
+  for (let a = -HALF + 2; a <= HALF - 2; a += 3.4) for (const [x, z] of [[a, -HALF + 2], [a, HALF - 2], [-HALF + 2, a], [HALF - 2, a]]) { if (pts.every(p => (p.x - x) ** 2 + (p.z - z) ** 2 > 9)) pts.push({ x, z, s: rand(1, 1.5) }); }
   const m4 = new T.Matrix4(), q = new T.Quaternion(), sv = new T.Vector3(), pv = new T.Vector3(), col = new T.Color();
   if (ASSETS.ok) { buildNature(pts); } else {
   const n = pts.length;
   const trunk = new T.InstancedMesh(new T.CylinderGeometry(.22, .35, 1.6, 6), M(0x5b3b24), n);
   const fol1 = new T.InstancedMesh(new T.ConeGeometry(1.7, 3.2, 7), M(0xffffff), n);
   const fol2 = new T.InstancedMesh(new T.ConeGeometry(1.2, 2.4, 7), M(0xffffff), n);
-  const sunC = [0x7a9a35, 0x9aa83a, 0xc58b2e, 0x5f8a3a], moonC = [0x2f8a7a, 0x3b7aa8, 0x6a5fb0, 0x2c6f6a];
+  const sunC = [0x4f7a2a, 0x5f8a32, 0x3f6a2a, 0x6a8a36], moonC = [0x3a3346, 0x4a3f5a, 0x2f2a3a, 0x52466a];
   pts.forEach((p, i) => {
     const sh = p.s; q.setFromAxisAngle(new T.Vector3(0, 1, 0), Math.random() * 6);
     m4.compose(pv.set(p.x, .8 * sh, p.z), q, sv.set(sh, sh, sh)); trunk.setMatrixAt(i, m4);
     m4.compose(pv.set(p.x, 2.9 * sh, p.z), q, sv.set(sh, sh, sh)); fol1.setMatrixAt(i, m4);
     m4.compose(pv.set(p.x, 4.4 * sh, p.z), q, sv.set(sh, sh, sh)); fol2.setMatrixAt(i, m4);
-    const t = clamp(((p.x - p.z) / 200) + .5 + rand(-.15, .15), 0, 1);
-    const arr = t < .5 ? sunC : moonC; col.setHex(arr[(Math.random() * 4) | 0]).offsetHSL(0, 0, rand(-.05, .05));
+    const arr = isBlight(p.x, p.z) ? moonC : sunC; col.setHex(arr[(Math.random() * 4) | 0]).offsetHSL(0, 0, rand(-.05, .05));
     fol1.setColorAt(i, col); col.offsetHSL(0, 0, .06); fol2.setColorAt(i, col);
     addObstacle(p.x, p.z, .9 * sh + .4);
   });
@@ -234,7 +291,7 @@ function buildTerrain() {
   if (!ASSETS.ok) {
   const rocks = new T.InstancedMesh(new T.DodecahedronGeometry(1, 0), M(0x8a8478), 70); let ri = 0;
   for (let i = 0; i < 400 && ri < 70; i++) {
-    const x = rand(-110, 110), z = rand(-110, 110); let ok = true; for (const l of LANES) if (laneProj(l, x, z).d < 7.5) ok = false;
+    const x = rand(-HALF + 10, HALF - 10), z = rand(-HALF + 10, HALF - 10); let ok = true; for (const l of LANES) if (laneProj(l, x, z).d < 7.5) ok = false;
     if (!ok || riverDist(x, z) < 3 || BASE.some(b => Math.hypot(x - b.x, z - b.z) < 32) || CAMPS.some(c => Math.hypot(x - c.x, z - c.z) < 7)) continue;
     const s = rand(.6, 1.6); m4.compose(pv.set(x, s * .4, z), q.setFromEuler(new T.Euler(rand(0, 3), rand(0, 3), 0)), sv.set(s, s * .7, s)); rocks.setMatrixAt(ri++, m4); addObstacle(x, z, s * .9);
   }
@@ -252,10 +309,12 @@ function buildTerrain() {
   const gn = Q.grass; grassMat = new T.MeshStandardMaterial({ color: 0xffffff, flatShading: true, roughness: .8 }); if (typeof windify === 'function') windify(grassMat, .35);
   const grass = new T.InstancedMesh(new T.ConeGeometry(.22, 1, 3).translate(0, .5, 0), grassMat, gn); let gi = 0;
   for (let i = 0; i < gn * 4 && gi < gn; i++) {
-    const x = rand(-114, 114), z = rand(-114, 114); let ok = riverDist(x, z) > 8.5; if (!ok) continue;
+    const x = rand(-HALF + 6, HALF - 6), z = rand(-HALF + 6, HALF - 6); let ok = riverDist(x, z) > 8.5; if (!ok) continue;
     for (const l of LANES) if (laneProj(l, x, z).d < 6) { ok = false; break; } if (!ok || BASE.some(b => Math.hypot(x - b.x, z - b.z) < 30)) continue;
-    const s = rand(.5, 1.2); m4.compose(pv.set(x, -.05, z), q.setFromEuler(new T.Euler(rand(-.25, .25), rand(0, 6), rand(-.25, .25))), sv.set(s, s, s)); grass.setMatrixAt(gi, m4);
-    const t = clamp((x - z) / 200 + .5, 0, 1); col.setHSL(lerp(.24, .44, t) + rand(-.03, .03), .45, rand(.28, .42)); grass.setColorAt(gi, col); gi++;
+    const dead = isBlight(x, z); if (dead && Math.random() < .6) continue;
+    const s = rand(.5, 1.2) * (dead ? .8 : 1); m4.compose(pv.set(x, -.05, z), q.setFromEuler(new T.Euler(rand(-.25, .25), rand(0, 6), rand(-.25, .25))), sv.set(s, s, s)); grass.setMatrixAt(gi, m4);
+    if (dead) col.setHSL(rand(.72, .8), rand(.08, .18), rand(.22, .34)); else col.setHSL(rand(.22, .3), .5, rand(.24, .38));
+    grass.setColorAt(gi, col); gi++;
   }
   grass.count = gi; grass.receiveShadow = true; scene.add(grass);
   // banners around bases
@@ -264,7 +323,7 @@ function buildTerrain() {
     let near = false; for (const l of LANES) if (laneProj(l, x, z).d < 6) near = true; if (near) continue;
     const g = new T.Group(); g.add(mesh(new T.CylinderGeometry(.13, .16, 7, 6), M(0x3b2a1a), 0, 3.5, 0));
     g.add(mesh(new T.ConeGeometry(.3, .7, 6), E(TEAM_COL[t], 1), 0, 7.3, 0, false));
-    const fl = new T.Group(); fl.position.set(0, 6.4, 0); const cloth = mesh(new T.PlaneGeometry(1.8, 3.2, 1, 3), M(t ? 0x3d6fb0 : 0xd98a2a, { side: T.DoubleSide }), .95, -1.4, 0); fl.add(cloth);
+    const fl = new T.Group(); fl.position.set(0, 6.4, 0); const cloth = mesh(new T.PlaneGeometry(1.8, 3.2, 1, 3), M(t ? 0x4a2f78 : 0xd98a2a, { side: T.DoubleSide }), .95, -1.4, 0); fl.add(cloth);
     fl.add(mesh(new T.CircleGeometry(.45, 6), E(t ? 0xcfe8ff : 0xffe7a0, .8), .95, -1.1, .02, false));
     fl.userData = { base: rand(0, 6), ph: rand(0, 6) }; g.add(fl); banners.push(fl);
     g.position.set(x, 0, z); scene.add(g); addObstacle(x, z, .5);
@@ -273,16 +332,23 @@ function buildTerrain() {
 }
 const banners = [];
 function getTowerSpots() {
-  const r = [{ x: 62, z: -70 }, { x: 70, z: -62 }, { x: -62, z: 70 }, { x: -70, z: 62 }];
+  const r = [{ x: mk(62), z: mk(-70) }, { x: mk(70), z: mk(-62) }, { x: mk(-62), z: mk(70) }, { x: mk(-70), z: mk(62) }];
   for (const l of LANES) for (const f of [.18, .38, .62, .82]) r.push(laneAt(l, l.L * f));
   return r;
 }
 function buildNature(pts) {
   const towerSpots = getTowerSpots();
-  const col = new T.Color(); const sunT = [0xfff0b0, 0xffd98a, 0xffc070, 0xf0ffb0], moonT = [0xb8f0e0, 0xa8d4ff, 0xc8c0ff, 0xb0e8d0];
-  const tint = (x, z) => { const t = clamp(((x - z) / 200) + .5 + rand(-.15, .15), 0, 1); return col.setHex((t < .5 ? sunT : moonT)[(Math.random() * 4) | 0]).clone(); };
+  const col = new T.Color(); const sunT = [0xd8f0a0, 0xc0e890, 0xe8e0a0, 0xb0d890], moonT = [0x8c84a4, 0x7a7092, 0x9a8fb4, 0x6f6888];
+  const tint = (x, z) => col.setHex((isBlight(x, z) ? moonT : sunT)[(Math.random() * 4) | 0]).clone();
+  // withered trees on the blight; the bark texture is brown, a cold tint turns it ashen
+  const deadT = [0xd0d4ff, 0xc0c4f4, 0xdcd4ff, 0xb4b8ec], hasDead = !!ASSETS.props.DeadTreeA;
   const by = {};
   for (const p of pts) {
+    if (hasDead && isBlight(p.x, p.z)) {
+      const key = ['DeadTreeA', 'DeadTreeB', 'DeadTreeC'][(Math.random() * 3) | 0];
+      (by[key] = by[key] || []).push({ x: p.x, z: p.z, s: .68 * p.s, ry: rand(0, 6.28), col: col.setHex(deadT[(Math.random() * 4) | 0]).clone() });
+      addObstacle(p.x, p.z, .6 * p.s + .4); continue;
+    }
     const r = Math.random(); const key = r < .32 ? 'treeA' : r < .62 ? 'treeB' : r < .82 ? 'treesA_s' : 'treesB_s';
     const single = key.length === 5; const s = (single ? 3.9 : 2.7) * p.s;
     (by[key] = by[key] || []).push({ x: p.x, z: p.z, s, ry: rand(0, 6.28), col: tint(p.x, p.z) });
@@ -292,21 +358,32 @@ function buildNature(pts) {
   // rocks
   const rk = { rockA: [], rockC: [], rockE: [] }; let rn = 0;
   for (let i = 0; i < 500 && rn < 60; i++) {
-    const x = rand(-110, 110), z = rand(-110, 110); let ok = true; for (const l of LANES) if (laneProj(l, x, z).d < 7.5) ok = false;
+    const x = rand(-HALF + 10, HALF - 10), z = rand(-HALF + 10, HALF - 10); let ok = true; for (const l of LANES) if (laneProj(l, x, z).d < 7.5) ok = false;
     if (!ok || riverDist(x, z) < 3 || BASE.some(b => Math.hypot(x - b.x, z - b.z) < 32) || CAMPS.some(c => Math.hypot(x - c.x, z - c.z) < 7)) continue;
+    if (hasDead && isBlight(x, z)) { const s = rand(.9, 1.5); (rk.BlightRock = rk.BlightRock || []).push({ x, z, s, ry: rand(0, 6.28) }); addObstacle(x, z, s * 1.1); rn++; continue; }
     const key = ['rockA', 'rockC', 'rockE'][rn % 3], s = rand(6, 11); rk[key].push({ x, z, s, ry: rand(0, 6.28) }); addObstacle(x, z, s * .2); rn++;
   }
   for (const k in rk) instanceProp(k, rk[k]);
+  // bone piles strewn over the blight (decor only, walkable)
+  if (hasDead) {
+    const bones = [];
+    for (let i = 0; i < 400 && bones.length < 110; i++) {
+      const x = rand(-HALF + 8, HALF - 8), z = rand(-HALF + 8, HALF - 8); if (!isBlight(x, z) || riverDist(x, z) < 8) continue;
+      if (LANES.some(l => laneProj(l, x, z).d < 5.5)) continue;
+      bones.push({ x, z, s: rand(.9, 1.5), ry: rand(0, 6.28) });
+    }
+    instanceProp('BonePile', bones, { cast: false });
+  }
   // mountains around the valley
   const mt = { mountA: [], mountB: [], mountC: [], hillsA: [], hillsB: [] };
-  for (let a = -150; a <= 150; a += 17) for (const [x, z] of [[a, -136], [a, 136], [-136, a], [136, a]]) {
+  for (let a = -HALF - 30; a <= HALF + 30; a += 17) for (const [x, z] of [[a, -HALF - 16], [a, HALF + 16], [-HALF - 16, a], [HALF + 16, a]]) {
     const k = ['mountA', 'mountB', 'mountC'][(Math.random() * 3) | 0]; mt[k].push({ x: x + rand(-4, 4), z: z + rand(-4, 4), s: rand(13, 18), ry: rand(0, 6.28), col: tint(x, z) });
   }
-  for (let a = -112; a <= 112; a += 26) for (const [x, z] of [[a, -125], [a, 125], [-125, a], [125, a]]) mt[Math.random() < .5 ? 'hillsA' : 'hillsB'].push({ x: x + rand(-3, 3), z: z + rand(-3, 3), s: rand(7, 9), ry: rand(0, 6.28), col: tint(x, z) });
+  for (let a = -HALF + 8; a <= HALF - 8; a += 26) for (const [x, z] of [[a, -HALF - 5], [a, HALF + 5], [-HALF - 5, a], [HALF + 5, a]]) mt[Math.random() < .5 ? 'hillsA' : 'hillsB'].push({ x: x + rand(-3, 3), z: z + rand(-3, 3), s: rand(7, 9), ry: rand(0, 6.28), col: tint(x, z) });
   for (const k in mt) instanceProp(k, mt[k], { cast: false });
   // water plants on the river
   const lil = [], pl = [];
-  for (let i = 0; i < 90; i++) { const t = rand(-160, 160), off = rand(-6, 6); const x = t / Math.SQRT2 + off / Math.SQRT2, z = t / Math.SQRT2 - off / Math.SQRT2; if (Math.abs(x) > 116 || Math.abs(z) > 116) continue; if (LANES.some(l => laneProj(l, x, z).d < 7)) continue; (i % 3 ? lil : pl).push({ x, z, s: rand(4, 7), ry: rand(0, 6.28), y: .05 }); }
+  for (let i = 0; i < 90; i++) { const t = rand(-HALF * 1.35, HALF * 1.35), off = rand(-6, 6); const x = t / Math.SQRT2 + off / Math.SQRT2, z = t / Math.SQRT2 - off / Math.SQRT2; if (Math.abs(x) > HALF - 4 || Math.abs(z) > HALF - 4) continue; if (LANES.some(l => laneProj(l, x, z).d < 7)) continue; (i % 3 ? lil : pl).push({ x, z, s: rand(4, 7), ry: rand(0, 6.28), y: .05 }); }
   instanceProp('lily', lil, { cast: false }); instanceProp('plant', pl, { cast: false });
   // base buildings and camp props
   for (let t = 0; t < 2; t++) {
@@ -315,7 +392,7 @@ function buildNature(pts) {
     for (const [key, sc, r] of spots) {
       for (let tries = 0; tries < 80; tries++) {
         const a = rand(0, 6.283), d = rand(12, 27); const x = b.x + Math.cos(a) * d, z = b.z + Math.sin(a) * d;
-        if (Math.abs(x) > 116 || Math.abs(z) > 116) continue;
+        if (Math.abs(x) > HALF - 4 || Math.abs(z) > HALF - 4) continue;
         if (LANES.some(l => laneProj(l, x, z).d < 7 + r)) continue;
         if (Math.hypot(x - FOUNT[t].x, z - FOUNT[t].z) < 10 + r || Math.hypot(x - b.x, z - b.z) < 10 + r) continue;
         if (placed.some(p => Math.hypot(p.x - x, p.z - z) < p.r + r + 1.5)) continue;
@@ -522,8 +599,22 @@ function treeTowerModel(team, big) {
   g.userData = { tree: t, sway: [t.getObjectByName('Crown'), t.getObjectByName('Cards')].filter(Boolean), glow: heart, eyes, top: 12.2 * s };
   return Toon.outline(g, 2);
 }
+// "Suyak Minora": the Moon clan's bone spire (tools/blender/undead_tower.py). Its rune slits and skull eyes glow
+// in the team colour; the claws on top cradle a spinning crystal made here.
+function undeadTowerModel(team, big) {
+  const g = new T.Group(); const tc = TEAM_COL[team]; const s = big ? 1.08 : .95;
+  const t = propClone('undeadtower', s); g.add(t);
+  const hot = _treeGlow[team + 2] || (_treeGlow[team + 2] = new T.MeshBasicMaterial({ color: new T.Color(tc).lerp(new T.Color(0xffffff), .35) }));
+  t.traverse(o => { if (o.isMesh && o.material && /TeamGlow/.test(o.material.name)) o.material = hot; });
+  const top = 8.7 * s;
+  const cr = mesh(GC('utcr', () => new T.OctahedronGeometry(.75, 0)), E(tc, 2.6), 0, top, 0, false); cr.scale.y = 1.7; g.add(cr);
+  const gl = glow(tc, 6, .75); gl.position.y = top; g.add(gl);
+  g.userData = { crystal: cr, glow: gl, top };
+  return Toon.outline(g, 2);
+}
 function towerModel(team, big) {
   if (!ASSETS.ok) return towerModelP(team, big);
+  if (team === 1 && ASSETS.props.undeadtower) return undeadTowerModel(team, big);
   if (ASSETS.props.treetower) return treeTowerModel(team, big);
   const g = new T.Group(); const tc = TEAM_COL[team];
   const t = propClone((big ? 'btower_' : 'tower_') + (team ? 'moon' : 'sun'), big ? 5 : 5); t.rotation.y = team ? Math.PI : 0; g.add(t);

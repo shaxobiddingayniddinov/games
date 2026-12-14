@@ -1,6 +1,17 @@
 'use strict';
 // ===== C: units, combat, abilities, effects =====
-const CAMPS = [{ x: -54, z: 24 }, { x: -24, z: 54 }, { x: 54, z: -24 }, { x: 24, z: -54 }, { x: 40, z: 40, boss: 'buff' }, { x: -40, z: -40, boss: 'gold' }];
+// neutral camps of the Sun jungles (tier 1 small, 2 medium, 3 ancient); the Moon jungles mirror them through the centre
+const SUN_CAMPS = [
+  { x: -14, z: 50, tier: 1 }, { x: 18, z: 68, tier: 2 }, { x: 40, z: 72, tier: 3 }, { x: 8, z: 36, tier: 1 },
+  { x: -54, z: 24, tier: 2 }, { x: -36, z: -3, tier: 3 }, { x: -68, z: -22, tier: 1 },
+];
+const CAMPS = [
+  ...SUN_CAMPS.map(c => ({ x: mk(c.x), z: mk(c.z), tier: c.tier })),
+  ...SUN_CAMPS.map(c => ({ x: -mk(c.x), z: -mk(c.z), tier: c.tier })),
+  { x: mk(40), z: mk(40), boss: 'buff' }, { x: mk(-40), z: mk(-40), boss: 'gold' },
+];
+// per tier: how many guards, how many of them big, and how much stronger than a medium camp
+const CAMP_TIER = { 1: { n: 2, big: 0, k: 1 }, 2: { n: 3, big: 1, k: 1 }, 3: { n: 3, big: 3, k: 1.5 } };
 const BOSS = {
   buff: { name: 'Qadimiy Sehrgar', hp: 5200, dmg: 95, armor: 9, range: 9, atkCd: 1.5, bounty: 320, xpv: 380, h: 6.2, respawn: 150, first: 120, eyes: 0xff5a5a, tint: 0xffd8d8 },
   gold: { name: 'Suyak Qiroli', hp: 3600, dmg: 70, armor: 6, range: 3, atkCd: 1.3, bounty: 240, xpv: 260, h: 5.2, respawn: 120, first: 90, eyes: 0xffd54a, tint: 0xfff0c0 },
@@ -73,9 +84,9 @@ function setupMap() {
       const p1 = laneAt(l, s1), p2 = laneAt(l, s2);
       const t1 = makeTower(t, p1, li, 1, null), t2 = makeTower(t, p2, li, 2, [t1]); tier2s.push(t2);
     });
-    const bp = t ? { x: 62, z: -70 } : { x: -62, z: 70 };
+    const bp = t ? { x: mk(62), z: mk(-70) } : { x: mk(-62), z: mk(70) };
     const bt = makeTower(t, bp, -1, 3, tier2s); bt.maxHp = bt.hp = 2600; bt.dmg = 150;
-    const bp2 = t ? { x: 70, z: -62 } : { x: -70, z: 62 };
+    const bp2 = t ? { x: mk(70), z: mk(-62) } : { x: mk(-70), z: mk(62) };
     const bt2 = makeTower(t, bp2, -1, 3, tier2s); bt2.maxHp = bt2.hp = 2600; bt2.dmg = 150;
     const toj = spawnUnit({ kind: 'toj', team: t, x: BASE[t].x, z: BASE[t].z, r: 6, hp: 4500, maxHp: 4500, armor: 10, dmg: 0, range: 0, prev: [bt, bt2], name: tr('toj') }, tojModel(t));
     addObstacle(toj.x, toj.z, 5.2);
@@ -92,10 +103,11 @@ function makeTower(t, p, lane, tier, prev) {
 function spawnCamp(c) {
   if (c.boss) return spawnBoss(c);
   c.units = [];
-  for (let i = 0; i < 3; i++) {
-    const a = i / 3 * 6.28; const big = i === 0;
-    const u = spawnUnit({ kind: 'neutral', team: 2, x: c.x + Math.cos(a) * 2.5, z: c.z + Math.sin(a) * 2.5, r: big ? 1.3 : 1, hp: big ? 900 : 520, maxHp: big ? 900 : 520, armor: 3, dmg: big ? 38 : 24, range: 2.4, atkCd: 1.2, speed: 8, bounty: big ? 80 : 45, xpv: big ? 70 : 45, home: { x: c.x + Math.cos(a) * 2.5, z: c.z + Math.sin(a) * 2.5 }, camp: c, name: ASSETS.ok ? t('guard_bone') : t('guard_stone') }, golemModel(big));
-    if (u.mesh && !ASSETS.ok) u.mesh.scale.setScalar(big ? 1.15 : .8);
+  const C = CAMP_TIER[c.tier] || CAMP_TIER[2], k = C.k;
+  for (let i = 0; i < C.n; i++) {
+    const a = i / C.n * 6.28; const big = i < C.big;
+    const u = spawnUnit({ kind: 'neutral', team: 2, x: c.x + Math.cos(a) * 2.5, z: c.z + Math.sin(a) * 2.5, r: big ? 1.3 : 1, hp: (big ? 900 : 520) * k, maxHp: (big ? 900 : 520) * k, armor: 3 * k, dmg: (big ? 38 : 24) * k, range: 2.4, atkCd: 1.2, speed: 8, bounty: Math.round((big ? 80 : 45) * k), xpv: Math.round((big ? 70 : 45) * k), home: { x: c.x + Math.cos(a) * 2.5, z: c.z + Math.sin(a) * 2.5 }, camp: c, name: ASSETS.ok ? t('guard_bone') : t('guard_stone') }, golemModel(big));
+    if (u.mesh) u.mesh.scale.multiplyScalar((ASSETS.ok ? 1 : big ? 1.15 : .8) * (k > 1 ? 1.2 : 1));
     c.units.push(u);
   }
   c.respawn = 0;
