@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Toj Jangi</title>
+<meta name="claude:search" content="Toj Jangi is an original 3D browser MOBA game: three lanes, towers, creep waves and a crown-shaped base to destroy, played against bots. Pick one of three heroes (a shield warrior, a wind archer or a fire and ice mage), level up, buy items and lead the Sun clan against the Moon clan. Lush low-poly fantasy map with a glowing river, works with mouse and keyboard or on-screen touch controls. Similar genre to lane-pushing team arena games.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Philosopher:wght@700&family=Nunito:wght@500;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/game.css">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0d1a17">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+</head>
+<body>
+<div id="loading"><div class="lw"><b>Toj Jangi</b><p data-i18n="loading">Загрузка…</p><div class="lb"><i id="lbar"></i></div></div></div>
+<div id="view"></div>
+<div id="vig"></div>
+<canvas id="ov"></canvas>
+
+<div id="menu">
+  <div id="mpanel">
+    <div class="crest">
+      <svg width="58" height="58" viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="cg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe7b0"/><stop offset="1" stop-color="#e08a2a"/></linearGradient></defs><path d="M8 46L12 18l12 12 8-18 8 18 12-12 4 28z" fill="url(#cg)" stroke="#3a2008" stroke-width="2" stroke-linejoin="round"/><rect x="8" y="46" width="48" height="8" rx="2" fill="#d98a2a" stroke="#3a2008" stroke-width="2"/><circle cx="32" cy="38" r="5" fill="#74d3ff" stroke="#3a2008" stroke-width="2"/><circle cx="16" cy="40" r="3" fill="#fff3d0"/><circle cx="48" cy="40" r="3" fill="#fff3d0"/></svg>
+      <h1>Toj Jangi</h1>
+    </div>
+    <p class="tag" data-i18n-html="tag"></p>
+    <div id="langs" class="pick"></div>
+    <h2 data-i18n="h_hero"></h2>
+    <div id="heroes"></div>
+    <p class="sdesc" id="hdesc"></p>
+    <h2 data-i18n="h_diff"></h2>
+    <div id="diff"><button data-d="oson"></button><button data-d="orta" class="on"></button><button data-d="qiyin"></button></div>
+    <h2 data-i18n="h_spell"></h2>
+    <div id="spells" class="pick"></div>
+    <p class="sdesc" id="sdesc"></p>
+    <h2 data-i18n="h_gfx"></h2>
+    <div id="qual" class="pick"></div>
+    <p class="sdesc" id="qnote" data-i18n="qnote"></p>
+    <button id="play" data-i18n="play"></button>
+    <div class="ctrls" id="ctrlsTxt" data-i18n-html="ctrls_desk"></div>
+    <p class="foot" data-i18n="foot"></p>
+  </div>
+</div>
+
+<div id="hud" hidden>
+  <div id="top"><span class="t" style="color:var(--sun)"><i style="background:var(--sun)"></i><span id="sk0">0</span></span><span id="clock">00:00</span><span class="t" style="color:var(--moon)"><span id="sk1">0</span><i style="background:var(--moon)"></i></span></div>
+  <div id="topbtns">
+    <button class="rb" id="boardBtn" data-i18n-aria="a_board"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
+    <button class="rb" id="helpBtn" data-i18n-aria="a_help"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.7M12 17h.01"/></svg></button>
+    <button class="rb" id="mute" data-i18n-aria="a_mute"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16 9a4 4 0 0 1 0 6M19 6a8 8 0 0 1 0 12"/></svg></button>
+  </div>
+  <div id="ann"></div>
+  <div id="feed"></div>
+  <div id="mm"><canvas id="mmc" data-i18n-aria="a_minimap"></canvas></div>
+  <div id="bar">
+    <div id="por"><img id="pimg" alt=""><span id="plv">1</span><div id="xp"><i id="xpf"></i></div></div>
+    <div id="mid">
+      <div id="namerow"><span id="pname"></span><span id="kda">0 / 0 / 0</span></div>
+      <div class="bar"><i id="hpf"></i><span id="hpt"></span></div>
+      <div class="bar"><i id="mpf"></i><span id="mpt"></span></div>
+      <div id="abs"></div>
+    </div>
+    <div id="side">
+      <div id="inv"></div>
+      <div id="goldrow"><button id="shopBtn" data-i18n-aria="a_shop"><svg viewBox="0 0 24 24" width="16" height="16" fill="#ffd54a"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5.5" fill="#b8860b"/></svg><span id="gold">0</span></button></div>
+    </div>
+  </div>
+  <div id="tc"></div>
+  <div id="dead" hidden><div><span data-i18n="respawn_in"></span><span id="deadt">0</span></div></div>
+  <div id="shop" class="modal" hidden>
+    <div class="mh"><h3><span data-i18n="shop"></span> · <span style="color:#ffd54a" id="sgold">0</span> <span data-i18n="gold_word"></span></h3><button class="x" id="shopX" data-i18n-aria="a_close">×</button></div>
+    <p id="shopnote"></p>
+    <div id="items"></div>
+    <div id="myinv"></div>
+  </div>
+  <div id="board" class="modal" hidden><div id="boardBody"></div></div>
+  <div id="help" class="modal" hidden onclick="this.hidden=true">
+    <div class="mh"><h3 data-i18n="help_title"></h3><button class="x" data-i18n-aria="a_close">×</button></div>
+    <p data-i18n-html="help1"></p>
+    <p data-i18n-html="help2"></p>
+    <p data-i18n-html="help3"></p>
+    <p data-i18n-html="help4"></p>
+  </div>
+</div>
+<div id="rot"></div>
+
+<div id="end" hidden><div id="endbox"><h2 id="endt"></h2><p id="ends"></p><div id="endst"></div><button id="again" data-i18n="again"></button></div></div>
+<div id="tip" hidden></div>
+
+<script src="assets/three-bundle.js"></script>
+<script src="js/00-i18n.js"></script>
+<script src="js/01-core.js"></script>
+<script src="js/01b-audio.js"></script>
+<script src="js/02-world.js"></script>
+<script src="js/03-combat.js"></script>
+<script src="js/04-sim.js"></script>
+<script src="js/05-ui.js"></script>
+<script src="js/06-controls.js"></script>
+<script src="js/07-gameplay.js"></script>
+<script src="js/08-hub.js"></script>
+</body>
+</html>

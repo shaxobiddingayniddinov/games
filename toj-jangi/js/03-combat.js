@@ -1,0 +1,326 @@
+'use strict';
+// ===== C: units, combat, abilities, effects =====
+const CAMPS = [{ x: -54, z: 24 }, { x: -24, z: 54 }, { x: 54, z: -24 }, { x: 24, z: -54 }, { x: 40, z: 40, boss: 'buff' }, { x: -40, z: -40, boss: 'gold' }];
+const BOSS = {
+  buff: { name: 'Qadimiy Sehrgar', hp: 5200, dmg: 95, armor: 9, range: 9, atkCd: 1.5, bounty: 320, xpv: 380, h: 6.2, respawn: 150, first: 120, eyes: 0xff5a5a, tint: 0xffd8d8 },
+  gold: { name: 'Suyak Qiroli', hp: 3600, dmg: 70, armor: 6, range: 3, atkCd: 1.3, bounty: 240, xpv: 260, h: 5.2, respawn: 120, first: 90, eyes: 0xffd54a, tint: 0xfff0c0 },
+};
+let units = [], projs = [], fx = [], timers = [], floaters = [], parts = [];
+let gameT = 0, player = null, over = false, winner = -1, UID = 0, diff = DIFF.orta, kills = [0, 0], firstBlood = false, shake = 0, spellPick = 'shifo';
+const teamBuff = [0, 0]; // gameT until which the team has the boss blessing
+const towersOf = [[], []];
+
+class Unit {
+  constructor(o) {
+    Object.assign(this, {
+      team: 0, kind: 'creep', x: 0, z: 0, r: .9, hp: 100, maxHp: 100, mana: 0, maxMana: 0, armor: 0, dmg: 10, range: 2, atkCd: 1, atkT: 0, speed: 8,
+      alive: true, target: null, face: 0, slowUntil: 0, slowF: 1, stunUntil: 0, rootUntil: 0, path: null, dest: null, regen: 0, mregen: 0, bounty: 0, xpv: 0,
+      armorBuff: 0, armorBuffUntil: 0, speedBuff: 0, speedBuffUntil: 0, hitFlash: 0, anim: 0, atkAnim: 0, y: 0,
+      stealthUntil: 0, invulnUntil: 0, rageUntil: 0, poison: null, streak: 0, multi: 0, multiT: 0, spellCd: 0, recallT: 0
+    }, o);
+    this.id = ++UID; this.dmgLog = new Map();
+  }
+  get isBld() { return this.kind === 'tower' || this.kind === 'toj' || this.kind === 'fount'; }
+  stunned() { return gameT < this.stunUntil; }
+  invuln() {
+    if (this.kind === 'fount' || gameT < this.invulnUntil) return true;
+    if (this.prev && this.prev.some(p => p.alive)) return true;
+    return false;
+  }
+  curSpeed() { let s = this.speed * (1 + (this.items ? this.stat('spd') : 0)); if (gameT < this.speedBuffUntil) s *= 1 + this.speedBuff; if (gameT < this.slowUntil) s *= this.slowF; if (this.spinUntil > gameT) s *= 1.3; return s; }
+  curArmor() { return this.armor + (this.items ? this.stat('armor') : 0) + (gameT < this.armorBuffUntil ? this.armorBuff : 0); }
+  curDmg() { return (this.dmg + (this.items ? this.stat('dmg') : 0)) * (this.team === 1 && this.kind === 'hero' && !this.isPlayer ? diff.dmg : 1) * (this.team < 2 && gameT < teamBuff[this.team] ? 1.2 : 1); }
+  hidden() { return gameT < this.stealthUntil; }
+  stat(k) { let v = 0; for (const it of this.items) v += it.s[k] || 0; return v; }
+}
+
+function spawnUnit(o, model) { const u = new Unit(o); u.mesh = model; if (model) { model.position.set(u.x, 0, u.z); scene.add(model); } units.push(u); return u; }
+
+// ---------- heroes ----------
+function heroStats(h) {
+  const d = HEROES[h.hid], L = h.level - 1;
+  const hpPct = h.maxHp ? h.hp / h.maxHp : 1, mpPct = h.maxMana ? h.mana / h.maxMana : 1;
+  h.maxHp = d.hp + d.hpL * L + h.stat('hp'); h.maxMana = d.mana + d.manaL * L + h.stat('mana');
+  h.dmg = d.dmg + d.dmgL * L; h.armor = d.armor + d.armorL * L; h.regen = d.regen + L * .15 + h.stat('regen'); h.mregen = d.mregen + L * .12 + h.stat('mregen');
+  h.atkCd = d.cd / (1 + L * .02 + h.stat('as')); h.amp = 1 + h.stat('amp') + L * .015;
+  h.hp = hpPct * h.maxHp; h.mana = mpPct * h.maxMana;
+}
+function makeHero(hid, team, isPlayer) {
+  const d = HEROES[hid], f = FOUNT[team];
+  const h = spawnUnit({ kind: 'hero', hid, team, isPlayer, name: d.name, x: f.x + rand(-3, 3), z: f.z + rand(-3, 3), r: 1, range: d.range, melee: d.melee, speed: d.speed, level: 1, xp: 0, gold: 600, items: [], cds: [0, 0, 0, 0], lane: d.lane, k: 0, de: 0, as: 0, deadUntil: 0, botState: 'lane', buildIdx: 0, think: 0, totalGold: 0 }, heroModel(hid, team));
+  h.maxHp = 0; heroStats(h); h.hp = h.maxHp; h.mana = h.maxMana;
+  if (isPlayer && h.mesh) h.mesh.userData.ring.material.color.setHex(0x7dff8a);
+  return h;
+}
+const xpNeed = l => 120 + l * 100;
+function abLevel(h, i) { const L = h.level; if (i === 3) return L >= 13 ? 3 : L >= 9 ? 2 : L >= 5 ? 1 : 0; return Math.min(4, Math.floor((L + 1) / 2) + (i === 0 && L >= 2 ? 0 : 0)); }
+function giveXp(h, v) {
+  if (h.level >= 16) return; h.xp += v;
+  while (h.level < 16 && h.xp >= xpNeed(h.level)) {
+    h.xp -= xpNeed(h.level); h.level++; heroStats(h); h.hp = Math.min(h.maxHp, h.hp + h.maxHp * .1);
+    burst(h.x, 2, h.z, 0xfff3a0, 26, 9, 1.1); ringFx(h.x, h.z, 4, 0xfff3a0, .6);
+    if (h.isPlayer) { Snd.play('level'); announce(t('lvl_up', { n: h.level }) + (h.level === 5 ? t('ult_open') : ''), '#fff3a0'); }
+  }
+}
+function giveGold(h, v, x, z) { v = Math.round(v * (h.team === 1 ? diff.gold : 1)); h.gold += v; h.totalGold += v; if (h.isPlayer && v > 0) { floatText(x ?? h.x, z ?? h.z, '+' + v, '#ffd54a'); Snd.play('gold'); } }
+
+// ---------- buildings ----------
+function setupMap() {
+  for (let t = 0; t < 2; t++) {
+    const tier2s = [];
+    LANES.forEach((l, li) => {
+      const s1 = t ? l.L * .62 : l.L * .38, s2 = t ? l.L * .82 : l.L * .18;
+      const p1 = laneAt(l, s1), p2 = laneAt(l, s2);
+      const t1 = makeTower(t, p1, li, 1, null), t2 = makeTower(t, p2, li, 2, [t1]); tier2s.push(t2);
+    });
+    const bp = t ? { x: 62, z: -70 } : { x: -62, z: 70 };
+    const bt = makeTower(t, bp, -1, 3, tier2s); bt.maxHp = bt.hp = 2600; bt.dmg = 150;
+    const bp2 = t ? { x: 70, z: -62 } : { x: -70, z: 62 };
+    const bt2 = makeTower(t, bp2, -1, 3, tier2s); bt2.maxHp = bt2.hp = 2600; bt2.dmg = 150;
+    const toj = spawnUnit({ kind: 'toj', team: t, x: BASE[t].x, z: BASE[t].z, r: 6, hp: 4500, maxHp: 4500, armor: 10, dmg: 0, range: 0, prev: [bt, bt2], name: tr('toj') }, tojModel(t));
+    addObstacle(toj.x, toj.z, 5.2);
+    const f = spawnUnit({ kind: 'fount', team: t, x: FOUNT[t].x, z: FOUNT[t].z, r: 0, hp: 1, maxHp: 1, dmg: 260, range: 20, atkCd: .8, name: tr('fount') }, fountainModel(t));
+    towersOf[t].push(toj);
+  }
+  for (const c of CAMPS) spawnCamp(c);
+  buildNav();
+}
+function makeTower(t, p, lane, tier, prev) {
+  const u = spawnUnit({ kind: 'tower', team: t, x: p.x, z: p.z, r: 2.6, hp: 1600, maxHp: 1600, armor: 9, dmg: 115, range: 17, atkCd: 1.0, lane, tier, prev, name: tr('tower'), bounty: 0 }, towerModel(t, tier === 3));
+  addObstacle(p.x, p.z, 2.4); towersOf[t].push(u); return u;
+}
+function spawnCamp(c) {
+  if (c.boss) return spawnBoss(c);
+  c.units = [];
+  for (let i = 0; i < 3; i++) {
+    const a = i / 3 * 6.28; const big = i === 0;
+    const u = spawnUnit({ kind: 'neutral', team: 2, x: c.x + Math.cos(a) * 2.5, z: c.z + Math.sin(a) * 2.5, r: big ? 1.3 : 1, hp: big ? 900 : 520, maxHp: big ? 900 : 520, armor: 3, dmg: big ? 38 : 24, range: 2.4, atkCd: 1.2, speed: 8, bounty: big ? 80 : 45, xpv: big ? 70 : 45, home: { x: c.x + Math.cos(a) * 2.5, z: c.z + Math.sin(a) * 2.5 }, camp: c, name: ASSETS.ok ? t('guard_bone') : t('guard_stone') }, golemModel(big));
+    if (u.mesh && !ASSETS.ok) u.mesh.scale.setScalar(big ? 1.15 : .8);
+    c.units.push(u);
+  }
+  c.respawn = 0;
+}
+
+// ---------- creeps ----------
+let waveN = 0, nextWave = 3;
+function spawnWave() {
+  waveN++;
+  const scale = 1 + waveN * .06;
+  for (let t = 0; t < 2; t++) LANES.forEach((l, li) => {
+    const list = ['melee', 'melee', 'melee', 'ranged']; if (waveN % 3 === 0) list.push('siege'); if (waveN > 22) list.unshift('melee'); if (waveN > 36) list.push('ranged');
+    list.forEach((type, i) => {
+      const s = t ? l.L - 2 - i * 2.2 : 2 + i * 2.2; const p = laneAt(l, s); const off = rand(-1.5, 1.5);
+      const st = type === 'melee' ? { hp: 330, dmg: 20, range: 2, r: .85, bounty: 30, xpv: 30, atkCd: 1 } : type === 'ranged' ? { hp: 240, dmg: 26, range: 11, r: .8, bounty: 36, xpv: 36, atkCd: 1.1 } : { hp: 600, dmg: 44, range: 15, r: 1.3, bounty: 60, xpv: 60, atkCd: 2.5, siege: true };
+      spawnUnit({ kind: 'creep', ctype: type, team: t, lane: li, s, x: p.x + off, z: p.z + off, r: st.r, hp: st.hp * scale, maxHp: st.hp * scale, dmg: st.dmg * (1 + waveN * .03), armor: 1 + waveN * .1, range: st.range, atkCd: st.atkCd, speed: 7.6, bounty: st.bounty, xpv: st.xpv, siege: st.siege, name: tr('creep') }, creepModel(type, t));
+    });
+  });
+  if (waveN === 1) { announce(t('creeps_out'), '#fff'); Snd.play('horn'); }
+}
+
+// ---------- damage ----------
+function dealDamage(src, tgt, amt, type = 'phys', silent) {
+  if (!tgt.alive || tgt.invuln()) return 0;
+  if (type === 'phys') { const a = tgt.curArmor(); amt *= 1 - (a * .06) / (1 + Math.abs(a) * .06); }
+  else if (type === 'magic') { amt *= tgt.kind === 'hero' ? .82 : 1; if (src && src.amp) amt *= src.amp; }
+  if (tgt.isBld) { if (src && src.siege) amt *= 2.6; else if (src && src.kind === 'hero') amt *= .9; else if (src && src.kind === 'creep') amt *= .8; }
+  if (tgt.kind === 'hero' && src && src.kind === 'tower') amt *= 1 + (tgt.towerHits = (tgt.towerHits || 0) + 1) * .0;
+  amt = Math.max(1, amt); tgt.hp -= amt; tgt.hitFlash = .12;
+  if (src) { tgt.lastHitBy = src; if (src.kind === 'hero') tgt.dmgLog.set(src, gameT); }
+  if (tgt.kind === 'neutral' && src && !tgt.aggro) { for (const n of tgt.camp.units) if (n.alive) n.aggro = src; }
+  if (src && src.kind === 'hero' && tgt.kind === 'hero') tgt.lastHeroHitT = gameT;
+  if (!silent && (src?.isPlayer || tgt.isPlayer) && amt >= 2) floatText(tgt.x, tgt.z, Math.round(amt), tgt.isPlayer ? '#ff6b6b' : type === 'magic' ? '#c9a8ff' : '#fff', tgt.isPlayer ? .85 : 1);
+  if (tgt.hp <= 0) kill(tgt, src);
+  return amt;
+}
+function kill(u, src) {
+  u.diedAt = gameT; u.alive = false; u.hp = 0; u.target = null; u.path = null; u.dest = null;
+  const killer = src && src.kind === 'hero' ? src : null;
+  burst(u.x, 1.5, u.z, u.team === 2 ? 0x9b7bff : TEAM_COL[u.team], u.kind === 'hero' ? 40 : 14, 7, .9);
+  if (u.kind === 'creep' || u.kind === 'neutral') {
+    if (killer) giveGold(killer, u.bounty + rand(0, 8), u.x, u.z);
+    const hs = units.filter(h => h.kind === 'hero' && h.alive && h.team !== u.team && d2(h, u) < 22 * 22);
+    for (const h of hs) giveXp(h, u.xpv * (1.05 / Math.sqrt(hs.length)) * (h === killer ? 1.1 : 1));
+    u.removeT = gameT + (u.mesh && u.mesh.userData.rig ? 3 : 1.2);
+    if (u.boss) rewardBoss(u, killer);
+    else if (u.kind === 'neutral' && u.camp.units.every(n => !n.alive)) u.camp.respawn = gameT + 60;
+  } else if (u.kind === 'hero') {
+    u.de++; u.deadUntil = gameT + 4 + u.level * 1.8; kills[1 - u.team]++;
+    const bounty = 130 + u.level * 16;
+    const assists = [...u.dmgLog.entries()].filter(([h, t]) => gameT - t < 12 && h !== killer && h.team !== u.team).map(e => e[0]);
+    if (killer) { killer.k++; giveGold(killer, bounty, u.x, u.z); giveXp(killer, 110 + u.level * 30); }
+    for (const a of assists) { a.as++; giveGold(a, bounty * .4); giveXp(a, 60 + u.level * 15); }
+    if (!killer) for (const h of units.filter(h => h.kind === 'hero' && h.team !== u.team && h.alive && d2(h, u) < 30 * 30)) { giveGold(h, bounty * .5); giveXp(h, 80); }
+    u.dmgLog.clear(); if (u.mesh && !u.mesh.userData.rig) u.mesh.visible = false;
+    const kn = killer ? `${killer.name} (${TEAM_NAME[killer.team]})` : (src ? (src.kind === 'tower' ? t('tower') : t('creeps')) : '?');
+    feed(`${kn} → ${u.name} (${TEAM_NAME[u.team]})`, TEAM_CSS[1 - u.team]);
+    onHeroKill(u, killer);
+    if (!firstBlood && killer) { firstBlood = true; announce(t('first_blood'), '#ff6b6b'); }
+    if (u.isPlayer) { Snd.play('die'); }
+    if (killer && killer.isPlayer) announce(t('slain', { name: u.name }), '#ffd54a');
+    if (u.isPlayer) u.path = null;
+  } else if (u.kind === 'tower') {
+    Snd.play('tower', u); shake = Math.max(shake, dst(u, camTarget) < 40 ? .8 : 0);
+    for (const h of units) if (h.kind === 'hero' && h.team !== u.team) giveGold(h, 140);
+    if (killer) giveGold(killer, 80);
+    if (u.team !== player.team) Hub.track('tower');
+    announce(u.team === player.team ? t('our_tower_down') : t('enemy_tower_down'), u.team === player.team ? '#ff8a6b' : TEAM_CSS[player.team]);
+    feed(t('feed_tower', { lane: LANE_NAMES[u.lane] || t('base'), team: TEAM_NAME[u.team] }), '#ddd');
+    burst(u.x, 6, u.z, 0xd8c8a8, 50, 12, 1.4);
+    u.removeT = gameT + 2.5; u.sinking = true;
+    if (ASSETS.ok && !HEADLESS) { const rn = propClone('ruin', 4.6); rn.position.set(u.x, -2.5, u.z); rn.rotation.y = rand(0, 6); scene.add(rn); fx.push({ obj: rn, t: 0, life: 1e9, upd: (o, k, dt) => { if (o.position.y < 0) o.position.y = Math.min(0, o.position.y + dt * 1.2); } }); }
+  } else if (u.kind === 'toj') {
+    over = true; winner = 1 - u.team; burst(u.x, 8, u.z, TEAM_COL[u.team], 140, 22, 2.2); Snd.play('boom'); shake = 1.4; u.sinking = true;
+    setTimeout(() => endGame(), HEADLESS ? 0 : 2600);
+  }
+}
+
+// ---------- projectiles ----------
+function projMesh(col, size = .35, stretch = 1) {
+  if (HEADLESS) return null;
+  const g = new T.Group(); const m = new T.Mesh(GC('psph', () => G.sph(1, 8)), new T.MeshBasicMaterial({ color: col })); m.scale.set(size, size, size * stretch); g.add(m);
+  const gl = glow(col, size * 6, .9); g.add(gl); scene.add(g); return g;
+}
+function homing(src, tgt, dmg, col, speed = 34, type = 'phys', size = .3) {
+  return projs[projs.push({ kind: 'h', src, tgt, dmg, type, x: src.x, z: src.z, y: src.kind === 'tower' ? 10 : src.kind === 'fount' ? 4 : 2, speed, mesh: projMesh(col, size, 1.8) }) - 1];
+}
+function linear(src, dx, dz, o) {
+  const p = Object.assign({ kind: 'l', src, x: src.x, z: src.z, y: 1.8, dx, dz, speed: 40, max: 18, w: 1, travel: 0, hit: new Set(), pierce: false, onHit: null, onEnd: null }, o);
+  p.mesh = projMesh(o.col || 0xffffff, o.size || .35, o.stretch || 3); projs.push(p); return p;
+}
+function updateProjs(dt) {
+  for (let i = projs.length - 1; i >= 0; i--) {
+    const p = projs[i]; let done = false;
+    if (p.kind === 'h') {
+      const t = p.tgt; const dx = t.x - p.x, dz = t.z - p.z, dd = Math.hypot(dx, dz), step = p.speed * dt;
+      const ty = t.kind === 'hero' ? 2 : t.isBld ? 4 : 1.2;
+      if (dd <= step + .3) { if (t.alive) { landAttack(p.src, t, dealDamage(p.src, t, p.dmg, p.type), p.roll); sparks(t.x, ty, t.z, p.mesh ? 0xffe9b0 : 0xffffff, 5); } done = true; }
+      else { p.x += dx / dd * step; p.z += dz / dd * step; p.y = lerp(p.y, ty, dt * 4); if (p.mesh) { p.mesh.rotation.y = Math.atan2(dx, dz); } }
+      if (!t.alive && !done) { done = true; }
+    } else {
+      const step = p.speed * dt; p.x += p.dx * step; p.z += p.dz * step; p.travel += step;
+      if (p.mesh) p.mesh.rotation.y = Math.atan2(p.dx, p.dz);
+      for (const u of units) {
+        if (!u.alive || u.team === p.src.team || u.kind === 'fount' || p.hit.has(u)) continue;
+        if (u.isBld && !p.hitBld) continue;
+        if (d2(u, p) < (u.r + p.w) ** 2) { p.hit.add(u); if (p.onHit) p.onHit(u, p); if (!p.pierce) { done = true; break; } }
+      }
+      if (p.travel >= p.max) done = true;
+      if (done && p.onEnd) p.onEnd(p);
+    }
+    if (p.mesh) p.mesh.position.set(p.x, p.y, p.z);
+    if (done) { if (p.mesh) scene.remove(p.mesh); projs.splice(i, 1); }
+  }
+}
+
+// ---------- effects & particles ----------
+function after(delay, fn) { timers.push({ t: gameT + delay, fn }); }
+function addFx(obj, life, upd) { if (HEADLESS) return; scene.add(obj); fx.push({ obj, t: 0, life, upd }); }
+function ringFx(x, z, r, col, life = .5, y = .15) {
+  if (HEADLESS) return;
+  const m = new T.Mesh(GC('fxring', () => new T.RingGeometry(.82, 1, 40)), new T.MeshBasicMaterial({ color: col, transparent: true, opacity: .9, blending: T.AdditiveBlending, depthWrite: false, side: T.DoubleSide }));
+  m.rotation.x = -Math.PI / 2; m.position.set(x, y, z);
+  addFx(m, life, (o, k) => { const s = r * (.3 + .7 * Math.sqrt(k)); o.scale.set(s, s, s); o.material.opacity = .9 * (1 - k); });
+}
+function discFx(x, z, r, col, life, op = .35) {
+  if (HEADLESS) return;
+  const m = new T.Mesh(GC('fxdisc', () => new T.CircleGeometry(1, 36)), new T.MeshBasicMaterial({ color: col, transparent: true, opacity: op, blending: T.AdditiveBlending, depthWrite: false }));
+  m.rotation.x = -Math.PI / 2; m.position.set(x, .12, z); m.scale.setScalar(r);
+  addFx(m, life, (o, k) => { o.material.opacity = op * (k < .8 ? (.6 + .4 * Math.sin(k * 30)) : (1 - k) * 5); });
+}
+let partMesh = null; const PMAX = 900; const pdata = [];
+function initParticles() {
+  if (HEADLESS) return;
+  const geo = new T.BufferGeometry(); const pos = new Float32Array(PMAX * 3), col = new Float32Array(PMAX * 3);
+  geo.setAttribute('position', new T.BufferAttribute(pos, 3)); geo.setAttribute('color', new T.BufferAttribute(col, 3));
+  partMesh = new T.Points(geo, new T.PointsMaterial({ size: .7, map: getGlow(), vertexColors: true, transparent: true, blending: T.AdditiveBlending, depthWrite: false }));
+  partMesh.frustumCulled = false; scene.add(partMesh);
+}
+const _pc = new T.Color();
+function burst(x, y, z, col, n, spd, life) {
+  if (HEADLESS) return; _pc.setHex(col);
+  for (let i = 0; i < n; i++) {
+    if (pdata.length >= PMAX) pdata.shift();
+    const a = Math.random() * 6.28, e = rand(-.2, 1), s = spd * rand(.3, 1);
+    pdata.push({ x, y, z, vx: Math.cos(a) * s * Math.cos(e), vy: Math.sin(e) * s + 2, vz: Math.sin(a) * s * Math.cos(e), r: _pc.r, g: _pc.g, b: _pc.b, t: 0, life: life * rand(.5, 1) });
+  }
+}
+function sparks(x, y, z, col, n) { burst(x, y, z, col, n, 5, .35); }
+function updateParticles(dt) {
+  if (!partMesh) return;
+  const pos = partMesh.geometry.attributes.position.array, col = partMesh.geometry.attributes.color.array;
+  let j = 0;
+  for (let i = pdata.length - 1; i >= 0; i--) { const p = pdata[i]; p.t += dt; if (p.t > p.life) { pdata.splice(i, 1); continue; } p.vy -= 9 * dt; p.x += p.vx * dt; p.y = Math.max(.1, p.y + p.vy * dt); p.z += p.vz * dt; p.vx *= .96; p.vz *= .96; }
+  for (const p of pdata) { const k = 1 - p.t / p.life; pos[j * 3] = p.x; pos[j * 3 + 1] = p.y; pos[j * 3 + 2] = p.z; col[j * 3] = p.r * k; col[j * 3 + 1] = p.g * k; col[j * 3 + 2] = p.b * k; j++; }
+  partMesh.geometry.setDrawRange(0, j); partMesh.geometry.attributes.position.needsUpdate = true; partMesh.geometry.attributes.color.needsUpdate = true;
+}
+function updateFx(dt) {
+  for (let i = fx.length - 1; i >= 0; i--) { const f = fx[i]; f.t += dt; const k = f.t / f.life; if (k >= 1) { scene.remove(f.obj); fx.splice(i, 1); continue; } f.upd && f.upd(f.obj, k, dt); }
+  for (let i = timers.length - 1; i >= 0; i--) if (gameT >= timers[i].t) { const t = timers[i]; timers.splice(i, 1); t.fn(); }
+}
+function floatText(x, z, text, color, size = 1) { if (HEADLESS) return; floaters.push({ x, z, y: 3, text: String(text), color, t: 0, size }); if (floaters.length > 60) floaters.shift(); }
+
+// ---------- abilities ----------
+const enemiesIn = (team, x, z, r, inclBld) => units.filter(u => u.alive && u.team !== team && u.kind !== 'fount' && (inclBld || !u.isBld) && (u.x - x) ** 2 + (u.z - z) ** 2 < (r + u.r) ** 2);
+function segDist(u, x0, z0, dx, dz, len) { let t = (u.x - x0) * dx + (u.z - z0) * dz; t = clamp(t, 0, len); const px = x0 + dx * t, pz = z0 + dz * t; return Math.hypot(u.x - px, u.z - pz); }
+function stun(u, t) { if (u.isBld) return; u.stunUntil = Math.max(u.stunUntil, gameT + t); u.path = null; }
+function root(u, t) { if (u.isBld) return; u.rootUntil = Math.max(u.rootUntil, gameT + t); }
+function slow(u, f, t) { if (u.isBld) return; u.slowF = f; u.slowUntil = gameT + t; }
+function blinkTo(h, tx, tz) {
+  let [ci, cj] = freeCellNear(toCell(tx), toCell(tz)); const x = cellC(ci), z = cellC(cj);
+  burst(h.x, 1.5, h.z, TEAM_COL[h.team], 18, 6, .5); h.x = x; h.z = z; h.path = null; h.dest = null; burst(h.x, 1.5, h.z, 0xffffff, 18, 6, .5);
+}
+const ABIL = {
+  temirqal: [
+    (h, L, dx, dz, dd) => { const len = Math.min(12, Math.max(4, dd)); h.dash = { dx, dz, left: len, speed: 42, hit: new Set(), dmg: 70 + 45 * L }; Snd.play('whoosh', h); },
+    (h, L) => { for (const u of enemiesIn(h.team, h.x, h.z, 7.5)) { dealDamage(h, u, 55 + 35 * L, 'magic'); slow(u, .6, 2.5); } h.armorBuff = 8; h.armorBuffUntil = gameT + 4; ringFx(h.x, h.z, 8, 0xffc857, .55); ringFx(h.x, h.z, 6, 0xffffff, .4); shake = Math.max(shake, h.isPlayer ? .35 : 0); Snd.play('boom', h); },
+    (h, L, dx, dz) => {
+      const x0 = h.x, z0 = h.z; crackFx(x0, z0, dx, dz, 16);
+      after(.35, () => { for (const u of units) if (u.alive && u.team !== h.team && !u.isBld && u.kind !== 'fount' && segDist(u, x0, z0, dx, dz, 16) < 2.6 + u.r * .5) dealDamage(h, u, 95 + 50 * L, 'magic'); for (let i = 0; i < 8; i++) burst(x0 + dx * i * 2, .5, z0 + dz * i * 2, 0xb08850, 6, 6, .6); Snd.play('boom', h); });
+    },
+    (h, L) => { h.spinUntil = gameT + 3.5; h.spinL = L; h.spinTick = 0; spinFx(h); Snd.play('whoosh', h); },
+  ],
+  yelqanot: [
+    (h, L, dx, dz) => { const base = Math.atan2(dz, dx); for (let i = -2; i <= 2; i++) { const a = base + i * .17; linear(h, Math.cos(a), Math.sin(a), { speed: 48, max: 18, w: .8, col: 0xfff1b0, size: .2, stretch: 5, onHit: (u) => dealDamage(h, u, 65 + 38 * L, 'phys') }); } Snd.play('shoot', h); },
+    (h, L, dx, dz, dd) => { const len = Math.min(10, Math.max(5, dd)); blinkTo(h, h.x + dx * len, h.z + dz * len); h.speedBuff = .4; h.speedBuffUntil = gameT + 2; ringFx(h.x, h.z, 3, 0xbfffe0, .4); Snd.play('whoosh', h); },
+    (h, L, dx, dz) => { linear(h, dx, dz, { speed: 40, max: 20, w: 1, col: 0x9dff9d, size: .3, stretch: 4, onHit: (u) => { dealDamage(h, u, 60 + 32 * L, 'magic'); root(u, 1.5); ringFx(u.x, u.z, 2.5, 0x9dff9d, 1.5); } }); Snd.play('shoot', h); },
+    (h, L, dx, dz) => { linear(h, dx, dz, { speed: 58, max: 62, w: 2, pierce: true, col: 0xc8f7ff, size: .6, stretch: 6, onHit: (u) => { dealDamage(h, u, 240 + 120 * L, 'magic'); sparks(u.x, 2, u.z, 0xc8f7ff, 12); } }); Snd.play('magic', h); shake = Math.max(shake, h.isPlayer ? .25 : 0); },
+  ],
+  alanga: [
+    (h, L, dx, dz) => { const boom = (p) => { if (p.boomed) return; p.boomed = true; for (const u of enemiesIn(h.team, p.x, p.z, 4)) dealDamage(h, u, 105 + 52 * L, 'magic'); burst(p.x, 1.5, p.z, 0xff7a3c, 30, 10, .7); ringFx(p.x, p.z, 4.5, 0xff9a4c, .4); Snd.play('boom', p); }; linear(h, dx, dz, { speed: 34, max: 20, w: 1, col: 0xff7a3c, size: .6, stretch: 1.3, onHit: (u, p) => boom(p), onEnd: boom }); Snd.play('magic', h); },
+    (h, L) => { for (const u of enemiesIn(h.team, h.x, h.z, 7)) { dealDamage(h, u, 70 + 35 * L, 'magic'); root(u, 1.4); } ringFx(h.x, h.z, 7.5, 0x9fe8ff, .7); discFx(h.x, h.z, 7, 0x9fe8ff, .8, .3); burst(h.x, 1, h.z, 0xcff4ff, 40, 12, .8); Snd.play('ice', h); },
+    (h, L, dx, dz, dd) => { const len = Math.min(11, Math.max(5, dd)); blinkTo(h, h.x + dx * len, h.z + dz * len); for (const u of enemiesIn(h.team, h.x, h.z, 3.5)) dealDamage(h, u, 50 + 30 * L, 'magic'); ringFx(h.x, h.z, 3.8, 0xffe066, .35); Snd.play('magic', h); },
+    (h, L, dx, dz, dd, tx, tz) => { meteor(h, tx, tz, L); },
+  ],
+};
+function castAbility(h, i, tx, tz) {
+  if (!h.alive || h.stunned() || over) return false;
+  const d = HEROES[h.hid], a = d.ab[i], L = abLevel(h, i);
+  if (L <= 0 || h.cds[i] > 0 || h.mana < a.mana) return false;
+  let dx = tx - h.x, dz = tz - h.z, dd = Math.hypot(dx, dz);
+  if (dd < .01) { dx = Math.sin(h.face); dz = Math.cos(h.face); dd = 0; } else { dx /= dd; dz /= dd; }
+  if (a.aim === 'point' && dd > a.range) { tx = h.x + dx * a.range; tz = h.z + dz * a.range; dd = a.range; }
+  h.mana -= a.mana; h.cds[i] = a.cd * (1 - Math.min(.3, h.level * .012)) * cooldownFactor(h); h.face = Math.atan2(dx, dz); h.atkAnim = .3; h.castIdx = i; h.castAt = gameT;
+  ABIL[h.hid][i](h, L, dx, dz, dd, tx, tz);
+  if (h.isPlayer) stats.casts++;
+  return true;
+}
+function crackFx(x0, z0, dx, dz, len) {
+  if (HEADLESS) return; const g = new T.Group();
+  for (let i = 1; i < len; i += 1.1) { const m = new T.Mesh(GC('crk', () => G.box(.5, .35, 1.3)), new T.MeshBasicMaterial({ color: 0xff9a3a, transparent: true })); m.position.set(x0 + dx * i + rand(-.4, .4), .1, z0 + dz * i + rand(-.4, .4)); m.rotation.y = Math.atan2(dx, dz) + rand(-.6, .6); g.add(m); }
+  addFx(g, 1.2, (o, k) => { o.children.forEach((c, j) => { const on = k * 4 > j / o.children.length; c.visible = on; c.scale.y = on ? 1 + Math.sin(k * 20 + j) * .3 : 0; c.material.opacity = 1 - k; }); });
+}
+function spinFx(h) {
+  if (HEADLESS) return; const m = new T.Mesh(new T.TorusGeometry(5.5, .25, 4, 30, 5), new T.MeshBasicMaterial({ color: 0xffd36a, transparent: true, opacity: .8, blending: T.AdditiveBlending, depthWrite: false }));
+  m.rotation.x = -Math.PI / 2; addFx(m, 3.5, (o, k, dt) => { o.position.set(h.x, 1.2, h.z); o.rotation.z += dt * 14; o.material.opacity = h.alive ? .7 * (1 - k * .5) : 0; });
+}
+function meteor(h, tx, tz, L) {
+  discFx(tx, tz, 8, 0xff5a2a, 1.25, .3); ringFx(tx, tz, 8, 0xff5a2a, 1.25);
+  let rock = null;
+  if (!HEADLESS) { rock = new T.Group(); rock.add(new T.Mesh(new T.DodecahedronGeometry(1.8, 0), E(0xff6a2a, 1.6))); rock.add(glow(0xffaa55, 12, 1)); addFx(rock, 1.2, (o, k) => { o.position.set(tx - 18 * (1 - k), 40 * (1 - k) + 1, tz - 10 * (1 - k)); o.rotation.x += .2; }); }
+  Snd.play('whoosh', { x: tx, z: tz });
+  after(1.2, () => {
+    for (const u of enemiesIn(h.team, tx, tz, 8)) { dealDamage(h, u, 280 + 140 * L, 'magic'); stun(u, 1.2); }
+    burst(tx, 1, tz, 0xff7a3c, 90, 18, 1.2); burst(tx, 1, tz, 0xffe0a0, 40, 10, .8); ringFx(tx, tz, 10, 0xffc070, .6);
+    Snd.play('boom', { x: tx, z: tz }); if (camTarget && Math.hypot(tx - camTarget.x, tz - camTarget.z) < 40) shake = Math.max(shake, 1);
+  });
+}

@@ -1,0 +1,259 @@
+'use strict';
+// ===== D: simulation & AI =====
+const stats = { casts: 0, lastHits: 0 };
+function setGoal(u, x, z, force) {
+  if (!force && u.goal && Math.abs(u.goal.x - x) < 1.6 && Math.abs(u.goal.z - z) < 1.6 && u.path && u.path.length) return;
+  u.goal = { x, z };
+  u.path = u.kind === 'hero' ? findPath(u.x, u.z, x, z) : [{ x, z }];
+}
+function stopMove(u) { u.goal = null; u.path = null; }
+function stepMove(u, dt) {
+  if (!u.path || !u.path.length) return false;
+  if (gameT < u.rootUntil || u.stunned()) return false;
+  const wp = u.path[0]; const dx = wp.x - u.x, dz = wp.z - u.z, dd = Math.hypot(dx, dz);
+  const step = u.curSpeed() * dt;
+  if (dd <= Math.max(step, .4)) { u.x = wp.x; u.z = wp.z; u.path.shift(); if (!u.path.length) { u.goal = null; u.path = null; } }
+  else { u.x += dx / dd * step; u.z += dz / dd * step; }
+  u.face = angLerp(u.face, Math.atan2(dx, dz), Math.min(1, dt * 14)); u.moving = true;
+  return true;
+}
+function angLerp(a, b, t) { let d = b - a; while (d > Math.PI) d -= 6.2832; while (d < -Math.PI) d += 6.2832; return a + d * t; }
+function inRange(u, t, extra = 0) { const r = u.range + u.r + t.r * .85 + .3 + extra; return d2(u, t) <= r * r; }
+function validTarget(u, t) { return t && t.alive && t.team !== u.team && t.kind !== 'fount' && !(t.isBld && t.invuln()) && !t.hidden(); }
+function doAttack(u, t) {
+  u.face = Math.atan2(t.x - u.x, t.z - u.z);
+  if (u.atkT > 0 || u.stunned()) return;
+  u.atkT = u.atkCd / (isRaging(u) ? RAGE_ATTACK_SPEED : 1); u.atkAnim = .28;
+  const roll = rollAttack(u, u.kind === 'hero' ? u.curDmg() : u.dmg), dmg = roll.dmg;
+  if (u.range > 4) {
+    const col = u.kind === 'hero' ? HEROES[u.hid].proj : u.team === 2 ? 0xff7a5a : u.kind === 'tower' ? TEAM_COL[u.team] : u.kind === 'fount' ? 0xffffff : TEAM_COL[u.team];
+    homing(u, t, dmg, col, u.kind === 'tower' || u.kind === 'fount' ? 40 : 32, u.kind === 'hero' && u.hid === 'alanga' ? 'magic' : 'phys', u.kind === 'tower' ? .55 : u.siege ? .5 : .3).roll = roll;
+    if (u.kind === 'hero' || u.kind === 'tower') Snd.play('shoot', u);
+  } else {
+    const wasAlive = t.alive; landAttack(u, t, dealDamage(u, t, dmg, 'phys'), roll); sparks(t.x, 1.6, t.z, 0xfff0c0, 4);
+    if (u.kind === 'hero') Snd.play('hit', u);
+    if (wasAlive && !t.alive && u.isPlayer && t.kind === 'creep') stats.lastHits++;
+  }
+}
+function resolveCollisions(u) {
+  if (u.isBld || u.kind === 'fount') return;
+  nearObstacles(u.x, u.z, o => { const dx = u.x - o.x, dz = u.z - o.z, rr = o.r + u.r * .8, dd = dx * dx + dz * dz; if (dd < rr * rr && dd > 1e-6) { const d = Math.sqrt(dd), k = (rr - d) / d; u.x += dx * k; u.z += dz * k; } });
+  u.x = clamp(u.x, -113, 113); u.z = clamp(u.z, -113, 113);
+}
+function separate(dt) {
+  const mv = units.filter(u => u.alive && !u.isBld && u.kind !== 'fount');
+  for (let i = 0; i < mv.length; i++) for (let j = i + 1; j < mv.length; j++) {
+    const a = mv[i], b = mv[j]; const dx = b.x - a.x, dz = b.z - a.z, rr = (a.r + b.r) * .75, dd = dx * dx + dz * dz;
+    if (dd < rr * rr && dd > 1e-6) { const d = Math.sqrt(dd), push = (rr - d) * .5 * Math.min(1, dt * 12); const nx = dx / d, nz = dz / d; const wa = a.kind === 'hero' ? .3 : 1, wb = b.kind === 'hero' ? .3 : 1; a.x -= nx * push * wa; a.z -= nz * push * wa; b.x += nx * push * wb; b.z += nz * push * wb; }
+  }
+}
+function nearestEnemy(u, r, filter) {
+  let best = null, bd = r * r;
+  for (const t of units) { if (!t.alive || t.team === u.team || t.kind === 'fount' || (t.team === 2 && u.kind !== 'hero')) continue; if (filter && !filter(t)) continue; if ((t.isBld && t.invuln()) || t.hidden()) continue; const dd = d2(u, t) - t.r * t.r; if (dd < bd) { bd = dd; best = t; } }
+  return best;
+}
+
+// ---------- main update ----------
+let passiveT = 0;
+function update(dt) {
+  if (over) { updateProjs(dt); updateFx(dt); return; }
+  gameT += dt;
+  if (gameT >= nextWave) { spawnWave(); nextWave += 26; }
+  passiveT += dt; if (passiveT >= 1) { passiveT -= 1; for (const h of units) if (h.kind === 'hero') { h.gold += 2; h.totalGold += 2; } }
+  for (const c of CAMPS) if (c.respawn && gameT > c.respawn) { c.units.forEach(u => { if (u.mesh) scene.remove(u.mesh); }); units = units.filter(u => !c.units.includes(u)); spawnCamp(c); }
+  for (const u of units) {
+    u.moving = false;
+    if (u.atkT > 0) u.atkT -= dt; if (u.hitFlash > 0) u.hitFlash -= dt; if (u.atkAnim > 0) u.atkAnim -= dt;
+    if (!u.alive) { if (u.kind === 'hero' && gameT >= u.deadUntil) respawn(u); continue; }
+    if (u.poison) tickPoison(u, dt);
+    if (!u.alive) continue;
+    if (u.kind === 'hero') heroUpdate(u, dt);
+    else if (u.kind === 'creep') creepUpdate(u, dt);
+    else if (u.kind === 'tower' || u.kind === 'fount') towerUpdate(u, dt);
+    else if (u.kind === 'neutral') neutralUpdate(u, dt);
+  }
+  separate(dt);
+  for (const u of units) if (u.alive) resolveCollisions(u);
+  updateProjs(dt); updateFx(dt);
+  for (let i = units.length - 1; i >= 0; i--) { const u = units[i]; if (!u.alive && u.removeT && gameT > u.removeT) { if (u.mesh) scene.remove(u.mesh); units.splice(i, 1); } }
+}
+function respawn(h) {
+  const f = FOUNT[h.team]; h.alive = true; h.poison = null; h.leap = null; h.y = 0; h.recallT = 0; h.x = f.x + rand(-3, 3); h.z = f.z + rand(-3, 3); h.hp = h.maxHp; h.mana = h.maxMana; h.target = null; stopMove(h); h.botState = 'lane'; h.stunUntil = 0; h.rootUntil = 0; h.slowUntil = 0;
+  if (h.mesh) h.mesh.visible = true; ringFx(h.x, h.z, 4, TEAM_COL[h.team], .8);
+  if (h.isPlayer) announce(t('respawned'), '#7dff8a');
+}
+function heroUpdate(h, dt) {
+  h.hp = Math.min(h.maxHp, h.hp + h.regen * dt); h.mana = Math.min(h.maxMana, h.mana + h.mregen * dt);
+  for (let i = 0; i < 4; i++) if (h.cds[i] > 0) h.cds[i] = Math.max(0, h.cds[i] - dt);
+  const f = FOUNT[h.team];
+  if (d2(h, f) < 13 * 13) { h.hp = Math.min(h.maxHp, h.hp + h.maxHp * .09 * dt); h.mana = Math.min(h.maxMana, h.mana + h.maxMana * .09 * dt); }
+  if (h.dash) {
+    const st = Math.min(h.dash.left, h.dash.speed * dt); h.x += h.dash.dx * st; h.z += h.dash.dz * st; h.dash.left -= st; h.face = Math.atan2(h.dash.dx, h.dash.dz); h.moving = true;
+    burst(h.x, 1, h.z, 0xffd36a, 2, 2, .3);
+    for (const u of enemiesIn(h.team, h.x, h.z, 2.8)) if (!h.dash.hit.has(u)) { h.dash.hit.add(u); dealDamage(h, u, h.dash.dmg, 'magic'); stun(u, 1); sparks(u.x, 2, u.z, 0xffd36a, 10); }
+    if (h.dash.left <= 0) { h.dash = null; ringFx(h.x, h.z, 3, 0xffd36a, .3); }
+    resolveCollisions(h); return;
+  }
+  if (tickLeap(h, dt)) return;
+  if (h.spinUntil > gameT) { h.spinTick -= dt; if (h.spinTick <= 0) { h.spinTick = .5; for (const u of enemiesIn(h.team, h.x, h.z, 6)) dealDamage(h, u, 45 + 28 * h.spinL, 'magic'); Snd.play('hit', h); } h.face += dt * 18; }
+  if (h.stunned()) return;
+  if (h.isPlayer && !autopilot) playerControl(h, dt); else { h.think -= dt; if (h.think <= 0) { h.think = (h.team === 1 ? diff.think : .3) * rand(.8, 1.2); botThink(h); } }
+  // act
+  if (h.target && !validTarget(h, h.target)) h.target = null;
+  if (h.target) {
+    if (inRange(h, h.target)) { stopMove(h); doAttack(h, h.target); }
+    else { setGoal(h, h.target.x, h.target.z); stepMove(h, dt); }
+  } else stepMove(h, dt);
+}
+
+// ---------- player control ----------
+let joy = null, autopilot = false, playerIdleAcquire = true;
+function playerControl(h, dt) {
+  if (joy && (Math.abs(joy.x) > .15 || Math.abs(joy.y) > .15)) {
+    h.target = null; const ang = Math.atan2(joy.x, joy.y);
+    // camera looks from +z: screen up = -z
+    const dx = joy.x, dz = -joy.y; const L = Math.hypot(dx, dz);
+    h.path = [{ x: h.x + dx / L * 3, z: h.z + dz / L * 3 }]; h.goal = h.path[0]; playerIdleAcquire = true;
+    return;
+  }
+  if (!h.path) playerIdleAcquire = true;
+  if (!h.target && !h.path && playerIdleAcquire && !h.recallT) {
+    const e = nearestEnemy(h, h.range + 2.5, t => t.team !== 2 || t.aggro === h);
+    if (e) h.target = e;
+  }
+}
+function playerMove(x, z) { const h = player; if (!h || !h.alive) return; h.target = null; setGoal(h, x, z, true); playerIdleAcquire = false; moveMarker(x, z, 0x7dff8a); }
+function playerAttack(t) { const h = player; if (!h || !h.alive) return; h.target = t; h.path = null; playerIdleAcquire = true; moveMarker(t.x, t.z, 0xff5a5a); }
+
+// ---------- creeps / towers / neutrals ----------
+function creepUpdate(u, dt) {
+  if (u.stunned()) return;
+  u.think = (u.think || 0) - dt;
+  if (u.think <= 0) {
+    u.think = .3 + Math.random() * .15;
+    if (!validTarget(u, u.target) || d2(u, u.target) > 16 * 16) u.target = nearestEnemy(u, 11, t => t.team !== 2);
+    const l = LANES[u.lane]; u.s = laneProj(l, u.x, u.z).s;
+  }
+  if (u.target) { if (inRange(u, u.target)) { stopMove(u); doAttack(u, u.target); } else { u.path = [{ x: u.target.x, z: u.target.z }]; stepMove(u, dt); } return; }
+  const l = LANES[u.lane], dir = u.team ? -1 : 1;
+  if ((u.team === 0 && u.s >= l.L - 1) || (u.team === 1 && u.s <= 1)) { const b = BASE[1 - u.team]; u.path = [{ x: b.x, z: b.z }]; }
+  else { const p = laneAt(l, u.s + dir * 6); u.path = [{ x: p.x, z: p.z }]; }
+  stepMove(u, dt);
+  u.s += dir * u.curSpeed() * dt * .9;
+}
+function towerUpdate(u, dt) {
+  if (u.kind === 'fount') { const e = nearestEnemy(u, u.range, t => t.team !== 2); if (e) doAttack(u, e); return; }
+  let t = u.target;
+  // aggro: enemy hero hitting allied hero inside range
+  for (const h of units) if (h.kind === 'hero' && h.alive && h.team === u.team && h.lastHeroHitT && gameT - h.lastHeroHitT < 1 && h.lastHitBy && h.lastHitBy.kind === 'hero' && h.lastHitBy.alive && inRange(u, h.lastHitBy)) { t = h.lastHitBy; break; }
+  if (!validTarget(u, t) || !inRange(u, t) || t.team === 2) {
+    t = nearestEnemy(u, u.range + 2, x => x.kind !== 'hero' && x.team !== 2 && inRange(u, x)) || nearestEnemy(u, u.range + 2, x => x.team !== 2 && inRange(u, x));
+  }
+  u.target = t; if (t) doAttack(u, t);
+}
+function neutralUpdate(u, dt) {
+  const home = u.home;
+  if (u.boss) tickBoss(u, dt);
+  if (u.aggro && (!u.aggro.alive || d2(u, home) > 20 * 20)) { u.aggro = null; for (const n of u.camp.units) if (n.alive) n.aggro = null; }
+  if (u.aggro) { u.target = u.aggro; if (inRange(u, u.target)) { stopMove(u); doAttack(u, u.target); } else { u.path = [{ x: u.target.x, z: u.target.z }]; stepMove(u, dt); } }
+  else { u.target = null; if (d2(u, home) > 1) { u.path = [{ x: home.x, z: home.z }]; stepMove(u, dt); u.hp = Math.min(u.maxHp, u.hp + u.maxHp * .2 * dt); } }
+}
+
+// ---------- hero bot AI ----------
+function towerS(t, l) { return t._s ?? (t._s = laneProj(l, t.x, t.z).s); }
+function botThink(h) {
+  const tm = h.team, l = LANES[h.lane], dir = tm ? -1 : 1, hpP = h.hp / h.maxHp, f = FOUNT[tm];
+  const foes = units.filter(u => u.kind === 'hero' && u.alive && u.team !== tm && !u.hidden() && d2(u, h) < 20 * 20);
+  const pals = units.filter(u => u.kind === 'hero' && u.alive && u.team === tm && u !== h && d2(u, h) < 20 * 20);
+  const nextItem = ITEMS.find(i => i.id === BOT_BUILD[h.hid][h.buildIdx]);
+  if (h.botState === 'lane') {
+    const foeHp = foes.reduce((a, u) => a + u.hp, 0);
+    if (hpP < .27 || (hpP < .45 && foes.length > pals.length && foeHp > h.hp * 1.3) || (h.mana < h.maxMana * .12 && hpP < .6)) h.botState = 'retreat';
+    else if (nextItem && h.items.length < 6 && h.gold >= nextItem.cost + 350 && !foes.length && hpP < .85) h.botState = 'retreat';
+  }
+  if (h.botState === 'retreat' || h.botState === 'heal') {
+    h.target = null;
+    if (foes.some(u => d2(u, h) < 10 * 10)) {
+      const ab = HEROES[h.hid].ab; ab.forEach((a, i) => { if (a.use === 'escape') castAbility(h, i, f.x, f.z); });
+      if (h.hid === 'temirqal') { const close = foes.find(u => d2(u, h) < 7 * 7); if (close) castAbility(h, 1, h.x, h.z); }
+    }
+    if (d2(h, f) < 10 * 10) { h.botState = 'heal'; botShop(h); stopMove(h); if (hpP > .93 && h.mana > h.maxMana * .75) h.botState = 'lane'; }
+    else setGoal(h, f.x, f.z);
+    return;
+  }
+  // lane front
+  let fs = null;
+  for (const u of units) if (u.kind === 'creep' && u.alive && u.team === tm && u.lane === h.lane && u.s != null) if (fs === null || dir * u.s > dir * fs) fs = u.s;
+  const own = towersOf[tm].filter(t => t.alive && t.lane === h.lane); let safe = tm ? l.L - 6 : 6; for (const t of own) { const s = towerS(t, l); if (dir * s > dir * safe) safe = s; }
+  if (fs === null || dir * fs < dir * safe) fs = safe + dir * 3;
+  let want = fs - dir * (h.melee ? 2 : 7);
+  const et = towersOf[1 - tm].filter(t => t.alive && t.lane === h.lane).sort((a, b) => dir * (towerS(a, l) - towerS(b, l)))[0];
+  let underTowerRisk = null;
+  if (et) {
+    const es = towerS(et, l); const tanking = units.some(u => u.kind === 'creep' && u.alive && u.team === tm && d2(u, et) < 15 * 15);
+    if (!tanking && dir * want > dir * (es - dir * 21)) want = es - dir * 21;
+    underTowerRisk = et;
+  }
+  // after lane is pushed (no enemy towers in lane) push to base
+  const atkRange = h.range + h.r + 2;
+  const unsafe = t => underTowerRisk && d2(t, underTowerRisk) < 19 * 19 && !(units.some(u => u.kind === 'creep' && u.alive && u.team === tm && d2(u, underTowerRisk) < 15 * 15));
+  let tgt = null;
+  const weakFoe = foes.filter(u => !unsafe(u) || u.hp < u.maxHp * .2).sort((a, b) => a.hp - b.hp)[0];
+  if (weakFoe && d2(weakFoe, h) < (atkRange + 6) ** 2 && (hpP > .45 || weakFoe.hp < h.hp)) tgt = weakFoe;
+  if (!tgt) {
+    let best = null, bv = 1e9;
+    for (const u of units) {
+      if (!u.alive || u.team === tm || u.kind !== 'creep' || d2(u, h) > (atkRange + 7) ** 2 || unsafe(u)) continue;
+      const lh = u.hp <= h.curDmg() * 1.25 ? -1000 : 0; const v = lh + u.hp * .2 + Math.sqrt(d2(u, h));
+      if (v < bv) { bv = v; best = u; }
+    }
+    tgt = best;
+  }
+  if (!tgt) {
+    const bld = units.filter(u => u.alive && u.isBld && u.kind !== 'fount' && u.team !== tm && !u.invuln() && d2(u, h) < 26 * 26).sort((a, b) => d2(a, h) - d2(b, h))[0];
+    if (bld && (units.some(u => u.kind === 'creep' && u.alive && u.team === tm && d2(u, bld) < 14 * 14) || bld.target !== h && bld.kind !== 'tower' || hpP > .8 && bld.hp < bld.maxHp * .2)) tgt = bld;
+  }
+  if (!tgt && !foes.length) tgt = bossTargetFor(h, pals, hpP);
+  botCast(h, foes);
+  if (tgt) { h.target = tgt; }
+  else {
+    h.target = null;
+    const lane = LANES[h.lane]; const atEnd = tm ? want <= 2 : want >= lane.L - 2;
+    const p = atEnd ? BASE[1 - tm] : laneAt(lane, want);
+    const off = (h.id % 3 - 1) * 2;
+    setGoal(h, p.x + off, p.z + off);
+  }
+}
+function botCast(h, foes) {
+  const castP = h.team === 1 ? diff.cast : .7; if (Math.random() > castP) return;
+  const ab = HEROES[h.hid].ab;
+  for (const i of [3, 0, 2, 1]) {
+    const a = ab[i]; if (abLevel(h, i) <= 0 || h.cds[i] > 0 || h.mana < a.mana || a.use === 'escape') continue;
+    const reach = a.range ? (a.aim === 'self' ? a.range * .85 : a.range * .9) : h.range + 4;
+    const tg = foes.filter(u => d2(u, h) < reach * reach).sort((x, y) => x.hp / x.maxHp - y.hp / y.maxHp)[0];
+    if (tg) {
+      if (i === 3 && !(tg.hp < tg.maxHp * .7 || foes.length >= 2)) continue;
+      if (a.use === 'engage' && h.hid === 'temirqal' && h.hp < h.maxHp * .45) continue;
+      const lead = tg.path && tg.path.length ? .35 : 0; const px = tg.path ? tg.path[0] : tg;
+      const tx = tg.x + (px.x - tg.x) * lead * .3, tz = tg.z + (px.z - tg.z) * lead * .3;
+      if (castAbility(h, i, tx, tz)) return;
+    }
+    if (a.use === 'dmg' && i !== 3 && h.mana > h.maxMana * .55) {
+      const cr = units.filter(u => u.alive && u.kind === 'creep' && u.team !== h.team && d2(u, h) < reach * reach);
+      for (const c of cr) { if (cr.filter(o => d2(o, c) < 25).length >= 3) { if (castAbility(h, i, c.x, c.z)) return; break; } }
+    }
+  }
+}
+function botShop(h) {
+  for (let n = 0; n < 3; n++) {
+    const it = ITEMS.find(i => i.id === BOT_BUILD[h.hid][h.buildIdx]); if (!it || h.items.length >= 6 || h.gold < it.cost) return;
+    h.gold -= it.cost; h.items.push(it); h.buildIdx++; heroStats(h);
+  }
+}
+function buyItem(id) {
+  const h = player, it = ITEMS.find(i => i.id === id); if (!h || !it) return false;
+  if (h.items.length >= 6 || h.gold < it.cost) return false;
+  h.gold -= it.cost; h.items.push(it); heroStats(h); Snd.play('buy'); return true;
+}
+function sellItem(idx) { const h = player; const it = h.items[idx]; if (!it) return; h.items.splice(idx, 1); h.gold += Math.round(it.cost * .5); heroStats(h); Snd.play('gold'); }
+const nearShop = () => player && player.alive && d2(player, FOUNT[player.team]) < 26 * 26;

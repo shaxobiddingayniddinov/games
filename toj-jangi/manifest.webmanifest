@@ -1,0 +1,11 @@
+{
+  "name": "Toj Jangi",
+  "short_name": "Toj Jangi",
+  "description": "3D MOBA: uch yo'lak, minoralar va dushman Tojini yiqitish.",
+  "start_url": "./index.html",
+  "display": "fullscreen",
+  "orientation": "landscape",
+  "background_color": "#0d1a17",
+  "theme_color": "#0d1a17",
+  "icons": [{ "src": "assets/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }]
+}
