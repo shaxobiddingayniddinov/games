@@ -45,7 +45,7 @@ class Unit {
   stat(k) { let v = 0; for (const it of this.items) v += it.s[k] || 0; return v; }
 }
 
-function spawnUnit(o, model) { const u = new Unit(o); u.mesh = model; if (model) { model.position.set(u.x, 0, u.z); scene.add(model); } units.push(u); return u; }
+function spawnUnit(o, model) { const u = new Unit(o); u.mesh = model; if (model) { model.position.set(u.x, gy(u.x, u.z), u.z); scene.add(model); } units.push(u); return u; }
 
 // ---------- heroes ----------
 function heroStats(h) {
@@ -179,7 +179,7 @@ function kill(u, src) {
     feed(t('feed_tower', { lane: LANE_NAMES[u.lane] || t('base'), team: TEAM_NAME[u.team] }), '#ddd');
     burst(u.x, 6, u.z, 0xd8c8a8, 50, 12, 1.4);
     u.removeT = gameT + 2.5; u.sinking = true;
-    if (ASSETS.ok && !HEADLESS) { const rn = propClone('ruin', 4.6); rn.position.set(u.x, -2.5, u.z); rn.rotation.y = rand(0, 6); scene.add(rn); fx.push({ obj: rn, t: 0, life: 1e9, upd: (o, k, dt) => { if (o.position.y < 0) o.position.y = Math.min(0, o.position.y + dt * 1.2); } }); }
+    if (ASSETS.ok && !HEADLESS) { const rn = propClone('ruin', 4.6); rn.position.set(u.x, gy(u.x, u.z) - 2.5, u.z); rn.rotation.y = rand(0, 6); scene.add(rn); fx.push({ obj: rn, t: 0, life: 1e9, upd: (o, k, dt) => { if (o.position.y < 0) o.position.y = Math.min(0, o.position.y + dt * 1.2); } }); }
   } else if (u.kind === 'toj') {
     over = true; winner = 1 - u.team; burst(u.x, 8, u.z, TEAM_COL[u.team], 140, 22, 2.2); Snd.play('boom'); shake = 1.4; u.sinking = true;
     setTimeout(() => endGame(), HEADLESS ? 0 : 2600);
@@ -205,7 +205,7 @@ function updateProjs(dt) {
     if (p.kind === 'h') {
       const t = p.tgt; const dx = t.x - p.x, dz = t.z - p.z, dd = Math.hypot(dx, dz), step = p.speed * dt;
       const ty = t.kind === 'hero' ? 2 : t.isBld ? 4 : 1.2;
-      if (dd <= step + .3) { if (t.alive) { landAttack(p.src, t, dealDamage(p.src, t, p.dmg, p.type), p.roll); sparks(t.x, ty, t.z, p.mesh ? 0xffe9b0 : 0xffffff, 5); } done = true; }
+      if (dd <= step + .3) { if (t.alive && p.roll && p.roll.miss) floatText(t.x, t.z, tr('miss'), '#cfd3da', .9); else if (t.alive) { landAttack(p.src, t, dealDamage(p.src, t, p.dmg, p.type), p.roll); sparks(t.x, ty, t.z, p.mesh ? 0xffe9b0 : 0xffffff, 5); } done = true; }
       else { p.x += dx / dd * step; p.z += dz / dd * step; p.y = lerp(p.y, ty, dt * 4); if (p.mesh) { p.mesh.rotation.y = Math.atan2(dx, dz); } }
       if (!t.alive && !done) { done = true; }
     } else {
@@ -219,7 +219,7 @@ function updateProjs(dt) {
       if (p.travel >= p.max) done = true;
       if (done && p.onEnd) p.onEnd(p);
     }
-    if (p.mesh) p.mesh.position.set(p.x, p.y, p.z);
+    if (p.mesh) p.mesh.position.set(p.x, p.y + gy(p.x, p.z), p.z);
     if (done) { if (p.mesh) scene.remove(p.mesh); projs.splice(i, 1); }
   }
 }
@@ -230,13 +230,13 @@ function addFx(obj, life, upd) { if (HEADLESS) return; scene.add(obj); fx.push({
 function ringFx(x, z, r, col, life = .5, y = .15) {
   if (HEADLESS) return;
   const m = new T.Mesh(GC('fxring', () => new T.RingGeometry(.82, 1, 40)), new T.MeshBasicMaterial({ color: col, transparent: true, opacity: .9, blending: T.AdditiveBlending, depthWrite: false, side: T.DoubleSide }));
-  m.rotation.x = -Math.PI / 2; m.position.set(x, y, z);
+  m.rotation.x = -Math.PI / 2; m.position.set(x, y + gy(x, z), z);
   addFx(m, life, (o, k) => { const s = r * (.3 + .7 * Math.sqrt(k)); o.scale.set(s, s, s); o.material.opacity = .9 * (1 - k); });
 }
 function discFx(x, z, r, col, life, op = .35) {
   if (HEADLESS) return;
   const m = new T.Mesh(GC('fxdisc', () => new T.CircleGeometry(1, 36)), new T.MeshBasicMaterial({ color: col, transparent: true, opacity: op, blending: T.AdditiveBlending, depthWrite: false }));
-  m.rotation.x = -Math.PI / 2; m.position.set(x, .12, z); m.scale.setScalar(r);
+  m.rotation.x = -Math.PI / 2; m.position.set(x, .12 + gy(x, z), z); m.scale.setScalar(r);
   addFx(m, life, (o, k) => { o.material.opacity = op * (k < .8 ? (.6 + .4 * Math.sin(k * 30)) : (1 - k) * 5); });
 }
 let partMesh = null; const PMAX = 900; const pdata = [];
@@ -249,11 +249,11 @@ function initParticles() {
 }
 const _pc = new T.Color();
 function burst(x, y, z, col, n, spd, life) {
-  if (HEADLESS) return; _pc.setHex(col);
+  if (HEADLESS) return; _pc.setHex(col); const gy0 = gy(x, z);
   for (let i = 0; i < n; i++) {
     if (pdata.length >= PMAX) pdata.shift();
     const a = Math.random() * 6.28, e = rand(-.2, 1), s = spd * rand(.3, 1);
-    pdata.push({ x, y, z, vx: Math.cos(a) * s * Math.cos(e), vy: Math.sin(e) * s + 2, vz: Math.sin(a) * s * Math.cos(e), r: _pc.r, g: _pc.g, b: _pc.b, t: 0, life: life * rand(.5, 1) });
+    pdata.push({ x, y: y + gy0, z, vx: Math.cos(a) * s * Math.cos(e), vy: Math.sin(e) * s + 2, vz: Math.sin(a) * s * Math.cos(e), r: _pc.r, g: _pc.g, b: _pc.b, t: 0, life: life * rand(.5, 1) });
   }
 }
 function sparks(x, y, z, col, n) { burst(x, y, z, col, n, 5, .35); }
@@ -318,17 +318,17 @@ function castAbility(h, i, tx, tz) {
 }
 function crackFx(x0, z0, dx, dz, len) {
   if (HEADLESS) return; const g = new T.Group();
-  for (let i = 1; i < len; i += 1.1) { const m = new T.Mesh(GC('crk', () => G.box(.5, .35, 1.3)), new T.MeshBasicMaterial({ color: 0xff9a3a, transparent: true })); m.position.set(x0 + dx * i + rand(-.4, .4), .1, z0 + dz * i + rand(-.4, .4)); m.rotation.y = Math.atan2(dx, dz) + rand(-.6, .6); g.add(m); }
+  for (let i = 1; i < len; i += 1.1) { const m = new T.Mesh(GC('crk', () => G.box(.5, .35, 1.3)), new T.MeshBasicMaterial({ color: 0xff9a3a, transparent: true })); { const px = x0 + dx * i + rand(-.4, .4), pz = z0 + dz * i + rand(-.4, .4); m.position.set(px, gy(px, pz) + .1, pz); } m.rotation.y = Math.atan2(dx, dz) + rand(-.6, .6); g.add(m); }
   addFx(g, 1.2, (o, k) => { o.children.forEach((c, j) => { const on = k * 4 > j / o.children.length; c.visible = on; c.scale.y = on ? 1 + Math.sin(k * 20 + j) * .3 : 0; c.material.opacity = 1 - k; }); });
 }
 function spinFx(h) {
   if (HEADLESS) return; const m = new T.Mesh(new T.TorusGeometry(5.5, .25, 4, 30, 5), new T.MeshBasicMaterial({ color: 0xffd36a, transparent: true, opacity: .8, blending: T.AdditiveBlending, depthWrite: false }));
-  m.rotation.x = -Math.PI / 2; addFx(m, 3.5, (o, k, dt) => { o.position.set(h.x, 1.2, h.z); o.rotation.z += dt * 14; o.material.opacity = h.alive ? .7 * (1 - k * .5) : 0; });
+  m.rotation.x = -Math.PI / 2; addFx(m, 3.5, (o, k, dt) => { o.position.set(h.x, gy(h.x, h.z) + 1.2, h.z); o.rotation.z += dt * 14; o.material.opacity = h.alive ? .7 * (1 - k * .5) : 0; });
 }
 function meteor(h, tx, tz, L) {
   discFx(tx, tz, 8, 0xff5a2a, 1.25, .3); ringFx(tx, tz, 8, 0xff5a2a, 1.25);
   let rock = null;
-  if (!HEADLESS) { rock = new T.Group(); rock.add(new T.Mesh(new T.DodecahedronGeometry(1.8, 0), E(0xff6a2a, 1.6))); rock.add(glow(0xffaa55, 12, 1)); addFx(rock, 1.2, (o, k) => { o.position.set(tx - 18 * (1 - k), 40 * (1 - k) + 1, tz - 10 * (1 - k)); o.rotation.x += .2; }); }
+  if (!HEADLESS) { rock = new T.Group(); rock.add(new T.Mesh(new T.DodecahedronGeometry(1.8, 0), E(0xff6a2a, 1.6))); rock.add(glow(0xffaa55, 12, 1)); addFx(rock, 1.2, (o, k) => { o.position.set(tx - 18 * (1 - k), 40 * (1 - k) + 1 + gy(tx, tz), tz - 10 * (1 - k)); o.rotation.x += .2; }); }
   Snd.play('whoosh', { x: tx, z: tz });
   after(1.2, () => {
     for (const u of enemiesIn(h.team, tx, tz, 8)) { dealDamage(h, u, 280 + 140 * L, 'magic'); stun(u, 1.2); }

@@ -262,7 +262,7 @@ const Net = {
       const x = U[i + 1] / 10, z = U[i + 2] / 10, f = U[i + 5];
       u.hp = U[i + 4];
       if (u.isBld || u.kind === 'fount') continue;
-      if (u._fresh) { u._fresh = false; u.x = x; u.z = z; if (u.mesh) u.mesh.position.set(x, 0, z); }
+      if (u._fresh) { u._fresh = false; u.x = x; u.z = z; if (u.mesh) u.mesh.position.set(x, gy(x, z), z); }
       u.tx = x; u.tz = z; u.face = U[i + 3] / 100; u._seen = now; u.moving = !!(f & 2);
       u.stunUntil = f & 4 ? gameT + .3 : 0; u.stealthUntil = f & 8 ? gameT + .3 : 0; u.slowUntil = f & 16 ? gameT + .3 : 0; if (f & 16) u.slowF = .6;
       u.rootUntil = f & 32 ? gameT + .3 : 0; u.poison = f & 64 ? (u.poison || { t: 0, dps: 0, until: gameT + 1 }) : null;

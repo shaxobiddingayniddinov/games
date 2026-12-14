@@ -177,7 +177,7 @@ function instanceProp(key, items, opts = {}) {
     let mat = o.material; if (opts.tint) { mat = mat.clone(); }
     const im = new T.InstancedMesh(o.geometry, mat, items.length);
     items.forEach((it, i) => {
-      _iq.setFromAxisAngle(_iy, it.ry || 0); _im4.compose(_iv.set(it.x, it.y || 0, it.z), _iq, _is.set(it.s, it.s * (it.sy || 1), it.s));
+      _iq.setFromAxisAngle(_iy, it.ry || 0); _im4.compose(_iv.set(it.x, it.y ?? gy(it.x, it.z), it.z), _iq, _is.set(it.s, it.s * (it.sy || 1), it.s));
       _im4.multiply(local); im.setMatrixAt(i, _im4);
       if (it.col !== undefined) im.setColorAt(i, it.col);
     });

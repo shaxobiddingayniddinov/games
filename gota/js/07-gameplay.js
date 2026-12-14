@@ -107,7 +107,7 @@ function arrowRainFx(x, z) {
   const geo = GC('rainArrow', () => new T.BoxGeometry(.08, 1.6, .08));
   for (let i = 0; i < 6; i++) {
     const a = rand(0, 6.28), r = Math.sqrt(Math.random()) * RAIN_RADIUS, px = x + Math.cos(a) * r, pz = z + Math.sin(a) * r;
-    addFx(new T.Mesh(geo, mat), .3, (o, k) => o.position.set(px, 14 * (1 - k) + .8, pz));
+    const gp = gy(px, pz); addFx(new T.Mesh(geo, mat), .3, (o, k) => o.position.set(px, gp + 14 * (1 - k) + .8, pz));
     after(.28, () => burst(px, .3, pz, 0xc9a8ff, 3, 3, .3));
   }
 }
@@ -198,7 +198,7 @@ function onHeroKill(victim, killer) {
     announce(tr('shutdown', { killer: killer.name, victim: victim.name }), TEAM_CSS[killer.team]);
   }
   victim.streak = 0; victim.multi = 0; victim.leap = null; victim.y = 0;
-  if (victim.mesh) victim.mesh.position.y = 0;
+  if (victim.mesh) victim.mesh.position.y = gy(victim.x, victim.z);
   if (!killer) return;
   if (killer.isPlayer) Hub.track('kill');
   killer.streak++;

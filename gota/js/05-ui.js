@@ -21,7 +21,7 @@ const ray = new T.Raycaster(), ndc = new T.Vector2(), gplane = new T.Plane(new T
 function groundAt(cx, cy) {
   const r = renderer.domElement.getBoundingClientRect();
   ndc.set(((cx - r.left) / r.width) * 2 - 1, -((cy - r.top) / r.height) * 2 + 1); ray.setFromCamera(ndc, camera);
-  const p = ray.ray.intersectPlane(gplane, tmpV); return p ? { x: p.x, z: p.z } : null;
+  return rayGround(ray.ray);
 }
 function unitAt(g) {
   let best = null, bd = 1e9;
@@ -148,7 +148,7 @@ function resize() {
 
 // ---------- overlay: bars & text ----------
 const scr = new T.Vector3();
-function toScreen(x, y, z) { scr.set(x, y, z).project(camera); if (scr.z > 1) return null; return { x: (scr.x + 1) / 2 * innerWidth, y: (1 - scr.y) / 2 * innerHeight }; }
+function toScreen(x, y, z) { scr.set(x, y + gy(x, z), z).project(camera); if (scr.z > 1) return null; return { x: (scr.x + 1) / 2 * innerWidth, y: (1 - scr.y) / 2 * innerHeight }; }
 function rr(c, x, y, w, h, r) { c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath(); }
 function drawOverlay(dt) {
   const c = octx; c.clearRect(0, 0, innerWidth, innerHeight);
@@ -187,10 +187,10 @@ function drawOverlay(dt) {
 }
 
 // ---------- minimap ----------
-let mmBg = null;
+let mmBg = null, camH = 0;
 function drawMinimap() {
   const cv = $('mmc'), c = cv.getContext('2d'), W = cv.width, s = W / MAP, P = v => (v + HALF) * s;
-  if (!mmBg) { mmBg = document.createElement('canvas'); mmBg.width = mmBg.height = W; const g = mmBg.getContext('2d'); g.drawImage(groundCanvas, 0, 0, W, W); g.fillStyle = 'rgba(10,20,16,.25)'; g.fillRect(0, 0, W, W); }
+  if (!mmBg) { mmBg = document.createElement('canvas'); mmBg.width = mmBg.height = W; const g = mmBg.getContext('2d'); g.drawImage(groundCanvas, 0, 0, W, W); shadeRelief(g, W); g.fillStyle = 'rgba(10,20,16,.25)'; g.fillRect(0, 0, W, W); }
   c.drawImage(mmBg, 0, 0);
   const myT = player ? player.team : 0;
   for (const u of units) {
@@ -268,7 +268,7 @@ function animateRig(u, m, ud, dt) {
     ud.mixer.update(dt); return;
   }
   if (ud.ring) ud.ring.visible = true; if (ud.mark) ud.mark.visible = true;
-  m.position.x = u.x; m.position.z = u.z; m.position.y = u.y || 0; m.rotation.y = angLerp(m.rotation.y, u.face, Math.min(1, dt * 14));
+  m.position.x = u.x; m.position.z = u.z; m.position.y = (u.y || 0) + gy(u.x, u.z); m.rotation.y = angLerp(m.rotation.y, u.face, Math.min(1, dt * 14));
   const R = u.kind === 'hero' ? HERO_RIG[u.hid] : null;
   if (R && u.castAt && u.castAt !== ud.lastCast) {
     ud.lastCast = u.castAt; const nm = R.cast[u.castIdx] || 'Spellcast_Shoot'; const c = ud.clips[nm];
@@ -331,13 +331,13 @@ function frame(now) {
   { const fz = started ? Math.max(1, camZoom()) : 1; scene.fog.far = started ? 190 * fz : 330; scene.fog.near = started ? 90 * fz : 160; }
   for (const b of banners) b.rotation.y = b.userData.base + Math.sin(now / 600 + b.userData.ph) * .25;
   animateUnits(dt); updateParticles(dt);
-  if (aimRing && player) aimRing.position.set(player.x, .2, player.z);
+  if (aimRing && player) aimRing.position.set(player.x, gy(player.x, player.z) + .2, player.z);
   if (started) {
     const tgt = camPeek || player, cs = Math.min(1, dt * (camPeek ? 10 : 6));
     camTarget.x = lerp(camTarget.x, tgt.x, cs); camTarget.z = lerp(camTarget.z, tgt.z, cs);
-    const zz = camZoom();
+    const zz = camZoom(); camH = lerp(camH, gy(camTarget.x, camTarget.z), Math.min(1, dt * 3));
     shake = Math.max(0, shake - dt * 2.2); const sx = (Math.random() - .5) * shake, sz = (Math.random() - .5) * shake;
-    camera.position.set(camTarget.x + sx, 44 * zz, camTarget.z + 30 * zz + sz); camera.lookAt(camTarget.x + sx * .5, 0, camTarget.z - 2 + sz * .5);
+    camera.position.set(camTarget.x + sx, camH + 44 * zz, camTarget.z + 30 * zz + sz); camera.lookAt(camTarget.x + sx * .5, camH, camTarget.z - 2 + sz * .5);
     sun.position.set(camTarget.x - 30, 70, camTarget.z + 40); sun.target.position.set(camTarget.x, 0, camTarget.z);
   } else {
     menuAng += dt * .05; const R = 120 * MAP_K; camera.position.set(Math.cos(menuAng) * R, 70, Math.sin(menuAng) * R); camera.lookAt(0, 0, 0);

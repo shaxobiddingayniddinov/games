@@ -265,10 +265,10 @@ const Ctl = {
     if (a.aim === 'self' || !t.ux) { this.arrow.visible = false; this.area.visible = false; return; }
     const ang = Math.atan2(t.ux, t.uz), len = Math.max(1.5, t.len);
     const body = this.arrow.children[0], head = this.arrow.children[1];
-    this.arrow.visible = true; this.arrow.position.set(h.x, .24, h.z); this.arrow.rotation.y = ang;
+    this.arrow.visible = true; this.arrow.position.set(h.x, gy(h.x, h.z) + .24, h.z); this.arrow.rotation.y = ang;
     const w = a.aim === 'dir' ? 1.6 : .5; body.scale.set(w, 1, Math.max(.1, len - 1.6)); head.position.z = len - 1.6; head.scale.setScalar(a.aim === 'dir' ? 1.1 : .6);
     const R = a.aim === 'point' ? ((AIM_AREA[h.hid] || [])[A.i] || 4) : a.aim === 'blink' ? 1.6 : 0;
-    this.area.visible = R > 0; if (R) { this.area.position.set(t.x, .25, t.z); this.area.scale.setScalar(R); }
+    this.area.visible = R > 0; if (R) { this.area.position.set(t.x, gy(t.x, t.z) + .25, t.z); this.area.scale.setScalar(R); }
   },
 
   // ---------- pinch zoom & minimap peek ----------
@@ -359,6 +359,7 @@ const Ctl = {
       px = nx; pz = nz; y = ny;
     }
     const gl = glow(0xcfe8ff, 10, .9); gl.position.set(x, 1, z); g.add(gl);
+    g.position.y = gy(x, z);
     addFx(g, .4, (o, k) => { mat.opacity = 1 - k; o.visible = k < .15 || k > .25; if (k >= .99) seg.dispose(); });
     burst(x, 1.2, z, 0xcfe8ff, 26, 9, .5); ringFx(x, z, 3, 0xcfe8ff, .35); shake = Math.max(shake, .35);
   },
@@ -370,7 +371,7 @@ const Ctl = {
     if (this.atkMode) { this.atkT -= dt; if (this.atkT <= 0) { this.atkT = .25; this.acquire(false); } }
     this.drawAim();
     const t = h.target;
-    if (t && t.alive && t.team !== h.team && h.alive) { const k = t.r + (t.isBld ? 1.5 : .7); this.tring.visible = true; this.tring.position.set(t.x, .22, t.z); this.tring.scale.setScalar(k * (1 + Math.sin(gameT * 8) * .05)); }
+    if (t && t.alive && t.team !== h.team && h.alive) { const k = t.r + (t.isBld ? 1.5 : .7); this.tring.visible = true; this.tring.position.set(t.x, gy(t.x, t.z) + .22, t.z); this.tring.scale.setScalar(k * (1 + Math.sin(gameT * 8) * .05)); }
     else this.tring.visible = false;
     const e = Math.round(55 * Math.max(1, camZoom())); if (e !== this.shE) { this.shE = e; const sc = sun.shadow.camera; sc.left = sc.bottom = -e; sc.right = sc.top = e; sc.updateProjectionMatrix(); }
     // spell / recall buttons

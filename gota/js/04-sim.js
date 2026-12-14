@@ -27,6 +27,7 @@ function doAttack(u, t) {
   const roll = rollAttack(u, u.kind === 'hero' ? u.curDmg() : u.dmg), dmg = roll.dmg;
   if (u.range > 4) {
     const col = u.kind === 'hero' ? HEROES[u.hid].proj : u.team === 2 ? 0xff7a5a : u.kind === 'tower' ? TEAM_COL[u.team] : u.kind === 'fount' ? 0xffffff : TEAM_COL[u.team];
+    if (uphill(u, t) && Math.random() < UPHILL_MISS) roll.miss = true; // shooting up a cliff: the target is half hidden
     homing(u, t, dmg, col, u.kind === 'tower' || u.kind === 'fount' ? 40 : 32, u.kind === 'hero' && u.hid === 'alanga' ? 'magic' : 'phys', u.kind === 'tower' ? .55 : u.siege ? .5 : .3).roll = roll;
     if (u.kind === 'hero' || u.kind === 'tower') Snd.play('shoot', u);
   } else {

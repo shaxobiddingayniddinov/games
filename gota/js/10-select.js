@@ -162,7 +162,7 @@ const Sel = {
     const u = this.u; if (!u) return;
     if (!this.selectable(u)) { this.clear(); return; }
     const ring = this.ring, R = u.r + (u.isBld ? 2.2 : 1.1);
-    ring.visible = true; ring.material.color.setHex(this.color(u)); ring.position.set(u.x, .2, u.z);
+    ring.visible = true; ring.material.color.setHex(this.color(u)); ring.position.set(u.x, gy(u.x, u.z) + .2, u.z);
     ring.scale.setScalar(R * (1 + Math.sin(gameT * 5) * .03));
     this.t -= dt; if (this.t > 0) return; this.t = SEL_REFRESH;
     this.draw(); this.place();

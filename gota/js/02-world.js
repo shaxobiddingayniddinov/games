@@ -233,6 +233,7 @@ function forestPoints() {
     if (Math.abs(x) > HALF - 3 || Math.abs(z) > HALF - 3) return false;
     for (const l of LANES) if (laneProj(l, x, z).d < 10) return false;
     if (riverDist(x, z) < 9) return false;
+    if (slopeAt(x, z) > .4 || onRamp(x, z)) return false; // cliffs carry rocks, ramps stay open
     for (const b of BASE) if (Math.hypot(x - b.x, z - b.z) < 38) return false;
     for (const c of CAMPS) if (Math.hypot(x - c.x, z - c.z) < (c.boss ? 13 : 9)) return false;
     for (const w of ways) if (segD(x, z, w[0], w[1]) < 3.4) return false;
@@ -252,10 +253,12 @@ function buildTerrain() {
   // ground
   const gc = paintGround(Q.ground);
   const tex = new T.CanvasTexture(gc); tex.colorSpace = T.SRGBColorSpace; tex.anisotropy = 4;
-  const ground = new T.Mesh(new T.PlaneGeometry(MAP, MAP), new T.MeshStandardMaterial({ map: tex, roughness: .95 }));
-  ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true; scene.add(ground);
+  // the relief: cliffs become solid first, so trees, rocks and the nav grid all see them
+  const cliffs = addCliffObstacles();
+  const ground = new T.Mesh(groundGeometry(Math.round(MAP / (Q.ground < 2048 ? 1.4 : 1))), new T.MeshStandardMaterial({ map: tex, roughness: .95, vertexColors: true }));
+  ground.receiveShadow = true; scene.add(ground);
   const outer = new T.Mesh(new T.PlaneGeometry(900, 900), new T.MeshStandardMaterial({ color: 0x1f3a2a, roughness: 1 }));
-  outer.rotation.x = -Math.PI / 2; outer.position.y = -.05; scene.add(outer);
+  outer.rotation.x = -Math.PI / 2; outer.position.y = RIVER_BED - .5; scene.add(outer); // below the river valley, which sinks under 0
   // river shimmer
   if (!HEADLESS) {
     const rc = document.createElement('canvas'); rc.width = 64; rc.height = 256; const rg = rc.getContext('2d');
@@ -263,7 +266,11 @@ function buildTerrain() {
     riverTex = new T.CanvasTexture(rc); riverTex.wrapS = riverTex.wrapT = T.RepeatWrapping; riverTex.repeat.set(1, 10);
   }
   const river = new T.Mesh(new T.PlaneGeometry(16, MAP * 1.42), new T.MeshBasicMaterial({ map: riverTex, transparent: true, opacity: .55, depthWrite: false, blending: T.AdditiveBlending }));
-  river.rotation.x = -Math.PI / 2; river.rotation.z = Math.PI / 4; river.position.y = .06; scene.add(river);
+  river.rotation.x = -Math.PI / 2; river.rotation.z = Math.PI / 4; river.position.y = WATER_Y + .03; scene.add(river);
+  // the water itself fills the valley; the banks rise through it, so its edge follows the relief
+  const water = new T.Mesh(new T.PlaneGeometry(30, MAP * 1.42), new T.MeshStandardMaterial({ color: 0x3f9fb4, emissive: 0x0c3440, roughness: .25, metalness: 0, transparent: true, opacity: .55, depthWrite: false }));
+  water.rotation.x = -Math.PI / 2; water.rotation.z = Math.PI / 4; water.position.y = WATER_Y; water.renderOrder = -1; scene.add(water);
+  buildCliffRocks(cliffs);
 
   // trees
   const pts = forestPoints();
@@ -277,9 +284,10 @@ function buildTerrain() {
   const sunC = [0x4f7a2a, 0x5f8a32, 0x3f6a2a, 0x6a8a36], moonC = [0x3a3346, 0x4a3f5a, 0x2f2a3a, 0x52466a];
   pts.forEach((p, i) => {
     const sh = p.s; q.setFromAxisAngle(new T.Vector3(0, 1, 0), Math.random() * 6);
-    m4.compose(pv.set(p.x, .8 * sh, p.z), q, sv.set(sh, sh, sh)); trunk.setMatrixAt(i, m4);
-    m4.compose(pv.set(p.x, 2.9 * sh, p.z), q, sv.set(sh, sh, sh)); fol1.setMatrixAt(i, m4);
-    m4.compose(pv.set(p.x, 4.4 * sh, p.z), q, sv.set(sh, sh, sh)); fol2.setMatrixAt(i, m4);
+    const py = gy(p.x, p.z);
+    m4.compose(pv.set(p.x, py + .8 * sh, p.z), q, sv.set(sh, sh, sh)); trunk.setMatrixAt(i, m4);
+    m4.compose(pv.set(p.x, py + 2.9 * sh, p.z), q, sv.set(sh, sh, sh)); fol1.setMatrixAt(i, m4);
+    m4.compose(pv.set(p.x, py + 4.4 * sh, p.z), q, sv.set(sh, sh, sh)); fol2.setMatrixAt(i, m4);
     const arr = isBlight(p.x, p.z) ? moonC : sunC; col.setHex(arr[(Math.random() * 4) | 0]).offsetHSL(0, 0, rand(-.05, .05));
     fol1.setColorAt(i, col); col.offsetHSL(0, 0, .06); fol2.setColorAt(i, col);
     addObstacle(p.x, p.z, .9 * sh + .4);
@@ -293,7 +301,7 @@ function buildTerrain() {
   for (let i = 0; i < 400 && ri < 70; i++) {
     const x = rand(-HALF + 10, HALF - 10), z = rand(-HALF + 10, HALF - 10); let ok = true; for (const l of LANES) if (laneProj(l, x, z).d < 7.5) ok = false;
     if (!ok || riverDist(x, z) < 3 || BASE.some(b => Math.hypot(x - b.x, z - b.z) < 32) || CAMPS.some(c => Math.hypot(x - c.x, z - c.z) < 7)) continue;
-    const s = rand(.6, 1.6); m4.compose(pv.set(x, s * .4, z), q.setFromEuler(new T.Euler(rand(0, 3), rand(0, 3), 0)), sv.set(s, s * .7, s)); rocks.setMatrixAt(ri++, m4); addObstacle(x, z, s * .9);
+    if (slopeAt(x, z) > .35) continue; const s = rand(.6, 1.6); m4.compose(pv.set(x, gy(x, z) + s * .4, z), q.setFromEuler(new T.Euler(rand(0, 3), rand(0, 3), 0)), sv.set(s, s * .7, s)); rocks.setMatrixAt(ri++, m4); addObstacle(x, z, s * .9);
   }
   rocks.count = ri; rocks.castShadow = true; rocks.receiveShadow = true; scene.add(rocks);
   }
@@ -303,7 +311,7 @@ function buildTerrain() {
     const x = p.x + nx * 6.2 * side, z = p.z + nz * 6.2 * side; const t = (x - z) < 0 ? 0 : 1;
     const g = new T.Group(); g.add(mesh(new T.CylinderGeometry(.12, .16, 3.2, 5), M(0x3b2a1a), 0, 1.6, 0));
     g.add(mesh(new T.OctahedronGeometry(.35), E(TEAM_COL[t], 1.4), 0, 3.4, 0, false)); const gl = glow(TEAM_COL[t], 3, .5); gl.position.y = 3.4; g.add(gl);
-    g.position.set(x, 0, z); scene.add(g); decor.push(g);
+    g.position.set(x, gy(x, z), z); scene.add(g); decor.push(g);
   }
   // grass tufts
   const gn = Q.grass; grassMat = new T.MeshStandardMaterial({ color: 0xffffff, flatShading: true, roughness: .8 }); if (typeof windify === 'function') windify(grassMat, .35);
@@ -311,8 +319,8 @@ function buildTerrain() {
   for (let i = 0; i < gn * 4 && gi < gn; i++) {
     const x = rand(-HALF + 6, HALF - 6), z = rand(-HALF + 6, HALF - 6); let ok = riverDist(x, z) > 8.5; if (!ok) continue;
     for (const l of LANES) if (laneProj(l, x, z).d < 6) { ok = false; break; } if (!ok || BASE.some(b => Math.hypot(x - b.x, z - b.z) < 30)) continue;
-    const dead = isBlight(x, z); if (dead && Math.random() < .6) continue;
-    const s = rand(.5, 1.2) * (dead ? .8 : 1); m4.compose(pv.set(x, -.05, z), q.setFromEuler(new T.Euler(rand(-.25, .25), rand(0, 6), rand(-.25, .25))), sv.set(s, s, s)); grass.setMatrixAt(gi, m4);
+    const dead = isBlight(x, z); if (dead && Math.random() < .6) continue; if (slopeAt(x, z) > .45) continue;
+    const s = rand(.5, 1.2) * (dead ? .8 : 1); m4.compose(pv.set(x, gy(x, z) - .05, z), q.setFromEuler(new T.Euler(rand(-.25, .25), rand(0, 6), rand(-.25, .25))), sv.set(s, s, s)); grass.setMatrixAt(gi, m4);
     if (dead) col.setHSL(rand(.72, .8), rand(.08, .18), rand(.22, .34)); else col.setHSL(rand(.22, .3), .5, rand(.24, .38));
     grass.setColorAt(gi, col); gi++;
   }
@@ -326,7 +334,7 @@ function buildTerrain() {
     const fl = new T.Group(); fl.position.set(0, 6.4, 0); const cloth = mesh(new T.PlaneGeometry(1.8, 3.2, 1, 3), M(t ? 0x4a2f78 : 0xd98a2a, { side: T.DoubleSide }), .95, -1.4, 0); fl.add(cloth);
     fl.add(mesh(new T.CircleGeometry(.45, 6), E(t ? 0xcfe8ff : 0xffe7a0, .8), .95, -1.1, .02, false));
     fl.userData = { base: rand(0, 6), ph: rand(0, 6) }; g.add(fl); banners.push(fl);
-    g.position.set(x, 0, z); scene.add(g); addObstacle(x, z, .5);
+    g.position.set(x, gy(x, z), z); scene.add(g); addObstacle(x, z, .5);
   }
   buildNav();
 }
@@ -360,6 +368,7 @@ function buildNature(pts) {
   for (let i = 0; i < 500 && rn < 60; i++) {
     const x = rand(-HALF + 10, HALF - 10), z = rand(-HALF + 10, HALF - 10); let ok = true; for (const l of LANES) if (laneProj(l, x, z).d < 7.5) ok = false;
     if (!ok || riverDist(x, z) < 3 || BASE.some(b => Math.hypot(x - b.x, z - b.z) < 32) || CAMPS.some(c => Math.hypot(x - c.x, z - c.z) < 7)) continue;
+    if (slopeAt(x, z) > .35 || onRamp(x, z)) continue;
     if (hasDead && isBlight(x, z)) { const s = rand(.9, 1.5); (rk.BlightRock = rk.BlightRock || []).push({ x, z, s, ry: rand(0, 6.28) }); addObstacle(x, z, s * 1.1); rn++; continue; }
     const key = ['rockA', 'rockC', 'rockE'][rn % 3], s = rand(6, 11); rk[key].push({ x, z, s, ry: rand(0, 6.28) }); addObstacle(x, z, s * .2); rn++;
   }
@@ -383,7 +392,7 @@ function buildNature(pts) {
   for (const k in mt) instanceProp(k, mt[k], { cast: false });
   // water plants on the river
   const lil = [], pl = [];
-  for (let i = 0; i < 90; i++) { const t = rand(-HALF * 1.35, HALF * 1.35), off = rand(-6, 6); const x = t / Math.SQRT2 + off / Math.SQRT2, z = t / Math.SQRT2 - off / Math.SQRT2; if (Math.abs(x) > HALF - 4 || Math.abs(z) > HALF - 4) continue; if (LANES.some(l => laneProj(l, x, z).d < 7)) continue; (i % 3 ? lil : pl).push({ x, z, s: rand(4, 7), ry: rand(0, 6.28), y: .05 }); }
+  for (let i = 0; i < 90; i++) { const t = rand(-HALF * 1.35, HALF * 1.35), off = rand(-6, 6); const x = t / Math.SQRT2 + off / Math.SQRT2, z = t / Math.SQRT2 - off / Math.SQRT2; if (Math.abs(x) > HALF - 4 || Math.abs(z) > HALF - 4) continue; if (LANES.some(l => laneProj(l, x, z).d < 7)) continue; (i % 3 ? lil : pl).push({ x, z, s: rand(4, 7), ry: rand(0, 6.28), y: WATER_Y + .02 }); }
   instanceProp('lily', lil, { cast: false }); instanceProp('plant', pl, { cast: false });
   // base buildings and camp props
   for (let t = 0; t < 2; t++) {
@@ -397,12 +406,26 @@ function buildNature(pts) {
         if (Math.hypot(x - FOUNT[t].x, z - FOUNT[t].z) < 10 + r || Math.hypot(x - b.x, z - b.z) < 10 + r) continue;
         if (placed.some(p => Math.hypot(p.x - x, p.z - z) < p.r + r + 1.5)) continue;
         if (towerSpots.some(p => Math.hypot(p.x - x, p.z - z) < 5 + r)) continue;
-        const o = propClone(key, sc); o.position.set(x, 0, z); o.rotation.y = Math.atan2(b.x - x, b.z - z) + (key.startsWith('market') ? 0 : rand(-.4, .4)); scene.add(o);
+        if (slopeAt(x, z) > .3) continue;
+        const o = propClone(key, sc); o.position.set(x, gy(x, z), z); o.rotation.y = Math.atan2(b.x - x, b.z - z) + (key.startsWith('market') ? 0 : rand(-.4, .4)); scene.add(o);
         placed.push({ x, z, r }); addObstacle(x, z, r); break;
       }
     }
   }
-  for (const c of CAMPS) { for (let i = 0; i < 3; i++) { const a = i * 2.1 + rand(0, .5); const o = propClone(i === 1 ? 'Skeleton_Shield_Large_A' : 'Skeleton_Arrow', 2.2); o.position.set(c.x + Math.cos(a) * 5, i === 1 ? .2 : .9, c.z + Math.sin(a) * 5); o.rotation.set(i === 1 ? -1.4 : .3, rand(0, 6), 0); scene.add(o); } }
+  for (const c of CAMPS) { for (let i = 0; i < 3; i++) { const a = i * 2.1 + rand(0, .5); const o = propClone(i === 1 ? 'Skeleton_Shield_Large_A' : 'Skeleton_Arrow', 2.2); { const px = c.x + Math.cos(a) * 5, pz = c.z + Math.sin(a) * 5; o.position.set(px, gy(px, pz) + (i === 1 ? .2 : .9), pz); } o.rotation.set(i === 1 ? -1.4 : .3, rand(0, 6), 0); scene.add(o); } }
+}
+
+// rocks heaped along the cliff faces (decor; the cliff itself is already solid)
+function buildCliffRocks(cliffs) {
+  if (!ASSETS.ok || HEADLESS) return;
+  const keep = [], rk = { rockA: [], rockC: [], rockE: [], BlightRock: [] }, hasDead = !!ASSETS.props.BlightRock;
+  for (const p of cliffs) { if (keep.some(k => (k.x - p.x) ** 2 + (k.z - p.z) ** 2 < 9)) continue; keep.push(p); }
+  for (const p of keep) {
+    const x = p.x + rand(-.4, .4), z = p.z + rand(-.4, .4);
+    if (hasDead && isBlight(x, z)) rk.BlightRock.push({ x, z, y: gy(x, z) - 1, s: rand(1.2, 1.7), sy: rand(.8, 1.3), ry: rand(0, 6.28) });
+    else rk[['rockA', 'rockC', 'rockE'][(Math.random() * 3) | 0]].push({ x, z, y: gy(x, z) - 1.2, s: rand(5.5, 8), sy: rand(1, 1.6), ry: rand(0, 6.28) });
+  }
+  for (const k in rk) instanceProp(k, rk[k], { cast: !IS_TOUCH });
 }
 
 // ---------- unit models ----------

@@ -197,6 +197,7 @@ const STR = {
   boss_bonus_buff: ['{t} soniya +20% hujum', '+20% к атаке на {t} с', '+20% attack for {t} s'],
   boss_bonus_gold: ['har kimga {g} oltin', 'каждому {g} золота', '{g} gold for everyone'],
   shutdown: ["{killer} {victim}ning seriyasini to'xtatdi!", '{killer} прерывает серию: {victim}!', "{killer} ends {victim}'s streak!"],
+  miss: ['Xato', 'Промах', 'Miss'],
   multi2: ['Ikki karra!', 'Двойное убийство!', 'Double kill!'],
   multi3: ['Uch karra!', 'Тройное убийство!', 'Triple kill!'],
   multi4: ["To'rt karra!", 'Четверное убийство!', 'Quadra kill!'],
