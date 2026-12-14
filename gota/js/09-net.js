@@ -136,9 +136,11 @@ const Net = {
     const k = c[0];
     if (k === 'j') { h.joy = fin(c[1]) && fin(c[2]) && Math.hypot(c[1], c[2]) >= .15 ? [clamp(c[1], -1, 1), clamp(c[2], -1, 1)] : null; return; }
     if (!h.alive) return;
-    if (k === 'm' && fin(c[1]) && fin(c[2])) { h.target = null; h.joy = null; setGoal(h, clamp(c[1], -113, 113), clamp(c[2], -113, 113), true); h.idle = false; }
-    else if (k === 'a') { const t = units.find(u => u.id === c[1]); if (t && validTarget(h, t)) { h.target = t; h.path = null; h.idle = true; } }
-    else if (k === 'st') { stopMove(h); h.target = null; h.idle = false; }
+    if (k === 'm' && fin(c[1]) && fin(c[2])) { h.target = null; h.joy = null; h.amove = null; h.hold = false; setGoal(h, clamp(c[1], -113, 113), clamp(c[2], -113, 113), true); h.idle = false; }
+    else if (k === 'a') { const t = units.find(u => u.id === c[1]); if (t && validTarget(h, t)) { h.target = t; h.amove = null; h.hold = false; h.path = null; h.idle = true; } }
+    else if (k === 'am' && fin(c[1]) && fin(c[2])) { h.target = null; h.joy = null; h.hold = false; h.amove = { x: clamp(c[1], -113, 113), z: clamp(c[2], -113, 113) }; setGoal(h, h.amove.x, h.amove.z, true); h.idle = false; }
+    else if (k === 'h') { stopMove(h); h.target = null; h.amove = null; h.hold = true; h.idle = true; }
+    else if (k === 'st') { stopMove(h); h.target = null; h.amove = null; h.hold = false; h.idle = false; }
     else if (k === 'c' && [0, 1, 2, 3].includes(c[1]) && fin(c[2]) && fin(c[3])) { if (castAbility(h, c[1], c[2], c[3])) h.recallT = 0; }
     else if (k === 's' && SPELLS[c[1]]) this.remoteSpell(h, c[1], fin(c[2]) ? c[2] : 0, fin(c[3]) ? c[3] : 0);
     else if (k === 'r') this.remoteRecall(h);
@@ -210,6 +212,9 @@ const Net = {
     playerMove = (x, z) => { if (!player || !player.alive) return; player.target = null; cmd(['m', r1(x), r1(z)]); moveMarker(x, z, 0x7dff8a); };
     playerAttack = t => { if (!player || !player.alive || !t || !t.nid) return; player.target = t; cmd(['a', t.nid]); moveMarker(t.x, t.z, 0xff5a5a); };
     const _stop = stopMove; stopMove = u => { if (u === player) cmd(['st']); _stop(u); };
+    playerAmove = (x, z) => { if (!player || !player.alive) return; player.target = null; cmd(['am', r1(x), r1(z)]); moveMarker(x, z, 0xffa040); };
+    playerHold = () => { if (!player || !player.alive) return; cmd(['h']); ringFx(player.x, player.z, 1.8, 0xffd36a, .4); };
+    playerStop = () => { if (player && player.alive) stopMove(player); };
     buyItem = id => { const it = ITEMS.find(i => i.id === id); if (!player || !it || player.items.length >= 6 || player.gold < it.cost) return false; cmd(['b', id]); player.gold -= it.cost; Snd.play('buy'); return true; };
     sellItem = idx => { if (!player.items[idx]) return; cmd(['x', idx]); Snd.play('gold'); };
     Ctl.toggleRecall = function () {
@@ -348,7 +353,8 @@ function remoteControl(h, dt) {
     else { R.hp = h.hp; return; }
   }
   const j = h.joy;
-  if (j) { h.target = null; const dx = j[0], dz = -j[1], L = Math.hypot(dx, dz); h.path = [{ x: h.x + dx / L * 3, z: h.z + dz / L * 3 }]; h.goal = h.path[0]; h.idle = true; return; }
+  if (j) { h.target = null; h.amove = null; h.hold = false; const dx = j[0], dz = -j[1], L = Math.hypot(dx, dz); h.path = [{ x: h.x + dx / L * 3, z: h.z + dz / L * 3 }]; h.goal = h.path[0]; h.idle = true; return; }
+  if (amoveTick(h)) return;
   if (!h.path) h.idle = true;
-  if (!h.target && !h.path && h.idle) { const e = nearestEnemy(h, h.range + 2.5, t => t.team !== 2 || t.aggro === h); if (e) h.target = e; }
+  if (!h.target && !h.path && h.idle) idleAcquire(h);
 }

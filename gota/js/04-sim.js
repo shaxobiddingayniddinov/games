@@ -78,7 +78,7 @@ function update(dt) {
   for (let i = units.length - 1; i >= 0; i--) { const u = units[i]; if (!u.alive && u.removeT && gameT > u.removeT) { if (u.mesh) scene.remove(u.mesh); units.splice(i, 1); } }
 }
 function respawn(h) {
-  const f = FOUNT[h.team]; h.alive = true; h.poison = null; h.leap = null; h.y = 0; h.recallT = 0; h.x = f.x + rand(-3, 3); h.z = f.z + rand(-3, 3); h.hp = h.maxHp; h.mana = h.maxMana; h.target = null; stopMove(h); h.botState = 'lane'; h.stunUntil = 0; h.rootUntil = 0; h.slowUntil = 0;
+  const f = FOUNT[h.team]; h.alive = true; h.poison = null; h.leap = null; h.y = 0; h.recallT = 0; h.x = f.x + rand(-3, 3); h.z = f.z + rand(-3, 3); h.hp = h.maxHp; h.mana = h.maxMana; h.target = null; h.amove = null; h.hold = false; stopMove(h); h.botState = 'lane'; h.stunUntil = 0; h.rootUntil = 0; h.slowUntil = 0;
   if (h.mesh) h.mesh.visible = true; ringFx(h.x, h.z, 4, TEAM_COL[h.team], .8);
   if (h.isPlayer) announce(t('respawned'), '#7dff8a');
 }
@@ -102,28 +102,46 @@ function heroUpdate(h, dt) {
   if (h.target && !validTarget(h, h.target)) h.target = null;
   if (h.target) {
     if (inRange(h, h.target)) { stopMove(h); doAttack(h, h.target); }
+    else if (h.hold && h.target === h.autoT) h.target = null; // holding: never chase what it picked up itself
     else { setGoal(h, h.target.x, h.target.z); stepMove(h, dt); }
   } else stepMove(h, dt);
 }
 
 // ---------- player control ----------
 let joy = null, autopilot = false, playerIdleAcquire = true;
+const AMOVE_ACQUIRE = 10, AMOVE_ARRIVE = 1.5;
+// attack-move: walk to the spot, fight whatever enemy comes near on the way, then walk on
+function amoveTick(h) {
+  const A = h.amove; if (!A) return false;
+  if (h.target) return true;
+  const e = nearestEnemy(h, Math.max(h.range + 4, AMOVE_ACQUIRE), t => t.team !== 2 || t.aggro === h);
+  if (e) { h.target = e; return true; }
+  if (Math.hypot(h.x - A.x, h.z - A.z) < AMOVE_ARRIVE) { h.amove = null; stopMove(h); return false; }
+  if (!h.goal || Math.abs(h.goal.x - A.x) > 1 || Math.abs(h.goal.z - A.z) > 1) setGoal(h, A.x, A.z, true);
+  return true;
+}
+// what a hero standing idle picks up by itself: on hold only what it can already hit
+function idleAcquire(h) {
+  const e = nearestEnemy(h, h.hold ? h.range + h.r + .8 : h.range + 2.5, t => t.team !== 2 || t.aggro === h);
+  if (e) h.target = h.autoT = e;
+}
 function playerControl(h, dt) {
   if (joy && (Math.abs(joy.x) > .15 || Math.abs(joy.y) > .15)) {
-    h.target = null; const ang = Math.atan2(joy.x, joy.y);
+    h.target = null; h.amove = null; h.hold = false;
     // camera looks from +z: screen up = -z
     const dx = joy.x, dz = -joy.y; const L = Math.hypot(dx, dz);
     h.path = [{ x: h.x + dx / L * 3, z: h.z + dz / L * 3 }]; h.goal = h.path[0]; playerIdleAcquire = true;
     return;
   }
+  if (amoveTick(h)) return;
   if (!h.path) playerIdleAcquire = true;
-  if (!h.target && !h.path && playerIdleAcquire && !h.recallT) {
-    const e = nearestEnemy(h, h.range + 2.5, t => t.team !== 2 || t.aggro === h);
-    if (e) h.target = e;
-  }
+  if (!h.target && !h.path && playerIdleAcquire && !h.recallT) idleAcquire(h);
 }
-function playerMove(x, z) { const h = player; if (!h || !h.alive) return; h.target = null; setGoal(h, x, z, true); playerIdleAcquire = false; moveMarker(x, z, 0x7dff8a); }
-function playerAttack(t) { const h = player; if (!h || !h.alive) return; h.target = t; h.path = null; playerIdleAcquire = true; moveMarker(t.x, t.z, 0xff5a5a); }
+function playerMove(x, z) { const h = player; if (!h || !h.alive) return; h.target = null; h.amove = null; h.hold = false; setGoal(h, x, z, true); playerIdleAcquire = false; moveMarker(x, z, 0x7dff8a); }
+function playerAttack(t) { const h = player; if (!h || !h.alive) return; h.target = t; h.amove = null; h.hold = false; h.path = null; playerIdleAcquire = true; moveMarker(t.x, t.z, 0xff5a5a); }
+function playerAmove(x, z) { const h = player; if (!h || !h.alive) return; h.target = null; h.hold = false; h.amove = { x, z }; setGoal(h, x, z, true); playerIdleAcquire = false; moveMarker(x, z, 0xffa040); }
+function playerStop() { const h = player; if (!h || !h.alive) return; stopMove(h); h.target = null; h.amove = null; h.hold = false; playerIdleAcquire = false; }
+function playerHold() { const h = player; if (!h || !h.alive) return; stopMove(h); h.target = null; h.amove = null; h.hold = true; playerIdleAcquire = true; ringFx(h.x, h.z, 1.8, 0xffd36a, .4); }
 
 // ---------- creeps / towers / neutrals ----------
 function creepUpdate(u, dt) {

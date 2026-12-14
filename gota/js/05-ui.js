@@ -65,21 +65,23 @@ function startGame() {
 function buildHud() {
   const d = HEROES[player.hid];
   $('pimg').src = portraits[player.hid] || ''; $('pname').textContent = d.name;
-  $('abs').innerHTML = d.ab.map((a, i) => `<button class="ab" data-i="${i}" aria-label="${a.name}"><span class="ic">${svgI(a.icon)}</span><span class="cdv"></span><span class="cdt"></span><b>${a.k}</b><em>${a.mana}</em><span class="pips"></span></button>`).join('');
+  $('abs').innerHTML = d.ab.map((a, i) => `<button class="ab" data-i="${i}" aria-label="${a.name}"><span class="ic">${svgI(a.icon)}</span><span class="cdv"></span><span class="cdt"></span><b>${Keys.label('ab' + i)}</b><em>${a.mana}</em><span class="pips"></span></button>`).join('');
   const castBtn = e => { const b = e.target.closest('[data-i]'); if (!b) return; e.preventDefault(); castAuto(+b.dataset.i); };
   $('abs').addEventListener('pointerdown', castBtn);
-  $('abs').addEventListener('pointerover', e => { const b = e.target.closest('.ab'); if (!b) return; const a = d.ab[+b.dataset.i]; showTip(b, `<b>${a.k} · ${a.name}</b><br>${a.d}<br><small>${t('cd_line', { cd: a.cd })} · ${t('mana_word')} ${a.mana}${b.dataset.i === '3' ? ' · ' + t('ult_at5') : ''}</small>`); showAim(a.range); });
+  $('abs').addEventListener('pointerover', e => { const b = e.target.closest('.ab'); if (!b) return; const a = d.ab[+b.dataset.i]; showTip(b, `<b>${Keys.label('ab' + b.dataset.i)} · ${a.name}</b><br>${a.d}<br><small>${t('cd_line', { cd: a.cd })} · ${t('mana_word')} ${a.mana}${b.dataset.i === '3' ? ' · ' + t('ult_at5') : ''}</small>`); showAim(a.range); });
   $('abs').addEventListener('pointerout', () => { hideTip(); showAim(0); });
   buildShop(); Ctl.hud();
 }
 function showTip(el, html) { const t = $('tip'); t.innerHTML = html; t.hidden = false; const r = el.getBoundingClientRect(); t.style.left = Math.max(8, Math.min(innerWidth - 290, r.left + r.width / 2 - 140)) + 'px'; t.style.top = (r.top - t.offsetHeight - 10) + 'px'; }
 function hideTip() { $('tip').hidden = true; }
 function showAim(r) { if (!aimRing) return; aimRing.visible = r > 0; aimRing.scale.setScalar(r || 1); }
-function castAuto(i) {
+// at: a spot picked with the mouse in click-to-aim mode
+function castAuto(i, at) {
   const h = player; if (!h || !h.alive) return;
   const a = HEROES[h.hid].ab[i];
   let tx, tz;
-  if (!IS_TOUCH && !a.aim.startsWith('self') && mouseG) { tx = mouseG.x; tz = mouseG.z; }
+  if (at) { tx = at.x; tz = at.z; }
+  else if (!IS_TOUCH && !a.aim.startsWith('self') && mouseG) { tx = mouseG.x; tz = mouseG.z; }
   else {
     const reach = a.range + 3;
     const foe = units.filter(u => u.alive && u.kind === 'hero' && u.team !== h.team && d2(u, h) < reach * reach).sort((x, y) => d2(x, h) - d2(y, h))[0]
@@ -93,6 +95,7 @@ function castAuto(i) {
   if (L <= 0) { announce(i === 3 ? t('ult_locked') : t('not_learned'), '#ccc'); return; }
   if (h.cds[i] > 0) return;
   if (h.mana < a.mana) { announce(t('no_mana'), '#7fb2ff'); return; }
+  if (!at && !IS_TOUCH && Keys.clickCast && !a.aim.startsWith('self')) { Keys.aim({ ab: i, range: a.range }); return; }
   castAbility(h, i, tx, tz);
 }
 
@@ -115,23 +118,19 @@ function initInput() {
     const u = unitAt(g), foe = u && u.team !== player.team;
     const order = () => { if (foe) { if (u.isBld && u.invuln()) { announce(t('bld_protected'), '#ddd'); playerMove(g.x, g.z); } else playerAttack(u); } else playerMove(g.x, g.z); };
     // touch: a tap selects what it hits (and attacks an enemy); empty ground clears the selection
+    if (e.pointerType !== 'touch' && Keys.pending) { Keys.click(e, g, u); return; }
     if (e.pointerType === 'touch') { if (Ctl.ptrs.size > 1) return; if (u) Sel.pick(u); else Sel.clear(); if (foe) order(); return; }
     // mouse, classic RTS style: left button selects a unit (or walks on empty ground), right button walks or attacks
     if (e.button === 0) { if (u) Sel.pick(u); else playerMove(g.x, g.z); return; }
     if (e.button === 2) order();
   });
   addEventListener('wheel', e => { if (!started) return; setZoom(zoom + Math.sign(e.deltaY) * .08); }, { passive: true });
+  // the rebindable keys live in Keys (11-keys.js); Esc always closes and cancels
   addEventListener('keydown', e => {
-    if (!started || over) return; const k = e.key.toLowerCase();
-    const idx = { q: 0, w: 1, e: 2, r: 3, 'й': 0, 'ц': 1, 'у': 2, 'к': 3 }[k];
-    if (idx !== undefined) { e.preventDefault(); castAuto(idx); }
-    else if (k === 's' || k === 'ы') { stopMove(player); player.target = null; playerIdleAcquire = false; }
-    else if (k === 'b' || k === 'и') toggleShop();
-    else if (k === 'tab') { e.preventDefault(); toggleBoard(true); }
-    else if (k === 'escape') { toggleShop(false); toggleBoard(false); Sel.clear(); }
-    else if (k === 'm') $('mute').click();
+    if (!started || over || e.key !== 'Escape') return;
+    if (Keys.pending) { Keys.cancel(); return; }
+    toggleShop(false); toggleBoard(false); Sel.clear();
   });
-  addEventListener('keyup', e => { if (e.key === 'Tab') toggleBoard(false); });
   // minimap
   $('shopBtn').onclick = () => toggleShop(); $('shopX').onclick = () => toggleShop(false);
   $('boardBtn').onclick = () => toggleBoard(); $('board').onclick = () => toggleBoard(false);
@@ -345,7 +344,7 @@ function frame(now) {
     sun.position.set(-30, 90, 40); sun.target.position.set(0, 0, 0);
   }
   if (composer) composer.render(); else renderer.render(scene, camera);
-  if (started) { drawOverlay(dt); drawMinimap(); updateHud(dt); Ctl.tick(dt); Sel.tick(dt); gameplayTick(dt); }
+  if (started) { drawOverlay(dt); drawMinimap(); updateHud(dt); Ctl.tick(dt); Sel.tick(dt); Keys.tick(); gameplayTick(dt); }
 }
 function boot() {
   localizeData();
@@ -354,7 +353,7 @@ function boot() {
   aimRing = new T.Mesh(new T.RingGeometry(.97, 1, 64), new T.MeshBasicMaterial({ color: 0x9fe8ff, transparent: true, opacity: .6, depthWrite: false })); aimRing.rotation.x = -Math.PI / 2; aimRing.visible = false; scene.add(aimRing);
   try { makePortraits(); } catch (e) { }
   // the online lobby needs the localized team names, so it is built after localizeData
-  Ctl.init(); Sel.init(); buildMenu(); Net.initMenu(); initInput(); resize(); addEventListener('resize', resize);
+  Ctl.init(); Sel.init(); Keys.init(); buildMenu(); Net.initMenu(); initInput(); resize(); addEventListener('resize', resize);
   $('play').onclick = () => { startGame(); };
   $('again').onclick = () => { try { location.reload(); } catch (e) { } };
   $('loading').hidden = true;

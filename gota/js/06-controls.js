@@ -67,10 +67,7 @@ const Ctl = {
     $('camback').addEventListener('click', () => this.camHome());
     addEventListener('keydown', e => {
       if (!started || over) return; const k = e.key.toLowerCase();
-      if (k === 'd' || k === 'в') { e.preventDefault(); this.castSpell(); }
-      else if (k === 'f' || k === 'а') { e.preventDefault(); this.toggleRecall(); }
-      else if (k === ' ') { e.preventDefault(); this.camHome(); }
-      else if (k === '=' || k === '+') setZoom(zoom - .12);
+      if (k === '=' || k === '+') setZoom(zoom - .12);
       else if (k === '-' || k === '_') setZoom(zoom + .12);
     });
     addEventListener('resize', () => this.layout()); addEventListener('orientationchange', () => setTimeout(() => this.layout(), 200));
@@ -113,13 +110,13 @@ const Ctl = {
     $('tabs').innerHTML = d.ab.map((a, i) => `<button class="tab" data-i="${i}" aria-label="${a.name}"><span class="ic">${svgI(a.icon, 28)}</span><span class="cdv"></span><span class="cdt"></span></button>`).join('');
     $('tspell').querySelector('.ic').innerHTML = svgI(SPELLS[spellPick].icon, 22);
     $('abs').insertAdjacentHTML('beforeend', `<span class="absep"></span>
-      <button class="abx" id="dspell" aria-label="${SPELLS[spellPick].name}"><span class="ic">${svgI(SPELLS[spellPick].icon, 22)}</span><span class="cdv"></span><span class="cdt"></span><b>D</b></button>
-      <button class="abx" id="drecall" aria-label="Bazaga qaytish"><span class="ic">${svgI('recall', 22)}</span><span class="cdv"></span><span class="cdt"></span><b>F</b></button>`);
+      <button class="abx" id="dspell" aria-label="${SPELLS[spellPick].name}"><span class="ic">${svgI(SPELLS[spellPick].icon, 22)}</span><span class="cdv"></span><span class="cdt"></span><b>${Keys.label('spell')}</b></button>
+      <button class="abx" id="drecall" aria-label="${tr('a_recall')}"><span class="ic">${svgI('recall', 22)}</span><span class="cdv"></span><span class="cdt"></span><b>${Keys.label('recall')}</b></button>`);
     $('dspell').addEventListener('pointerdown', e => { e.preventDefault(); this.castSpell(); });
     $('drecall').addEventListener('pointerdown', e => { e.preventDefault(); this.toggleRecall(); });
     const tip = (el, html) => { el.addEventListener('pointerover', () => showTip(el, html)); el.addEventListener('pointerout', hideTip); };
-    tip($('dspell'), `<b>D · ${SPELLS[spellPick].name}</b><br>${SPELLS[spellPick].d}<br><small>${tr('cd_line', { cd: SPELLS[spellPick].cd })}</small>`);
-    tip($('drecall'), `<b>F · ${tr('a_recall')}</b><br>${tr('recall_tip')}`);
+    tip($('dspell'), `<b>${Keys.label('spell')} · ${SPELLS[spellPick].name}</b><br>${SPELLS[spellPick].d}<br><small>${tr('cd_line', { cd: SPELLS[spellPick].cd })}</small>`);
+    tip($('drecall'), `<b>${Keys.label('recall')} · ${tr('a_recall')}</b><br>${tr('recall_tip')}`);
     this.layout();
   },
 
