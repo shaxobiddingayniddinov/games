@@ -299,6 +299,18 @@ function animateUnits(dt) {
       const sc = u.hitFlash > 0 ? 1.06 : 1; if (ud.body) ud.body.scale.setScalar(sc);
     } else if (u.kind === 'tower') {
       if (ud.crystal) { ud.crystal.rotation.y += dt * 1.2; ud.crystal.position.y = ud.top + Math.sin(gameT * 2 + u.id) * .25; ud.glow.material.opacity = u.invuln() ? .35 : .75; }
+      if (ud.tree && u.alive) {
+        // the living tree breathes, sways its crown and turns to face what it is shooting (or the enemy base when idle)
+        const ph = gameT * 1.1 + u.id;
+        for (const n of ud.sway) { n.rotation.z = Math.sin(ph) * .022; n.rotation.x = Math.sin(ph * .7 + 1) * .015; }
+        // idle: half toward the enemy base, half toward the camera (which looks north), so the face stays readable
+        let want;
+        if (u.target && u.target.alive) want = Math.atan2(u.target.x - u.x, u.target.z - u.z);
+        else { const b = BASE[1 - u.team], dx = b.x - u.x, dz = b.z - u.z, l = Math.hypot(dx, dz) || 1; want = Math.atan2(dx / l * .6, dz / l * .6 + 1); }
+        ud.tree.rotation.y = angLerp(ud.tree.rotation.y, want, Math.min(1, dt * (u.target ? 3 : .8)));
+        const pulse = u.invuln() ? .3 : .5 + .2 * Math.sin(gameT * 3 + u.id) + (u.target ? .2 : 0);
+        ud.glow.material.opacity = pulse; ud.eyes.material.opacity = pulse;
+      }
       if (!u.alive) { m.position.y -= dt * 3; m.rotation.z += dt * .15; }
     } else if (u.kind === 'toj') {
       ud.crown.rotation.y += dt * .5; ud.crown.position.y = (ud.crownY || 10) + Math.sin(performance.now() / 700) * .4;

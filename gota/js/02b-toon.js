@@ -60,7 +60,8 @@ const Toon = {
     const list = [];
     root.traverse(o => {
       if (!o.isMesh || o.userData.outline || !o.geometry || !o.geometry.attributes.normal) return;
-      const m = o.material; if (!m || Array.isArray(m) || m.transparent || m.blending === T.AdditiveBlending || m.isSpriteMaterial || m.isMeshBasicMaterial) return;
+      // alpha-cut leaf cards would get a solid black rectangle as their hull, so they are skipped too
+      const m = o.material; if (!m || Array.isArray(m) || m.transparent || m.alphaTest > 0 || m.blending === T.AdditiveBlending || m.isSpriteMaterial || m.isMeshBasicMaterial) return;
       list.push(o);
     });
     for (const o of list) {

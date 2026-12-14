@@ -499,8 +499,23 @@ function golemModel(big) {
   const ud = root.userData; playAnim(ud, 'Idle'); if (ud.cur) ud.cur.time = Math.random() * 2;
   return root;
 }
+// "Ildiz Qo'riqchi": the living-tree tower built in Blender (tools/blender/tree_tower.py).
+// Its eyes and crystal heart glow in the team colour; the 'Crown' and 'Cards' nodes sway, and the whole tree turns to its target.
+const _treeGlow = [];
+function treeTowerModel(team, big) {
+  const g = new T.Group(); const tc = TEAM_COL[team]; const s = big ? .88 : .76;
+  const t = propClone('treetower', s);
+  const hot = _treeGlow[team] || (_treeGlow[team] = new T.MeshBasicMaterial({ color: new T.Color(tc).lerp(new T.Color(0xffffff), .35) }));
+  t.traverse(o => { if (o.isMesh && o.material && /TeamGlow/.test(o.material.name)) o.material = hot; });
+  g.add(t);
+  const eyes = glow(tc, 3.2, .55); eyes.position.set(0, 6.05, 1.35); t.add(eyes);
+  const heart = glow(tc, 3.6, .6); heart.position.set(0, 3, 1.6); t.add(heart);
+  g.userData = { tree: t, sway: [t.getObjectByName('Crown'), t.getObjectByName('Cards')].filter(Boolean), glow: heart, eyes, top: 12.2 * s };
+  return Toon.outline(g, 2);
+}
 function towerModel(team, big) {
   if (!ASSETS.ok) return towerModelP(team, big);
+  if (ASSETS.props.treetower) return treeTowerModel(team, big);
   const g = new T.Group(); const tc = TEAM_COL[team];
   const t = propClone((big ? 'btower_' : 'tower_') + (team ? 'moon' : 'sun'), big ? 5 : 5); t.rotation.y = team ? Math.PI : 0; g.add(t);
   const top = big ? 12.4 : 10.9;

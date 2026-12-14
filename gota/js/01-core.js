@@ -131,12 +131,16 @@ function loadAssets(onProgress) {
   const inject = window.__ASSET_LOADER;
   if ((HEADLESS && !inject) || !T.GLTFLoader) return Promise.resolve(false);
   const files = [...CHAR_FILES, 'props'];
-  const loader = inject ? null : new T.GLTFLoader(); let done = 0;
-  const one = name => inject ? inject(name).then(g => [name, g]) : new Promise((res, rej) => loader.load(glbUrl(name), g => { done++; onProgress && onProgress(done / files.length); res([name, g]); }, undefined, rej));
-  return Promise.all(files.map(one)).then(list => {
-    for (const [name, g] of list) {
-      g.scene.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; if (o.material) { o.material.side = T.FrontSide; if ('metalness' in o.material) { o.material.metalness = 0; o.material.roughness = .85; } o.material = Toon.convert(o.material); } } });
+  // our own Blender-made models: a missing one only means its old stand-in is used
+  const extra = ['treetower'];
+  const loader = inject ? null : new T.GLTFLoader(); let done = 0; const total = files.length + extra.length;
+  const one = name => inject ? inject(name).then(g => [name, g]) : new Promise((res, rej) => loader.load(glbUrl(name), g => { done++; onProgress && onProgress(done / total); res([name, g]); }, undefined, rej));
+  const opt = name => one(name).catch(e => { done++; console.warn('optional model', name, e); return null; });
+  return Promise.all([...files.map(one), ...extra.map(opt)]).then(list => {
+    for (const [name, g] of list.filter(Boolean)) {
+      g.scene.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; if (o.material) { o.material.side = o.material.alphaTest > 0 ? T.DoubleSide : T.FrontSide; if ('metalness' in o.material) { o.material.metalness = 0; o.material.roughness = .85; } o.material = Toon.convert(o.material); } } });
       if (name === 'props') { for (const c of g.scene.children) ASSETS.props[c.name] = c; continue; }
+      if (extra.includes(name)) { ASSETS.props[name] = g.scene; continue; }
       ASSETS.chars[name] = g.scene;
       if (name === 'knight') for (const c of g.animations) ASSETS.clips.adv[c.name] = c;
       if (name === 'skwarrior') for (const c of g.animations) ASSETS.clips.skl[c.name] = c;
