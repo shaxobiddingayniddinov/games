@@ -614,10 +614,11 @@ function creepModel(type, team) {
   playAnim(ud, ud.clips.Idle_Combat ? 'Idle_Combat' : 'Idle'); if (ud.cur) ud.cur.time = Math.random() * 2;
   return root;
 }
-function golemModel(big) {
+// tint and eyes: the colours of a camp role (NROLE, 16-camps)
+function golemModel(big, tint, eyes) {
   if (!ASSETS.ok) return golemModelP();
   const own = big ? 'camp_big' : 'camp_small';
-  if (ASSETS.chars[own]) { const r = charModel(own, big ? 3.1 : 2.4, 2, { shadow: !IS_TOUCH, line: 9 }); playAnim(r.userData, 'Idle'); if (r.userData.cur) r.userData.cur.time = Math.random() * 2; return r; }
+  if (ASSETS.chars[own]) { const r = charModel(own, big ? 3.1 : 2.4, 2, { shadow: !IS_TOUCH, line: 9, tint, eyes }); playAnim(r.userData, 'Idle'); if (r.userData.cur) r.userData.cur.time = Math.random() * 2; return r; }
   const root = charModel(big ? 'skmage' : 'skminion', big ? 3.1 : 2.4, 2, { tint: 0xd8ffd0, eyes: 0x9bff5a, weapons: big ? [['handslotr', 'Skeleton_Staff']] : [['handslotr', 'Skeleton_Axe']], shadow: !IS_TOUCH });
   const ud = root.userData; playAnim(ud, 'Idle'); if (ud.cur) ud.cur.time = Math.random() * 2;
   return root;

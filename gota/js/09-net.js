@@ -337,6 +337,7 @@ const Net = {
     else if (e[0] === 'bf') Ctl.boltFx(e[1], e[2]);
     else if (e[0] === 'hl') { const h = U(e[1]); if (h) { burst(h.x, 1.4, h.z, 0x7dff8a, 18, 5, .8); discFx(h.x, h.z, 12, 0x7dff8a, .6, .18); Snd.play('heal', h); } }
     else if (e[0] === 'iu') showItemUse(U(e[1]), e[2]);
+    else if (e[0] === 'na') campFx(U(e[1]), e[2], U(e[3]));
     else if (e[0] === 'bl') { const h = U(e[1]); if (h) { burst(h.x, 1.5, h.z, TEAM_COL[h.team], 18, 6, .5); Snd.play('whoosh', h); } }
   },
   showAttack(u, tg) {

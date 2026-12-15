@@ -271,6 +271,7 @@ function tickTp(h, dt) {
 }
 function auras() {
   for (const u of units) { u.auraAs = 0; u.auraArmor = 0; u.auraRegen = 0; u.auraMregen = 0; }
+  campAuras();
   const plus = new Map(), minus = new Map();
   for (const h of units) {
     if (h.kind !== 'hero' || !h.alive || !h.items.length) continue;

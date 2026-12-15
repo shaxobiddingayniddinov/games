@@ -178,6 +178,7 @@ function towerUpdate(u, dt) {
 function neutralUpdate(u, dt) {
   const home = u.home;
   if (u.boss) tickBoss(u, dt);
+  else if (u.role && u.aggro) campAbility(u, dt);
   if (u.aggro && (!u.aggro.alive || d2(u, home) > 20 * 20)) { u.aggro = null; for (const n of u.camp.units) if (n.alive) n.aggro = null; }
   if (u.aggro) { u.target = u.aggro; if (inRange(u, u.target)) { stopMove(u); doAttack(u, u.target); } else { u.path = [{ x: u.target.x, z: u.target.z }]; stepMove(u, dt); } }
   else { u.target = null; if (d2(u, home) > 1) { u.path = [{ x: home.x, z: home.z }]; stepMove(u, dt); u.hp = Math.min(u.maxHp, u.hp + u.maxHp * .2 * dt); } }

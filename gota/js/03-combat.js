@@ -1,13 +1,14 @@
 'use strict';
 // ===== C: units, combat, abilities, effects =====
 // neutral camps of the Sun jungles (tier 1 small, 2 medium, 3 ancient); the Moon jungles mirror them through the centre
+// each camp's kind (its guards and their abilities) is in CAMP_SET, 16-camps
 const SUN_CAMPS = [
-  { x: -14, z: 50, tier: 1 }, { x: 18, z: 68, tier: 2 }, { x: 40, z: 72, tier: 3 }, { x: 8, z: 36, tier: 1 },
-  { x: -54, z: 24, tier: 2 }, { x: -36, z: -3, tier: 3 }, { x: -68, z: -22, tier: 1 },
+  { x: -14, z: 50, tier: 1, kind: 'beasts' }, { x: 18, z: 68, tier: 2, kind: 'brutes' }, { x: 40, z: 72, tier: 3, kind: 'colossi' }, { x: 8, z: 36, tier: 1, kind: 'sparks' },
+  { x: -54, z: 24, tier: 2, kind: 'menders' }, { x: -36, z: -3, tier: 3, kind: 'wraiths' }, { x: -68, z: -22, tier: 1, kind: 'beasts' },
 ];
 const CAMPS = [
-  ...SUN_CAMPS.map(c => ({ x: mk(c.x), z: mk(c.z), tier: c.tier })),
-  ...SUN_CAMPS.map(c => ({ x: -mk(c.x), z: -mk(c.z), tier: c.tier })),
+  ...SUN_CAMPS.map(c => ({ x: mk(c.x), z: mk(c.z), tier: c.tier, kind: c.kind })),
+  ...SUN_CAMPS.map(c => ({ x: -mk(c.x), z: -mk(c.z), tier: c.tier, kind: c.kind })),
   { x: mk(40), z: mk(40), boss: 'buff' }, { x: mk(-40), z: mk(-40), boss: 'gold' },
 ];
 // per tier: how many guards, how many of them big, and how much stronger than a medium camp
@@ -102,15 +103,7 @@ function makeTower(t, p, lane, tier, prev) {
 }
 function spawnCamp(c) {
   if (c.boss) return spawnBoss(c);
-  c.units = [];
-  const C = CAMP_TIER[c.tier] || CAMP_TIER[2], k = C.k;
-  for (let i = 0; i < C.n; i++) {
-    const a = i / C.n * 6.28; const big = i < C.big;
-    const u = spawnUnit({ kind: 'neutral', team: 2, x: c.x + Math.cos(a) * 2.5, z: c.z + Math.sin(a) * 2.5, r: big ? 1.3 : 1, hp: (big ? 900 : 520) * k, maxHp: (big ? 900 : 520) * k, armor: 3 * k, dmg: (big ? 38 : 24) * k, range: 2.4, atkCd: 1.2, speed: 8, bounty: Math.round((big ? 80 : 45) * k), xpv: Math.round((big ? 70 : 45) * k), home: { x: c.x + Math.cos(a) * 2.5, z: c.z + Math.sin(a) * 2.5 }, camp: c, name: ASSETS.ok ? t('guard_bone') : t('guard_stone') }, golemModel(big));
-    if (u.mesh) u.mesh.scale.multiplyScalar((ASSETS.ok ? 1 : big ? 1.15 : .8) * (k > 1 ? 1.2 : 1));
-    c.units.push(u);
-  }
-  c.respawn = 0;
+  spawnCampGuards(c);
 }
 
 // ---------- creeps ----------
