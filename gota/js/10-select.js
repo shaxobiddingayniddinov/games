@@ -66,7 +66,8 @@ const Sel = {
     return 'toj_' + u.team;
   },
   portrait(u) {
-    if (u.kind === 'hero' && u.team === 0 && portraits[u.hid]) return portraits[u.hid];
+    // the painted portrait files show no team colours, so both sides use them; the rendered ones are Sun-coloured
+    if (u.kind === 'hero' && (u.team === 0 || !ON_ARTIFACT) && portraits[u.hid]) return portraits[u.hid];
     const k = this.portraitKey(u);
     if (this.cache[k] === undefined) { try { this.cache[k] = this.render(u); } catch (e) { this.cache[k] = ''; } }
     return this.cache[k];
