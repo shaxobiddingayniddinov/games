@@ -5,6 +5,7 @@ const KEYS_STORE = 'gota_keys';
 const KEY_DEFAULT = {
   ab0: 'KeyQ', ab1: 'KeyW', ab2: 'KeyE', ab3: 'KeyR', spell: 'KeyD', recall: 'KeyF',
   amove: 'KeyA', stop: 'KeyS', hold: 'KeyH', shop: 'KeyB', board: 'Tab', cam: 'Space', mute: 'KeyM',
+  it0: 'Digit1', it1: 'Digit2', it2: 'Digit3', it3: 'Digit4', it4: 'Digit5', it5: 'Digit6',
 };
 // these stay fixed: Esc cancels and closes, the rest are typing, zoom or browser keys
 const KEY_RESERVED = new Set(['Escape', 'Enter', 'NumpadEnter', 'ShiftLeft', 'ShiftRight', 'ControlLeft', 'ControlRight', 'AltLeft', 'AltRight', 'MetaLeft', 'MetaRight', 'ContextMenu', 'Backspace', 'Equal', 'Minus', 'NumpadAdd', 'NumpadSubtract']);
@@ -53,6 +54,7 @@ const Keys = {
     if (e.repeat && a !== 'board') return;
     const i = { ab0: 0, ab1: 1, ab2: 2, ab3: 3 }[a];
     if (i !== undefined) { castAuto(i); return; }
+    if (a.startsWith('it')) { useSlot(+a[2]); return; }
     switch (a) {
       case 'spell': Ctl.castSpell(); break;
       case 'recall': Ctl.toggleRecall(); break;
@@ -117,7 +119,7 @@ const Keys = {
     if ($('keysm').hidden) return;
     $('kmode').innerHTML = [['quick', 'k_quick'], ['click', 'k_click']].map(([m, s]) => `<button data-m="${m}" class="${(m === 'click') === this.clickCast ? 'on' : ''}">${t(s)}</button>`).join('');
     $('kmodet').textContent = t(this.clickCast ? 'k_click_tip' : 'k_quick_tip');
-    const name = a => a.startsWith('ab') ? t('k_ab', { n: +a[2] + 1 }) : t('k_' + a);
+    const name = a => a.startsWith('ab') ? t('k_ab', { n: +a[2] + 1 }) : a.startsWith('it') ? t('k_item', { n: +a[2] + 1 }) : t('k_' + a);
     $('klist').innerHTML = Object.keys(KEY_DEFAULT).map(a => `<div class="krow"><span>${name(a)}</span><button data-a="${a}" class="${this.listening === a ? 'wait' : ''}">${this.listening === a ? t('k_press') : escHtml(this.label(a))}</button></div>`).join('');
   },
   // the next key pressed becomes the listened action's key; a key already in use swaps places

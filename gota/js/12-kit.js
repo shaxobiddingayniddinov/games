@@ -5,13 +5,13 @@
 // On an online guest damage is already switched off and summons come from the host's snapshots. =====
 
 // ---------- statuses ----------
-function silence(u, t) { if (u.isBld) return; u.silenceUntil = Math.max(u.silenceUntil || 0, gameT + t); }
+function silence(u, t) { if (u.isBld || spellImmune(u)) return; u.silenceUntil = Math.max(u.silenceUntil || 0, gameT + t); }
 function silenced(u) { return gameT < (u.silenceUntil || 0); }
 // sleep: a stun that the next damage breaks
-function sleep(u, t) { if (u.isBld) return; stun(u, t); u.sleepUntil = gameT + t; }
+function sleep(u, t) { if (u.isBld || spellImmune(u)) return; stun(u, t); u.sleepUntil = gameT + t; }
 function vuln(u, f, t) { if (u.isBld) return; u.vulnF = Math.max(gameT < (u.vulnUntil || 0) ? u.vulnF : 1, f); u.vulnUntil = gameT + t; }
 function shred(u, a, t) { if (u.isBld) return; u.shredA = Math.max(gameT < (u.shredUntil || 0) ? u.shredA : 0, a); u.shredUntil = gameT + t; }
-function blind(u, t) { if (u.isBld) return; u.blindUntil = Math.max(u.blindUntil || 0, gameT + t); }
+function blind(u, t) { if (u.isBld || spellImmune(u)) return; u.blindUntil = Math.max(u.blindUntil || 0, gameT + t); }
 function shield(u, amt, t) { u.shieldHp = Math.max(gameT < (u.shieldUntil || 0) ? u.shieldHp : 0, amt); u.shieldUntil = gameT + t; if (!HEADLESS) followRing(u, 1.4, 0x9fe8ff, t, () => gameT < u.shieldUntil && u.shieldHp > 0); }
 // timed buffs: as (attack speed), dmg (attack ×), spd (move), armor, ls (lifesteal), regen (hp/s), evade (dodge chance)
 function buff(u, o, t) {
@@ -25,7 +25,7 @@ function buff(u, o, t) {
   if (o.evade) { u.evade = o.evade; u.evadeUntil = until; }
 }
 const buffOn = (u, k) => gameT < (u[k + 'Until'] || 0);
-function asMult(u) { return (isRaging(u) ? RAGE_ATTACK_SPEED : 1) * (buffOn(u, 'asBuff') ? 1 + u.asBuff : 1); }
+function asMult(u) { return (isRaging(u) ? RAGE_ATTACK_SPEED : 1) * (buffOn(u, 'asBuff') ? 1 + u.asBuff : 1) * (1 + (u.auraAs || 0)); }
 function dmgMult(u) { return buffOn(u, 'dmgBuff') ? 1 + u.dmgBuff : 1; }
 function lsBuffOf(u) { return buffOn(u, 'lsBuff') ? u.lsBuff : 0; }
 function shredOf(u) { return gameT < (u.shredUntil || 0) ? u.shredA : 0; }

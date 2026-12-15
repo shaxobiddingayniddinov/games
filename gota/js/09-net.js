@@ -148,8 +148,9 @@ const Net = {
     else if (k === 'c' && [0, 1, 2, 3].includes(c[1]) && fin(c[2]) && fin(c[3])) { if (castAbility(h, c[1], c[2], c[3])) h.recallT = 0; }
     else if (k === 's' && SPELLS[c[1]]) this.remoteSpell(h, c[1], fin(c[2]) ? c[2] : 0, fin(c[3]) ? c[3] : 0);
     else if (k === 'r') this.remoteRecall(h);
-    else if (k === 'b') { const it = ITEMS.find(i => i.id === c[1]); if (it && h.items.length < 6 && h.gold >= it.cost && d2(h, FOUNT[h.team]) < 26 * 26) { h.gold -= it.cost; h.items.push(it); heroStats(h); } }
-    else if (k === 'x' && Number.isInteger(c[1])) { const it = h.items[c[1]]; if (it && d2(h, FOUNT[h.team]) < 26 * 26) { h.items.splice(c[1], 1); h.gold += Math.round(it.cost * .5); heroStats(h); } }
+    else if (k === 'b') { if (ITEM[c[1]] && d2(h, FOUNT[h.team]) < 26 * 26) buyFor(h, c[1]); }
+    else if (k === 'x' && Number.isInteger(c[1])) { if (d2(h, FOUNT[h.team]) < 26 * 26) sellFor(h, c[1]); }
+    else if (k === 'u' && Number.isInteger(c[1])) { const ok = fin(c[2]) && fin(c[3]); useItem(h, c[1], ok ? clamp(c[2], -EDGE, EDGE) : null, ok ? clamp(c[3], -EDGE, EDGE) : null); }
   },
   remoteSpell(h, sid, dx, dz) {
     if (h.stunned() || (h.spellCd || 0) > gameT) return;
@@ -158,7 +159,7 @@ const Net = {
       heal(h, .3); for (const u of units) if (u !== h && u.alive && u.kind === 'hero' && u.team === h.team && d2(u, h) < 12 * 12) heal(u, .15);
       discFx(h.x, h.z, 12, 0x7dff8a, .6, .18); NET.ev.push(['hl', h.id]);
     } else if (sid === 'chaqmoq') {
-      const foes = units.filter(u => u.alive && u.team !== h.team && u.kind !== 'fount' && !u.isBld && !u.hidden() && fowSees(h.team, u) && d2(u, h) < 8.5 * 8.5);
+      const foes = units.filter(u => u.alive && u.team !== h.team && u.kind !== 'fount' && !u.isBld && !stealthed(u, h.team) && fowSees(h.team, u) && d2(u, h) < 8.5 * 8.5);
       const t = foes.filter(u => u.kind === 'hero').sort((a, b) => a.hp / a.maxHp - b.hp / b.maxHp)[0] || foes.sort((a, b) => a.hp - b.hp)[0];
       if (!t) return;
       dealDamage(h, t, 150 + 25 * h.level, 'magic'); Ctl.boltFx(t.x, t.z);
@@ -185,6 +186,7 @@ const Net = {
       let f = 0;
       if (u.moving) f |= 2; if (u.stunned()) f |= 4; if (u.hidden()) f |= 8; if (gameT < u.slowUntil) f |= 16; if (gameT < u.rootUntil) f |= 32;
       if (u.poison) f |= 64; if (u.aggro) f |= 128; if (gameT < u.rageUntil) f |= 256; if (u.spinUntil > gameT) f |= 512;
+      if (u.rev && u.rev[0]) f |= 1024; if (u.rev && u.rev[1]) f |= 2048; if (spellImmune(u)) f |= 4096; if (u.liftUntil > gameT) f |= 8192;
       U.push(u.id, Math.round(u.x * 10), Math.round(u.z * 10), Math.round(u.face * 100), Math.ceil(Math.max(0, u.hp)), f);
       if (!u._nd) {
         u._nd = 1;
@@ -196,11 +198,11 @@ const Net = {
     }
     for (const h of units) if (h.kind === 'hero') {
       H.push([h.id, h.level, Math.floor(h.xp), Math.floor(h.mana), Math.ceil(h.maxHp), Math.ceil(h.maxMana), Math.floor(h.gold), h.k, h.de, h.as,
-        h.cds.map(c => Math.ceil(c * 10)), h.items.map(i => i.id).join(','), h.recallT ? Math.max(0, Math.round((h.recallT - gameT) * 10)) : 0,
+        h.cds.map(c => Math.ceil(c * 10)), itemsCode(h), h.recallT ? Math.max(0, Math.round((h.recallT - gameT) * 10)) : 0,
         Math.max(0, Math.round(((h.spellCd || 0) - gameT) * 10)), h.streak || 0, Math.round((h.y || 0) * 10), h.alive ? 0 : Math.max(0, Math.round((h.deadUntil - gameT) * 10)),
         Math.floor(h.totalGold), h.alive ? 1 : 0, Math.ceil(Math.max(0, h.hp))]);
     }
-    const msg = { t: 's', g: Math.round(gameT * 10), k: kills, tb: [0, 1].map(i => Math.max(0, Math.round((teamBuff[i] - gameT) * 10))), u: U, h: H, d: D, e: NET.ev };
+    const msg = { t: 's', g: Math.round(gameT * 10), k: kills, w: wardsCode(), tb: [0, 1].map(i => Math.max(0, Math.round((teamBuff[i] - gameT) * 10))), u: U, h: H, d: D, e: NET.ev };
     NET.ev = [];
     let str = JSON.stringify(msg);
     // after a long stall (app in background) keep kills and casts but drop the plain attacks so the message stays small
@@ -220,8 +222,9 @@ const Net = {
     playerAmove = (x, z) => { if (!player || !player.alive) return; player.target = null; cmd(['am', r1(x), r1(z)]); moveMarker(x, z, 0xffa040); };
     playerHold = () => { if (!player || !player.alive) return; cmd(['h']); ringFx(player.x, player.z, 1.8, 0xffd36a, .4); };
     playerStop = () => { if (player && player.alive) stopMove(player); };
-    buyItem = id => { const it = ITEMS.find(i => i.id === id); if (!player || !it || player.items.length >= 6 || player.gold < it.cost) return false; cmd(['b', id]); player.gold -= it.cost; Snd.play('buy'); return true; };
+    buyItem = id => { const it = ITEM[id]; if (!player || !it) return 'gold'; const r = buyCheck(player, it); if (r !== true) return r; cmd(['b', id]); Snd.play('buy'); return true; };
     sellItem = idx => { if (!player.items[idx]) return; cmd(['x', idx]); Snd.play('gold'); };
+    useItem = (h, idx, tx, tz) => { if (h !== player || !h.items[idx]) return false; cmd(tx == null ? ['u', idx] : ['u', idx, r1(tx), r1(tz)]); return true; };
     Ctl.toggleRecall = function () {
       const h = player; if (!h || !h.alive || over) return;
       if (h.recallT) { cmd(['r']); h.recallT = 0; announce(tr('recall_cancel'), '#ccc'); return; }
@@ -253,6 +256,7 @@ const Net = {
       if (dx * dx + dz * dz > 100) { u.x = u.tx; u.z = u.tz; } else { u.x += dx * k; u.z += dz * k; }
       if (u.kind !== 'hero' && now - u._seen > 1500) { u.alive = false; u.diedAt = gameT; u.removeT = gameT + 1; }
     }
+    itemsTick(dt);
     updateProjs(dt); updateFx(dt);
     for (let i = units.length - 1; i >= 0; i--) { const u = units[i]; if (!u.alive && u.removeT && gameT > u.removeT) { if (u.mesh) scene.remove(u.mesh); units.splice(i, 1); NET.byId.delete(u.nid); } }
   },
@@ -272,8 +276,10 @@ const Net = {
       u.stunUntil = f & 4 ? gameT + .3 : 0; u.stealthUntil = f & 8 ? gameT + .3 : 0; u.slowUntil = f & 16 ? gameT + .3 : 0; if (f & 16) u.slowF = .6;
       u.rootUntil = f & 32 ? gameT + .3 : 0; u.poison = f & 64 ? (u.poison || { t: 0, dps: 0, until: gameT + 1 }) : null;
       u.aggro = f & 128 ? (u.aggro || true) : null; u.rageUntil = f & 256 ? gameT + .3 : 0; u.spinUntil = f & 512 ? gameT + .3 : 0;
+      u.rev = f & 3072 ? [!!(f & 1024), !!(f & 2048)] : null; u.immuneUntil = f & 4096 ? gameT + .3 : 0; u.liftUntil = f & 8192 ? gameT + .3 : 0;
     }
     for (const a of m.h) this.guestHero(a);
+    wardsApply(m.w);
     for (const e of m.e) this.guestEvent(e);
   },
   guestHero(a) {
@@ -286,10 +292,10 @@ const Net = {
     if (h === player && gold - h.gold >= 15 && h.alive) { floatText(h.x, h.z, '+' + Math.round(gold - h.gold), '#ffd54a'); Snd.play('gold'); }
     Object.assign(h, { level, xp, mana, maxHp, maxMana, gold, k, de, as, streak, y: y / 10, totalGold: total, hp });
     h.cds = cds.map(c => c / 10);
-    if (items !== h._items) { h._items = items; h.items = items ? items.split(',').map(id => ITEMS.find(i => i.id === id)).filter(Boolean) : []; }
+    if (items !== h._items) { h._items = items; h.items = itemsDecode(items); }
     h.recallT = recall ? gameT + recall / 10 : 0; h.spellCd = gameT + spell / 10;
     if (alive && !h.alive) { // respawned at the fountain
-      h.alive = true; h.x = h.tx = FOUNT[h.team].x; h.z = h.tz = FOUNT[h.team].z; h.poison = null; h.target = null;
+      h.alive = true; h.x = h.tx ?? FOUNT[h.team].x; h.z = h.tz ?? FOUNT[h.team].z; h.poison = null; h.target = null; // where the host put it: the fountain, or where a Phoenix Feather raised it
       if (h.mesh) h.mesh.visible = true; ringFx(h.x, h.z, 4, TEAM_COL[h.team], .8);
       if (h === player) announce(t('respawned'), '#7dff8a');
     }
@@ -330,6 +336,7 @@ const Net = {
     else if (e[0] === 'k') { const u = U(e[1]); if (u && u.alive) kill(u, U(e[2]) || null); }
     else if (e[0] === 'bf') Ctl.boltFx(e[1], e[2]);
     else if (e[0] === 'hl') { const h = U(e[1]); if (h) { burst(h.x, 1.4, h.z, 0x7dff8a, 18, 5, .8); discFx(h.x, h.z, 12, 0x7dff8a, .6, .18); Snd.play('heal', h); } }
+    else if (e[0] === 'iu') showItemUse(U(e[1]), e[2]);
     else if (e[0] === 'bl') { const h = U(e[1]); if (h) { burst(h.x, 1.5, h.z, TEAM_COL[h.team], 18, 6, .5); Snd.play('whoosh', h); } }
   },
   showAttack(u, tg) {
@@ -365,5 +372,5 @@ function remoteControl(h, dt) {
   if (j) { h.target = null; h.amove = null; h.hold = false; const dx = j[0], dz = -j[1], L = Math.hypot(dx, dz); h.path = [{ x: h.x + dx / L * 3, z: h.z + dz / L * 3 }]; h.goal = h.path[0]; h.idle = true; return; }
   if (amoveTick(h)) return;
   if (!h.path) h.idle = true;
-  if (!h.target && !h.path && h.idle) idleAcquire(h);
+  if (!h.target && !h.path && h.idle && !h.tp) idleAcquire(h);
 }

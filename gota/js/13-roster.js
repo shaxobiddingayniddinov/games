@@ -52,14 +52,6 @@ const CLS = {
   mage: { hp: 470, hpL: 66, mana: 380, manaL: 34, dmg: 44, dmgL: 3.8, range: 12, cd: 1.1, speed: 9.8, armor: 1.5, armorL: .35, regen: 1.4, mregen: 1.9 },
   support: { hp: 500, hpL: 72, mana: 360, manaL: 32, dmg: 42, dmgL: 3.6, range: 11, cd: 1.15, speed: 9.9, armor: 2, armorL: .4, regen: 1.6, mregen: 1.8 },
 };
-const CLS_BUILD = {
-  tank: ['etik', 'yurak', 'zirh', 'tikan', 'toj', 'buloq'],
-  fighter: ['etik', 'qontig', 'yurak', 'toj', 'tikan', 'shamshir'],
-  assassin: ['etik', 'qilich', 'burgut', 'qontig', 'shamshir', 'zirh'],
-  marksman: ['etik', 'qilich', 'tish', 'burgut', 'shamshir', 'qontig'],
-  mage: ['etik', 'tilsim', 'kitob', 'soat', 'tayoq', 'yurak'],
-  support: ['etik', 'tilsim', 'soat', 'buloq', 'kitob', 'qanot'],
-};
 // [uz, ru, en]
 const CLS_NAME = {
   tank: ['Himoyachi', 'Защитник', 'Tank'], fighter: ['Jangchi', 'Воин', 'Fighter'], assassin: ['Qotil', 'Убийца', 'Assassin'],

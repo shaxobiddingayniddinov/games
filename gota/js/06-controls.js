@@ -201,7 +201,7 @@ const Ctl = {
   acquire(force) {
     const h = player; if (!h || !h.alive) return;
     const R = h.range + 7, mode = this.atkMode || 'any';
-    const ok = (u, extra = 0) => u.alive && u.team !== h.team && u.kind !== 'fount' && !(u.isBld && u.invuln()) && !u.hidden() && fowSees(h.team, u) && d2(u, h) < (R + u.r + extra) ** 2;
+    const ok = (u, extra = 0) => u.alive && u.team !== h.team && u.kind !== 'fount' && !(u.isBld && u.invuln()) && !stealthed(u, h.team) && fowSees(h.team, u) && d2(u, h) < (R + u.r + extra) ** 2;
     const by = (a, b) => d2(a, h) - d2(b, h);
     let t = null;
     if (mode === 'creep') {
@@ -334,7 +334,7 @@ const Ctl = {
       heal(h, .3); for (const u of units) if (u !== h && u.alive && u.kind === 'hero' && u.team === h.team && d2(u, h) < 12 * 12) heal(u, .15);
       discFx(h.x, h.z, 12, 0x7dff8a, .6, .18); Snd.play('heal', h);
     } else if (spellPick === 'chaqmoq') {
-      const foes = units.filter(u => u.alive && u.team !== h.team && u.kind !== 'fount' && !u.isBld && !u.hidden() && fowSees(h.team, u) && d2(u, h) < 8.5 * 8.5);
+      const foes = units.filter(u => u.alive && u.team !== h.team && u.kind !== 'fount' && !u.isBld && !stealthed(u, h.team) && fowSees(h.team, u) && d2(u, h) < 8.5 * 8.5);
       const t = foes.filter(u => u.kind === 'hero').sort((a, b) => a.hp / a.maxHp - b.hp / b.maxHp)[0] || foes.sort((a, b) => a.hp - b.hp)[0];
       if (!t) { announce(tr('no_enemy_8'), '#ccc'); return; }
       dealDamage(h, t, 150 + 25 * h.level, 'magic'); this.boltFx(t.x, t.z); Snd.play('zap', t);

@@ -30,6 +30,7 @@ function fowTick() {
     const a = FOW.vis[tm]; a.fill(0);
     fowStamp(a, FOUNT[tm].x, FOUNT[tm].z, FOW_R.base);
     for (const u of units) { if (!u.alive || u.team !== tm) continue; const r = fowRadius(u); if (r) fowStamp(a, u.x, u.z, r); }
+    fowWards(a, tm);
   }
   FOW.ready = true;
 }

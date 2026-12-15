@@ -106,7 +106,7 @@ function buildHud() {
   $('abs').addEventListener('pointerdown', castBtn);
   $('abs').addEventListener('pointerover', e => { const b = e.target.closest('.ab'); if (!b) return; const a = d.ab[+b.dataset.i]; showTip(b, `<b>${Keys.label('ab' + b.dataset.i)} · ${a.name}</b><br>${a.d}<br><small>${t('cd_line', { cd: a.cd })} · ${t('mana_word')} ${a.mana}${b.dataset.i === '3' ? ' · ' + t('ult_at5') : ''}</small>`); showAim(a.range); });
   $('abs').addEventListener('pointerout', () => { hideTip(); showAim(0); });
-  buildShop(); Ctl.hud();
+  buildShop(); Ctl.hud(); invInit();
 }
 function showTip(el, html) { const t = $('tip'); t.innerHTML = html; t.hidden = false; const r = el.getBoundingClientRect(); t.style.left = Math.max(8, Math.min(innerWidth - 290, r.left + r.width / 2 - 140)) + 'px'; t.style.top = (r.top - t.offsetHeight - 10) + 'px'; }
 function hideTip() { $('tip').hidden = true; }
@@ -138,11 +138,8 @@ function castAuto(i, at) {
 }
 
 // ---------- shop ----------
-function buildShop() {
-  $('items').innerHTML = ITEMS.map(it => `<button class="it" data-id="${it.id}"><span class="in">${it.name}</span><span class="idd">${it.d}</span><span class="ic2">${it.cost}</span></button>`).join('');
-  $('items').onclick = e => { const b = e.target.closest('.it'); if (!b) return; if (!nearShop()) { announce(t('shop_base_only'), '#ffcf70'); return; } if (!buyItem(b.dataset.id)) announce(player.items.length >= 6 ? t('inv_full') : t('no_gold'), '#ffcf70'); };
-}
-function toggleShop(v) { const s = $('shop'); s.hidden = v === undefined ? !s.hidden : !v; Snd.play('click'); }
+function buildShop() { Shop.build(); }
+function toggleShop(v) { const s = $('shop'); s.hidden = v === undefined ? !s.hidden : !v; if (!s.hidden) { Shop.detail(); Shop.refresh(true); } else hideTip(); Snd.play('click'); }
 function toggleBoard(v) { const s = $('board'); s.hidden = v === undefined ? !s.hidden : !v; }
 
 // ---------- input ----------
@@ -254,6 +251,7 @@ function updateHud(dt) {
   $('hpf').style.width = (h.hp / h.maxHp * 100) + '%'; $('hpt').textContent = `${Math.ceil(h.hp)} / ${Math.round(h.maxHp)}`;
   $('mpf').style.width = (h.mana / h.maxMana * 100) + '%'; $('mpt').textContent = `${Math.floor(h.mana)} / ${Math.round(h.maxMana)}`;
   $('xpf').style.width = (h.level >= 16 ? 100 : h.xp / xpNeed(h.level) * 100) + '%'; $('plv').textContent = h.level;
+  invTick();
   const sets = [document.querySelectorAll('#abs .ab'), document.querySelectorAll('#tabs .tab')];
   for (const set of sets) set.forEach((b, i) => {
     const a = d.ab[i], L = abLevel(h, i), cd = h.cds[i];
@@ -267,12 +265,9 @@ function updateHud(dt) {
     $('sk0').textContent = kills[0]; $('sk1').textContent = kills[1];
     const m = Math.floor(gameT / 60), s = Math.floor(gameT % 60); $('clock').textContent = `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
     $('kda').textContent = `${h.k} / ${h.de} / ${h.as}`;
-    const inv = Array.from({ length: 6 }, (_, i) => { const it = h.items[i]; return it ? `<button class="slot full" data-s="${i}" title="${it.name}: ${it.d}">${it.name.split(' ').map(w => w[0]).join('')}</button>` : '<span class="slot"></span>'; }).join('');
-    if ($('inv').dataset.v !== inv) { $('inv').innerHTML = inv; $('inv').dataset.v = inv; }
-    const near = nearShop(); $('shopBtn').classList.toggle('glow', near && ITEMS.some(i => i.cost <= h.gold)); $('shopnote').textContent = near ? t('in_base') : t('go_base');
-    document.querySelectorAll('#items .it').forEach(b => { const it = ITEMS.find(i => i.id === b.dataset.id); b.classList.toggle('poor', h.gold < it.cost); });
-    $('myinv').innerHTML = h.items.length ? h.items.map((it, i) => `<button class="sell" data-s="${i}">${it.name}<small>${t('sell', { n: Math.round(it.cost * .5) })}</small></button>`).join('') : `<span class="empty">${t('no_items')}</span>`;
-    $('myinv').onclick = e => { const b = e.target.closest('.sell'); if (b && nearShop()) sellItem(+b.dataset.s); };
+    const near = nearShop(), nx = (BOT_BUILD[h.hid] || []).map(id => ITEM[id]).find(it => !hasItem(h, it.id));
+    $('shopBtn').classList.toggle('glow', near && !!nx && buyCheck(h, nx) === true); $('shopnote').textContent = near ? t('in_base') : t('go_base');
+    Shop.refresh();
     if (!$('board').hidden) drawBoard();
     const dead = !h.alive; $('dead').hidden = !dead; if (dead) $('deadt').textContent = Math.ceil(h.deadUntil - gameT);
   }

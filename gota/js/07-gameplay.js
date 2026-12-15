@@ -24,13 +24,14 @@ function isRaging(u) { return gameT < u.rageUntil; }
 function cooldownFactor(h) { return 1 - Math.min(MAX_CDR, itemStat(h, 'cdr')); }
 function lifestealOf(u) { return u.kind === 'hero' ? itemStat(u, 'ls') + (isRaging(u) ? RAGE_LIFESTEAL : 0) + lsBuffOf(u) : 0; }
 // hidden from that side: in stealth, or out in the fog of war where none of its units can see
-function isHiddenFrom(u, team) { return u.team !== team && ((u.team < 2 && u.hidden()) || !fowSees(team, u)); }
+function isHiddenFrom(u, team) { return u.team !== team && ((u.team < 2 && stealthed(u, team)) || !fowSees(team, u)); }
 
 // attack roll used by doAttack: crit, ambush, lifesteal; attacking breaks stealth
 function rollAttack(u, baseDmg) {
   const roll = { dmg: baseDmg, crit: false, ls: lifestealOf(u) };
   if (u.kind !== 'hero') return roll;
   if (u.ambush) { roll.dmg *= AMBUSH_MULT; roll.crit = true; u.ambush = false; }
+  if (u.ambushAdd) { roll.dmg += u.ambushAdd; roll.crit = true; u.ambushAdd = 0; }
   else if (Math.random() < itemStat(u, 'crit')) { roll.dmg *= CRIT_MULT; roll.crit = true; }
   if (u.hidden()) u.stealthUntil = 0;
   return roll;
@@ -39,6 +40,7 @@ function rollAttack(u, baseDmg) {
 function landAttack(src, tgt, dealt, roll) {
   if (!roll) return;
   if (roll.ls && dealt > 0) healUnit(src, dealt * roll.ls);
+  itemOnHit(src, tgt, dealt);
   if (!roll.crit) return;
   sparks(tgt.x, 1.8, tgt.z, 0xffcf4a, 10);
   if (src.isPlayer || tgt.isPlayer) floatText(tgt.x, tgt.z, tr('crit'), '#ffcf4a', 1.25);
@@ -46,7 +48,7 @@ function landAttack(src, tgt, dealt, roll) {
 
 // ---------- poison ----------
 function applyPoison(u, src, dps, duration) {
-  if (u.isBld) return;
+  if (u.isBld || spellImmune(u)) return;
   u.poison = { src, dps, until: gameT + duration, tick: POISON_TICK };
 }
 function tickPoison(u, dt) {

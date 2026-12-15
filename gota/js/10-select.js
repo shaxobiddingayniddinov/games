@@ -23,7 +23,7 @@ const Sel = {
     </div>`);
     $('selx').addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); this.clear(); });
     $('por').addEventListener('pointerdown', () => this.clear());
-    $('selinv').addEventListener('pointerover', e => { const b = e.target.closest('[data-s]'); const it = b && this.u && this.u.items[+b.dataset.s]; if (it) showTip(b, `<b>${it.name}</b><br>${it.d}`); });
+    $('selinv').addEventListener('pointerover', e => { const b = e.target.closest('[data-s]'); const it = b && this.u && this.u.items[+b.dataset.s]; if (it) showTip(b, itemTip(it)); });
     $('selinv').addEventListener('pointerout', hideTip);
     const ring = new T.Mesh(new T.RingGeometry(.9, 1, 56), new T.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: .8, depthWrite: false }));
     ring.rotation.x = -Math.PI / 2; ring.visible = false; ring.renderOrder = 5; scene.add(ring); this.ring = ring;
@@ -137,6 +137,7 @@ const Sel = {
     if (u.poison) fx.push(['#8dff5a', t('st_poison')]);
     if (isRaging(u)) fx.push(['#ff7a4a', t('st_rage')]);
     if (u.hidden()) fx.push(['#c9a8ff', t('st_hidden')]);
+    if (spellImmune(u)) fx.push(['#ffd36a', t('st_immune')]);
     if (gameT < u.armorBuffUntil) fx.push(['#ffc857', t('st_armor')]);
     if (u.team < 2 && gameT < teamBuff[u.team]) fx.push(['#ffd54a', t('st_teambuff')]);
     return { rows, fx };
@@ -158,7 +159,7 @@ const Sel = {
     if ($('selst').dataset.v !== st) { $('selst').innerHTML = st; $('selst').dataset.v = st; }
     const f = fx.map(([c, s]) => `<span style="color:${c}">${s}</span>`).join('');
     if ($('selfx').dataset.v !== f) { $('selfx').innerHTML = f; $('selfx').dataset.v = f; $('selfx').hidden = !f; }
-    const inv = u.kind === 'hero' ? Array.from({ length: 6 }, (_, i) => { const it = u.items[i]; return it ? `<span class="slot full" data-s="${i}">${it.name.split(' ').map(w => w[0]).join('')}</span>` : '<span class="slot"></span>'; }).join('') : '';
+    const inv = u.kind === 'hero' ? Array.from({ length: 6 }, (_, i) => { const it = u.items[i]; return it ? `<span class="slot full" data-s="${i}"><img alt="" src="${ITEM_ICON(it.id)}">${it.cat === 'c' && it.ch > 1 ? `<i>${it.ch}</i>` : ''}</span>` : '<span class="slot"></span>'; }).join('') : '';
     if ($('selinv').dataset.v !== inv) { $('selinv').innerHTML = inv; $('selinv').dataset.v = inv; $('selinv').hidden = !inv; }
   },
 

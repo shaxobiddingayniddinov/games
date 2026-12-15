@@ -90,31 +90,71 @@ const SPELLS = {
   sakrash: { name: 'Sakrash', d: "Joystik yoki qarash tomoniga 8 qadam sakraydi.", cd: 70, icon: 'blink' },
 };
 
+// cat: c consumable (stacks up to max, used up), p component, b assembled (from: parts, rc: recipe gold; cost is the total)
+// s: stats (dmg, hp, mana, armor, regen, mregen, spd, as, amp, ls, crit, cdr); act: active { cd, aim: self | point | foe, range };
+// fx: effect line under the stats; col: colour of its flash
 const ITEMS = [
-  { id: 'qilich', name: 'Temir qilich', cost: 800, d: '+18 hujum', s: { dmg: 18 } },
-  { id: 'yurak', name: 'Ona yurak', cost: 750, d: "+280 jon", s: { hp: 280 } },
-  { id: 'etik', name: 'Shamol etik', cost: 500, d: '+15% tezlik', s: { spd: .15 } },
-  { id: 'zirh', name: 'Qalqon zirh', cost: 750, d: '+6 zirh', s: { armor: 6 } },
-  { id: 'buloq', name: 'Hayot buloqi', cost: 650, d: '+5 jon/soniya', s: { regen: 5 } },
-  { id: 'tilsim', name: 'Tilsim tosh', cost: 700, d: '+180 mana, +2 mana/s', s: { mana: 180, mregen: 2 } },
-  { id: 'tish', name: 'Ilon tishi', cost: 900, d: '+30% hujum tezligi', s: { as: .3 } },
-  { id: 'kitob', name: 'Sehr kitobi', cost: 1100, d: '+20% sehr kuchi', s: { amp: .2 } },
-  { id: 'toj', name: "Sher yuragi", cost: 2200, d: "+30 hujum, +350 jon", s: { dmg: 30, hp: 350 } },
-  { id: 'qontig', name: "Qon tig'i", cost: 1300, d: '+20 hujum, 15% jon so\'rish', s: { dmg: 20, ls: .15 } },
-  { id: 'burgut', name: "Burgut ko'zi", cost: 1400, d: '+25% kritik zarba, +10 hujum', s: { crit: .25, dmg: 10 } },
-  { id: 'soat', name: 'Qum soat', cost: 1200, d: '-20% sehr kutish, +150 mana', s: { cdr: .2, mana: 150 } },
-  { id: 'tayoq', name: "Bo'ron tayog'i", cost: 1800, d: '+30% sehr kuchi, +250 mana', s: { amp: .3, mana: 250 } },
-  { id: 'tikan', name: 'Tikanli sovut', cost: 1600, d: '+10 zirh, +300 jon', s: { armor: 10, hp: 300 } },
-  { id: 'shamshir', name: 'Oltin shamshir', cost: 2400, d: "+40 hujum, +25% hujum tezligi", s: { dmg: 40, as: .25 } },
-  { id: 'qanot', name: 'Oq qanot', cost: 1100, d: '+20% tezlik, +3 jon/s', s: { spd: .2, regen: 3 } },
+  { id: 'kuza', cat: 'c', name: "Shifo ko'zasi", cost: 100, max: 5, s: {}, act: { cd: 1, aim: 'self' }, col: 0x7dff8a, fx: "10 s ichida 400 jon tiklaydi. Zarar olsangiz to'xtaydi." },
+  { id: 'mkuza', cat: 'c', name: "Mana ko'zasi", cost: 80, max: 5, s: {}, act: { cd: 1, aim: 'self' }, col: 0x7fb2ff, fx: '10 s ichida 200 mana tiklaydi.' },
+  { id: 'ward', cat: 'c', name: "Kuzatuv ko'zi", cost: 75, max: 4, s: {}, act: { cd: 1, aim: 'point', range: 10 }, col: 0xffd36a, fx: "Tanlangan joyga qo'yiladi va 6 daqiqa atrofni tumandan ochadi." },
+  { id: 'sentry', cat: 'c', name: "Haqiqat ko'zi", cost: 150, max: 4, s: {}, act: { cd: 1, aim: 'point', range: 10 }, col: 0xc9a8ff, fx: "4 daqiqa tumanni ochadi va atrofdagi ko'rinmas dushmanlarni ko'rsatadi." },
+  { id: 'tp', cat: 'c', name: "Ko'chish o'rami", cost: 120, max: 3, s: {}, act: { cd: 6, aim: 'tp' }, col: 0x7fe8ff, fx: "3 s dan keyin o'z minorangizga ko'chiradi: xaritada ko'rilayotgan joyga eng yaqiniga, aks holda yo'lagingizdagi eng oldingi minoraga." },
+  { id: 'dust', cat: 'c', name: "Ayg'oqchi kukuni", cost: 100, max: 3, s: {}, act: { cd: 1, aim: 'self' }, col: 0xf2e6c8, fx: "Atrofdagi ko'rinmas dushmanlarni 8 s davomida ochib beradi." },
+
+  { id: 'pichoq', cat: 'p', name: 'Pichoq', cost: 300, s: { dmg: 8 } },
+  { id: 'qilich', cat: 'p', name: 'Temir qilich', cost: 700, s: { dmg: 18 } },
+  { id: 'yogoch', cat: 'p', name: "Yog'och qalqon", cost: 250, s: { armor: 3 } },
+  { id: 'zirh', cat: 'p', name: 'Qalqon zirh', cost: 650, s: { armor: 6 } },
+  { id: 'jontosh', cat: 'p', name: 'Jon toshi', cost: 300, s: { hp: 120 } },
+  { id: 'yurak', cat: 'p', name: 'Ona yurak', cost: 750, s: { hp: 280 } },
+  { id: 'etik', cat: 'p', name: 'Shamol etik', cost: 500, s: { spd: .15 } },
+  { id: 'buloq', cat: 'p', name: 'Hayot buloqi', cost: 650, s: { regen: 5 } },
+  { id: 'marjon', cat: 'p', name: "Ko'k marjon", cost: 300, s: { mregen: 2 } },
+  { id: 'tilsim', cat: 'p', name: 'Tilsim tosh', cost: 700, s: { mana: 180, mregen: 2 } },
+  { id: 'qolqop', cat: 'p', name: "Tez qo'lqop", cost: 400, s: { as: .12 } },
+  { id: 'tish', cat: 'p', name: 'Ilon tishi', cost: 900, s: { as: .3 } },
+  { id: 'kitob', cat: 'p', name: 'Sehr kitobi', cost: 1100, s: { amp: .2 } },
+  { id: 'niqob', cat: 'p', name: 'Vampir niqobi', cost: 500, s: { ls: .08 } },
+
+  { id: 'bilak', cat: 'b', name: "Qo'riqchi bilaguzuk", from: ['pichoq', 'yogoch'], rc: 100, s: { dmg: 6, armor: 2, regen: 2 } },
+  { id: 'qontig', cat: 'b', name: "Qon tig'i", from: ['qilich', 'niqob'], rc: 200, s: { dmg: 20, ls: .15 }, act: { cd: 30, aim: 'self' }, col: 0xff4a4a, fx: "Faol: 5 s davomida +40% jon so'rish (30 s)." },
+  { id: 'burgut', cat: 'b', name: "Burgut ko'zi", from: ['qilich', 'pichoq'], rc: 300, s: { dmg: 28, crit: .25 } },
+  { id: 'shamshir', cat: 'b', name: 'Oltin shamshir', from: ['burgut', 'tish'], rc: 600, s: { dmg: 45, as: .3, crit: .25 } },
+  { id: 'toj', cat: 'b', name: 'Sher yuragi', from: ['yurak', 'qilich'], rc: 500, s: { dmg: 30, hp: 350 }, act: { cd: 35, aim: 'self' }, col: 0xffc857, fx: "Faol: na'ra, atrofdagi dushmanlar 1.2 s hushdan ketadi (35 s)." },
+  { id: 'tikan', cat: 'b', name: 'Tikanli sovut', from: ['zirh', 'jontosh'], rc: 400, s: { armor: 10, hp: 300 }, fx: "Yaqin jangdagi zarbaning 20% ini hujumchiga qaytaradi." },
+  { id: 'tayoq', cat: 'b', name: "Bo'ron tayog'i", from: ['kitob', 'tilsim'], rc: 300, s: { amp: .3, mana: 250 }, act: { cd: 20, aim: 'foe', range: 10 }, col: 0x9fe8ff, fx: "Faol: dushmanni 2 s havoga ko'taradi (20 s)." },
+  { id: 'soat', cat: 'b', name: 'Qum soat', from: ['marjon', 'tilsim'], rc: 300, s: { cdr: .2, mana: 150 } },
+  { id: 'qanot', cat: 'b', name: 'Oq qanot', from: ['etik', 'jontosh'], rc: 200, s: { spd: .2, regen: 3 } },
+  { id: 'sakrash', cat: 'b', name: 'Sakrash etigi', from: ['etik'], rc: 900, s: { spd: .1 }, act: { cd: 12, aim: 'blink', range: 10 }, col: 0xc9a8ff, fx: "Faol: 10 m gacha bir zumda sakraydi (12 s). Qahramondan zarar olgach 3 s ishlamaydi." },
+  { id: 'bolga', cat: 'b', name: "Momaqaldiroq bolg'asi", from: ['qilich', 'qolqop'], rc: 500, s: { dmg: 20, as: .15 }, fx: "25% ehtimol bilan zanjir chaqmoq: 120 zarar, 4 nishon." },
+  { id: 'gurzi', cat: 'b', name: 'Tosh gurzi', from: ['qilich', 'jontosh'], rc: 500, s: { dmg: 24, hp: 150 }, fx: "15% ehtimol bilan 1 s hushdan ketkazadi." },
+  { id: 'nayza', cat: 'b', name: 'Sovuq nayza', from: ['pichoq', 'marjon'], rc: 400, s: { dmg: 15 }, fx: "Zarba 2 s davomida 25% sekinlatadi." },
+  { id: 'plash', cat: 'b', name: 'Soya plashi', from: ['pichoq', 'qolqop'], rc: 600, s: { dmg: 15, as: .15 }, act: { cd: 25, aim: 'self' }, col: 0x9b7bff, fx: "Faol: 10 s ko'rinmaslik, birinchi zarba +150 (25 s)." },
+  { id: 'jimlik', cat: 'b', name: 'Jimlik tilsimi', from: ['kitob', 'marjon'], rc: 500, s: { amp: .15, mregen: 3 }, act: { cd: 18, aim: 'foe', range: 9 }, col: 0xc9a8ff, fx: "Faol: dushmanni 4 s jim qiladi (18 s)." },
+  { id: 'sqalqon', cat: 'b', name: 'Sehr qalqoni', from: ['yurak', 'tilsim'], rc: 600, s: { hp: 280, mana: 180 }, fx: "Har 15 s da bitta dushman sehrini to'sadi." },
+  { id: 'tog', cat: 'b', name: "Tog' qalqoni", from: ['zirh', 'qilich'], rc: 900, s: { dmg: 10, armor: 4 }, act: { cd: 60, aim: 'self' }, col: 0xffd36a, fx: "Faol: 6 s sehrga daxlsizlik, sekinlatish va jimlikni olib tashlaydi (60 s)." },
+  { id: 'qongiroq', cat: 'b', name: "Shifo qo'ng'irog'i", from: ['buloq', 'yogoch'], rc: 400, s: { regen: 4, armor: 2 }, act: { cd: 40, aim: 'self' }, col: 0x7dff8a, fx: "Faol: atrofdagi ittifoqchi qahramonlarga +250 jon (40 s)." },
+  { id: 'bayroq', cat: 'b', name: "Jangchi bayrog'i", from: ['zirh', 'qolqop'], rc: 600, s: { armor: 8, as: .2 }, fx: "Aura: ittifoqchilarga +15% hujum tezligi va +3 zirh, dushmanlarga −3 zirh." },
+  { id: 'nay', cat: 'b', name: 'Hayot nayi', from: ['buloq', 'marjon'], rc: 300, s: {}, fx: "Aura: ittifoqchilarga +3 jon/s va +1.5 mana/s." },
+  { id: 'feniks', cat: 'b', name: 'Feniks pati', from: ['yurak', 'buloq', 'jontosh'], rc: 1200, s: { hp: 400, regen: 6 }, fx: "O'lganda 5 s dan keyin shu joyda 50% jon bilan tiriladi (180 s da bir marta)." },
+  { id: 'kozgu', cat: 'b', name: "Yolg'on ko'zgu", from: ['qolqop', 'etik'], rc: 700, s: { as: .15, spd: .1 }, act: { cd: 40, aim: 'self' }, col: 0xc9e8ff, fx: "Faol: 15 s ga 2 ta xayoliy nusxa (40 s)." },
+  { id: 'tor', cat: 'b', name: "To'r tayog'i", from: ['kitob', 'jontosh'], rc: 400, s: { amp: .15, hp: 150 }, act: { cd: 16, aim: 'foe', range: 9 }, col: 0x9dff9d, fx: "Faol: dushmanni 2 s joyida ushlab qoladi (16 s)." },
+  { id: 'olov', cat: 'b', name: 'Olov toji', from: ['qilich', 'buloq'], rc: 1200, s: { dmg: 30 }, fx: "Aura: atrofdagi dushmanlarga soniyasiga 35 zarar." },
 ];
-const BOT_BUILD = {
-  temirqal: ['etik', 'yurak', 'zirh', 'tikan', 'toj', 'buloq'],
-  boron: ['etik', 'qontig', 'yurak', 'toj', 'tikan', 'shamshir'],
-  yelqanot: ['etik', 'qilich', 'tish', 'burgut', 'shamshir', 'qontig'],
-  alanga: ['etik', 'tilsim', 'kitob', 'soat', 'tayoq', 'yurak'],
-  soya: ['etik', 'qilich', 'burgut', 'qontig', 'shamshir', 'zirh'],
+for (const it of ITEMS) {
+  it.fx = it.fx || '';
+  if (it.from) it.cost = it.rc + it.from.reduce((a, id) => a + ITEMS.find(p => p.id === id).cost, 0);
+}
+// what each hero class buys, in order (bots follow it; the shop shows it as the recommended list)
+const CLS_BUILD = {
+  tank: ['etik', 'toj', 'tikan', 'bayroq', 'tog', 'feniks'],
+  fighter: ['etik', 'qontig', 'gurzi', 'toj', 'tog', 'feniks'],
+  assassin: ['etik', 'plash', 'burgut', 'qontig', 'shamshir', 'tog'],
+  marksman: ['etik', 'nayza', 'burgut', 'shamshir', 'bolga', 'qontig', 'feniks'],
+  mage: ['etik', 'soat', 'tayoq', 'jimlik', 'sqalqon', 'tor'],
+  support: ['etik', 'qongiroq', 'nay', 'bayroq', 'soat', 'feniks'],
 };
+const BOT_BUILD = { temirqal: CLS_BUILD.tank, boron: CLS_BUILD.fighter, yelqanot: CLS_BUILD.marksman, alanga: CLS_BUILD.mage, soya: CLS_BUILD.assassin };
 const DIFF = {
   oson: { name: 'Oson', think: .55, cast: .35, gold: .8, dmg: .9 },
   orta: { name: "O'rta", think: .32, cast: .65, gold: 1, dmg: 1 },
