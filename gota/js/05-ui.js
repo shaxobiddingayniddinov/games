@@ -33,12 +33,20 @@ function announce(text, color = '#fff') { if (HEADLESS) return; const a = $('ann
 function feed(text, color) { if (HEADLESS) return; const f = $('feed'); const d = document.createElement('div'); d.textContent = text; d.style.borderLeftColor = color; f.appendChild(d); setTimeout(() => d.remove(), 9000); while (f.children.length > 5) f.firstChild.remove(); }
 
 // ---------- portraits ----------
-function makePortraits() {
+// The menu shows pictures saved in assets/portraits/<id>.webp, made by renderPortraits() from each hero's own
+// model (most of them load only for a match); the artifact build has no such files and renders them at boot.
+function renderPortraits(ids, type = 'image/png') {
+  const out = {};
   const r = new T.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true }); r.setSize(220, 220); r.outputColorSpace = T.SRGBColorSpace; r.toneMapping = T.ACESFilmicToneMapping;
   const s = new T.Scene(); s.add(new T.HemisphereLight(0xfff4e0, 0x403020, 1.3)); const dl = new T.DirectionalLight(0xffffff, 2.4); dl.position.set(3, 5, 6); s.add(dl);
   const cam = new T.PerspectiveCamera(30, 1, .1, 50); cam.position.set(1.2, 3, 6.4); cam.lookAt(0, 2, 0);
-  for (const id of HERO_IDS) { const m = heroModel(id, 0); m.userData.ring.visible = false; if (m.userData.mark) m.userData.mark.visible = false; if (m.userData.mixer) m.userData.mixer.update(.7); m.rotation.y = .5; s.add(m); r.render(s, cam); portraits[id] = r.domElement.toDataURL(); s.remove(m); }
+  for (const id of ids) { const m = heroModel(id, 0); m.userData.ring.visible = false; if (m.userData.mark) m.userData.mark.visible = false; if (m.userData.mixer) m.userData.mixer.update(.7); m.rotation.y = .5; s.add(m); r.render(s, cam); out[id] = r.domElement.toDataURL(type, .9); s.remove(m); }
   r.dispose(); r.forceContextLoss && r.forceContextLoss();
+  return out;
+}
+function makePortraits() {
+  if (!ON_ARTIFACT) { for (const id of HERO_IDS) portraits[id] = 'assets/portraits/' + id + '.webp'; return; }
+  Object.assign(portraits, renderPortraits(HERO_IDS));
 }
 
 // ---------- menu ----------
