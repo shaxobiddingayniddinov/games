@@ -42,22 +42,50 @@ function makePortraits() {
 }
 
 // ---------- menu ----------
+// the hero grid: a class filter, a random pick, small portrait cards; the picked hero's story and abilities below
+let heroFilter = 'all';
+const HERO_CLASSES = ['all', 'tank', 'fighter', 'assassin', 'marksman', 'mage', 'support'];
+const clsLabel = c => c === 'all' ? t('all_roles') : CLS_NAME[c][{ uz: 0, ru: 1, en: 2 }[LANG] ?? 1];
 function buildMenu() {
-  $('heroes').innerHTML = HERO_IDS.map(id => { const d = HEROES[id]; return `<button class="hc${id === pick ? ' on' : ''}" data-h="${id}"><img alt="" src="${portraits[id] || ''}"><span class="hn">${d.name}</span><span class="hr">${d.role}</span><span class="hd">${d.desc}</span><span class="ha">${d.ab.map(a => `<i title="${a.k}: ${a.name}">${svgI(a.icon, 18)}</i>`).join('')}</span></button>`; }).join('');
-  const hd = HEROES[pick]; $('hdesc').innerHTML = `<b>${hd.name}</b> · ${hd.role}. ${hd.desc}`;
+  $('hfilt').innerHTML = HERO_CLASSES.map(c => `<button data-c="${c}"${c === heroFilter ? ' class="on"' : ''}>${clsLabel(c)}</button>`).join('') + `<button data-c="rnd" class="rnd">${svgI('flip', 14)} ${t('random_hero')}</button>`;
+  const shown = HERO_IDS.filter(id => heroFilter === 'all' || HEROES[id].cls === heroFilter);
+  $('heroes').innerHTML = shown.map(id => { const d = HEROES[id]; return `<button class="hc${id === pick ? ' on' : ''}" data-h="${id}" title="${d.name} · ${d.role}"><img alt="" src="${portraits[id] || ''}"><span class="hn">${d.name}</span></button>`; }).join('');
+  const hd = HEROES[pick];
+  $('hdesc').innerHTML = `<b>${hd.name}</b> · <span class="hrole">${hd.role}</span><br>${hd.desc}<span class="habs">${hd.ab.map(a => `<span class="hab">${svgI(a.icon, 16)}<b>${a.k}</b> ${a.name}<small>${a.d}</small></span>`).join('')}</span>`;
+  $('hfilt').onclick = e => {
+    const b = e.target.closest('button'); if (!b) return; Snd.init(); Snd.play('click');
+    if (b.dataset.c === 'rnd') { const pool = shown.filter(id => id !== pick); pick = pool[Math.floor(Math.random() * pool.length)] || pick; try { localStorage.setItem('toj_pick', pick); } catch (er) { } if (NET.code) Net.sendPick(); }
+    else heroFilter = b.dataset.c;
+    buildMenu();
+  };
   $('heroes').onclick = e => { const b = e.target.closest('.hc'); if (!b) return; pick = b.dataset.h; Snd.init(); Snd.play('click'); buildMenu(); };
   document.querySelectorAll('#diff button').forEach(b => b.onclick = () => { document.querySelectorAll('#diff button').forEach(x => x.classList.toggle('on', x === b)); diff = DIFF[b.dataset.d]; Snd.init(); Snd.play('click'); });
   Ctl.menu();
 }
-function startGame() {
-  Snd.init(); Snd.startMusic(); Snd.play('horn');
+// the lineup is picked first, then only its heroes' models are loaded; ready() runs once the match is on
+function startGame(ready) {
+  if (startGame.busy || started) return; startGame.busy = true;
+  Snd.init();
+  const lineup = matchLineup(), btn = $('play');
+  if (btn) { btn.disabled = true; btn.dataset.txt = btn.textContent; btn.textContent = t('loading_heroes'); }
+  loadHeroModels([...new Set([...lineup[0], ...lineup[1]])]).then(() => {
+    startGame.busy = false; if (btn) { btn.disabled = false; btn.textContent = btn.dataset.txt; }
+    beginMatch(lineup); if (ready) ready();
+  });
+}
+function beginMatch(lineup) {
+  Snd.startMusic(); Snd.play('horn'); fowInit();
   $('menu').hidden = true; $('hud').hidden = false; document.body.classList.add('playing'); if (IS_TOUCH) document.body.classList.add('touch');
   // online, every phone builds the same lineup in the same order (unit ids must match); seats say whose hero is whose
-  for (const tm of [0, 1]) for (const id of HERO_IDS) {
-    const mine = NET.on ? Net.mine(tm, id) : tm === 0 && id === pick, h = makeHero(id, tm, mine);
-    if (mine) player = h; if (NET.on) Net.bindHero(h);
+  for (const tm of [0, 1]) {
+    const side = [];
+    for (const id of lineup[tm]) {
+      const mine = NET.on ? Net.mine(tm, id) : tm === 0 && id === pick, h = makeHero(id, tm, mine);
+      if (mine) player = h; if (NET.on) Net.bindHero(h); side.push(h);
+    }
+    assignLanes(side);
   }
-  const myLane = HEROES[player.hid].lane;
+  const myLane = player.lane;
   buildHud(); resize(); Ctl.start(); started = true; camTarget = { x: player.x, z: player.z };
   announce(t('intro', { hero: HEROES[player.hid].name, lane: LANE_NAMES[myLane] }), TEAM_CSS[player.team]);
   setTimeout(() => announce(t('kill_toj'), '#fff'), 2600);
@@ -86,7 +114,8 @@ function castAuto(i, at) {
     const reach = a.range + 3;
     const foe = units.filter(u => u.alive && u.kind === 'hero' && u.team !== h.team && d2(u, h) < reach * reach).sort((x, y) => d2(x, h) - d2(y, h))[0]
       || (a.aim === 'blink' ? null : nearestEnemy(h, a.range, u => !u.isBld));
-    if (a.aim === 'blink') {
+    if (a.need === 'ally') { const al = allyHeroesIn(h.team, h.x, h.z, reach).sort((x, y) => x.hp / x.maxHp - y.hp / y.maxHp)[0] || h; tx = al.x; tz = al.z; }
+    else if (a.aim === 'blink') {
       if (joy && Math.hypot(joy.x, joy.y) > .2) { tx = h.x + joy.x * 10; tz = h.z - joy.y * 10; }
       else { tx = h.x + Math.sin(h.face) * a.range; tz = h.z + Math.cos(h.face) * a.range; }
     } else if (foe) { tx = foe.x; tz = foe.z; } else { tx = h.x + Math.sin(h.face) * a.range * .7; tz = h.z + Math.cos(h.face) * a.range * .7; }
@@ -95,6 +124,7 @@ function castAuto(i, at) {
   if (L <= 0) { announce(i === 3 ? t('ult_locked') : t('not_learned'), '#ccc'); return; }
   if (h.cds[i] > 0) return;
   if (h.mana < a.mana) { announce(t('no_mana'), '#7fb2ff'); return; }
+  if (silenced(h)) { announce(t('silenced'), '#c9a8ff'); return; }
   if (!at && !IS_TOUCH && Keys.clickCast && !a.aim.startsWith('self')) { Keys.aim({ ab: i, range: a.range }); return; }
   castAbility(h, i, tx, tz);
 }
@@ -156,9 +186,9 @@ function drawOverlay(dt) {
   for (const u of units) {
     if (!u.alive || u.kind === 'fount' || isHiddenFrom(u, player.team)) continue;
     if (Math.abs(u.x - camTarget.x) > 70 || Math.abs(u.z - camTarget.z) > 60) continue;
-    const top = u.kind === 'hero' ? 4.6 : u.kind === 'creep' ? (u.ctype === 'siege' ? 3.2 : 2.7) : u.boss ? BOSS[u.boss].h + 1.2 : u.kind === 'neutral' ? 3.7 : u.kind === 'toj' ? 15 : (u.mesh ? u.mesh.userData.top + 2.2 : 12);
+    const top = u.kind === 'hero' ? 4.6 : u.kind === 'pet' ? (u.ptype === 'clone' ? 4.6 : 3.2) : u.kind === 'creep' ? (u.ctype === 'siege' ? 3.2 : 2.7) : u.boss ? BOSS[u.boss].h + 1.2 : u.kind === 'neutral' ? 3.7 : u.kind === 'toj' ? 15 : (u.mesh ? u.mesh.userData.top + 2.2 : 12);
     const p = toScreen(u.x, top, u.z); if (!p || p.x < -80 || p.x > innerWidth + 80 || p.y < -40 || p.y > innerHeight + 40) continue;
-    const w = (u.kind === 'hero' ? 74 : u.boss ? 120 : u.kind === 'creep' ? 34 : u.kind === 'neutral' ? 44 : u.kind === 'toj' ? 130 : 86) * k, hh = (u.kind === 'hero' || u.boss ? 9 : 5) * k;
+    const w = (u.kind === 'hero' || u.ptype === 'clone' ? 74 : u.boss ? 120 : u.kind === 'creep' || u.kind === 'pet' ? 34 : u.kind === 'neutral' ? 44 : u.kind === 'toj' ? 130 : 86) * k, hh = (u.kind === 'hero' || u.boss ? 9 : 5) * k;
     const x = p.x - w / 2, y = p.y;
     const ally = u.team === player?.team, me = u === player;
     const col = me ? '#62e36f' : u.team === 2 ? '#e8c35a' : ally ? '#43b8ff' : '#ff4d4d';
@@ -191,7 +221,7 @@ let mmBg = null, camH = 0;
 function drawMinimap() {
   const cv = $('mmc'), c = cv.getContext('2d'), W = cv.width, s = W / MAP, P = v => (v + HALF) * s;
   if (!mmBg) { mmBg = document.createElement('canvas'); mmBg.width = mmBg.height = W; const g = mmBg.getContext('2d'); g.drawImage(groundCanvas, 0, 0, W, W); shadeRelief(g, W); g.fillStyle = 'rgba(10,20,16,.25)'; g.fillRect(0, 0, W, W); }
-  c.drawImage(mmBg, 0, 0);
+  c.drawImage(mmBg, 0, 0); fowMinimap(c, W);
   const myT = player ? player.team : 0;
   for (const u of units) {
     if (!u.alive || isHiddenFrom(u, myT)) continue; const x = P(u.x), y = P(u.z);
@@ -269,7 +299,7 @@ function animateRig(u, m, ud, dt) {
   }
   if (ud.ring) ud.ring.visible = true; if (ud.mark) ud.mark.visible = true;
   m.position.x = u.x; m.position.z = u.z; m.position.y = (u.y || 0) + gy(u.x, u.z); m.rotation.y = angLerp(m.rotation.y, u.face, Math.min(1, dt * 14));
-  const R = u.kind === 'hero' ? HERO_RIG[u.hid] : null;
+  const R = u.kind === 'hero' || u.ptype === 'clone' ? HERO_RIG[u.hid] : null;
   if (R && u.castAt && u.castAt !== ud.lastCast) {
     ud.lastCast = u.castAt; const nm = R.cast[u.castIdx] || 'Spellcast_Shoot'; const c = ud.clips[nm];
     if (c) { const ts = Math.max(1.2, c.duration / .75); playAnim(ud, nm, { once: true, restart: true, ts, fade: .08 }); ud.busy = gameT + c.duration / ts * .92; }
@@ -291,7 +321,7 @@ function animateUnits(dt) {
   for (const u of units) {
     const m = u.mesh; if (!m) continue; const ud = m.userData;
     if (ud.rig) { animateRig(u, m, ud, dt); continue; }
-    if (u.kind === 'hero' || u.kind === 'creep' || u.kind === 'neutral') {
+    if (u.kind === 'hero' || u.kind === 'creep' || u.kind === 'neutral' || u.kind === 'pet') {
       if (!u.alive) { if (u.kind !== 'hero') { m.position.y -= dt * 1.6; m.rotation.z = Math.min(1.4, m.rotation.z + dt * 3); } continue; }
       m.position.x = u.x; m.position.z = u.z; m.rotation.y = angLerp(m.rotation.y, u.face, Math.min(1, dt * 16));
       u.anim += dt * (u.moving ? 11 : 2.2);
@@ -344,7 +374,7 @@ function frame(now) {
     sun.position.set(-30, 90, 40); sun.target.position.set(0, 0, 0);
   }
   if (composer) composer.render(); else renderer.render(scene, camera);
-  if (started) { drawOverlay(dt); drawMinimap(); updateHud(dt); Ctl.tick(dt); Sel.tick(dt); Keys.tick(); gameplayTick(dt); }
+  if (started) { fowFrame(dt); drawOverlay(dt); drawMinimap(); updateHud(dt); Ctl.tick(dt); Sel.tick(dt); Keys.tick(); gameplayTick(dt); }
 }
 function boot() {
   localizeData();

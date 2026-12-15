@@ -49,6 +49,7 @@ const Sel = {
   subtitle(u) {
     const side = u.team < 2 ? t('clan', { team: TEAM_NAME[u.team] }) : t('u_neutral');
     if (u.kind === 'hero') return `${HEROES[u.hid].role} · ${side}`;
+    if (u.kind === 'pet') return `${t('u_pet')} · ${side}`;
     if (u.boss) return `${t('u_boss')} · ${side}`;
     if (u.kind === 'tower') return `${LANE_NAMES[u.lane] ?? ''} · ${t('u_tier', { n: u.tier })} · ${side}`;
     return side;
@@ -58,6 +59,7 @@ const Sel = {
   portraitKey(u) {
     if (u.kind === 'hero') return 'hero_' + u.hid + '_' + u.team;
     if (u.kind === 'creep') return 'creep_' + u.ctype + '_' + u.team;
+    if (u.kind === 'pet') return 'pet_' + u.ptype + '_' + u.hid + '_' + u.team;
     if (u.boss) return 'boss_' + u.boss;
     if (u.kind === 'neutral') return u.r > 1.1 ? 'camp_big' : 'camp_small';
     if (u.kind === 'tower') return 'tower_' + u.team + '_' + (u.tier === 3 ? 1 : 0);
@@ -73,6 +75,7 @@ const Sel = {
     let m, frame;   // frame: [look-at height, visible height] as fractions of the model height
     if (u.kind === 'hero') { m = heroModel(u.hid, u.team); frame = [.8, .5]; }
     else if (u.kind === 'creep') { m = creepModel(u.ctype, u.team); frame = [.76, .58]; }
+    else if (u.kind === 'pet') { m = petModel(u.ptype, u.team, u.hid); frame = [.7, .6]; }
     else if (u.boss) { m = bossModel(u.boss); frame = [.78, .55]; }
     else if (u.kind === 'neutral') { m = golemModel(u.r > 1.1); frame = [.76, .58]; }
     else if (u.kind === 'tower') { m = towerModel(u.team, u.tier === 3); frame = [.44, .58]; }

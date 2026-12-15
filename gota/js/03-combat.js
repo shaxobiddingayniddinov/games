@@ -39,8 +39,8 @@ class Unit {
     return false;
   }
   curSpeed() { let s = this.speed * (1 + (this.items ? this.stat('spd') : 0)); if (gameT < this.speedBuffUntil) s *= 1 + this.speedBuff; if (gameT < this.slowUntil) s *= this.slowF; if (this.spinUntil > gameT) s *= 1.3; return s; }
-  curArmor() { return this.armor + (this.items ? this.stat('armor') : 0) + (gameT < this.armorBuffUntil ? this.armorBuff : 0); }
-  curDmg() { return (this.dmg + (this.items ? this.stat('dmg') : 0)) * (this.team === 1 && this.kind === 'hero' && !this.isPlayer && !this.remote ? diff.dmg : 1) * (this.team < 2 && gameT < teamBuff[this.team] ? 1.2 : 1); }
+  curArmor() { return this.armor + (this.items ? this.stat('armor') : 0) + (gameT < this.armorBuffUntil ? this.armorBuff : 0) - shredOf(this); }
+  curDmg() { return (this.dmg + (this.items ? this.stat('dmg') : 0)) * (this.team === 1 && this.kind === 'hero' && !this.isPlayer && !this.remote ? diff.dmg : 1) * (this.team < 2 && gameT < teamBuff[this.team] ? 1.2 : 1) * dmgMult(this); }
   hidden() { return gameT < this.stealthUntil; }
   stat(k) { let v = 0; for (const it of this.items) v += it.s[k] || 0; return v; }
 }
@@ -136,7 +136,7 @@ function dealDamage(src, tgt, amt, type = 'phys', silent) {
   else if (type === 'magic') { amt *= tgt.kind === 'hero' ? .82 : 1; if (src && src.amp) amt *= src.amp; }
   if (tgt.isBld) { if (src && src.siege) amt *= 2.6; else if (src && src.kind === 'hero') amt *= .9; else if (src && src.kind === 'creep') amt *= .8; }
   if (tgt.kind === 'hero' && src && src.kind === 'tower') amt *= 1 + (tgt.towerHits = (tgt.towerHits || 0) + 1) * .0;
-  amt = Math.max(1, amt); tgt.hp -= amt; tgt.hitFlash = .12;
+  amt = preDamage(tgt, Math.max(1, amt)); if (amt <= 0) return 0; tgt.hp -= amt; tgt.hitFlash = .12;
   if (src) { tgt.lastHitBy = src; if (src.kind === 'hero') tgt.dmgLog.set(src, gameT); }
   if (tgt.kind === 'neutral' && src && !tgt.aggro) { for (const n of tgt.camp.units) if (n.alive) n.aggro = src; }
   if (src && src.kind === 'hero' && tgt.kind === 'hero') tgt.lastHeroHitT = gameT;
@@ -148,7 +148,7 @@ function kill(u, src) {
   u.diedAt = gameT; u.alive = false; u.hp = 0; u.target = null; u.path = null; u.dest = null;
   const killer = src && src.kind === 'hero' ? src : null;
   burst(u.x, 1.5, u.z, u.team === 2 ? 0x9b7bff : TEAM_COL[u.team], u.kind === 'hero' ? 40 : 14, 7, .9);
-  if (u.kind === 'creep' || u.kind === 'neutral') {
+  if (u.kind === 'creep' || u.kind === 'neutral' || u.kind === 'pet') {
     if (killer) giveGold(killer, u.bounty + rand(0, 8), u.x, u.z);
     const hs = units.filter(h => h.kind === 'hero' && h.alive && h.team !== u.team && d2(h, u) < 22 * 22);
     for (const h of hs) giveXp(h, u.xpv * (1.05 / Math.sqrt(hs.length)) * (h === killer ? 1.1 : 1));
@@ -276,7 +276,7 @@ const enemiesIn = (team, x, z, r, inclBld) => units.filter(u => u.alive && u.tea
 function segDist(u, x0, z0, dx, dz, len) { let t = (u.x - x0) * dx + (u.z - z0) * dz; t = clamp(t, 0, len); const px = x0 + dx * t, pz = z0 + dz * t; return Math.hypot(u.x - px, u.z - pz); }
 function stun(u, t) { if (u.isBld) return; u.stunUntil = Math.max(u.stunUntil, gameT + t); u.path = null; }
 function root(u, t) { if (u.isBld) return; u.rootUntil = Math.max(u.rootUntil, gameT + t); }
-function slow(u, f, t) { if (u.isBld) return; u.slowF = f; u.slowUntil = gameT + t; }
+function slow(u, f, t) { if (u.isBld || gameT < (u.unslowUntil || 0)) return; u.slowF = f; u.slowUntil = gameT + t; }
 function blinkTo(h, tx, tz) {
   let [ci, cj] = freeCellNear(toCell(tx), toCell(tz)); const x = cellC(ci), z = cellC(cj);
   burst(h.x, 1.5, h.z, TEAM_COL[h.team], 18, 6, .5); h.x = x; h.z = z; h.path = null; h.dest = null; burst(h.x, 1.5, h.z, 0xffffff, 18, 6, .5);
@@ -305,12 +305,14 @@ const ABIL = {
   ],
 };
 function castAbility(h, i, tx, tz) {
-  if (!h.alive || h.stunned() || over) return false;
+  if (!h.alive || h.stunned() || over || silenced(h)) return false;
   const d = HEROES[h.hid], a = d.ab[i], L = abLevel(h, i);
   if (L <= 0 || h.cds[i] > 0 || h.mana < a.mana) return false;
   let dx = tx - h.x, dz = tz - h.z, dd = Math.hypot(dx, dz);
   if (dd < .01) { dx = Math.sin(h.face); dz = Math.cos(h.face); dd = 0; } else { dx /= dd; dz /= dd; }
   if (a.aim === 'point' && dd > a.range) { tx = h.x + dx * a.range; tz = h.z + dz * a.range; dd = a.range; }
+  // a spell that needs an enemy under the aim is not spent on empty ground
+  if (a.need === 'foe' && !pickFoe(h, tx, tz, 5)) { if (h.isPlayer) announce(t('no_target'), '#ddd'); return false; }
   h.mana -= a.mana; h.cds[i] = a.cd * (1 - Math.min(.3, h.level * .012)) * cooldownFactor(h); h.face = Math.atan2(dx, dz); h.atkAnim = .3; h.castIdx = i; h.castAt = gameT;
   ABIL[h.hid][i](h, L, dx, dz, dd, tx, tz);
   if (h.isPlayer) stats.casts++;

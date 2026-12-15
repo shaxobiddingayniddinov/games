@@ -81,6 +81,7 @@ const Net = {
     this.msg(host ? tr('net_hostnote') : tr('net_wait'));
   },
   onMsg(m) {
+    if (NET.wait && (m.t === 's' || m.t === 'cmd' || m.t === 'left')) { NET.wait.push(m); return; }
     if (m.t === 'room') {
       Object.assign(NET, { code: m.code, you: m.you, host: m.host, seats: m.seats, state: m.state });
       const me = m.seats.find(s => s.pid === m.you);
@@ -103,9 +104,12 @@ const Net = {
   begin() {
     NET.on = true; NET.role = NET.you === NET.host ? 'host' : 'guest';
     if (NET.role === 'host') this.hookHost(); else this.hookGuest();
-    startGame();
-    for (const u of units) { u.nid = u.id; u._nd = 1; NET.byId.set(u.id, u); }
-    NET.lastSnap = performance.now();
+    NET.wait = [];
+    startGame(() => {
+      for (const u of units) { u.nid = u.id; u._nd = 1; NET.byId.set(u.id, u); }
+      NET.lastSnap = performance.now();
+      const q = NET.wait; NET.wait = null; for (const m of q) this.onMsg(m);
+    });
   },
   // startGame asks which hero is this phone's own, and names the heroes after their players
   mine(team, hid) { const s = NET.seats.find(x => x.team === team && x.hid === hid); return !!s && s.pid === NET.you; },
@@ -154,7 +158,7 @@ const Net = {
       heal(h, .3); for (const u of units) if (u !== h && u.alive && u.kind === 'hero' && u.team === h.team && d2(u, h) < 12 * 12) heal(u, .15);
       discFx(h.x, h.z, 12, 0x7dff8a, .6, .18); NET.ev.push(['hl', h.id]);
     } else if (sid === 'chaqmoq') {
-      const foes = units.filter(u => u.alive && u.team !== h.team && u.kind !== 'fount' && !u.isBld && !u.hidden() && d2(u, h) < 8.5 * 8.5);
+      const foes = units.filter(u => u.alive && u.team !== h.team && u.kind !== 'fount' && !u.isBld && !u.hidden() && fowSees(h.team, u) && d2(u, h) < 8.5 * 8.5);
       const t = foes.filter(u => u.kind === 'hero').sort((a, b) => a.hp / a.maxHp - b.hp / b.maxHp)[0] || foes.sort((a, b) => a.hp - b.hp)[0];
       if (!t) return;
       dealDamage(h, t, 150 + 25 * h.level, 'magic'); Ctl.boltFx(t.x, t.z);
@@ -187,6 +191,7 @@ const Net = {
         if (u.kind === 'creep') D.push([u.id, 'c', u.ctype, u.team, Math.ceil(u.maxHp), u.lane]);
         else if (u.boss) D.push([u.id, 'b', CAMPS.indexOf(u.camp), Math.ceil(u.maxHp)]);
         else if (u.kind === 'neutral') D.push([u.id, 'n', CAMPS.indexOf(u.camp), u.camp.units.indexOf(u)]);
+        else if (u.kind === 'pet') D.push([u.id, 'p', u.ptype, u.team, Math.ceil(u.maxHp), u.hid]);
       }
     }
     for (const h of units) if (h.kind === 'hero') {
@@ -310,6 +315,10 @@ const Net = {
       }
       u = kind === 'b' ? c.units[0] : c.units[d[3]];
       if (u && kind === 'b') u.maxHp = d[3];
+    }
+    else if (kind === 'p') {
+      const [, , type, team, maxHp, hid] = d, P = PET[type]; if (!P || !HEROES[hid]) return;
+      u = spawnUnit({ kind: 'pet', ptype: type, hid, team, x: 0, z: 0, r: P.r, hp: maxHp, maxHp, range: type === 'clone' ? HEROES[hid].range : P.range, speed: P.speed, ctype: P.range > 4 ? 'ranged' : 'melee', lifeUntil: 1e9, name: HEROES[hid].name }, petModel(type, team, hid));
     }
     if (!u) return;
     u.nid = id; u._fresh = true; u._seen = performance.now(); NET.byId.set(id, u);

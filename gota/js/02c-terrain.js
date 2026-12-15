@@ -9,6 +9,10 @@ const MID_BED = -.82;                       // where the mid lane crosses, the l
 // whose corners sit higher (at |t| about 162); t is the distance along the river from the map centre
 const RIVER_FADE = 96, RIVER_END = 138;
 function riverW(x, z) { return 1 - sstep(RIVER_FADE, RIVER_END, Math.abs(x + z) / Math.SQRT2); }
+// where the creek runs dry a dirt trail carries on along the same line up to the corner of the top / bottom lane,
+// so the river is a way through the woods from lane to lane instead of a dead end; no trees, rocks or hills on it
+const TRAIL_A = 104, TRAIL_B = 162, TRAIL_W = 3.2;
+function trailDist(x, z) { const at = Math.abs(x + z) / Math.SQRT2, off = Math.abs(x - z) / Math.SQRT2; return Math.hypot(off, at < TRAIL_A ? TRAIL_A - at : at > TRAIL_B ? at - TRAIL_B : 0); }
 const CLIFF_W = 1.8, RAMP_W = 12;           // width of a cliff face and of a ramp, map units
 // a ramp lengthens with the height it climbs, so it never gets steeper than a walkable slope; it starts inside the edge and runs out past it
 const rampW = p => RAMP_W * Math.max(1, p.h / 2.4);
@@ -53,7 +57,7 @@ function rawHeight(x, z, PL) {
   // rolling hills (adir) away from lanes, plateaus, camps and the river; symmetric by averaging with the mirrored spot
   const n = (u, v) => .55 * Math.sin(u * .071 + 1.3) * Math.cos(v * .058 + .4) + .35 * Math.sin(u * .13 - v * .09 + 2.1) + .25 * Math.sin((u + v) * .19 + .7);
   let hill = Math.max(0, (n(x, z) + n(-x, -z)) * .5 + .12) * 2.1;
-  hill *= sstep(5, 14, ld) * (1 - plat);
+  hill *= sstep(5, 14, ld) * sstep(TRAIL_W + 1, TRAIL_W + 9, trailDist(x, z)) * (1 - plat);
   for (const c of CAMPS) { const dc = Math.hypot(x - c.x, z - c.z); if (dc < 12) hill *= sstep(5, 12, dc); }
   hill *= 1 - sstep(HALF - 20, HALF - 6, Math.max(Math.abs(x), Math.abs(z)));
   let h = top + hill;

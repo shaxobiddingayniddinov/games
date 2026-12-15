@@ -156,6 +156,15 @@ function paintGround(size) {
     const w = clamp((riverW(t / Math.SQRT2, t / Math.SQRT2) - .3) / .7, 0, 1); if (w <= 0) continue; // ends where the water does
     g.save(); g.translate(t * S, 0); g.scale(1, w); g.fillRect(0, -rw, 2 * S + 1, rw * 2); g.restore();
   }
+  // the dirt trail on from each dry end to the lane corner: worn earth, a lighter rut and a few flat stones
+  for (const sg of [1, -1]) {
+    const t0 = sg * TRAIL_A, t1 = sg * (TRAIL_B - 4), tw = TRAIL_W * S;
+    const tg = g.createLinearGradient(t0 * S, 0, t1 * S, 0); tg.addColorStop(0, 'rgba(96,84,58,0)'); tg.addColorStop(.18, 'rgba(110,92,62,.8)'); tg.addColorStop(1, 'rgba(150,124,84,.9)');
+    g.fillStyle = 'rgba(60,48,30,.35)'; g.fillRect(Math.min(t0, t1) * S, -tw * 1.35, Math.abs(t1 - t0) * S, tw * 2.7);
+    g.fillStyle = tg; g.fillRect(Math.min(t0, t1) * S, -tw, Math.abs(t1 - t0) * S, tw * 2);
+    g.strokeStyle = 'rgba(200,176,128,.45)'; g.lineWidth = .9 * S; g.setLineDash([4 * S, 6 * S]); g.beginPath(); g.moveTo(t0 * S, 0); g.lineTo(t1 * S, 0); g.stroke(); g.setLineDash([]);
+    for (let t = TRAIL_A + 6; t < TRAIL_B - 8; t += rand(4, 7)) { g.fillStyle = `rgba(${rand(120, 160) | 0},${rand(112, 140) | 0},${rand(96, 120) | 0},.7)`; g.beginPath(); g.ellipse(sg * t * S, rand(-1.4, 1.4) * S, rand(.6, 1.1) * S, rand(.4, .8) * S, rand(0, 3), 0, 6.3); g.fill(); }
+  }
   g.restore();
   // lanes
   const path = l => { g.beginPath(); l.p.forEach((p, i) => i ? g.lineTo(W(p.x), W(p.z)) : g.moveTo(W(p.x), W(p.z))); };
@@ -238,6 +247,7 @@ function forestPoints() {
     if (Math.abs(x) > HALF - 3 || Math.abs(z) > HALF - 3) return false;
     for (const l of LANES) if (laneProj(l, x, z).d < 10) return false;
     if (riverDist(x, z) < 9 && gy(x, z) < -.2) return false;
+    if (trailDist(x, z) < TRAIL_W + 3.5) return false; // the trail from the dry creek up to the lane stays open
     if (slopeAt(x, z) > .4 || onRamp(x, z)) return false; // cliffs carry rocks, ramps stay open
     for (const b of BASE) if (Math.hypot(x - b.x, z - b.z) < 38) return false;
     for (const c of CAMPS) if (Math.hypot(x - c.x, z - c.z) < (c.boss ? 13 : 9)) return false;
@@ -304,7 +314,7 @@ function buildTerrain() {
   const rocks = new T.InstancedMesh(new T.DodecahedronGeometry(1, 0), M(0x8a8478), 70); let ri = 0;
   for (let i = 0; i < 400 && ri < 70; i++) {
     const x = rand(-HALF + 10, HALF - 10), z = rand(-HALF + 10, HALF - 10); let ok = true; for (const l of LANES) if (laneProj(l, x, z).d < 7.5) ok = false;
-    if (!ok || riverDist(x, z) < 3 || BASE.some(b => Math.hypot(x - b.x, z - b.z) < 32) || CAMPS.some(c => Math.hypot(x - c.x, z - c.z) < 7)) continue;
+    if (!ok || riverDist(x, z) < 3 || trailDist(x, z) < TRAIL_W + 3 || BASE.some(b => Math.hypot(x - b.x, z - b.z) < 32) || CAMPS.some(c => Math.hypot(x - c.x, z - c.z) < 7)) continue;
     if (slopeAt(x, z) > .35) continue; const s = rand(.6, 1.6); m4.compose(pv.set(x, gy(x, z) + s * .4, z), q.setFromEuler(new T.Euler(rand(0, 3), rand(0, 3), 0)), sv.set(s, s * .7, s)); rocks.setMatrixAt(ri++, m4); addObstacle(x, z, s * .9);
   }
   rocks.count = ri; rocks.castShadow = true; rocks.receiveShadow = true; scene.add(rocks);
@@ -322,7 +332,7 @@ function buildTerrain() {
   const grass = new T.InstancedMesh(new T.ConeGeometry(.22, 1, 3).translate(0, .5, 0), grassMat, gn); let gi = 0;
   for (let i = 0; i < gn * 4 && gi < gn; i++) {
     const x = rand(-HALF + 6, HALF - 6), z = rand(-HALF + 6, HALF - 6); let ok = riverDist(x, z) > 8.5 || gy(x, z) > -.1; if (!ok) continue;
-    for (const l of LANES) if (laneProj(l, x, z).d < 6) { ok = false; break; } if (!ok || BASE.some(b => Math.hypot(x - b.x, z - b.z) < 30)) continue;
+    for (const l of LANES) if (laneProj(l, x, z).d < 6) { ok = false; break; } if (!ok || trailDist(x, z) < TRAIL_W || BASE.some(b => Math.hypot(x - b.x, z - b.z) < 30)) continue;
     const dead = isBlight(x, z); if (dead && Math.random() < .6) continue; if (slopeAt(x, z) > .45) continue;
     const s = rand(.5, 1.2) * (dead ? .8 : 1); m4.compose(pv.set(x, gy(x, z) - .05, z), q.setFromEuler(new T.Euler(rand(-.25, .25), rand(0, 6), rand(-.25, .25))), sv.set(s, s, s)); grass.setMatrixAt(gi, m4);
     if (dead) col.setHSL(rand(.72, .8), rand(.08, .18), rand(.22, .34)); else col.setHSL(rand(.22, .3), .5, rand(.24, .38));
@@ -371,7 +381,7 @@ function buildNature(pts) {
   const rk = { rockA: [], rockC: [], rockE: [] }; let rn = 0;
   for (let i = 0; i < 500 && rn < 60; i++) {
     const x = rand(-HALF + 10, HALF - 10), z = rand(-HALF + 10, HALF - 10); let ok = true; for (const l of LANES) if (laneProj(l, x, z).d < 7.5) ok = false;
-    if (!ok || riverDist(x, z) < 3 || BASE.some(b => Math.hypot(x - b.x, z - b.z) < 32) || CAMPS.some(c => Math.hypot(x - c.x, z - c.z) < 7)) continue;
+    if (!ok || riverDist(x, z) < 3 || trailDist(x, z) < TRAIL_W + 3 || BASE.some(b => Math.hypot(x - b.x, z - b.z) < 32) || CAMPS.some(c => Math.hypot(x - c.x, z - c.z) < 7)) continue;
     if (slopeAt(x, z) > .35 || onRamp(x, z)) continue;
     if (hasDead && isBlight(x, z)) { const s = rand(.9, 1.5); (rk.BlightRock = rk.BlightRock || []).push({ x, z, s, ry: rand(0, 6.28) }); addObstacle(x, z, s * 1.1); rn++; continue; }
     const key = ['rockA', 'rockC', 'rockE'][rn % 3], s = rand(6, 11); rk[key].push({ x, z, s, ry: rand(0, 6.28) }); addObstacle(x, z, s * .2); rn++;

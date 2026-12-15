@@ -2,7 +2,7 @@
 // The room creator's phone runs the match (host-authoritative). This module only keeps the lobby
 // (seats: team + hero, unique per team) and relays: guest commands -> host, host snapshots -> guests.
 const CH = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
-const HEROES = ['temirqal', 'boron', 'alanga', 'yelqanot', 'soya'];
+const HEROES = ['temirqal', 'boron', 'alanga', 'yelqanot', 'soya', 'qoyatosh', 'chaqin', 'ovchi', 'muzbek', 'tabib', 'zulmat', 'temirchi', 'qaroqchi', 'dev', 'yulduz', 'ilonchi', 'burgut', 'qumsor', 'nurbek', 'qorakoz', 'pahlavon', 'arslon', 'kozgu', 'bori', 'shamol', 'oroq', 'suyakchi', 'usta', 'alvasti', 'ajdar', 'pari', 'bogbon', 'otash', 'qilichboz', 'baxshi'];
 const MAX_ROOMS = 300, MAX_SEATS = 10, IDLE_MS = 30 * 60e3, CMD_MAX = 300;
 const rooms = new Map();
 let conns = 0;

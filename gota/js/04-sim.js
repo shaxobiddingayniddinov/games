@@ -19,19 +19,21 @@ function stepMove(u, dt) {
 }
 function angLerp(a, b, t) { let d = b - a; while (d > Math.PI) d -= 6.2832; while (d < -Math.PI) d += 6.2832; return a + d * t; }
 function inRange(u, t, extra = 0) { const r = u.range + u.r + t.r * .85 + .3 + extra; return d2(u, t) <= r * r; }
-function validTarget(u, t) { return t && t.alive && t.team !== u.team && t.kind !== 'fount' && !(t.isBld && t.invuln()) && !t.hidden(); }
+function validTarget(u, t) { return t && t.alive && t.team !== u.team && t.kind !== 'fount' && !(t.isBld && t.invuln()) && !t.hidden() && fowSees(u.team, t); }
 function doAttack(u, t) {
   u.face = Math.atan2(t.x - u.x, t.z - u.z);
   if (u.atkT > 0 || u.stunned()) return;
-  u.atkT = u.atkCd / (isRaging(u) ? RAGE_ATTACK_SPEED : 1); u.atkAnim = .28;
-  const roll = rollAttack(u, u.kind === 'hero' ? u.curDmg() : u.dmg), dmg = roll.dmg;
+  u.atkT = u.atkCd / asMult(u); u.atkAnim = .28;
+  const roll = rollAttack(u, u.kind === 'hero' ? u.curDmg() : u.dmg * dmgMult(u)), dmg = roll.dmg;
+  if (attackMisses(u, t)) roll.miss = true;
   if (u.range > 4) {
-    const col = u.kind === 'hero' ? HEROES[u.hid].proj : u.team === 2 ? 0xff7a5a : u.kind === 'tower' ? TEAM_COL[u.team] : u.kind === 'fount' ? 0xffffff : TEAM_COL[u.team];
+    const col = u.proj ? u.proj : u.kind === 'hero' ? u.formProj || HEROES[u.hid].proj : u.team === 2 ? 0xff7a5a : u.kind === 'tower' ? TEAM_COL[u.team] : u.kind === 'fount' ? 0xffffff : TEAM_COL[u.team];
     if (uphill(u, t) && Math.random() < UPHILL_MISS) roll.miss = true; // shooting up a cliff: the target is half hidden
     homing(u, t, dmg, col, u.kind === 'tower' || u.kind === 'fount' ? 40 : 32, u.kind === 'hero' && u.hid === 'alanga' ? 'magic' : 'phys', u.kind === 'tower' ? .55 : u.siege ? .5 : .3).roll = roll;
     if (u.kind === 'hero' || u.kind === 'tower') Snd.play('shoot', u);
   } else {
-    const wasAlive = t.alive; landAttack(u, t, dealDamage(u, t, dmg, 'phys'), roll); sparks(t.x, 1.6, t.z, 0xfff0c0, 4);
+    const wasAlive = t.alive;
+    if (roll.miss) floatText(t.x, t.z, tr('miss'), '#cfd3da', .9); else { landAttack(u, t, dealDamage(u, t, dmg, 'phys'), roll); sparks(t.x, 1.6, t.z, 0xfff0c0, 4); }
     if (u.kind === 'hero') Snd.play('hit', u);
     if (wasAlive && !t.alive && u.isPlayer && t.kind === 'creep') stats.lastHits++;
   }
@@ -50,7 +52,7 @@ function separate(dt) {
 }
 function nearestEnemy(u, r, filter) {
   let best = null, bd = r * r;
-  for (const t of units) { if (!t.alive || t.team === u.team || t.kind === 'fount' || (t.team === 2 && u.kind !== 'hero')) continue; if (filter && !filter(t)) continue; if ((t.isBld && t.invuln()) || t.hidden()) continue; const dd = d2(u, t) - t.r * t.r; if (dd < bd) { bd = dd; best = t; } }
+  for (const t of units) { if (!t.alive || t.team === u.team || t.kind === 'fount' || (t.team === 2 && u.kind !== 'hero')) continue; if (filter && !filter(t)) continue; if ((t.isBld && t.invuln()) || t.hidden() || !fowSees(u.team, t)) continue; const dd = d2(u, t) - t.r * t.r; if (dd < bd) { bd = dd; best = t; } }
   return best;
 }
 
@@ -72,6 +74,7 @@ function update(dt) {
     else if (u.kind === 'creep') creepUpdate(u, dt);
     else if (u.kind === 'tower' || u.kind === 'fount') towerUpdate(u, dt);
     else if (u.kind === 'neutral') neutralUpdate(u, dt);
+    else if (u.kind === 'pet') petUpdate(u, dt);
   }
   separate(dt);
   for (const u of units) if (u.alive) resolveCollisions(u);
@@ -84,15 +87,15 @@ function respawn(h) {
   if (h.isPlayer) announce(t('respawned'), '#7dff8a');
 }
 function heroUpdate(h, dt) {
-  h.hp = Math.min(h.maxHp, h.hp + h.regen * dt); h.mana = Math.min(h.maxMana, h.mana + h.mregen * dt);
+  h.hp = Math.min(h.maxHp, h.hp + h.regen * dt); h.mana = Math.min(h.maxMana, h.mana + h.mregen * dt); tickStatus(h, dt);
   for (let i = 0; i < 4; i++) if (h.cds[i] > 0) h.cds[i] = Math.max(0, h.cds[i] - dt);
   const f = FOUNT[h.team];
   if (d2(h, f) < 13 * 13) { h.hp = Math.min(h.maxHp, h.hp + h.maxHp * .09 * dt); h.mana = Math.min(h.maxMana, h.mana + h.maxMana * .09 * dt); }
   if (h.dash) {
     const st = Math.min(h.dash.left, h.dash.speed * dt); h.x += h.dash.dx * st; h.z += h.dash.dz * st; h.dash.left -= st; h.face = Math.atan2(h.dash.dx, h.dash.dz); h.moving = true;
-    burst(h.x, 1, h.z, 0xffd36a, 2, 2, .3);
-    for (const u of enemiesIn(h.team, h.x, h.z, 2.8)) if (!h.dash.hit.has(u)) { h.dash.hit.add(u); dealDamage(h, u, h.dash.dmg, 'magic'); stun(u, 1); sparks(u.x, 2, u.z, 0xffd36a, 10); }
-    if (h.dash.left <= 0) { h.dash = null; ringFx(h.x, h.z, 3, 0xffd36a, .3); }
+    const dc = h.dash.o ? h.dash.o.col ?? 0xffffff : 0xffd36a; burst(h.x, 1, h.z, dc, 2, 2, .3);
+    for (const u of enemiesIn(h.team, h.x, h.z, 2.8)) if (!h.dash.hit.has(u)) { h.dash.hit.add(u); if (h.dash.o) hit(h, u, h.dash.dmg, h.dash.o, h); else { dealDamage(h, u, h.dash.dmg, 'magic'); stun(u, 1); } sparks(u.x, 2, u.z, dc, 10); }
+    if (h.dash.left <= 0) { h.dash = null; ringFx(h.x, h.z, 3, dc, .3); }
     resolveCollisions(h); return;
   }
   if (tickLeap(h, dt)) return;
@@ -182,7 +185,7 @@ function neutralUpdate(u, dt) {
 function towerS(t, l) { return t._s ?? (t._s = laneProj(l, t.x, t.z).s); }
 function botThink(h) {
   const tm = h.team, l = LANES[h.lane], dir = tm ? -1 : 1, hpP = h.hp / h.maxHp, f = FOUNT[tm];
-  const foes = units.filter(u => u.kind === 'hero' && u.alive && u.team !== tm && !u.hidden() && d2(u, h) < 20 * 20);
+  const foes = units.filter(u => u.kind === 'hero' && u.alive && u.team !== tm && !u.hidden() && fowSees(tm, u) && d2(u, h) < 20 * 20);
   const pals = units.filter(u => u.kind === 'hero' && u.alive && u.team === tm && u !== h && d2(u, h) < 20 * 20);
   const nextItem = ITEMS.find(i => i.id === BOT_BUILD[h.hid][h.buildIdx]);
   if (h.botState === 'lane') {
@@ -248,6 +251,8 @@ function botCast(h, foes) {
   const ab = HEROES[h.hid].ab;
   for (const i of [3, 0, 2, 1]) {
     const a = ab[i]; if (abLevel(h, i) <= 0 || h.cds[i] > 0 || h.mana < a.mana || a.use === 'escape') continue;
+    // a healing or protecting spell goes to the most hurt allied hero in reach, the bot itself included
+    if (a.use === 'heal') { const r = (a.range || 30) * .9, al = allyHeroesIn(h.team, h.x, h.z, r).filter(u => u.hp < u.maxHp * .6).sort((x, y) => x.hp / x.maxHp - y.hp / y.maxHp)[0]; if (al && castAbility(h, i, al.x, al.z)) return; continue; }
     const reach = a.range ? (a.aim === 'self' ? a.range * .85 : a.range * .9) : h.range + 4;
     const tg = foes.filter(u => d2(u, h) < reach * reach).sort((x, y) => x.hp / x.maxHp - y.hp / y.maxHp)[0];
     if (tg) {

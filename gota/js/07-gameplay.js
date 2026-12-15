@@ -22,8 +22,9 @@ function healUnit(u, amount) { if (u.alive && amount > 0) u.hp = Math.min(u.maxH
 function itemStat(u, key) { return u.items ? u.stat(key) : 0; }
 function isRaging(u) { return gameT < u.rageUntil; }
 function cooldownFactor(h) { return 1 - Math.min(MAX_CDR, itemStat(h, 'cdr')); }
-function lifestealOf(u) { return u.kind === 'hero' ? itemStat(u, 'ls') + (isRaging(u) ? RAGE_LIFESTEAL : 0) : 0; }
-function isHiddenFrom(u, team) { return u.team !== team && u.team < 2 && u.hidden(); }
+function lifestealOf(u) { return u.kind === 'hero' ? itemStat(u, 'ls') + (isRaging(u) ? RAGE_LIFESTEAL : 0) + lsBuffOf(u) : 0; }
+// hidden from that side: in stealth, or out in the fog of war where none of its units can see
+function isHiddenFrom(u, team) { return u.team !== team && ((u.team < 2 && u.hidden()) || !fowSees(team, u)); }
 
 // attack roll used by doAttack: crit, ambush, lifesteal; attacking breaks stealth
 function rollAttack(u, baseDmg) {
@@ -67,11 +68,12 @@ function leapTo(h, tx, tz, L) {
 // returns true while the hero is in the air (heroUpdate skips everything else)
 function tickLeap(h, dt) {
   const lp = h.leap; if (!lp) return false;
-  lp.t = Math.min(1, lp.t + dt / LEAP_TIME);
+  lp.t = Math.min(1, lp.t + dt / (lp.time || LEAP_TIME));
   h.x = lerp(lp.x0, lp.x1, lp.t); h.z = lerp(lp.z0, lp.z1, lp.t); h.y = Math.sin(lp.t * Math.PI) * 4.5;
   h.face = Math.atan2(lp.x1 - lp.x0, lp.z1 - lp.z0); h.moving = true;
   if (lp.t < 1) return true;
   h.leap = null; h.y = 0;
+  if (lp.land) { lp.land(h); return false; }
   for (const u of enemiesIn(h.team, h.x, h.z, 4.5)) { dealDamage(h, u, 90 + 45 * lp.L, 'magic'); slow(u, .5, 2.5); }
   ringFx(h.x, h.z, 5, 0xffb070, .5); discFx(h.x, h.z, 4.5, 0xb08850, .5, .3); burst(h.x, .6, h.z, 0xb08850, 36, 10, .7);
   if (h.isPlayer) shake = Math.max(shake, .45);
@@ -234,6 +236,8 @@ function gameplayTick(dt) {
     if (isRaging(u)) burst(u.x, 1.6, u.z, 0xff4a3a, 2, 2.5, .4);
     if (gameT < teamBuff[u.team]) burst(u.x, .3, u.z, 0xffd36a, 1, 1.5, .5);
   }
+  // soldiers, camps and summons out in the fog are not drawn either
+  for (const u of units) if (u.mesh && u.alive && u.kind !== 'hero' && !u.isBld && u.kind !== 'fount') u.mesh.visible = !isHiddenFrom(u, player.team);
   musicIntensityTick(dt);
 }
 function musicIntensityTick(dt) {

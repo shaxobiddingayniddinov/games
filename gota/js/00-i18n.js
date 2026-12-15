@@ -217,6 +217,7 @@ const STR = {
   u_siege_1: ["Oy manjanig'i", 'Катапульта Луны', 'Moon catapult'],
   u_seer: ['Suyak sehrgari', 'Костяной провидец', 'Bone seer'],
   u_neutral: ['Neytral', 'Нейтрал', 'Neutral'],
+  u_pet: ['Chaqirilgan', 'Призванный', 'Summon'], silenced: ['Sehr ishlata olmaysiz!', 'Вы под немотой!', 'You are silenced!'], no_target: ['Nishon yo\'q', 'Нет цели', 'No target'], loading_heroes: ['Qahramonlar yuklanmoqda…', 'Загрузка героев…', 'Loading heroes…'], all_roles: ['Hammasi', 'Все', 'All'], random_hero: ['Tasodifiy', 'Случайный', 'Random'],
   u_boss: ['Boss', 'Босс', 'Boss'],
   u_tier: ['{n}-qator', '{n}-й ряд', 'tier {n}'],
   u_melee: ['Yaqin jang', 'Ближний бой', 'Melee'],
