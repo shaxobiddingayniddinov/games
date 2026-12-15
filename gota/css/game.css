@@ -193,8 +193,13 @@ body.playing.portrait #rot{display:flex;position:fixed;inset:0;z-index:40;flex-d
 #camback[hidden]{display:none}
 #langs{margin:-2px 0 6px}#langs button{min-width:52px}
 
-/* inside Telegram full screen: keep the top HUD below Telegram's own header buttons */
-body.tg #top,body.tg #topbtns,body.tg.touch #mm{top:calc(8px + var(--tg-safe-area-inset-top,0px) + var(--tg-content-safe-area-inset-top,0px))}
+/* inside Telegram full screen: keep the top HUD below Telegram's own header buttons; the score goes up into
+   the empty middle of that header row (between Back and the menu buttons), so it no longer covers the field */
+body.tg #topbtns,body.tg.touch #mm{top:calc(8px + var(--tg-safe-area-inset-top,0px) + var(--tg-content-safe-area-inset-top,0px))}
+body.tg #top{top:calc(var(--tg-safe-area-inset-top,0px) + max(6px, (var(--tg-content-safe-area-inset-top,0px) - 32px) / 2))}
+body.tg.touch #top{padding:3px 12px;gap:10px}
+body.tg.touch #top .t{font-size:17px}
+body.tg.touch #clock{font-size:13px;min-width:44px}
 body.tg #camback{top:calc(58px + var(--tg-safe-area-inset-top,0px) + var(--tg-content-safe-area-inset-top,0px))}
 
 /* online lobby */
