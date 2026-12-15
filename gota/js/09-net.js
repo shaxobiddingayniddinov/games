@@ -370,7 +370,7 @@ function remoteControl(h, dt) {
     else { R.hp = h.hp; return; }
   }
   const j = h.joy;
-  if (j) { h.target = null; h.amove = null; h.hold = false; const dx = j[0], dz = -j[1], L = Math.hypot(dx, dz); h.path = [{ x: h.x + dx / L * 3, z: h.z + dz / L * 3 }]; h.goal = h.path[0]; h.idle = true; return; }
+  if (j) { h.target = null; h.amove = null; h.hold = false; const a = joySteer(h, Math.atan2(j[0], -j[1])); h.path = [{ x: h.x + Math.sin(a) * 3, z: h.z + Math.cos(a) * 3 }]; h.goal = h.path[0]; h.idle = true; return; }
   if (amoveTick(h)) return;
   if (!h.path) h.idle = true;
   if (!h.target && !h.path && h.idle && !h.tp) idleAcquire(h);

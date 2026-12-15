@@ -38,9 +38,11 @@ function doAttack(u, t) {
     if (wasAlive && !t.alive && u.isPlayer && t.kind === 'creep') stats.lastHits++;
   }
 }
+// how much of a unit's radius bumps into trees and rocks: the feet, not the shoulders, so heroes slip between trunks
+const OB_BODY = .6;
 function resolveCollisions(u) {
   if (u.isBld || u.kind === 'fount') return;
-  nearObstacles(u.x, u.z, o => { const dx = u.x - o.x, dz = u.z - o.z, rr = o.r + u.r * .8, dd = dx * dx + dz * dz; if (dd < rr * rr && dd > 1e-6) { const d = Math.sqrt(dd), k = (rr - d) / d; u.x += dx * k; u.z += dz * k; } });
+  nearObstacles(u.x, u.z, o => { const dx = u.x - o.x, dz = u.z - o.z, rr = o.r + u.r * OB_BODY, dd = dx * dx + dz * dz; if (dd < rr * rr && dd > 1e-6) { const d = Math.sqrt(dd), k = (rr - d) / d; u.x += dx * k; u.z += dz * k; } });
   u.x = clamp(u.x, -EDGE, EDGE); u.z = clamp(u.z, -EDGE, EDGE);
 }
 function separate(dt) {
@@ -131,12 +133,21 @@ function idleAcquire(h) {
   const e = nearestEnemy(h, h.hold ? h.range + h.r + .8 : h.range + 2.5, t => t.team !== 2 || t.aggro === h);
   if (e) h.target = h.autoT = e;
 }
+// the stick points into a tree: lean left or right, whichever side is open, so the hero slides round it
+// instead of pressing into the trunk (the side that was open last time is tried first, so it does not wobble)
+function joySteer(h, a) {
+  const r = h.r * OB_BODY, look = (x) => spotFree(h.x + Math.sin(x) * 1.3, h.z + Math.cos(x) * 1.3, r) && spotFree(h.x + Math.sin(x) * .6, h.z + Math.cos(x) * .6, r);
+  if (look(a)) return a;
+  const s = h._steer || 1;
+  for (const d of [.35, .7, 1.05, 1.4, 1.75, 2.1]) { if (look(a + d * s)) return a + d * s; if (look(a - d * s)) { h._steer = -s; return a - d * s; } }
+  return a;
+}
 function playerControl(h, dt) {
   if (joy && (Math.abs(joy.x) > .15 || Math.abs(joy.y) > .15)) {
     h.target = null; h.amove = null; h.hold = false;
     // camera looks from +z: screen up = -z
-    const dx = joy.x, dz = -joy.y; const L = Math.hypot(dx, dz);
-    h.path = [{ x: h.x + dx / L * 3, z: h.z + dz / L * 3 }]; h.goal = h.path[0]; playerIdleAcquire = true;
+    const a = joySteer(h, Math.atan2(joy.x, -joy.y));
+    h.path = [{ x: h.x + Math.sin(a) * 3, z: h.z + Math.cos(a) * 3 }]; h.goal = h.path[0]; playerIdleAcquire = true;
     return;
   }
   if (amoveTick(h)) return;

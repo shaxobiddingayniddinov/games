@@ -38,12 +38,16 @@ function nearObstacles(x, z, fn) {
   const cx = Math.floor((x + HALF) / OB_CELL), cz = Math.floor((z + HALF) / OB_CELL);
   for (let j = cz - 1; j <= cz + 1; j++) for (let i = cx - 1; i <= cx + 1; i++) { if (i < 0 || j < 0 || i >= OBN || j >= OBN) continue; for (const o of obGrid[j * OBN + i]) fn(o); }
 }
+// a cell is shut when a hero standing in its middle would touch the obstacle (heroes collide at r .6, see OB_BODY)
+const NAV_PAD = .65;
+// is there room for a unit of radius r at x,z?
+function spotFree(x, z, r) { let ok = true; nearObstacles(x, z, o => { if (ok && (o.x - x) ** 2 + (o.z - z) ** 2 < (o.r + r) ** 2) ok = false; }); return ok; }
 function buildNav() {
   navBlocked.fill(0);
   for (let j = 0; j < GN; j++) for (let i = 0; i < GN; i++) {
     const x = -HALF + (i + .5) * CELL, z = -HALF + (j + .5) * CELL;
     if (Math.abs(x) > EDGE || Math.abs(z) > EDGE) { navBlocked[j * GN + i] = 1; continue; }
-    nearObstacles(x, z, o => { if ((o.x - x) ** 2 + (o.z - z) ** 2 < (o.r + 1.1) ** 2) navBlocked[j * GN + i] = 1; });
+    nearObstacles(x, z, o => { if ((o.x - x) ** 2 + (o.z - z) ** 2 < (o.r + NAV_PAD) ** 2) navBlocked[j * GN + i] = 1; });
   }
 }
 const toCell = v => clamp(Math.floor((v + HALF) / CELL), 0, GN - 1);
@@ -232,6 +236,18 @@ function paintBlight(g, size, S, W) {
 let riverTex, treeMeshes = [], grassMat = null;
 // woods: a few crossed waves make dense groves and open glades; walkways keep every camp reachable
 // from the nearest lanes and from the camps next to it
+const TREE_STEP = 3.8, FOOTPATHS = 90, FOOTPATH_W = 2.3;
+// the same for every quality and every player: online, the host's trees are the ones everybody bumps into
+const TREE_COUNT = 1800, WOODS_SEED = 7001;
+// a fixed-seed Math.random while the map is built, so every match and every player gets the same map
+let _rnd0 = null;
+function seedRandom(seed) {
+  _rnd0 = _rnd0 || Math.random; let s = seed >>> 0;
+  Math.random = () => { s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+}
+function unseedRandom() { if (_rnd0) { Math.random = _rnd0; _rnd0 = null; } }
+// trees block with their trunk, not their crown: a hero (r 1) fits between most neighbours, as in a real wood
+const treeBlockR = (s, clump) => clump ? .95 * s : .5 * s + .25;
 function forestPoints() {
   const ph = Array.from({ length: 6 }, () => rand(0, 6.28));
   const dens = (x, z) => Math.sin(x * .061 + ph[0]) * Math.sin(z * .057 + ph[1]) + .55 * Math.sin((x + z) * .097 + ph[2]) + .45 * Math.sin((x - z) * .121 + ph[3]) + .3 * Math.sin(x * .19 + ph[4]) * Math.cos(z * .17 + ph[5]);
@@ -241,6 +257,17 @@ function forestPoints() {
     const near = LANES.map(l => { const p = laneProj(l, c.x, c.z); return { d: p.d, p: laneAt(l, p.s) }; }).sort((a, b) => a.d - b.d);
     for (const n of near.slice(0, c.boss ? 3 : 2)) ways.push([c, n.p]);
     for (const o of camps) if (o !== c && Math.sign(o.x - o.z) === Math.sign(c.x - c.z) && Math.hypot(o.x - c.x, o.z - c.z) < 50) ways.push([c, o]);
+  }
+  // footpaths: short crooked trails that cut through the groves, so a hero can slip through the woods
+  // and not only go round them (each trail is a chain of segments that turns a little at every step)
+  const paths = [];
+  for (let i = 0; i < FOOTPATHS; i++) {
+    let x = rand(-HALF + 15, HALF - 15), z = rand(-HALF + 15, HALF - 15), a = rand(0, 6.28);
+    if (BASE.some(b => Math.hypot(x - b.x, z - b.z) < 40)) continue;
+    for (let k = 0; k < 5; k++) {
+      const L = rand(7, 12), nx = clamp(x + Math.cos(a) * L, -HALF + 6, HALF - 6), nz = clamp(z + Math.sin(a) * L, -HALF + 6, HALF - 6);
+      paths.push([{ x, z }, { x: nx, z: nz }]); x = nx; z = nz; a += rand(-.7, .7);
+    }
   }
   const segD = (x, z, a, b) => { const vx = b.x - a.x, vz = b.z - a.z, L2 = vx * vx + vz * vz || 1; const t = clamp(((x - a.x) * vx + (z - a.z) * vz) / L2, 0, 1); return Math.hypot(x - a.x - vx * t, z - a.z - vz * t); };
   const ok = (x, z) => {
@@ -252,19 +279,22 @@ function forestPoints() {
     for (const b of BASE) if (Math.hypot(x - b.x, z - b.z) < 38) return false;
     for (const c of CAMPS) if (Math.hypot(x - c.x, z - c.z) < (c.boss ? 13 : 9)) return false;
     for (const w of ways) if (segD(x, z, w[0], w[1]) < 3.4) return false;
+    for (const w of paths) if (segD(x, z, w[0], w[1]) < FOOTPATH_W) return false;
     return true;
   };
-  const pts = [], step = 3.2;
+  const pts = [], step = TREE_STEP;
   for (let x = -HALF + 3; x < HALF - 3; x += step) for (let z = -HALF + 3; z < HALF - 3; z += step) {
     const px = x + rand(-1, 1), pz = z + rand(-1, 1);
     if (ok(px, pz)) pts.push({ x: px, z: pz, s: rand(.8, 1.35), d: dens(px, pz) + (Math.max(Math.abs(px), Math.abs(pz)) < mk(86) ? .6 : 0) }); // the jungle inside the lanes is filled first
   }
   // over the quality's budget the sparsest spots go first, so groves stay thick and glades open up
-  const n = Q.trees || 2000;
+  const n = TREE_COUNT;
   return pts.length > n ? pts.sort((a, b) => b.d - a.d).slice(0, n) : pts;
 }
 const decor = [];
 function buildTerrain() {
+  // the whole map is drawn from fixed seeds: the same ground, woods, rocks and camp props in every match
+  seedRandom(WOODS_SEED + 1);
   // ground
   const gc = paintGround(Q.ground);
   const tex = new T.CanvasTexture(gc); tex.colorSpace = T.SRGBColorSpace; tex.anisotropy = 4;
@@ -286,7 +316,8 @@ function buildTerrain() {
   scene.add(makeWater()); initMotes();
   buildCliffRocks(cliffs);
 
-  // trees
+  // trees (and the rocks after them) come from a fixed seed
+  seedRandom(WOODS_SEED);
   const pts = forestPoints();
   for (let a = -HALF + 2; a <= HALF - 2; a += 3.4) for (const [x, z] of [[a, -HALF + 2], [a, HALF - 2], [-HALF + 2, a], [HALF - 2, a]]) { if (pts.every(p => (p.x - x) ** 2 + (p.z - z) ** 2 > 9)) pts.push({ x, z, s: rand(1, 1.5) }); }
   const m4 = new T.Matrix4(), q = new T.Quaternion(), sv = new T.Vector3(), pv = new T.Vector3(), col = new T.Color();
@@ -304,7 +335,7 @@ function buildTerrain() {
     m4.compose(pv.set(p.x, py + 4.4 * sh, p.z), q, sv.set(sh, sh, sh)); fol2.setMatrixAt(i, m4);
     const arr = isBlight(p.x, p.z) ? moonC : sunC; col.setHex(arr[(Math.random() * 4) | 0]).offsetHSL(0, 0, rand(-.05, .05));
     fol1.setColorAt(i, col); col.offsetHSL(0, 0, .06); fol2.setColorAt(i, col);
-    addObstacle(p.x, p.z, .9 * sh + .4);
+    addObstacle(p.x, p.z, treeBlockR(sh));
   });
   [trunk, fol1, fol2].forEach(m => { m.castShadow = true; m.receiveShadow = true; scene.add(m); });
   treeMeshes = [trunk, fol1, fol2];
@@ -350,6 +381,7 @@ function buildTerrain() {
     fl.userData = { base: rand(0, 6), ph: rand(0, 6) }; g.add(fl); banners.push(fl);
     g.position.set(x, gy(x, z), z); scene.add(g); addObstacle(x, z, .5);
   }
+  unseedRandom();
   buildNav();
 }
 const banners = [];
@@ -369,12 +401,12 @@ function buildNature(pts) {
     if (hasDead && isBlight(p.x, p.z)) {
       const key = ['DeadTreeA', 'DeadTreeB', 'DeadTreeC'][(Math.random() * 3) | 0];
       (by[key] = by[key] || []).push({ x: p.x, z: p.z, s: .68 * p.s, ry: rand(0, 6.28), col: col.setHex(deadT[(Math.random() * 4) | 0]).clone() });
-      addObstacle(p.x, p.z, .6 * p.s + .4); continue;
+      addObstacle(p.x, p.z, treeBlockR(p.s)); continue;
     }
-    const r = Math.random(); const key = r < .32 ? 'treeA' : r < .62 ? 'treeB' : r < .82 ? 'treesA_s' : 'treesB_s';
+    const r = Math.random(); const key = r < .38 ? 'treeA' : r < .76 ? 'treeB' : r < .88 ? 'treesA_s' : 'treesB_s';
     const single = key.length === 5; const s = (single ? 3.9 : 2.7) * p.s;
     (by[key] = by[key] || []).push({ x: p.x, z: p.z, s, ry: rand(0, 6.28), col: tint(p.x, p.z) });
-    addObstacle(p.x, p.z, single ? .8 * p.s + .4 : 1.6 * p.s);
+    addObstacle(p.x, p.z, treeBlockR(p.s, !single));
   }
   for (const k in by) treeMeshes.push(...instanceProp(k, by[k], { cast: !IS_TOUCH }));
   // rocks

@@ -175,7 +175,12 @@ body.touch #abs,body.touch .absep,body.touch .abx{display:none}
 #knob{position:absolute;left:50%;top:50%;width:44%;height:44%;transform-origin:center;margin:-22% 0 0 -22%;border-radius:50%;background:radial-gradient(circle at 40% 35%,#ffe2a8,#c98a32);box-shadow:0 4px 14px rgba(0,0,0,.5),inset 0 -3px 6px rgba(0,0,0,.25)}
 #tcl{position:absolute;right:env(safe-area-inset-right);bottom:0;width:calc(420px * var(--s,1));height:calc(330px * var(--s,1));pointer-events:none}
 #tcl>*{position:absolute;pointer-events:auto;touch-action:none}
+/* the item layer spans the whole control area: only its buttons take touches, or it swallows attack and spell taps */
+#tcl>#titems{inset:0;pointer-events:none;touch-action:auto}
 #tabs{position:absolute;inset:0;pointer-events:none}
+/* the phone buttons are see-through, so the fight behind them stays visible; a pressed button lights up fully */
+#tatk,#tabs .tab,#tcl .tmini,#tcl .tsp,#titems .tit{opacity:.62;transition:opacity .12s,transform .08s}
+#tatk.press,#tabs .tab.press,#tcl .tmini.press,#tcl .tsp.press,#titems .tit.press{opacity:1}
 #tatk{border-radius:50%;border:3px solid rgba(255,207,110,.8);background:radial-gradient(circle at 40% 32%,#a33a22,#4a1408 75%);color:#ffe2c8;display:grid;place-items:center;box-shadow:0 6px 20px rgba(0,0,0,.5),inset 0 2px 0 rgba(255,255,255,.2);transition:transform .08s}
 #tatk.press,.tmini.press{transform:scale(.92);filter:brightness(1.25)}
 #tabs .tab{position:absolute;border-radius:50%;pointer-events:auto;box-shadow:0 4px 14px rgba(0,0,0,.45)}
