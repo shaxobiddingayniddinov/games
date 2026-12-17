@@ -29,6 +29,11 @@ try {
 } catch (e) { }
 
 let camPeek = null;
+// on a computer the camera is free, as in the classic strategy games: it stays put while the hero walks, the mouse
+// at the screen's edge (or the arrow keys) slides it, Space centres it on the hero and keeps it there while held;
+// phones keep the camera that follows the hero
+const CAM_FREE = !IS_TOUCH && !HEADLESS;
+const EdgeCam = { mx: -1, my: -1, inside: false, keys: new Set() };
 function cap(el, id) { try { el.setPointerCapture(id); } catch (e) { } }
 const ZMIN = .55, ZMAX = 1.7;
 function camZoom() { return zoom * (IS_TOUCH ? .86 : 1); }
@@ -65,6 +70,14 @@ const Ctl = {
     $('tspell').addEventListener('pointerdown', e => { e.preventDefault(); this.castSpell(); });
     $('trecall').addEventListener('pointerdown', e => { e.preventDefault(); this.toggleRecall(); });
     $('camback').addEventListener('click', () => this.camHome());
+    if (CAM_FREE) {
+      addEventListener('mousemove', e => { EdgeCam.mx = e.clientX; EdgeCam.my = e.clientY; EdgeCam.inside = true; });
+      document.documentElement.addEventListener('mouseleave', () => { EdgeCam.inside = false; });
+      addEventListener('blur', () => { EdgeCam.inside = false; EdgeCam.keys.clear(); });
+      const arrow = { ArrowLeft: 1, ArrowRight: 1, ArrowUp: 1, ArrowDown: 1 };
+      addEventListener('keydown', e => { if (arrow[e.code] && started) { EdgeCam.keys.add(e.code); e.preventDefault(); } });
+      addEventListener('keyup', e => EdgeCam.keys.delete(e.code));
+    }
     addEventListener('keydown', e => {
       if (!started || over) return; const k = e.key.toLowerCase();
       if (k === '=' || k === '+') setZoom(zoom - .12);
@@ -296,7 +309,22 @@ const Ctl = {
     mm.addEventListener('pointerup', up); mm.addEventListener('pointercancel', up);
   },
   camTo(p) { camPeek = p; $('camback').hidden = false; },
-  camHome() { camPeek = null; const b = $('camback'); if (b) b.hidden = true; },
+  camHome() { const b = $('camback'); if (b) b.hidden = true; camPeek = CAM_FREE && player ? { x: player.x, z: player.z } : null; },
+  // the free camera: slide it while the mouse rests at a screen edge or an arrow key is down
+  edgePan(dt) {
+    if (!CAM_FREE || Modes.td || !player) return;
+    if (!camPeek) camPeek = { x: camTarget.x, z: camTarget.z };
+    const m = 12, K = EdgeCam.keys; let dx = 0, dz = 0;
+    if (EdgeCam.inside && document.hasFocus()) {
+      if (EdgeCam.mx <= m) dx--; else if (EdgeCam.mx >= innerWidth - 1 - m) dx++;
+      if (EdgeCam.my <= m) dz--; else if (EdgeCam.my >= innerHeight - 1 - m) dz++;
+    }
+    if (K.has('ArrowLeft')) dx--; if (K.has('ArrowRight')) dx++; if (K.has('ArrowUp')) dz--; if (K.has('ArrowDown')) dz++;
+    dx = clamp(dx, -1, 1); dz = clamp(dz, -1, 1); if (!dx && !dz) return;
+    const sp = 62 * Math.max(.6, camZoom()) * dt / (dx && dz ? Math.SQRT2 : 1);
+    const bx = Modes.on ? (Modes.cur() === 'hook' ? HK.rw + HK.iw + 4 : 48) : HALF, bz = Modes.on ? (Modes.cur() === 'hook' ? HK.hz + 6 : 48) : HALF;
+    camPeek = { x: clamp(camPeek.x + dx * sp, -bx, bx), z: clamp(camPeek.z + dz * sp, -bz, bz) };
+  },
 
   // ---------- recall ----------
   toggleRecall() {

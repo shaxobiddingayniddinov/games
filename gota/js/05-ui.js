@@ -369,6 +369,7 @@ function frame(now) {
   animateUnits(dt); updateParticles(dt);
   if (aimRing && player) aimRing.position.set(player.x, gy(player.x, player.z) + .2, player.z);
   if (started) {
+    Ctl.edgePan(dt);
     const tgt = camPeek || player, cs = Math.min(1, dt * (camPeek ? 10 : 6));
     camTarget.x = lerp(camTarget.x, tgt.x, cs); camTarget.z = lerp(camTarget.z, tgt.z, cs);
     const zz = Modes.td ? TDG.zoom() : camZoom(); camH = lerp(camH, gy(camTarget.x, camTarget.z), Math.min(1, dt * 3));

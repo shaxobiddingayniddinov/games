@@ -709,7 +709,7 @@ const RULES = {
       else if (gameT > 900) Modes.finish(kills[0] === kills[1] ? 1 - player.team : kills[0] > kills[1] ? 0 : 1);
     },
     // the camera leans toward the river so the far bank stays in sight
-    frame() { if (player) { camPeek = { x: player.x * .45, z: player.z }; } HKUP.refresh(); hkDraw(); hkRunesDraw(); },
+    frame() { if (player && !CAM_FREE) { camPeek = { x: player.x * .45, z: player.z }; } HKUP.refresh(); hkDraw(); hkRunesDraw(); },
     info() { return t('mi_hook', { k: this.goal }); },
     bot(h) {
       if (Math.random() < .25) HKUP.botBuy(h);
