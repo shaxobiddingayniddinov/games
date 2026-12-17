@@ -52,7 +52,7 @@ function spawnUnit(o, model) { const u = new Unit(o); u.mesh = model; if (model)
 function heroStats(h) {
   const d = HEROES[h.hid], L = h.level - 1;
   const hpPct = h.maxHp ? h.hp / h.maxHp : 1, mpPct = h.maxMana ? h.mana / h.maxMana : 1;
-  h.maxHp = d.hp + d.hpL * L + h.stat('hp'); h.maxMana = d.mana + d.manaL * L + h.stat('mana');
+  h.maxHp = d.hp + d.hpL * L + h.stat('hp') + (h.hkHp || 0); h.maxMana = d.mana + d.manaL * L + h.stat('mana');
   h.dmg = d.dmg + d.dmgL * L; h.armor = d.armor + d.armorL * L; h.regen = d.regen + L * .15 + h.stat('regen'); h.mregen = d.mregen + L * .12 + h.stat('mregen');
   h.atkCd = d.cd / (1 + L * .02 + h.stat('as')); h.amp = 1 + h.stat('amp') + L * .015;
   h.hp = hpPct * h.maxHp; h.mana = mpPct * h.maxMana;
@@ -151,7 +151,7 @@ function kill(u, src) {
     else if (u.kind === 'neutral' && u.camp.units.every(n => !n.alive)) u.camp.respawn = gameT + 60;
   } else if (u.kind === 'hero') {
     u.de++; u.deadUntil = gameT + 4 + u.level * 1.8; kills[1 - u.team]++; phoenixOnDeath(u);
-    const bounty = 130 + u.level * 16;
+    const bounty = Modes.on && Modes.rules && Modes.rules.bounty ? Modes.rules.bounty(u) : 130 + u.level * 16;
     const assists = [...u.dmgLog.entries()].filter(([h, t]) => gameT - t < 12 && h !== killer && h.team !== u.team).map(e => e[0]);
     if (killer) { killer.k++; giveGold(killer, bounty, u.x, u.z); giveXp(killer, 110 + u.level * 30); }
     for (const a of assists) { a.as++; giveGold(a, bounty * .4); giveXp(a, 60 + u.level * 15); }

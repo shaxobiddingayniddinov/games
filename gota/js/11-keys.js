@@ -61,7 +61,7 @@ const Keys = {
       case 'amove': if (player && player.alive) this.aim({ amove: true, range: 0 }); break;
       case 'stop': this.cancel(); playerStop(); break;
       case 'hold': this.cancel(); playerHold(); break;
-      case 'shop': toggleShop(); break;
+      case 'shop': if (Modes.on && Modes.cur() === 'hook') HKSHOP.toggle(); else toggleShop(); break;
       case 'board': toggleBoard(true); break;
       case 'cam': Ctl.camHome(); break;
       case 'mute': $('mute').click(); break;

@@ -12,9 +12,9 @@ Object.assign(STR, {
   mo_maze: ["Minora yo'li", 'Тропа башен', 'Tower Trail'],
   mo_ring: ['Yashil halqa', 'Зелёное кольцо', 'Green Ring'],
   md_dota: ["Asosiy o'yin: uch yo'lak, minoralar, buyumlar, 5 ga 5.", 'Основная игра: три линии, башни, предметы, 5 на 5.', 'The main game: three lanes, towers, items, 5 against 5.'],
-  md_hook: ["Ikki jamoani daryo ajratadi, uni yurib o'tib bo'lmaydi. Ilmoq otib dushmanni o'z tomoningga tortib ol, qo'lga tushgan do'stingni qutqar. Oltinga ilmoqni kuchaytir, uzoqdan aniq tekkizsang zarar ikki barobar. O'rtadagi ziyoratgoh yonida HP tiklanadi, mana tugamaydi, daryodagi runalarni ilmoq bilan ilib olsang vaqtinchalik kuch beradi. 50 ta o'ldirishgacha, 5 ga 5.",
-    'Команды разделены рекой, её не перейти. Бросайте крюк, тащите врага на свою сторону, спасайте пойманных союзников. За золото улучшайте крюк, точный бросок с дальней дистанции наносит двойной урон. У святилища в центре восстанавливается HP, мана бесконечна, а руны в реке, вытащенные крюком, дают временную силу. До 50 убийств, 5 на 5.',
-    'A river splits the teams and cannot be walked across. Throw your hook to drag foes to your side and pull back caught friends. Spend gold on your hook; a catch near full length hits twice as hard. The shrine in the middle mends HP nearby, mana never runs out, and runes hooked out of the river give a burst of power. First to 50 kills, 5 vs 5.'],
+  md_hook: ["Ikki jamoani daryo ajratadi. Qahramonning o'z mahorati bitta: ilmoq. Har o'ldirish va har yangi daraja ochko beradi, ochko ilmoqning zarari, uzunligi, tezligi va kengligini oshiradi. Oltinga do'kondan buyum olinadi: etik, qon tishi, tikanli zanjir, tosh devor, porox bochka va boshqalar. Ikki ilmoq bir dushmanga tegsa, u o'ladi. 50 ta o'ldirishgacha, 5 ga 5.",
+    'Команды разделены рекой. У героя один свой навык: крюк. Каждое убийство и каждый новый уровень дают очко, очки усиливают урон, длину, скорость и ширину крюка. За золото в лавке покупаются предметы: сапоги, клык крови, шипастая цепь, каменная стена, пороховая бочка и другие. Два крюка в одном враге убивают его. До 50 убийств, 5 на 5.',
+    'A river splits the teams. The hero has one skill of his own: the hook. Every kill and every new level gives a point; points raise the hook\'s damage, length, speed and width. Gold buys items in the shop: boots, a leech fang, a barbed chain, a stone wall, a powder keg and more. Two hooks in one foe kill him. First to 50 kills, 5 against 5.'],
   md_fire: ["Olov sharlari bilan raqibni chetga itarib lavaga tushir. Maydon asta kichrayadi. Raundda tirik qolgan jamoa ochko oladi, 3 ochko g'alaba. 4 ga 4.",
     'Огненными шарами выталкивайте врагов в лаву. Площадка постепенно сжимается. Выжившая команда берёт раунд, 3 раунда для победы. 4 на 4.',
     'Knock enemies off into the lava with fireballs. The platform keeps shrinking. The team left standing takes the round, 3 rounds to win. 4 vs 4.'],
@@ -52,6 +52,43 @@ Object.assign(STR, {
   k_blast_d: ["Oldinda {d} qadamda portlaydi.", 'Взрыв впереди на расстоянии {d}.', 'Explodes {d} steps in front of you.'],
   k_cry: ['Jonlar faryodi', 'Крик душ', 'Soul Cry'],
   k_cry_d: ["Bir soniyadan so'ng yig'ilgan jonlar har tomonga uchadi. Jon qancha ko'p bo'lsa shuncha kuchli.", 'Через секунду души разлетаются во все стороны. Чем больше душ, тем сильнее.', 'After a second your souls fly out every way. The more souls, the harder it hits.'],
+  // hook wars shop
+  hs_shop: ["Do'kon", 'Лавка', 'Shop'],
+  hs_hook: ['Ilmoq kuchi · ochko', 'Сила крюка · очки', 'Hook power · points'],
+  hs_items: ['Buyumlar · oltin', 'Предметы · золото', 'Items · gold'],
+  hs_once: ['Bir martalik', 'Разовые', 'One-use'],
+  hs_hint: ["Kartani bosing. Ochko ilmoqni kuchaytiradi, oltin buyum oladi; W, E, R tugmalari sotib olingan faol buyumlar.", 'Нажмите на карточку. Очки усиливают крюк, золото покупает предметы; W, E, R — купленные активные предметы.', 'Tap a card. Points make the hook stronger, gold buys items; W, E and R are the active items you bought.'],
+  hs_pts: ['{n} ochko', 'очков: {n}', '{n} points'],
+  hs_pts_d: ["har o'ldirish va har yangi daraja +1 ochko", 'каждое убийство и каждый уровень дают +1 очко', 'every kill and every new level gives +1 point'],
+  hs_pt_up: ['+1 ochko', '+1 очко', '+1 point'],
+  hs_full: ["Oltitadan ortiq buyum olib bo'lmaydi", 'Больше шести предметов нельзя', 'No more than six items'],
+  hs_none: ["Yoningizda hech kim yo'q", 'Рядом никого нет', 'Nobody next to you'],
+  mi_double: ["Ikki ilmoq: o'lim!", 'Два крюка: смерть!', 'Two hooks: torn apart!'],
+  mi_slip: ["Soya aldadi!", 'Тень обманула!', 'Slipped into shadow!'],
+  hs_boots: ['Yengil etik', 'Лёгкие сапоги', 'Light Boots'],
+  hd_boots: ["Har darajada +7% yurish tezligi.", '+7% скорости бега за уровень.', '+7% move speed per level.'],
+  hs_fang: ['Qon tishi', 'Клык крови', 'Leech Fang'],
+  hd_fang: ["Ilmoq bergan zararning 20% (har darajada +5%) sizga HP bo'lib qaytadi.", '20% урона крюка (+5% за уровень) возвращается вам здоровьем.', '20% of the hook\'s damage (+5% per level) comes back to you as HP.'],
+  hs_barb: ['Tikanli zanjir', 'Шипастая цепь', 'Barbed Chain'],
+  hd_barb: ["Sudrab kelinayotgan dushman har metr uchun zarar oladi: uzoqdan tortsangiz ko'proq.", 'Враг получает урон за каждый метр, что его тащат: чем дальше, тем больнее.', 'A dragged foe takes damage for every metre: the longer the haul, the more it hurts.'],
+  hs_gale: ["Bo'ron toshi", 'Камень бури', 'Gale Stone'],
+  hd_gale: ["Ilmoq qancha tez uchsa, shuncha ko'p qo'shimcha zarar beradi.", 'Чем быстрее летит крюк, тем больше добавочный урон.', 'The faster the hook flies, the more extra damage it deals.'],
+  hs_cloak: ['Soya plashi', 'Плащ тени', 'Shadow Cloak'],
+  hd_cloak: ["7% (har darajada +5%) ehtimol bilan ilmoq soyangizni ilib ketadi, siz esa yonga o'tib qolasiz.", 'С шансом 7% (+5% за уровень) крюк хватает вашу тень, а вы оказываетесь в стороне.', 'A 7% chance (+5% per level) that a hook closes on your shadow while you stand a few steps aside.'],
+  hs_wall: ['Tosh devor', 'Каменная стена', 'Stone Wall'],
+  hd_wall: ["Ko'rsatilgan joyda yerdan qisqa devor ko'tariladi: ilmoqlar undan qaytib ketadi, yurib o'tib bo'lmaydi. 12 soniya turadi.", 'В указанном месте из земли поднимается короткая стена: крюки отскакивают, пройти нельзя. Стоит 12 секунд.', 'A short wall rises where you point: hooks glance off it and nobody walks through. It stands for 12 seconds.'],
+  hs_keg: ['Porox bochka', 'Пороховая бочка', 'Powder Keg'],
+  hd_keg: ["Oyog'ingiz ostiga mina qo'yadi. Raqiblar uni ko'rmaydi; dushman yaqinlashsa portlaydi. Tortib kelgan dushmaningiz ham ustiga tushadi.", 'Ставит мину у ваших ног. Враги её не видят; взрывается, когда враг подходит. Притянутый крюком враг тоже падает на неё.', 'Sets a mine at your feet. Foes cannot see it; it goes off when one comes near, and a foe you hook in lands right on it.'],
+  hs_grip: ["Bahodir qo'li", 'Хватка великана', "Giant's Grip"],
+  hd_grip: ["Yoningizdagi kishini (do'st yoki dushman) ko'rsatilgan joyga uloqtiradi. Dushmanga zarar beradi, 5-darajada karaxt qiladi.", 'Бросает того, кто рядом (друга или врага), в указанную точку. Врагу наносит урон, на 5 уровне оглушает.', 'Throws whoever stands next to you, friend or foe, at a spot. Hurts a foe, and stuns him at level 5.'],
+  hs_potion: ['Shifo ichimligi', 'Целебное зелье', 'Healing Draught'],
+  hd_potion: ["Darhol HP ning 35% ini tiklaydi.", 'Сразу восстанавливает 35% здоровья.', 'Restores 35% of your HP at once.'],
+  hs_salve: ['Malham', 'Бальзам', 'Salve'],
+  hd_salve: ["12 soniya davomida HP ni sekin tiklaydi.", '12 секунд понемногу лечит.', 'Heals you slowly for 12 seconds.'],
+  hs_might: ['Kuch toshi', 'Камень силы', 'Strength Stone'],
+  hd_might: ["Maksimal HP ga abadiy +60 (600 gacha).", 'Навсегда +60 к максимуму здоровья (до 600).', '+60 maximum HP for good (up to 600).'],
+  hs_tome: ['Bilim kitobi', 'Книга знаний', 'Tome of Lore'],
+  hd_tome: ["Darhol bir daraja (va bir ochko) beradi.", 'Сразу даёт уровень (и очко).', 'Gives a level (and a point) at once.'],
   // hud
   hk_title: ['Ilmoq', 'Крюк', 'Hook'],
   hk_dmg: ['Zarar', 'Урон', 'Damage'],
@@ -121,9 +158,9 @@ const MODE_DEF = {
 };
 // ---------- Zanjirchi: the one hero of Hook Clash, kept out of the pick list ----------
 (() => {
-  const abt = li => ['k_hook', 'k_rot', 'k_hide', 'k_bite'].map(k => [STR[k][li], STR[k + '_d'][li]]);
+  const abt = li => [['k_hook', 'k_hook_d'], ['hs_wall', 'hd_wall'], ['hs_keg', 'hd_keg'], ['hs_grip', 'hd_grip']].map(([k, d]) => [STR[k][li], STR[d][li]]);
   addHero('zanjir', 'tank', 0, { melee: true, hp: 700, armor: 3, speed: 7.6 }, [
-    ['chain', 'dir', 21, 6, 40, 'dmg'], ['smoke', 'self', 4.5, 12, 50, 'dmg'], ['shield', 'self', 0, 14, 40, 'buff'], ['claw', 'point', 4.5, 30, 100, 'ult', 'foe']], {
+    ['chain', 'dir', 21, 6, 40, 'dmg'], ['totem', 'point', 12, 20, 0, 'buff'], ['trap', 'self', 0, 15, 0, 'dmg'], ['boulder', 'point', 13, 14, 0, 'ult']], {
     uz: ['Zanjirchi', "Bandargoh garpunchisi: og'ir temir ilmoqni zanjirda otib, dushmanni o'z qirg'og'iga sudrab keladi.", abt(0)],
     ru: ['Цепник', 'Портовый гарпунщик: бросает тяжёлый железный крюк на цепи и тащит врага к своему берегу.', abt(1)],
     en: ['Chainhand', 'A harbour harpooner who flings a heavy iron hook on a chain and drags foes to his own bank.', abt(2)],
@@ -226,40 +263,236 @@ function hkPaint(h) {
   h.handHook = h.mesh.getObjectByName('HandHook') || null; h.handBone = h.mesh.getObjectByName('hand_R') || null;
   h.mesh.traverse(o => { if (o.isMesh && o.material && /TeamCloth/.test(o.material.name || '')) { o.material = o.material.clone(); o.material.color = new T.Color(h.pcol).lerp(new T.Color(0xffffff), .08); } });
 }
-// ---- the hook field and its upgrades (gold buys hook damage, length, speed and width) ----
+// ---- the hook field; the hero carries only the hook: its four stats grow with points (one per kill and per level),
+// everything else is bought with gold in the shop: passive items, three active ones on W/E/R, and one-use goods ----
 const HK = { rw: 6.5, iw: 20.5, hz: 41, spotX: 15.5, slots: [-29, -14.5, 0, 14.5, 29], fr: 11.5,
   cols: [[0xe0402e, 0x3a6ae8, 0x36d0c4, 0x9a44e0, 0xf0d040], [0x50c040, 0xf08ac0, 0x9a9a9a, 0x8ac8f0, 0x2a7040]] };
-const HK_COST = [160, 320, 520, 780];
-const hkL = (h, k) => (h.hk && h.hk[k]) || 0;
+const HK_UPMAX = 10, HK_IMAX = 5, HK_SLOTS = 6;
+const hkL = (h, k) => (h.hk && h.hk[k]) || 0;   // hook stat level, 0..10, paid with points
+const hkI = (h, k) => (h.hi && h.hi[k]) || 0;   // shop item level, 0..5, paid with gold
 // a rune's power, while it lasts
 const hkRune = (h, k) => h.rune === k && gameT < (h.runeUntil || 0);
-// the hook flies at a pace the eye can follow (and a foe can step out of)
-const hookLen = h => 24 + 4 * hkL(h, 'rng') + (hkRune(h, 'reach') ? 8 : 0), hookSpd = h => (28 + 5 * hkL(h, 'spd')) * (hkRune(h, 'swift') ? 1.4 : 1),
-  hookDmg = h => (85 + 45 * hkL(h, 'dmg')) * (hkRune(h, 'dd') ? 2 : 1), hookW = h => (1 + .3 * hkL(h, 'wid')) * (hkRune(h, 'reach') ? 1.4 : 1);
-const HKUP = {
-  keys: ['dmg', 'rng', 'spd', 'wid'], icons: { dmg: 'claw', rng: 'spear', spd: 'dash', wid: 'fan' }, t: 0,
+// the hook flies at a pace the eye can follow (and a foe can step out of); the gale stone adds damage from its speed
+const hookLen = h => 24 + 1.6 * hkL(h, 'rng') + (hkRune(h, 'reach') ? 8 : 0), hookSpd = h => (28 + 2 * hkL(h, 'spd')) * (hkRune(h, 'swift') ? 1.4 : 1),
+  hookDmg = h => (85 + 18 * hkL(h, 'dmg') + hookSpd(h) * 1.1 * hkI(h, 'gale')) * (hkRune(h, 'dd') ? 2 : 1), hookW = h => (1 + .12 * hkL(h, 'wid')) * (hkRune(h, 'reach') ? 1.4 : 1);
+const HK_UPIC = { dmg: 'sword', rng: 'spear', spd: 'bolt', wid: 'fan' };
+const HK_ITEM = {
+  boots: { icon: 'dash', cost: 140 }, fang: { icon: 'claw', cost: 170 }, barb: { icon: 'chain', cost: 160 }, gale: { icon: 'wind', cost: 150 },
+  cloak: { icon: 'mirror', cost: 200 }, wall: { icon: 'totem', cost: 120, slot: 1 }, keg: { icon: 'trap', cost: 160, slot: 2 }, grip: { icon: 'boulder', cost: 120, slot: 3 },
+};
+const HK_USE = { potion: { icon: 'heal', cost: 60 }, salve: { icon: 'flower', cost: 35 }, might: { icon: 'anvil', cost: 80 }, tome: { icon: 'star', cost: 400 } };
+// what an active item does at level L, so the button, the effect and the bots read the same numbers
+const HK_ACT = {
+  wall: L => ({ cd: 22 - 2 * L, range: 12, hp: 400 + 150 * L }),
+  keg: L => ({ cd: 16 - L, dmg: 120 + 60 * L }),
+  grip: L => ({ cd: 15 - L, range: 10 + 3 * L }),
+};
+// the bots' shopping lists: an item appears once for every level they want of it (never more than six kinds)
+const HK_BUILDS = [
+  ['boots', 'fang', 'keg', 'boots', 'barb', 'gale', 'fang', 'keg', 'gale', 'barb', 'boots', 'wall', 'fang', 'gale'],
+  ['gale', 'boots', 'wall', 'fang', 'gale', 'barb', 'wall', 'boots', 'gale', 'fang', 'barb', 'gale', 'boots', 'wall'],
+  ['boots', 'grip', 'fang', 'cloak', 'barb', 'grip', 'boots', 'cloak', 'fang', 'barb', 'grip', 'boots', 'cloak', 'fang'],
+];
+const HK_LEAN = { dmg: .6, spd: .4, rng: 0, wid: -.4 };   // bots keep damage and speed a little ahead
+const hkOwned = h => Object.keys(HK_ITEM).filter(k => hkI(h, k) > 0).length;
+function hkSyncKit(h) {
+  if (!h.kit || !h.kit.ab) return; const ab = h.kit.ab; ab[0].range = hookLen(h);
+  for (const k of ['wall', 'keg', 'grip']) { const s = HK_ACT[k](Math.max(1, hkI(h, k))), a = ab[HK_ITEM[k].slot]; a.cd = s.cd; if (s.range) a.range = s.range; }
+}
+const HKSHOP = {
+  open: false, t: 0, sel: null, selT: null,
+  price(h, k) { return HK_ITEM[k].cost * (hkI(h, k) + 1); },
+  // why an item cannot be bought now ('' when it can)
+  why(h, k) { const L = hkI(h, k); if (L >= HK_IMAX) return 'max'; if (!L && hkOwned(h) >= HK_SLOTS) return 'full'; if (h.gold < this.price(h, k)) return 'gold'; return ''; },
+  up(h, k) {
+    if (hkL(h, k) >= HK_UPMAX || (h.hkp || 0) <= 0) return false;
+    h.hkp--; h.hk[k]++; hkSyncKit(h);
+    if (h.isPlayer) { Snd.play('buy'); ringFx(h.x, h.z, 2.4, 0x9fe8ff, .5); this.refresh(true); }
+    return true;
+  },
   buy(h, k) {
-    const lv = hkL(h, k); if (lv >= 4 || h.gold < HK_COST[lv]) return false;
-    h.gold -= HK_COST[lv]; h.hk[k] = lv + 1; if (h.kit && h.kit.ab) h.kit.ab[0].range = hookLen(h);
+    const w = this.why(h, k);
+    if (w) { if (h.isPlayer) { Snd.play('click'); if (w === 'full') announce(t('hs_full'), '#ff9a8a'); } return false; }
+    h.gold -= this.price(h, k); h.hi[k] = hkI(h, k) + 1; hkSyncKit(h);
     if (h.isPlayer) { Snd.play('buy'); ringFx(h.x, h.z, 2.4, 0xffd36a, .5); this.refresh(true); }
     return true;
   },
-  botBuy(h) { const ks = this.keys.slice().sort((a, b) => hkL(h, a) - hkL(h, b) + rand(-.6, .6)); for (const k of ks) if (this.buy(h, k)) return; },
+  use(h, k) {
+    const c = HK_USE[k].cost;
+    if (!h.alive || h.gold < c || (k === 'might' && (h.hkHp || 0) >= 600) || (k === 'tome' && h.level >= 16) || (k === 'potion' && h.hp >= h.maxHp)) { if (h.isPlayer) Snd.play('click'); return false; }
+    h.gold -= c;
+    if (k === 'potion') h.hp = Math.min(h.maxHp, h.hp + h.maxHp * .35);
+    else if (k === 'salve') h.salveUntil = gameT + 12;
+    else if (k === 'might') { h.hkHp = (h.hkHp || 0) + 60; heroStats(h); h.hp = Math.min(h.maxHp, h.hp + 60); }
+    else giveXp(h, xpNeed(h.level) - h.xp + 1);
+    burst(h.x, 1.6, h.z, k === 'tome' ? 0xfff3a0 : k === 'might' ? 0xffb15a : 0x7dff8a, 14, 4, .7);
+    if (h.isPlayer) { Snd.play(k === 'tome' ? 'level' : 'heal'); this.refresh(true); }
+    return true;
+  },
+  bot(h) {
+    while ((h.hkp || 0) > 0) {
+      const ks = Object.keys(HK_LEAN).filter(k => hkL(h, k) < HK_UPMAX); if (!ks.length) break;
+      ks.sort((a, b) => (hkL(h, a) - HK_LEAN[a]) - (hkL(h, b) - HK_LEAN[b]) + rand(-.8, .8)); this.up(h, ks[0]);
+    }
+    if (!h.alive) return;
+    if (h.hp < h.maxHp * .35 && gameT > (h._potT || 0) && h.gold >= HK_USE.potion.cost + 40) { this.use(h, 'potion'); h._potT = gameT + 8; }
+    const b = h._build || (h._build = HK_BUILDS[Math.floor(Math.random() * HK_BUILDS.length)]);
+    const next = b.find((k, i) => hkI(h, k) < b.slice(0, i + 1).filter(x => x === k).length);
+    if (next) { if (h.gold >= this.price(h, next)) this.buy(h, next); }
+    else if (h.gold > 600) { const k = Object.keys(HK_ITEM).filter(k => hkI(h, k) > 0 && hkI(h, k) < HK_IMAX)[0]; if (k) this.buy(h, k); else this.use(h, 'might'); }
+  },
+  toggle(v) { const s = $('hkshop'); if (!s) return; this.open = v === undefined ? !this.open : !!v; s.hidden = !this.open; Snd.play('click'); if (!this.open) hideTip(); this.refresh(true); },
   build() {
-    let d = $('hkup'); if (d) d.remove(); d = document.createElement('div'); d.id = 'hkup';
-    d.innerHTML = `<div class="hkt">${t('hk_title')} · <b id="hkgold"></b></div><div id="hkrune" hidden style="font:800 11px Nunito,sans-serif;padding:0 2px"></div>` + this.keys.map(k => `<button class="hku" data-k="${k}"><span class="ic">${svgI(this.icons[k], 20)}</span><span class="hn">${t('hk_' + k)}</span><span class="hp"></span><em></em></button>`).join('');
+    for (const id of ['hkup', 'hkshop']) { const o = $(id); if (o) o.remove(); }
+    const d = document.createElement('div'); d.id = 'hkup';
+    d.innerHTML = `<div class="hkt"><span class="hkg">${svgI('coin', 15)}<b id="hkgold"></b></span><span class="hkpt" id="hkptb">${svgI('star', 15)}<b id="hkpts"></b></span></div>`
+      + `<div id="hkrune" hidden style="font:800 11px Nunito,sans-serif;padding:0 2px"></div>`
+      + `<button id="hkopen" class="hkob">${svgI('coin', 18)}<span>${t('hs_shop')}</span>${IS_TOUCH ? '' : `<b>${Keys.label('shop')}</b>`}</button>`;
     $('hud').appendChild(d);
-    d.onpointerdown = e => { const b = e.target.closest('.hku'); if (!b) return; e.preventDefault(); e.stopPropagation(); Snd.init(); if (!this.buy(player, b.dataset.k)) Snd.play('click'); };
+    $('hkopen').onpointerdown = e => { e.preventDefault(); e.stopPropagation(); Snd.init(); this.toggle(); };
+    const s = document.createElement('div'); s.id = 'hkshop'; s.hidden = !this.open;
+    const card = (k, ic, ty) => `<button class="hsc" data-k="${k}" data-t="${ty}"><span class="ic">${svgI(ic, 22)}</span><span class="hn">${t((ty === 'up' ? 'hk_' : 'hs_') + k)}</span><span class="hl"></span><em></em></button>`;
+    s.innerHTML = `<div class="hsh"><b>${t('hs_shop')}</b><span class="hsm">${svgI('coin', 15)}<b id="hsgold"></b></span><button class="hsx" aria-label="${t('cancel')}">${svgI('x', 18)}</button></div>`
+      + `<div class="hss">${t('hs_hook')} <span id="hspts"></span></div><div class="hsg">${Object.keys(HK_UPIC).map(k => card(k, HK_UPIC[k], 'up')).join('')}</div>`
+      + `<div class="hss">${t('hs_items')} <span id="hsinv"></span></div><div class="hsg">${Object.keys(HK_ITEM).map(k => card(k, HK_ITEM[k].icon, 'it')).join('')}</div>`
+      + `<div class="hss">${t('hs_once')}</div><div class="hsg">${Object.keys(HK_USE).map(k => card(k, HK_USE[k].icon, 'use')).join('')}</div>`
+      + `<div class="hsd" id="hsdesc">${t('hs_hint')}</div>`;
+    $('hud').appendChild(s);
+    s.onpointerdown = e => {
+      e.stopPropagation(); if (e.target.closest('.hsx')) { e.preventDefault(); this.toggle(false); return; }
+      const b = e.target.closest('.hsc'); if (!b) return; e.preventDefault(); Snd.init();
+      const k = b.dataset.k, ty = b.dataset.t; this.sel = k; this.selT = ty;
+      if (ty === 'up') { if (!this.up(player, k)) Snd.play('click'); } else if (ty === 'it') this.buy(player, k); else this.use(player, k);
+      this.desc(k, ty);
+    };
+    s.onpointerover = e => { const b = e.target.closest('.hsc'); if (b) this.desc(b.dataset.k, b.dataset.t); };
+    s.onwheel = e => e.stopPropagation();
     this.refresh(true);
+  },
+  // one line that says what the card under the finger does, with the numbers it has now and after the next level
+  desc(k, ty) {
+    const el = $('hsdesc'); if (!el || !player) return; const h = player;
+    if (ty === 'up') {
+      const L = hkL(h, k), v = { dmg: l => Math.round(85 + 18 * l), rng: l => (24 + 1.6 * l).toFixed(1) + ' m', spd: l => 28 + 2 * l, wid: l => (1 + .12 * l).toFixed(2) }[k];
+      el.innerHTML = `<b>${t('hk_' + k)}</b> ${L}/${HK_UPMAX}: ${v(L)}${L < HK_UPMAX ? ' → ' + v(L + 1) : ''} · ${t('hs_pts_d')}`;
+    } else if (ty === 'it') {
+      const L = hkI(h, k), a = HK_ITEM[k];
+      el.innerHTML = `<b>${t('hs_' + k)}</b>${a.slot ? ' [' + Keys.label('ab' + a.slot) + ']' : ''} ${L}/${HK_IMAX} · ${t('hd_' + k)}`;
+    } else el.innerHTML = `<b>${t('hs_' + k)}</b> · ${t('hd_' + k)}`;
   },
   refresh(force) {
     const d = $('hkup'); if (!d || !player) return; this.t -= 1 / 60; if (!force && this.t > 0) return; this.t = .2;
-    $('hkgold').textContent = Math.floor(player.gold);
-    const rr = $('hkrune'), on = player.rune && gameT < player.runeUntil;
-    rr.hidden = !on; if (on) { rr.textContent = '◆ ' + t('rn_' + player.rune) + ' · ' + Math.ceil(player.runeUntil - gameT) + 's'; rr.style.color = '#' + HK_RUNE[player.rune].col.toString(16).padStart(6, '0'); }
-    d.querySelectorAll('.hku').forEach(b => { const k = b.dataset.k, lv = hkL(player, k); b.querySelector('.hp').textContent = '●'.repeat(lv) + '○'.repeat(4 - lv); b.querySelector('em').textContent = lv >= 4 ? t('td_max') : HK_COST[lv]; b.classList.toggle('poor', lv < 4 && player.gold < HK_COST[lv]); b.classList.toggle('max', lv >= 4); });
+    const h = player, g = Math.floor(h.gold), p = h.hkp || 0;
+    $('hkgold').textContent = g; $('hkpts').textContent = p; $('hkptb').classList.toggle('on', p > 0);
+    $('hkopen').classList.toggle('on', p > 0 || Object.keys(HK_ITEM).some(k => !this.why(h, k)));
+    const rr = $('hkrune'), on = h.rune && gameT < h.runeUntil;
+    rr.hidden = !on; if (on) { rr.textContent = '◆ ' + t('rn_' + h.rune) + ' · ' + Math.ceil(h.runeUntil - gameT) + 's'; rr.style.color = '#' + HK_RUNE[h.rune].col.toString(16).padStart(6, '0'); }
+    if (!this.open) return;
+    $('hsgold').textContent = g; $('hspts').textContent = '· ' + t('hs_pts', { n: p }); $('hsinv').textContent = `· ${hkOwned(h)}/${HK_SLOTS}`;
+    $('hkshop').querySelectorAll('.hsc').forEach(b => {
+      const k = b.dataset.k, ty = b.dataset.t, hl = b.querySelector('.hl'), em = b.querySelector('em');
+      if (ty === 'up') {
+        const L = hkL(h, k); hl.textContent = L + '/' + HK_UPMAX; em.textContent = L >= HK_UPMAX ? t('td_max') : '+1 ★';
+        b.classList.toggle('poor', L < HK_UPMAX && p <= 0); b.classList.toggle('max', L >= HK_UPMAX); b.classList.toggle('own', L > 0);
+      } else if (ty === 'it') {
+        const L = hkI(h, k), w = this.why(h, k); hl.textContent = '●'.repeat(L) + '○'.repeat(HK_IMAX - L); em.textContent = w === 'max' ? t('td_max') : this.price(h, k);
+        b.classList.toggle('poor', w === 'gold' || w === 'full'); b.classList.toggle('max', w === 'max'); b.classList.toggle('own', L > 0);
+      } else {
+        const c = HK_USE[k].cost; hl.textContent = k === 'might' ? '+' + (h.hkHp || 0) + ' HP' : ''; em.textContent = c; b.classList.toggle('poor', h.gold < c);
+      }
+    });
+    if (this.sel) this.desc(this.sel, this.selT);
   },
 };
+// ---- stone walls (W): a short wall the hooks glance off, which nobody can walk through; it crumbles when hit enough ----
+function hkWall(h, L, dx, dz, tx, tz) {
+  const s = HK_ACT.wall(L), lim = HK.rw + HK.iw - 1.5;
+  const W = { x: clamp(tx, -lim, lim), z: clamp(tz, -HK.hz + 2, HK.hz - 2), nx: dx, nz: dz, ax: dz, az: -dx, hl: 3.3, th: 1.2, hp: s.hp, maxHp: s.hp, until: gameT + 12, born: gameT, team: h.team, mesh: null };
+  if (!HEADLESS) {
+    const g = new T.Group(), mt = M(0x8a8174);
+    for (let i = 0; i < 4; i++) {
+      const b = mesh(GC('hkwall', () => new T.DodecahedronGeometry(1, 0)), mt, 0, 0, (i - 1.5) * 1.75);
+      b.scale.set(.8, 1.5 + (i % 2) * .35, 1.05); b.rotation.set(rand(-.2, .2), rand(0, 3), rand(-.2, .2)); g.add(b);
+    }
+    // the group's local z runs along the wall
+    g.position.set(W.x, -2.5, W.z); g.rotation.y = Math.atan2(W.ax, W.az); Modes.root.add(g); W.mesh = g;
+  }
+  Modes.walls.push(W); burst(W.x, .5, W.z, 0xb59a74, 22, 6, .7); ringFx(W.x, W.z, 3.6, 0xd8c8a0, .4); Snd.play('boom', h);
+}
+function hkWallGone(W) { W.hp = 0; burst(W.x, 1, W.z, 0x9a8a74, 24, 6, .8); if (W.mesh && W.mesh.parent) W.mesh.parent.remove(W.mesh); }
+// a body that walks into a wall is put back on the side it came from
+function hkWallPush(u) {
+  for (const W of Modes.walls || []) {
+    if (W.hp <= 0) continue; const rx = u.x - W.x, rz = u.z - W.z, al = rx * W.ax + rz * W.az, s = rx * W.nx + rz * W.nz, lim = W.th / 2 + u.r * .8;
+    if (Math.abs(al) > W.hl + u.r * .6 || Math.abs(s) >= lim) continue;
+    const sg = Math.sign(s) || 1; u.x += W.nx * (sg * lim - s); u.z += W.nz * (sg * lim - s);
+  }
+}
+// a flying hook that meets a wall glances off it: the chain bends at the wall and the hook flies on the mirrored line
+function hkWallBounce(P, x0, z0) {
+  for (const W of Modes.walls) {
+    if (W.hp <= 0) continue;
+    const half = W.th / 2 + P.w * .5, s0 = (x0 - W.x) * W.nx + (z0 - W.z) * W.nz, s1 = (P.x - W.x) * W.nx + (P.z - W.z) * W.nz;
+    if (Math.abs(s0) < half - .02) continue;   // started inside it: let it leave
+    if (Math.abs(s1) > half && Math.sign(s0) === Math.sign(s1)) continue;
+    if (Math.abs((P.x - W.x) * W.ax + (P.z - W.z) * W.az) > W.hl + P.w * .5) continue;
+    const dn = P.dx * W.nx + P.dz * W.nz; if (dn * s0 >= 0) continue;
+    const sg = Math.sign(s0); P.x += W.nx * (sg * half - s1); P.z += W.nz * (sg * half - s1);
+    P.dx -= 2 * dn * W.nx; P.dz -= 2 * dn * W.nz; P.pts.push({ x: P.x, z: P.z });
+    W.hp -= P.dmg * .5; sparks(P.x, 2, P.z, 0xffe0a0, 12); Snd.play('hit', P.h);
+    if (W.hp <= 0) hkWallGone(W);
+    return;
+  }
+}
+// ---- powder kegs (E): a mine at one's feet, hidden from the other side; it goes off when a foe comes close ----
+function hkKeg(h, L) {
+  const mine = Modes.mines.filter(m => m.h === h); if (mine.length >= 4) hkMineGone(mine[0]);
+  const m = { x: h.x, z: h.z, h, team: h.team, L, arm: gameT + 1, until: gameT + 90, mesh: null };
+  if (!HEADLESS) {
+    const g = new T.Group();
+    g.add(mesh(GC('hkkeg', () => G.cyl(.42, .48, .8, 10)), M(0x6a4526), 0, .4, 0));
+    g.add(mesh(GC('hkkegb', () => G.cyl(.5, .5, .08, 10)), M(0x3a3a3c, { metalness: .5 }), 0, .62, 0));
+    const f = glow(0xff7a2a, 1.4, .8); f.position.y = 1; g.add(f);
+    g.position.set(m.x, 0, m.z); g.visible = !player || m.team === player.team; Modes.root.add(g); m.mesh = g;
+  }
+  Modes.mines.push(m); Snd.play('click', h);
+}
+function hkMineGone(m) { const i = Modes.mines.indexOf(m); if (i >= 0) Modes.mines.splice(i, 1); if (m.mesh && m.mesh.parent) m.mesh.parent.remove(m.mesh); }
+function hkMinesTick() {
+  for (const m of Modes.mines.slice()) {
+    if (gameT > m.until) { hkMineGone(m); continue; }
+    if (gameT < m.arm) continue;
+    if (!units.some(u => u.kind === 'hero' && u.alive && u.team !== m.team && !u.toss && (u.x - m.x) ** 2 + (u.z - m.z) ** 2 < 1.8 * 1.8)) continue;
+    hkMineGone(m); const dmg = HK_ACT.keg(m.L).dmg;
+    for (const u of units) if (u.kind === 'hero' && u.alive && u.team !== m.team && (u.x - m.x) ** 2 + (u.z - m.z) ** 2 < 3.4 * 3.4) dealDamage(m.h, u, dmg, 'pure');
+    burst(m.x, 1.2, m.z, 0xff8a3c, 40, 11, .8); burst(m.x, 2, m.z, 0x2a2420, 20, 5, 1); ringFx(m.x, m.z, 3.8, 0xffb15a, .45); Snd.play('boom');
+    if (player && Math.hypot(player.x - m.x, player.z - m.z) < 14) shake = Math.max(shake, .45);
+  }
+}
+// ---- the giant's grip (R): pick up whoever stands next to you, friend or foe, and throw him at a spot ----
+function hkGrip(h, L, tx, tz) {
+  const u = units.filter(e => e.kind === 'hero' && e.alive && e !== h && !e.toss && mDist(e, h) < 3.8).sort((a, b) => mDist(a, h) - mDist(b, h))[0];
+  if (!u) { h.cds[3] = 0; if (h.isPlayer) announce(t('hs_none'), '#ddd'); return; }
+  if (u.pull) { u.pull.caught = null; u.pull.back = true; u.pull = null; }
+  const lim = HK.rw + HK.iw - 1;
+  u.toss = { x0: u.x, z0: u.z, x1: clamp(tx, -lim, lim), z1: clamp(tz, -HK.hz + 1, HK.hz - 1), t: 0, T: .75, by: h, L };
+  u.path = null; u.target = null; u.chan = null; Snd.play('whoosh', h); burst(u.x, 1, u.z, 0xb59a74, 14, 4, .6);
+}
+function hkTossTick(u, dt) {
+  const T = u.toss; T.t += dt; const k = Math.min(1, T.t / T.T);
+  u.x = lerp(T.x0, T.x1, k); u.z = lerp(T.z0, T.z1, k); u.y = Math.sin(Math.PI * k) * 4.5; u.stunUntil = Math.max(u.stunUntil, gameT + .1);
+  if (k < 1) return;
+  u.toss = null; u.y = 0; u._side = Math.sign(u.x) || u._side;
+  burst(u.x, .4, u.z, 0xb59a74, 22, 6, .7); ringFx(u.x, u.z, 2.6, 0xd8c8a0, .4); Snd.play('hit', u);
+  if (u.team !== T.by.team) { dealDamage(T.by, u, 40 * T.L, 'pure'); if (T.L >= 5) stun(u, 1); }
+}
+// ---- the shadow cloak: now and then a hook closes on a shadow and its owner is a few steps aside ----
+function hkSlip(u, P) {
+  const sg = Math.random() < .5 ? 1 : -1, p = hkInBounds(u, u.x + P.dz * sg * 3.4, u.z - P.dx * sg * 3.4);
+  burst(u.x, 1.4, u.z, 0x2a1d3a, 26, 4, .9); burst(u.x, 1.4, u.z, 0x9a7aff, 10, 3, .6);
+  u.x = p.x; u.z = p.z; u.path = null; ringFx(u.x, u.z, 2, 0x9a7aff, .4); Snd.play('magic', u);
+  if (P.h.isPlayer || u.isPlayer) announce(t('mi_slip'), '#c9a8ff'); else floatText(u.x, u.z, t('mi_slip'), '#c9a8ff', .9);
+}
 // ---- runes: they float in the river where nobody can walk, so the only way to take one is to hook it out ----
 const HK_RUNE = {
   haste: { col: 0xff7a3a, t: 10 }, dd: { col: 0x4a9aff, t: 12 }, regen: { col: 0x5aff7a, t: 6 },
@@ -338,9 +571,9 @@ function hkDodges() {
   for (const u of units) {
     const g = u._dg; if (!g || g.done || gameT < g.at) continue; g.done = true;
     const P = g.P; if (!u.alive || u.pull || P.back || !Modes.hooks.includes(P)) continue;
-    const eta = ((u.x - P.x) * P.dx + (u.z - P.z) * P.dz) / P.spd, ab = abOf(u);
-    // too late to step aside: brace with the iron skin instead
-    if (eta < .28 && u.cds[2] <= 0 && u.mana >= ab[2].mana && Math.random() < .7) { castAbility(u, 2, u.x, u.z); continue; }
+    const eta = ((u.x - P.x) * P.dx + (u.z - P.z) * P.dz) / P.spd;
+    // too late to step aside: raise a stone wall between, if one is bought and ready
+    if (eta < .55 && eta > .15 && hkI(u, 'wall') && u.cds[1] <= 0 && Math.random() < .75) { castAbility(u, 1, u.x - P.dx * 2.4, u.z - P.dz * 2.4); continue; }
     if (!g.ok) continue;
     const d = u.r + P.w + 2.2, side = (s) => hkInBounds(u, u.x + P.dz * s * d, u.z - P.dx * s * d);
     let a = side(g.sg), b = side(-g.sg);
@@ -359,19 +592,16 @@ function hkBlocked(h, t, w, skip) {
   }
   return false;
 }
+const HK_SLOTK = [null, 'wall', 'keg', 'grip'];
 const KIT_HOOK = {
   ab: null,
-  lvl: kitLvl,
+  lvl: (h, i) => i === 0 ? kitLvl(h, 0) : hkI(h, HK_SLOTK[i]),
   fn: [
     // the thrower winds up for a moment (Hook_Throw clip), then the hook flies from his hand
     (h, L, dx, dz) => { const P = { h, L, x: h.x, z: h.z, dx, dz, wait: .26, out: 0, len: hookLen(h), spd: hookSpd(h), dmg: hookDmg(h), w: hookW(h), back: false, caught: null, pts: null, pcol: h.pcol }; h.face = Math.atan2(dx, dz); h.path = null; h.goal = null; h.target = null; hookFx(P); Modes.hooks.push(P); if (hkRune(h, 'swift')) h.cds[0] *= .4; },
-    (h) => { h.rotUntil = gameT + 5; h.rotTick = 0; ringFx(h.x, h.z, 4.5, 0x8dff5a, .5); },
-    (h, L) => { h.armorBuff = 6 + 2 * L; h.armorBuffUntil = gameT + 5; h.speedBuff = .3; h.speedBuffUntil = gameT + 5; ringFx(h.x, h.z, 2.6, 0xc9d3e0, .6); Snd.play('magic', h); },
-    (h, L) => {
-      const u = mFoes(h).filter(e => mDist(e, h) < 6.5).sort((a, b) => mDist(a, h) - mDist(b, h))[0];
-      if (!u) { h.cds[3] = 0; h.mana += 100; return; }
-      h.chan = { u, L, until: gameT + 2.4 }; stun(u, 2.4); h.path = null; h.target = null; Snd.play('hit', h);
-    },
+    (h, L, dx, dz, dd, tx, tz) => hkWall(h, L, dx, dz, tx, tz),
+    (h, L) => hkKeg(h, L),
+    (h, L, dx, dz, dd, tx, tz) => hkGrip(h, L, tx, tz),
   ],
 };
 // ---------- fire ring ----------
@@ -413,8 +643,8 @@ const KIT_SOUL = {
   ],
 };
 function buildKits() {
-  KIT_HOOK.ab = kitAb([['Q', 'k_hook', t('k_hook_d'), 'chain', 'dir', 26, 6, 40, 'dmg'], ['W', 'k_rot', t('k_rot_d'), 'smoke', 'self', 4.5, 12, 50, 'dmg'], ['E', 'k_hide', t('k_hide_d'), 'shield', 'self', 0, 14, 40, 'buff'], ['R', 'k_bite', t('k_bite_d'), 'claw', 'point', 4.5, 30, 100, 'ult', 'foe']]);
-  KIT_HOOK.ab.forEach((a, i) => { a.img = 'assets/skills/zanjir_' + i + '.webp'; });   // painted skill pictures
+  KIT_HOOK.ab = kitAb([['Q', 'k_hook', t('k_hook_d'), 'chain', 'dir', 26, 6, 40, 'dmg'], ['W', 'hs_wall', t('hd_wall'), 'totem', 'point', 12, 20, 0, 'buff'], ['E', 'hs_keg', t('hd_keg'), 'trap', 'self', 0, 15, 0, 'dmg'], ['R', 'hs_grip', t('hd_grip'), 'boulder', 'point', 13, 14, 0, 'ult']]);
+  KIT_HOOK.ab[0].img = 'assets/skills/zanjir_0.webp';   // the painted hook picture; the item slots draw their icons
   KIT_FIRE.ab = kitAb([['Q', 'k_ball', t('k_ball_d'), 'fire', 'dir', 24, 3.2, 20, 'dmg'], ['W', 'k_jump', t('k_jump_d'), 'dash', 'blink', 10, 9, 30, 'escape'], ['E', 'k_wave', t('k_wave_d'), 'wind', 'self', 6.5, 10, 40, 'dmg'], ['R', 'k_star', t('k_star_d'), 'meteor', 'point', 18, 20, 70, 'ult']]);
   KIT_SOUL.ab = kitAb([['Q', 'k_near', t('k_blast_d', { d: 4.5 }), 'curse', 'dir', 4.5, 7, 60, 'dmg'], ['W', 'k_mid', t('k_blast_d', { d: 9.5 }), 'skull', 'dir', 9.5, 7, 60, 'dmg'], ['E', 'k_far', t('k_blast_d', { d: 14.5 }), 'ghost', 'dir', 14.5, 7, 60, 'dmg'], ['R', 'k_cry', t('k_cry_d'), 'soul', 'self', 17, 40, 150, 'ult']]);
 }
@@ -562,7 +792,7 @@ const ARENA = {
     const links = new T.InstancedMesh(lg, M(0xdfe3ea, { metalness: .5, emissive: 0x3a3e46 }), 1600); links.count = 0; links.frustumCulled = false; root.add(links); Modes.links = links;
     const ghost = new T.InstancedMesh(lg, new T.MeshBasicMaterial({ color: 0x9fe8ff, transparent: true, opacity: .55, depthWrite: false }), 80); ghost.count = 0; ghost.frustumCulled = false; root.add(ghost); Modes.alinks = ghost;
     // the shrine's healing ring: two arcs on the banks (the water between needs none)
-    Modes.runes = []; Modes.runeAt = 10;
+    Modes.runes = []; Modes.runeAt = 10; Modes.walls = []; Modes.mines = [];
     if (!HEADLESS) {
       const th = Math.acos((HK.rw + .6) / HK.fr), fm = new T.MeshBasicMaterial({ color: 0x9dffb0, transparent: true, opacity: .42, depthWrite: false, blending: T.AdditiveBlending, side: T.DoubleSide });
       const fg = new T.Group();
@@ -620,12 +850,17 @@ const RULES = {
     died(u) { if (u.kind === 'hero') u.deadUntil = gameT + 5; },
     bound(u) {
       const X1 = HK.rw + HK.iw - .8; u.z = clamp(u.z, -HK.hz + .8, HK.hz - .8);
-      if (u.pull) return;
+      if (u.pull || u.toss) return;
       const s = Math.abs(u.x) < HK.rw + .5 ? (u._side || (u.team ? 1 : -1)) : Math.sign(u.x); u._side = s;
       u.x = s * clamp(Math.abs(u.x), HK.rw + .5, X1);
     },
+    bounty(u) { return 40 + 8 * (u.level - 1); },
     tick(dt) {
-      for (const h of mHeroes()) h.gold += 1.6 * dt;
+      for (const h of mHeroes()) {
+        h.gold += 1.5 * dt;
+        if (h.level > h._lvSeen) { h.hkp += h.level - h._lvSeen; h._lvSeen = h.level; if (h.isPlayer) floatText(h.x, h.z, t('hs_pt_up'), '#9fe8ff', 1); }
+        if (h.k > h._kSeen) { h.hkp += h.k - h._kSeen; h._kSeen = h.k; }
+      }
       // two hooks of different sides that meet knock each other back
       for (const h of mHeroes()) h.loopAnim = null;
       const out = Modes.hooks.filter(P => !P.back && P.pts);
@@ -654,13 +889,24 @@ const RULES = {
           for (let j = 1; j < pts.length - 1; j++) { const a = pts[j - 1], b = pts[j + 1], p = pts[j]; p.x += ((a.x + b.x) / 2 - p.x) * k; p.z += ((a.z + b.z) / 2 - p.z) * k; }
         }
         if (!done && !P.back) {
-          const st = P.spd * dt; P.x += P.dx * st; P.z += P.dz * st; P.out += st;
+          const st = P.spd * dt, px = P.x, pz = P.z; P.x += P.dx * st; P.z += P.dz * st; P.out += st;
           const tip = P.pts[P.pts.length - 1]; if ((P.x - tip.x) ** 2 + (P.z - tip.z) ** 2 >= HK_STEP * HK_STEP) P.pts.push({ x: P.x, z: P.z });
-          for (const u of units) if (u.kind === 'hero' && u.alive && u !== h && !u.pull && (u.x - P.x) ** 2 + (u.z - P.z) ** 2 < (u.r + P.w) ** 2) {
+          if (Modes.walls.length) hkWallBounce(P, px, pz);
+          for (const u of units) if (u.kind === 'hero' && u.alive && u !== h && !u.toss && u !== P.slip && (u.x - P.x) ** 2 + (u.z - P.z) ** 2 < (u.r + P.w) ** 2) {
+            const foe = u.team !== h.team;
+            if (u.pull) {
+              // two hooks of one side on the same foe tear him apart
+              if (!foe || u.pull.h.team !== h.team) continue;
+              P.back = true; dealDamage(h, u, u.hp + u.maxHp, 'pure'); burst(u.x, 2, u.z, 0xc0102a, 60, 12, 1); ringFx(u.x, u.z, 3, 0xff5a5a, .5);
+              if (h.isPlayer || u.isPlayer || u.pull.h.isPlayer) { announce(t('mi_double'), '#ff5a5a'); shake = Math.max(shake, .7); } else floatText(u.x, u.z, t('mi_double'), '#ff7a7a', 1);
+              Snd.play('boom', u); break;
+            }
+            if (foe && Math.random() < (hkI(u, 'cloak') ? .02 + .05 * hkI(u, 'cloak') : 0)) { P.slip = u; hkSlip(u, P); continue; }
             P.caught = u; P.back = true; u.pull = P; u.path = null; u.target = null; u.chan = null;
-            if (u.team !== h.team) {
-              const head = P.out >= P.len * .8;
-              dealDamage(h, u, P.dmg * (head ? 2 : 1), 'pure'); sparks(u.x, 2, u.z, 0xff5a5a, 16);
+            if (foe) {
+              const head = P.out >= P.len * .8, dmg = P.dmg * (head ? 2 : 1), hp0 = u.hp;
+              dealDamage(h, u, dmg, 'pure'); sparks(u.x, 2, u.z, 0xff5a5a, 16);
+              if (hkI(h, 'fang')) h.hp = Math.min(h.maxHp, h.hp + (hp0 - Math.max(0, u.hp)) * (.15 + .05 * hkI(h, 'fang')));
               if (head) { burst(u.x, 2, u.z, 0xc0102a, 40, 10, .8); if (h.isPlayer || u.isPlayer) announce(t('mi_head'), '#ff5a5a'); else floatText(u.x, u.z, t('mi_head'), '#ff7a7a', .9); }
               if (h.isPlayer || u.isPlayer) shake = Math.max(shake, head ? .6 : .35);
             } else ringFx(u.x, u.z, 2, 0x9dffb0, .5);
@@ -680,15 +926,26 @@ const RULES = {
             else { P.x += dx / d * st; P.z += dz / d * st; st = 0; }
           }
           if (P.pts.length <= 1 && Math.hypot(H.x - P.x, H.z - P.z) < 1.2) done = true;
-          if (P.caught) { const c = P.caught; if (!c.alive) { c.pull = null; P.caught = null; } else { c.x = P.x; c.z = P.z; c.stunUntil = Math.max(c.stunUntil, gameT + .15); } }
+          if (P.caught) {
+            const c = P.caught;
+            if (!c.alive) { c.pull = null; P.caught = null; }
+            else {
+              const moved = Math.hypot(P.x - c.x, P.z - c.z); c.x = P.x; c.z = P.z; c.stunUntil = Math.max(c.stunUntil, gameT + .15);
+              if (c.team !== h.team && hkI(h, 'barb') && moved > 0) { dealDamage(h, c, moved * (2 + 2.5 * hkI(h, 'barb')), 'pure', true); if (Math.random() < dt * 10) sparks(c.x, 1.4, c.z, 0xc0304f, 2); }
+            }
+          }
         }
         if (P.rune) { P.rune.x = P.x; P.rune.z = P.z; }
         if (done) { if (P.rune) { if (h.alive) hkRuneGive(h, P.rune); else hkRuneHome(P.rune); } if (P.caught) { P.caught._side = Math.sign(P.caught.x) || P.caught._side; } hookDrop(P); Modes.hooks.splice(i, 1); continue; }
       }
-      hkRunesTick(); hkDodges();
+      hkRunesTick(); hkDodges(); hkMinesTick();
+      for (let i = Modes.walls.length - 1; i >= 0; i--) { const W = Modes.walls[i]; if (W.hp > 0 && gameT > W.until) hkWallGone(W); if (W.hp <= 0) Modes.walls.splice(i, 1); else if (W.mesh) W.mesh.position.y = Math.min(0, -2.5 + (gameT - W.born) * 9); }
       for (const h of mHeroes()) {
-        if (!h.alive) { h.chan = null; continue; }
+        if (!h.alive) { h.chan = null; h.toss = null; h.y = 0; continue; }
+        if (h.toss) hkTossTick(h, dt); else hkWallPush(h);
+        h.speed = h._spd0 * (1 + .07 * hkI(h, 'boots'));
         if (h.kit && h.kit.ab) h.kit.ab[0].range = hookLen(h);
+        if (gameT < (h.salveUntil || 0)) { h.hp = Math.min(h.maxHp, h.hp + h.maxHp * .028 * dt); if (Math.random() < dt * 4) burst(h.x, 1.3, h.z, 0x7dff8a, 1, 1.2, .6); }
         h.mana = h.maxMana;   // mana never runs out in this mode: the cooldowns are the only limit
         // the shrine mends whoever stands in its ring, a little; a healing rune a lot
         const fr = h.x * h.x + h.z * h.z < HK.fr * HK.fr && !h.pull, rg = gameT < (h.regenUntil || 0);
@@ -696,40 +953,31 @@ const RULES = {
           h.hp = Math.min(h.maxHp, h.hp + h.maxHp * ((fr ? .025 : 0) + (rg ? .09 : 0)) * dt);
           if (Math.random() < dt * 3) burst(h.x, 1.3, h.z, rg ? 0x5aff7a : 0x9dffb0, 2, 1.5, .6);
         }
-        if (gameT < (h.rotUntil || 0)) { h.rotTick -= dt; if (h.rotTick <= 0) { h.rotTick = .5; const L = abLevel(h, 1); for (const e of enemiesIn(h.team, h.x, h.z, 4.5)) { dealDamage(h, e, 16 + 8 * L, 'magic'); slow(e, .65, .8); } burst(h.x, .8, h.z, 0x8dff5a, 10, 3, .7); } }
-        const c = h.chan;
-        if (c) {
-          if (!c.u.alive || gameT > c.until || mDist(h, c.u) > 7 || h.stunned()) { h.chan = null; continue; }
-          dealDamage(h, c.u, (60 + 25 * c.L) * dt, 'magic', true); h.hp = Math.min(h.maxHp, h.hp + (35 + 15 * c.L) * dt);
-          c.u.stunUntil = Math.max(c.u.stunUntil, gameT + .1); h.face = Math.atan2(c.u.x - h.x, c.u.z - h.z); h.atkAnim = .2;
-          if (Math.random() < dt * 12) sparks(c.u.x, 1.6, c.u.z, 0xc0304f, 2);
-        }
       }
       if (kills[0] >= this.goal || kills[1] >= this.goal) Modes.finish(kills[0] >= this.goal ? 0 : 1);
       else if (gameT > 900) Modes.finish(kills[0] === kills[1] ? 1 - player.team : kills[0] > kills[1] ? 0 : 1);
     },
     // the camera leans toward the river so the far bank stays in sight
-    frame() { if (player && !CAM_FREE) { camPeek = { x: player.x * .45, z: player.z }; } HKUP.refresh(); hkDraw(); hkRunesDraw(); },
+    frame() { if (player && !CAM_FREE) { camPeek = { x: player.x * .45, z: player.z }; } HKSHOP.refresh(); hkDraw(); hkRunesDraw(); },
     info() { return t('mi_hook', { k: this.goal }); },
     bot(h) {
-      if (Math.random() < .25) HKUP.botBuy(h);
-      if (gameT < (h._dodgeUntil || 0)) return;
+      if (Math.random() < .3) HKSHOP.bot(h);
+      if (gameT < (h._dodgeUntil || 0) || h.toss) return;
       const side = h.team ? 1 : -1, mySide = u => Math.sign(u.x) === side, mine = mySide(h), ab = abOf(h), sk = h.team ? diff.cast : .7;
       const ready = i => h.cds[i] <= 0 && h.mana >= ab[i].mana, roll = p => Math.random() < p;
       const foes = mFoes(h), mates = mHeroes(h.team).filter(a => a.alive && a !== h), byDist = l => l.sort((a, b) => mDist(a, h) - mDist(b, h));
       const len = hookLen(h), spd = hookSpd(h), w = hookW(h), hooking = Modes.hooks.some(P => P.h === h);
       const throwAt = (u, skip) => { const p = mLead(h, u, spd); if (Math.hypot(p.x - h.x, p.z - h.z) > len + .3 || hkBlocked(h, p, w, skip)) return false; return castAbility(h, 0, p.x, p.z); };
+      // the grip throws a foe deep into our bank, where the rest of us wait; a keg at our feet for whoever closes in
       const brawl = f => {
         const d = mDist(f, h); h.target = f;
-        if (d < 4.2 && ready(3) && roll(.45 + sk * .5)) { castAbility(h, 3, f.x, f.z); return; }
-        if (d < 4.4 && ready(1) && gameT > (h.rotUntil || 0)) castAbility(h, 1, h.x, h.z);
-        if (h.hp < h.maxHp * .55 && ready(2)) castAbility(h, 2, h.x, h.z);
+        if (d < 3.5 && ready(3) && roll(.4 + sk * .5)) { castAbility(h, 3, side * (HK.rw + HK.iw - 4), clamp(h.z + rand(-4, 4), -HK.hz + 3, HK.hz - 3)); return; }
+        if (d < 6 && ready(2) && roll(.5)) castAbility(h, 2, h.x, h.z);
       };
       // dragged onto the enemy bank: fight whoever is near, or run to the water's edge so a mate can hook us home
       if (!mine) {
         const f = foes.filter(f => !mySide(f) && !f.pull && mDist(f, h) < 8).sort((a, b) => a.hp / a.maxHp - b.hp / b.maxHp)[0];
         if (f && (h.hp > h.maxHp * .35 || mDist(f, h) < 2.8)) { brawl(f); return; }
-        if (h.hp < h.maxHp * .5 && ready(2)) castAbility(h, 2, h.x, h.z);
         h.target = null; setGoal(h, -side * (HK.rw + .7), clamp(h.z + rand(-2, 2), -HK.hz + 3, HK.hz - 3), true); return;
       }
       // an enemy dragged onto our bank: everyone near closes in, and the far ones haul him nearer
@@ -749,6 +997,7 @@ const RULES = {
       // the best throw on offer: a foe standing still or stunned, one the hook can finish, one at the far end of the
       // chain where it hits twice as hard; or a rune nobody on our side is already going for
       if (ready(0) && !hooking) {
+        if (ready(2) && roll(.35) && !Modes.mines.some(m => m.h === h && Math.hypot(m.x - h.x, m.z - h.z) < 3)) castAbility(h, 2, h.x, h.z);
         let best = null, bs = 0, bu = null;
         for (const f of foes) {
           if (f.pull || mySide(f)) continue;
@@ -773,7 +1022,7 @@ const RULES = {
       const lane = HK.slots[Math.max(0, mHeroes(h.team).indexOf(h)) % 5];
       let x, z;
       if (h.hp < h.maxHp * .4) {
-        if (danger && ready(2)) castAbility(h, 2, h.x, h.z);
+        if (danger && ready(1) && roll(.5)) { const f = byDist(foes.filter(f => f.cds[0] < .8))[0]; if (f) castAbility(h, 1, lerp(h.x, f.x, .2), lerp(h.z, f.z, .2)); }
         const hot = foes.filter(f => !mySide(f) && Math.abs(f.z) < 12 && f.cds[0] < 1).length;
         x = side * (HK.rw + (hot > 1 ? 9 : 2.5 + rand(0, 3))); z = hot > 1 ? clamp(h.z, -HK.hz + 3, HK.hz - 3) : rand(-5, 5);
       } else {
@@ -929,15 +1178,16 @@ const Modes = {
       const mine = tm === 0 && (this.def.only ? k === 0 : hid === pick), h = makeHero(hid, tm, mine);
       if (mine) player = h;
       h.kit = id === 'hook' ? Object.assign({}, kit, { ab: kit.ab.map(a => Object.assign({}, a)) }) : kit; h.souls = 0; h.gold = 0;
-      if (id === 'hook') { h.hk = { dmg: 0, rng: 0, spd: 0, wid: 0 }; h.kit.ab[0].range = hookLen(h); h.pcol = HK.cols[tm][k % 5]; hkPaint(h); }
+      if (id === 'hook') { h.hk = { dmg: 0, rng: 0, spd: 0, wid: 0 }; h.hi = {}; h.hkp = 2; h._kSeen = 0; h.gold = 150; h._spd0 = h.speed; hkSyncKit(h); h.pcol = HK.cols[tm][k % 5]; hkPaint(h); }
       while (h.level < this.def.lvl) h.level++;
+      h._lvSeen = h.level;
       heroStats(h); this.revive(h, k);
     });
     if (!player) player = mHeroes(0)[0];
     let mi = $('minfo'); if (!mi) { mi = document.createElement('div'); mi.id = 'minfo'; $('hud').appendChild(mi); }
     if (this.def.only && !portraits[this.def.only] && !HEADLESS) try { Object.assign(portraits, renderPortraits([this.def.only], 'image/webp')); } catch (e) { /* the portrait is only decoration */ }
     buildHud(); resize(); Ctl.start(); started = true; camTarget = { x: player.x, z: player.z };
-    if (id === 'hook') HKUP.build();
+    if (id === 'hook') { HKSHOP.open = false; HKSHOP.build(); }
     if (id === 'fire') this.rules.start();
     else announce(t('mo_' + id) + ' · ' + t('mi_fight'), TEAM_CSS[player.team]);
   },
@@ -967,7 +1217,7 @@ const Modes = {
           u.x += u.kb.vx * dt; u.z += u.kb.vz * dt; const f = Math.exp(-2.4 * dt); u.kb.vx *= f; u.kb.vz *= f;
           const sp = Math.hypot(u.kb.vx, u.kb.vz); if (sp < 1.2) u.kb = null; else if (sp > 4) { u.moving = true; continue; }
         }
-        if (u.pull || u.chan) { u.moving = !!u.pull; continue; }
+        if (u.pull || u.chan || u.toss) { u.moving = !!u.pull; continue; }
         heroUpdate(u, dt);
       } else if (u.kind === 'creep' && R.creep) R.creep(u, dt);
     }
