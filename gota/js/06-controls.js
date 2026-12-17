@@ -107,7 +107,7 @@ const Ctl = {
   },
   hud() {
     const d = HEROES[player.hid];
-    $('tabs').innerHTML = d.ab.map((a, i) => `<button class="tab" data-i="${i}" aria-label="${a.name}"><span class="ic">${svgI(a.icon, 28)}</span><span class="cdv"></span><span class="cdt"></span></button>`).join('');
+    $('tabs').innerHTML = abOf(player).map((a, i) => `<button class="tab" data-i="${i}" aria-label="${a.name}"><span class="ic">${svgI(a.icon, 28)}</span><span class="cdv"></span><span class="cdt"></span></button>`).join('');
     $('tspell').querySelector('.ic').innerHTML = svgI(SPELLS[spellPick].icon, 22);
     $('abs').insertAdjacentHTML('beforeend', `<span class="absep"></span>
       <button class="abx" id="dspell" aria-label="${SPELLS[spellPick].name}"><span class="ic">${svgI(SPELLS[spellPick].icon, 22)}</span><span class="cdv"></span><span class="cdt"></span><b>${Keys.label('spell')}</b></button>
@@ -222,7 +222,7 @@ const Ctl = {
       const b = e.target.closest('.tab'); if (!b || this.aim || !started) return; e.preventDefault(); Snd.init();
       cap(b, e.pointerId); b.classList.add('press');
       const i = +b.dataset.i; this.aim = { i, pid: e.pointerId, x0: e.clientX, y0: e.clientY, dx: 0, dy: 0, drag: false, cancel: false, btn: b };
-      const a = HEROES[player.hid].ab[i]; if (a.range) showAim(a.range);
+      const a = abOf(player)[i]; if (a.range) showAim(a.range);
     });
     tabs.addEventListener('pointermove', e => {
       const A = this.aim; if (!A || e.pointerId !== A.pid) return;
@@ -243,7 +243,7 @@ const Ctl = {
     tabs.addEventListener('pointerup', end); tabs.addEventListener('pointercancel', end);
   },
   aimPoint(A) {
-    const h = player, a = HEROES[h.hid].ab[A.i], L = Math.hypot(A.dx, A.dy);
+    const h = player, a = abOf(h)[A.i], L = Math.hypot(A.dx, A.dy);
     if (a.aim === 'self' || L < 1) return { x: h.x, z: h.z };
     const ux = A.dx / L, uz = A.dy / L; // camera looks from +z, so screen down = +z
     if (a.aim === 'dir') return { x: h.x + ux * a.range, z: h.z + uz * a.range, ux, uz, len: a.range };
@@ -252,7 +252,7 @@ const Ctl = {
   },
   tryCast(i, tx, tz) {
     const h = player; if (!h || !h.alive) return;
-    const a = HEROES[h.hid].ab[i], L = abLevel(h, i);
+    const a = abOf(h)[i], L = abLevel(h, i);
     if (L <= 0) { announce(i === 3 ? tr('ult_locked') : tr('not_learned'), '#ccc'); return; }
     if (h.cds[i] > 0) return;
     if (h.mana < a.mana) { announce(tr('no_mana'), '#7fb2ff'); return; }
@@ -260,7 +260,7 @@ const Ctl = {
   },
   drawAim() {
     const A = this.aim; if (!A || !A.drag || !player) { this.arrow.visible = this.area.visible = false; return; }
-    const h = player, a = HEROES[h.hid].ab[A.i], t = this.aimPoint(A);
+    const h = player, a = abOf(h)[A.i], t = this.aimPoint(A);
     this.tint(A.cancel ? 0xff5a5a : 0x9fe8ff);
     if (a.aim === 'self' || !t.ux) { this.arrow.visible = false; this.area.visible = false; return; }
     const ang = Math.atan2(t.ux, t.uz), len = Math.max(1.5, t.len);
@@ -300,6 +300,7 @@ const Ctl = {
 
   // ---------- recall ----------
   toggleRecall() {
+    if (Modes.on) return;
     const h = player; if (!h || !h.alive || over) return;
     if (h.recallT) { this.cancelRecall(true); return; }
     if (d2(h, FOUNT[h.team]) < 16 * 16) { announce(tr('already_base'), '#ccc'); return; }
@@ -326,6 +327,7 @@ const Ctl = {
 
   // ---------- battle spell ----------
   castSpell() {
+    if (Modes.on) return;
     const h = player; if (!h || !h.alive || over || h.stunned()) return;
     const S = SPELLS[spellPick];
     if (h.spellCd > gameT) { announce(tr('spell_wait', { name: S.name, n: Math.ceil(h.spellCd - gameT) }), '#ccc'); return; }

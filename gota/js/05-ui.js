@@ -68,17 +68,17 @@ function buildMenu() {
   };
   $('heroes').onclick = e => { const b = e.target.closest('.hc'); if (!b) return; pick = b.dataset.h; Snd.init(); Snd.play('click'); buildMenu(); };
   document.querySelectorAll('#diff button').forEach(b => b.onclick = () => { document.querySelectorAll('#diff button').forEach(x => x.classList.toggle('on', x === b)); diff = DIFF[b.dataset.d]; Snd.init(); Snd.play('click'); });
-  Ctl.menu();
+  Ctl.menu(); Modes.menu();
 }
 // the lineup is picked first, then only its heroes' models are loaded; ready() runs once the match is on
 function startGame(ready) {
   if (startGame.busy || started) return; startGame.busy = true;
   Snd.init();
-  const lineup = matchLineup(), btn = $('play');
+  const lineup = Modes.lineup(matchLineup()), btn = $('play');
   if (btn) { btn.disabled = true; btn.dataset.txt = btn.textContent; btn.textContent = t('loading_heroes'); }
   loadHeroModels([...new Set([...lineup[0], ...lineup[1]])]).then(() => {
     startGame.busy = false; if (btn) { btn.disabled = false; btn.textContent = btn.dataset.txt; }
-    beginMatch(lineup); if (ready) ready();
+    if (Modes.go()) Modes.begin(lineup); else beginMatch(lineup); if (ready) ready();
   });
 }
 function beginMatch(lineup) {
@@ -101,10 +101,10 @@ function beginMatch(lineup) {
 function buildHud() {
   const d = HEROES[player.hid];
   $('pimg').src = portraits[player.hid] || ''; $('pname').textContent = d.name;
-  $('abs').innerHTML = d.ab.map((a, i) => `<button class="ab" data-i="${i}" aria-label="${a.name}"><span class="ic">${svgI(a.icon)}</span><span class="cdv"></span><span class="cdt"></span><b>${Keys.label('ab' + i)}</b><em>${a.mana}</em><span class="pips"></span></button>`).join('');
+  $('abs').innerHTML = abOf(player).map((a, i) => `<button class="ab" data-i="${i}" aria-label="${a.name}"><span class="ic">${svgI(a.icon)}</span><span class="cdv"></span><span class="cdt"></span><b>${Keys.label('ab' + i)}</b><em>${a.mana}</em><span class="pips"></span></button>`).join('');
   const castBtn = e => { const b = e.target.closest('[data-i]'); if (!b) return; e.preventDefault(); castAuto(+b.dataset.i); };
   $('abs').addEventListener('pointerdown', castBtn);
-  $('abs').addEventListener('pointerover', e => { const b = e.target.closest('.ab'); if (!b) return; const a = d.ab[+b.dataset.i]; showTip(b, `<b>${Keys.label('ab' + b.dataset.i)} · ${a.name}</b><br>${a.d}<br><small>${t('cd_line', { cd: a.cd })} · ${t('mana_word')} ${a.mana}${b.dataset.i === '3' ? ' · ' + t('ult_at5') : ''}</small>`); showAim(a.range); });
+  $('abs').addEventListener('pointerover', e => { const b = e.target.closest('.ab'); if (!b) return; const a = abOf(player)[+b.dataset.i]; showTip(b, `<b>${Keys.label('ab' + b.dataset.i)} · ${a.name}</b><br>${a.d}<br><small>${t('cd_line', { cd: a.cd })} · ${t('mana_word')} ${a.mana}${b.dataset.i === '3' ? ' · ' + t('ult_at5') : ''}</small>`); showAim(a.range); });
   $('abs').addEventListener('pointerout', () => { hideTip(); showAim(0); });
   buildShop(); Ctl.hud(); invInit();
 }
@@ -114,7 +114,7 @@ function showAim(r) { if (!aimRing) return; aimRing.visible = r > 0; aimRing.sca
 // at: a spot picked with the mouse in click-to-aim mode
 function castAuto(i, at) {
   const h = player; if (!h || !h.alive) return;
-  const a = HEROES[h.hid].ab[i];
+  const a = abOf(h)[i];
   let tx, tz;
   if (at) { tx = at.x; tz = at.z; }
   else if (!IS_TOUCH && !a.aim.startsWith('self') && mouseG) { tx = mouseG.x; tz = mouseG.z; }
@@ -254,7 +254,7 @@ function updateHud(dt) {
   invTick();
   const sets = [document.querySelectorAll('#abs .ab'), document.querySelectorAll('#tabs .tab')];
   for (const set of sets) set.forEach((b, i) => {
-    const a = d.ab[i], L = abLevel(h, i), cd = h.cds[i];
+    const a = abOf(h)[i], L = abLevel(h, i), cd = h.cds[i];
     b.classList.toggle('lock', L <= 0); b.classList.toggle('nomana', L > 0 && h.mana < a.mana); b.classList.toggle('ready', L > 0 && cd <= 0 && h.mana >= a.mana);
     const fr = cd > 0 ? cd / a.cd : 0; b.style.setProperty('--cd', (fr * 360) + 'deg'); b.querySelector('.cdt').textContent = cd > 0 ? Math.ceil(cd) : '';
     const pp = b.querySelector('.pips'); if (pp) { const mx = i === 3 ? 3 : 4; const html = Array.from({ length: mx }, (_, j) => `<i class="${j < L ? 'f' : ''}"></i>`).join(''); if (pp.dataset.v !== html) { pp.innerHTML = html; pp.dataset.v = html; } }
@@ -368,7 +368,7 @@ function frame(now) {
   if (started) {
     const tgt = camPeek || player, cs = Math.min(1, dt * (camPeek ? 10 : 6));
     camTarget.x = lerp(camTarget.x, tgt.x, cs); camTarget.z = lerp(camTarget.z, tgt.z, cs);
-    const zz = camZoom(); camH = lerp(camH, gy(camTarget.x, camTarget.z), Math.min(1, dt * 3));
+    const zz = Modes.td ? TDG.zoom() : camZoom(); camH = lerp(camH, gy(camTarget.x, camTarget.z), Math.min(1, dt * 3));
     shake = Math.max(0, shake - dt * 2.2); const sx = (Math.random() - .5) * shake, sz = (Math.random() - .5) * shake;
     camera.position.set(camTarget.x + sx, camH + 44 * zz, camTarget.z + 30 * zz + sz); camera.lookAt(camTarget.x + sx * .5, camH, camTarget.z - 2 + sz * .5);
     sun.position.set(camTarget.x - 30, 70, camTarget.z + 40); sun.target.position.set(camTarget.x, 0, camTarget.z);
@@ -377,7 +377,7 @@ function frame(now) {
     sun.position.set(-30, 90, 40); sun.target.position.set(0, 0, 0);
   }
   if (composer) composer.render(); else renderer.render(scene, camera);
-  if (started) { fowFrame(dt); drawOverlay(dt); drawMinimap(); updateHud(dt); Ctl.tick(dt); Sel.tick(dt); Keys.tick(); gameplayTick(dt); }
+  if (started) { if (Modes.td) Modes.frame(dt); else { fowFrame(dt); drawOverlay(dt); drawMinimap(); updateHud(dt); Ctl.tick(dt); Sel.tick(dt); Keys.tick(); gameplayTick(dt); if (Modes.on) Modes.frame(dt); } }
 }
 function boot() {
   localizeData();

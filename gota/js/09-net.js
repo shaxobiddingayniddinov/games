@@ -350,7 +350,7 @@ const Net = {
   },
   // the same ability effects as on the host; damage and other outcomes are switched off here
   showCast(h, i, tx, tz) {
-    const L = Math.max(1, abLevel(h, i)), a = HEROES[h.hid].ab[i];
+    const L = Math.max(1, abLevel(h, i)), a = abOf(h)[i];
     let dx = tx - h.x, dz = tz - h.z, dd = Math.hypot(dx, dz);
     if (dd < .01) { dx = Math.sin(h.face); dz = Math.cos(h.face); dd = 0; } else { dx /= dd; dz /= dd; }
     if (a.aim === 'point' && dd > a.range) { tx = h.x + dx * a.range; tz = h.z + dz * a.range; dd = a.range; }

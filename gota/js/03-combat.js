@@ -65,7 +65,7 @@ function makeHero(hid, team, isPlayer) {
   return h;
 }
 const xpNeed = l => 120 + l * 100;
-function abLevel(h, i) { const L = h.level; if (i === 3) return L >= 13 ? 3 : L >= 9 ? 2 : L >= 5 ? 1 : 0; return Math.min(4, Math.floor((L + 1) / 2) + (i === 0 && L >= 2 ? 0 : 0)); }
+function abLevel(h, i) { if (h.kit) return h.kit.lvl(h, i); const L = h.level; if (i === 3) return L >= 13 ? 3 : L >= 9 ? 2 : L >= 5 ? 1 : 0; return Math.min(4, Math.floor((L + 1) / 2) + (i === 0 && L >= 2 ? 0 : 0)); }
 function giveXp(h, v) {
   if (h.level >= 16) return; h.xp += v;
   while (h.level < 16 && h.xp >= xpNeed(h.level)) {
@@ -300,7 +300,7 @@ const ABIL = {
 };
 function castAbility(h, i, tx, tz) {
   if (!h.alive || h.stunned() || over || silenced(h)) return false;
-  const d = HEROES[h.hid], a = d.ab[i], L = abLevel(h, i);
+  const a = abOf(h)[i], L = abLevel(h, i);
   if (L <= 0 || h.cds[i] > 0 || h.mana < a.mana) return false;
   let dx = tx - h.x, dz = tz - h.z, dd = Math.hypot(dx, dz);
   if (dd < .01) { dx = Math.sin(h.face); dz = Math.cos(h.face); dd = 0; } else { dx /= dd; dz /= dd; }
@@ -308,7 +308,7 @@ function castAbility(h, i, tx, tz) {
   // a spell that needs an enemy under the aim is not spent on empty ground
   if (a.need === 'foe' && !pickFoe(h, tx, tz, 5)) { if (h.isPlayer) announce(t('no_target'), '#ddd'); return false; }
   h.mana -= a.mana; h.cds[i] = a.cd * (1 - Math.min(.3, h.level * .012)) * cooldownFactor(h); h.face = Math.atan2(dx, dz); h.atkAnim = .3; h.castIdx = i; h.castAt = gameT;
-  ABIL[h.hid][i](h, L, dx, dz, dd, tx, tz);
+  (h.kit ? h.kit.fn : ABIL[h.hid])[i](h, L, dx, dz, dd, tx, tz);
   if (h.isPlayer) stats.casts++;
   return true;
 }

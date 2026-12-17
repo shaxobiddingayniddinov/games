@@ -61,6 +61,7 @@ function nearestEnemy(u, r, filter) {
 // ---------- main update ----------
 let passiveT = 0;
 function update(dt) {
+  if (Modes.on) { Modes.update(dt); return; }
   if (over) { updateProjs(dt); updateFx(dt); return; }
   gameT += dt;
   if (gameT >= nextWave) { spawnWave(); nextWave += 26; }
@@ -105,7 +106,7 @@ function heroUpdate(h, dt) {
   if (tickLeap(h, dt)) return;
   if (h.spinUntil > gameT) { h.spinTick -= dt; if (h.spinTick <= 0) { h.spinTick = .5; for (const u of enemiesIn(h.team, h.x, h.z, 6)) dealDamage(h, u, 45 + 28 * h.spinL, 'magic'); Snd.play('hit', h); } h.face += dt * 18; }
   if (h.stunned()) return;
-  if (h.remote) remoteControl(h, dt); else if (h.isPlayer && !autopilot) playerControl(h, dt); else { h.think -= dt; if (h.think <= 0) { h.think = (h.team === 1 ? diff.think : .3) * rand(.8, 1.2); botThink(h); } }
+  if (h.remote) remoteControl(h, dt); else if (h.isPlayer && !autopilot) playerControl(h, dt); else if (h.kit) Modes.bot(h, dt); else { h.think -= dt; if (h.think <= 0) { h.think = (h.team === 1 ? diff.think : .3) * rand(.8, 1.2); botThink(h); } }
   // act
   if (h.target && !validTarget(h, h.target)) h.target = null;
   if (h.target) {
@@ -211,7 +212,7 @@ function botThink(h) {
   if (h.botState === 'retreat' || h.botState === 'heal') {
     h.target = null;
     if (foes.some(u => d2(u, h) < 10 * 10)) {
-      const ab = HEROES[h.hid].ab; ab.forEach((a, i) => { if (a.use === 'escape') castAbility(h, i, f.x, f.z); });
+      const ab = abOf(h); ab.forEach((a, i) => { if (a.use === 'escape') castAbility(h, i, f.x, f.z); });
       if (h.hid === 'temirqal') { const close = foes.find(u => d2(u, h) < 7 * 7); if (close) castAbility(h, 1, h.x, h.z); }
     }
     if (d2(h, f) < 10 * 10) { h.botState = 'heal'; botShop(h); stopMove(h); if (hpP > .93 && h.mana > h.maxMana * .75) h.botState = 'lane'; }
@@ -263,7 +264,7 @@ function botThink(h) {
 }
 function botCast(h, foes) {
   const castP = h.team === 1 ? diff.cast : .7; if (Math.random() > castP) return;
-  const ab = HEROES[h.hid].ab;
+  const ab = abOf(h);
   for (const i of [3, 0, 2, 1]) {
     const a = ab[i]; if (abLevel(h, i) <= 0 || h.cds[i] > 0 || h.mana < a.mana || a.use === 'escape') continue;
     // a healing or protecting spell goes to the most hurt allied hero in reach, the bot itself included
