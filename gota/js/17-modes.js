@@ -6,7 +6,7 @@
 Object.assign(STR, {
   h_mode: ['Rejim', 'Режим', 'Mode'],
   mo_dota: ['Gota 5×5', 'Гота 5×5', 'Gota 5×5'],
-  mo_hook: ['Ilmoq jangi', 'Битва крюков', 'Hook Clash'],
+  mo_hook: ['Ilmoq urushi', 'Войны крюков', 'Hook Wars'],
   mo_fire: ['Olov arenasi', 'Огненная арена', 'Fire Ring'],
   mo_soul: ['Jon dueli', 'Дуэль душ', 'Soul Duel'],
   mo_maze: ["Minora yo'li", 'Тропа башен', 'Tower Trail'],
@@ -294,6 +294,7 @@ const KIT_SOUL = {
 };
 function buildKits() {
   KIT_HOOK.ab = kitAb([['Q', 'k_hook', t('k_hook_d'), 'chain', 'dir', 26, 6, 40, 'dmg'], ['W', 'k_rot', t('k_rot_d'), 'smoke', 'self', 4.5, 12, 50, 'dmg'], ['E', 'k_hide', t('k_hide_d'), 'shield', 'self', 0, 14, 40, 'buff'], ['R', 'k_bite', t('k_bite_d'), 'claw', 'point', 4.5, 30, 100, 'ult', 'foe']]);
+  KIT_HOOK.ab.forEach((a, i) => { a.img = 'assets/skills/zanjir_' + i + '.webp'; });   // painted skill pictures
   KIT_FIRE.ab = kitAb([['Q', 'k_ball', t('k_ball_d'), 'fire', 'dir', 24, 3.2, 20, 'dmg'], ['W', 'k_jump', t('k_jump_d'), 'dash', 'blink', 10, 9, 30, 'escape'], ['E', 'k_wave', t('k_wave_d'), 'wind', 'self', 6.5, 10, 40, 'dmg'], ['R', 'k_star', t('k_star_d'), 'meteor', 'point', 18, 20, 70, 'ult']]);
   KIT_SOUL.ab = kitAb([['Q', 'k_near', t('k_blast_d', { d: 4.5 }), 'curse', 'dir', 4.5, 7, 60, 'dmg'], ['W', 'k_mid', t('k_blast_d', { d: 9.5 }), 'skull', 'dir', 9.5, 7, 60, 'dmg'], ['E', 'k_far', t('k_blast_d', { d: 14.5 }), 'ghost', 'dir', 14.5, 7, 60, 'dmg'], ['R', 'k_cry', t('k_cry_d'), 'soul', 'self', 17, 40, 150, 'ult']]);
 }
@@ -343,7 +344,7 @@ function hookWater() {
     transparent: true, depthWrite: false, fog: true,
     uniforms: T.UniformsUtils.merge([T.UniformsLib.fog, {
       uT: { value: 0 }, uSun: { value: new T.Vector3(-30, 70, 40).normalize() },
-      uDeep: { value: new T.Color(0x0e2c33) }, uShallow: { value: new T.Color(0x3f6458) }, uSky: { value: new T.Color(0xa9c3d2) },
+      uDeep: { value: new T.Color(0x0e2c33) }, uShallow: { value: new T.Color(0x3f6458) }, uSky: { value: new T.Color(0x7f98a6) },
     }]),
     vertexShader: `varying vec3 vW;
       #include <fog_pars_vertex>
@@ -365,9 +366,9 @@ function hookWater() {
         float ax = abs(p.x), rs = length(p);
         float deep = smoothstep(5.3, 3.0, ax) * smoothstep(3.4, 5.4, rs);
         vec3 col = mix(uShallow, uDeep, deep);
-        col = mix(col, uSky, clamp(fres * 1.5, 0., .8));
+        col = mix(col, uSky, clamp(fres * 1.2, 0., .45));   // far water at a low angle mirrors the sky, but never turns white
         vec3 H = normalize(uSun + V);
-        col += pow(max(dot(n, H), 0.), 90.) * 1.3 * vec3(1., .95, .85);
+        col += pow(max(dot(n, H), 0.), 220.) * .55 * vec3(1., .95, .85);   // a soft sun glint, not a white sheet where the sun mirrors
         float f = vn(p * vec2(3., 1.4) + vec2(0., uT * 1.4)), f2 = vn(p * 7. + vec2(0., uT * 2.3));
         float foam = (smoothstep(4.5, 5.4, ax + (f - .5) * .9) + smoothstep(4.2, 3.5, rs + (f - .5) * .7)) * smoothstep(.3, .7, f * .7 + f2 * .3);
         col = mix(col, vec3(.85, .9, .88), clamp(foam, 0., 1.) * .8);

@@ -14,6 +14,8 @@ const ICONS = {
   bolt: '<path d="M13 2L5 14h6l-1 8 8-12h-6z"/>',
   meteor: '<circle cx="15" cy="15" r="5"/><path d="M3 3l8 8M8 2l5 5M2 8l5 5"/>',
 };
+// a skill with a painted picture shows it, the rest keep their line icon
+const abIc = (a, s = 26) => a.img ? `<span class="ic im"><img alt="" src="${a.img}"></span>` : `<span class="ic">${svgI(a.icon, s)}</span>`;
 const svgI = (k, s = 26) => `<svg viewBox="0 0 24 24" width="${s}" height="${s}" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${ICONS[k]}</svg>`;
 let started = false, paused = false, pick = 'alanga', zoom = 1, mouseG = { x: 0, z: 0 }, portraits = {}, aimRing = null, markerT = 0;
 const ray = new T.Raycaster(), ndc = new T.Vector2(), gplane = new T.Plane(new T.Vector3(0, 1, 0), 0), tmpV = new T.Vector3();
@@ -45,7 +47,7 @@ function renderPortraits(ids, type = 'image/png') {
   return out;
 }
 function makePortraits() {
-  if (!ON_ARTIFACT) { for (const id of HERO_IDS) portraits[id] = 'assets/portraits/' + id + '.webp'; return; }
+  if (!ON_ARTIFACT) { for (const id of HERO_IDS.concat('zanjir')) portraits[id] = 'assets/portraits/' + id + '.webp'; return; }
   Object.assign(portraits, renderPortraits(HERO_IDS));
 }
 
@@ -101,7 +103,7 @@ function beginMatch(lineup) {
 function buildHud() {
   const d = HEROES[player.hid];
   $('pimg').src = portraits[player.hid] || ''; $('pname').textContent = d.name;
-  $('abs').innerHTML = abOf(player).map((a, i) => `<button class="ab" data-i="${i}" aria-label="${a.name}"><span class="ic">${svgI(a.icon)}</span><span class="cdv"></span><span class="cdt"></span><b>${Keys.label('ab' + i)}</b><em>${a.mana}</em><span class="pips"></span></button>`).join('');
+  $('abs').innerHTML = abOf(player).map((a, i) => `<button class="ab" data-i="${i}" aria-label="${a.name}">${abIc(a)}<span class="cdv"></span><span class="cdt"></span><b>${Keys.label('ab' + i)}</b><em>${a.mana}</em><span class="pips"></span></button>`).join('');
   const castBtn = e => { const b = e.target.closest('[data-i]'); if (!b) return; e.preventDefault(); castAuto(+b.dataset.i); };
   $('abs').addEventListener('pointerdown', castBtn);
   $('abs').addEventListener('pointerover', e => { const b = e.target.closest('.ab'); if (!b) return; const a = abOf(player)[+b.dataset.i]; showTip(b, `<b>${Keys.label('ab' + b.dataset.i)} · ${a.name}</b><br>${a.d}<br><small>${t('cd_line', { cd: a.cd })} · ${t('mana_word')} ${a.mana}${b.dataset.i === '3' ? ' · ' + t('ult_at5') : ''}</small>`); showAim(a.range); });

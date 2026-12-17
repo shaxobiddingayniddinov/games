@@ -107,7 +107,7 @@ const Ctl = {
   },
   hud() {
     const d = HEROES[player.hid];
-    $('tabs').innerHTML = abOf(player).map((a, i) => `<button class="tab" data-i="${i}" aria-label="${a.name}"><span class="ic">${svgI(a.icon, 28)}</span><span class="cdv"></span><span class="cdt"></span></button>`).join('');
+    $('tabs').innerHTML = abOf(player).map((a, i) => `<button class="tab" data-i="${i}" aria-label="${a.name}">${abIc(a, 28)}<span class="cdv"></span><span class="cdt"></span></button>`).join('');
     $('tspell').querySelector('.ic').innerHTML = svgI(SPELLS[spellPick].icon, 22);
     $('abs').insertAdjacentHTML('beforeend', `<span class="absep"></span>
       <button class="abx" id="dspell" aria-label="${SPELLS[spellPick].name}"><span class="ic">${svgI(SPELLS[spellPick].icon, 22)}</span><span class="cdv"></span><span class="cdt"></span><b>${Keys.label('spell')}</b></button>
