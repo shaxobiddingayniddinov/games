@@ -76,7 +76,7 @@ function startGame(ready) {
   Snd.init();
   const lineup = Modes.lineup(matchLineup()), btn = $('play');
   if (btn) { btn.disabled = true; btn.dataset.txt = btn.textContent; btn.textContent = t('loading_heroes'); }
-  loadHeroModels([...new Set([...lineup[0], ...lineup[1]])]).then(() => {
+  Promise.all([loadHeroModels([...new Set([...lineup[0], ...lineup[1]])]), Modes.go() ? loadArena(Modes.cur()) : null]).then(() => {
     startGame.busy = false; if (btn) { btn.disabled = false; btn.textContent = btn.dataset.txt; }
     if (Modes.go()) Modes.begin(lineup); else beginMatch(lineup); if (ready) ready();
   });
@@ -133,7 +133,8 @@ function castAuto(i, at) {
   if (h.cds[i] > 0) return;
   if (h.mana < a.mana) { announce(t('no_mana'), '#7fb2ff'); return; }
   if (silenced(h)) { announce(t('silenced'), '#c9a8ff'); return; }
-  if (!at && !IS_TOUCH && Keys.clickCast && !a.aim.startsWith('self')) { Keys.aim({ ab: i, range: a.range }); return; }
+  // Hook Clash: the hook is always aimed first (a ghost chain shows where it goes), then thrown with a click
+  if (!at && !IS_TOUCH && (Keys.clickCast || (Modes.on && Modes.cur() === 'hook' && i === 0)) && !a.aim.startsWith('self')) { Keys.aim({ ab: i, range: a.range }); return; }
   castAbility(h, i, tx, tz);
 }
 
@@ -303,7 +304,7 @@ function animateRig(u, m, ud, dt) {
   if (ud.ring) ud.ring.visible = true; if (ud.mark) ud.mark.visible = true;
   m.position.x = u.x; m.position.z = u.z; m.position.y = (u.y || 0) + gy(u.x, u.z); m.rotation.y = angLerp(m.rotation.y, u.face, Math.min(1, dt * 14));
   const R = u.kind === 'hero' || u.ptype === 'clone' ? HERO_RIG[u.hid] : null;
-  if (R && u.castAt && u.castAt !== ud.lastCast) {
+  if (R && u.castAt != null && u.castAt !== ud.lastCast) {
     ud.lastCast = u.castAt; const nm = R.cast[u.castIdx] || 'Spellcast_Shoot'; const c = ud.clips[nm];
     if (c) { const ts = Math.max(1.2, c.duration / .75); playAnim(ud, nm, { once: true, restart: true, ts, fade: .08 }); ud.busy = gameT + c.duration / ts * .92; }
   } else if (u.atkAnim > (ud.lastAtk || 0) + .01 && !(u.castAt && gameT - u.castAt < .1)) {
@@ -314,7 +315,7 @@ function animateRig(u, m, ud, dt) {
   ud.lastAtk = u.atkAnim;
   if (u.spinUntil > gameT) playAnim(ud, '2H_Melee_Attack_Spinning', { ts: 1.4 });
   else if (u.moving && !(ud.busy > gameT + .05 && ud.lastCast && gameT - u.castAt < .5)) { ud.busy = 0; playAnim(ud, 'Running_A', { ts: clamp(u.curSpeed() / (u.kind === 'hero' ? 9 : 7.5), .7, 1.7), fade: .12 }); }
-  else if (!u.moving && !(ud.busy > gameT)) playAnim(ud, u.kind === 'creep' && ud.clips.Idle_Combat ? 'Idle_Combat' : 'Idle', { fade: .2 });
+  else if (!u.moving && !(ud.busy > gameT)) playAnim(ud, u.loopAnim && ud.clips[u.loopAnim] ? u.loopAnim : u.kind === 'creep' && ud.clips.Idle_Combat ? 'Idle_Combat' : 'Idle', { fade: .2 });
   if (ud.ring) ud.ring.material.opacity = u.isPlayer ? .9 : u.kind === 'hero' ? .6 : .4;
   // far away units animate at a lower rate to save time on phones
   const far = Math.abs(u.x - camTarget.x) > 60 || Math.abs(u.z - camTarget.z) > 50;

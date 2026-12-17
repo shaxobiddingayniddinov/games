@@ -109,9 +109,21 @@ Object.assign(STR, {
 
 const MODE_LIST = ['dota', 'hook', 'fire', 'soul', 'maze', 'ring'];
 const MODE_DEF = {
-  dota: {}, hook: { hero: true, n: 5, lvl: 3 }, fire: { hero: true, n: 4, lvl: 3 }, soul: { hero: true, n: 3, lvl: 1 },
+  dota: {}, hook: { hero: true, n: 5, lvl: 3, only: 'zanjir' }, fire: { hero: true, n: 4, lvl: 3 }, soul: { hero: true, n: 3, lvl: 1 },
   maze: { td: true }, ring: { td: true },
 };
+// ---------- Zanjirchi: the one hero of Hook Clash, kept out of the pick list ----------
+(() => {
+  const abt = li => ['k_hook', 'k_rot', 'k_hide', 'k_bite'].map(k => [STR[k][li], STR[k + '_d'][li]]);
+  addHero('zanjir', 'tank', 0, { melee: true, hp: 700, armor: 3, speed: 9 }, [
+    ['chain', 'dir', 21, 6, 40, 'dmg'], ['smoke', 'self', 4.5, 12, 50, 'dmg'], ['shield', 'self', 0, 14, 40, 'buff'], ['claw', 'point', 4.5, 30, 100, 'ult', 'foe']], {
+    uz: ['Zanjirchi', "Bandargoh garpunchisi: og'ir temir ilmoqni zanjirda otib, dushmanni o'z qirg'og'iga sudrab keladi.", abt(0)],
+    ru: ['Цепник', 'Портовый гарпунщик: бросает тяжёлый железный крюк на цепи и тащит врага к своему берегу.', abt(1)],
+    en: ['Chainhand', 'A harbour harpooner who flings a heavy iron hook on a chain and drags foes to his own bank.', abt(2)],
+  });
+  HERO_IDS.splice(HERO_IDS.indexOf('zanjir'), 1);
+  HERO_RIG.zanjir.cast = ['Hook_Throw', 'Cast_W', 'Cast_E', 'Cast_R'];
+})();
 let MODE_ID = (() => { try { return localStorage.getItem('toj_mode'); } catch (e) { return null; } })();
 if (!MODE_LIST.includes(MODE_ID)) MODE_ID = 'dota';
 
@@ -136,12 +148,69 @@ function kitAb(list) { return list.map(([k, nm, d, icon, aim, range, cd, mana, u
 // ---------- hook clash ----------
 function hookFx(P) {
   if (HEADLESS) return;
-  const chain = new T.Mesh(GC('mchain', () => { const c = G.cyl(.08, .08, 1, 5); c.rotateX(Math.PI / 2); c.translate(0, 0, .5); return c; }), M(0x8d949c, { metalness: .5 }));
-  const head = new T.Group(); head.add(mesh(GC('mhookh', () => G.cone(.42, 1.2, 6)), M(0xd8dce2, { metalness: .6 }), 0, 0, 0, false)); head.children[0].rotation.x = Math.PI / 2;
-  head.add(glow(P.h.team ? 0xb08cff : 0xffc46a, 2.2, .6));
-  scene.add(chain); scene.add(head); P.chain = chain; P.head = head;
+  // a J-shaped iron hook seen from above: shank, a half-round bend and a barb pointing back
+  const head = new T.Group(), mt = M(0xd4d8e0, { metalness: .6, emissive: 0x2a2e36 });
+  head.add(mesh(GC('mhk1', () => { const g = G.cyl(.1, .1, .9, 6); g.rotateX(Math.PI / 2); g.translate(.36, 0, -.45); return g; }), mt, 0, 0, 0, false));
+  head.add(mesh(GC('mhk2', () => { const g = new T.TorusGeometry(.36, .1, 5, 12, Math.PI); g.rotateX(Math.PI / 2); return g; }), mt, 0, 0, 0, false));
+  head.add(mesh(GC('mhk3', () => { const g = G.cone(.16, .5, 5); g.rotateX(-Math.PI / 2); g.translate(-.36, 0, -.2); return g; }), mt, 0, 0, 0, false));
+  head.add(glow(P.pcol || (P.h.team ? 0xb08cff : 0xffc46a), 2, .55));
+  head.visible = false; scene.add(head); P.head = head;
 }
-function hookDrop(P) { if (P.chain) { scene.remove(P.chain); scene.remove(P.head); } if (P.caught && P.caught.pull === P) P.caught.pull = null; }
+function hookDrop(P) { if (P.head) scene.remove(P.head); if (P.caught && P.caught.pull === P) P.caught.pull = null; }
+// where the chain leaves the thrower: his right hand, a little in front
+const hkHand = h => ({ x: h.x + Math.sin(h.face) * .9, z: h.z + Math.cos(h.face) * .9 });
+const HK_STEP = .5, HK_LINK = .4;
+const HK_D = new T.Object3D();
+// draw every chain as a row of links along the path it lies on, and the aiming line for the player's hook
+function hkDraw() {
+  const L = Modes.links; if (!L) return;
+  let n = 0; const D = HK_D, max = L.instanceMatrix.count;
+  const put = (I, i, x, y, z, ux, uz, k) => { D.position.set(x, y, z); D.rotation.set(0, Math.atan2(ux, uz), 0); if (k & 1) D.rotateZ(Math.PI / 2); D.updateMatrix(); I.setMatrixAt(i, D.matrix); };
+  for (const P of Modes.hooks) {
+    if (!P.pts) { if (P.head) P.head.visible = false; continue; }
+    const h = P.h, y = gy(h.x, h.z) + 1.9, line = [hkHand(h), ...P.pts, { x: P.x, z: P.z }];
+    let s = 0, k = 0, lx = P.dx, lz = P.dz;
+    for (let j = 0; j < line.length - 1; j++) {
+      const a = line[j], b = line[j + 1], dx = b.x - a.x, dz = b.z - a.z, d = Math.hypot(dx, dz); if (d < 1e-4) continue;
+      const ux = dx / d, uz = dz / d; lx = ux; lz = uz;
+      for (; s < d && n < max; s += HK_LINK) put(L, n++, a.x + ux * s, y, a.z + uz * s, ux, uz, k++);
+      s -= d;
+    }
+    if (P.head) { P.head.visible = true; P.head.position.set(P.x, y, P.z); P.head.rotation.y = Math.atan2(lx, lz); P.head.scale.setScalar(.8 + .35 * P.w); }
+  }
+  L.count = n; L.instanceMatrix.needsUpdate = true;
+  // aiming: a ghost chain as long as the hook reaches, with the catch circle at its end
+  const G2 = Modes.alinks, R = Modes.aring; if (!G2) return;
+  let A = null; const h = player;
+  if (h && h.alive) {
+    if (Ctl.aim && Ctl.aim.i === 0 && Ctl.aim.drag) { const p = Ctl.aimPoint(Ctl.aim); if (p && p.ux !== undefined) A = { ux: p.ux, uz: p.uz, bad: Ctl.aim.cancel }; Ctl.arrow.visible = false; }
+    else if (Keys.pending && Keys.pending.ab === 0 && mouseG) { const dx = mouseG.x - h.x, dz = mouseG.z - h.z, d = Math.hypot(dx, dz); if (d > .1) A = { ux: dx / d, uz: dz / d }; }
+  }
+  if (!A) { G2.count = 0; R.visible = false; return; }
+  const len = hookLen(h), y = gy(h.x, h.z) + .35, x0 = h.x + A.ux * .9, z0 = h.z + A.uz * .9, col = A.bad ? 0xff5a5a : h.cds[0] > 0 ? 0x9aa0a8 : 0x9fe8ff;
+  let m = 0; for (let s = 0; s < len && m < G2.instanceMatrix.count; s += HK_LINK * 1.6) put(G2, m++, x0 + A.ux * s, y, z0 + A.uz * s, A.ux, A.uz, m);
+  G2.count = m; G2.instanceMatrix.needsUpdate = true; G2.material.color.setHex(col);
+  R.visible = true; R.material.color.setHex(col); R.position.set(x0 + A.ux * len, y, z0 + A.uz * len); R.scale.setScalar(1 + hookW(h));
+}
+// each player of Hook Clash wears his own colour (bandana and sash)
+// on the baked field the heroes drop the cel shading and ink lines: lit PBR surfaces, metal that shines
+function deToon(root) {
+  const env = hookEnv(), kill = [];
+  root.traverse(o => {
+    if (o.userData.outline) { kill.push(o); return; }
+    if (!o.isMesh || !o.material || !o.material.isMeshToonMaterial) return;
+    const m = o.material, metal = /Metal/.test(m.name);
+    o.material = new T.MeshStandardMaterial({ name: m.name, color: m.color, map: m.map, vertexColors: m.vertexColors, emissive: m.emissive, emissiveMap: m.emissiveMap,
+      emissiveIntensity: m.emissiveIntensity, transparent: m.transparent, opacity: m.opacity, alphaTest: m.alphaTest, side: m.side,
+      roughness: metal ? .32 : /Leather/.test(m.name) ? .62 : /Skin/.test(m.name) ? .55 : .85, metalness: metal ? .85 : 0, envMap: env, envMapIntensity: metal ? 1.2 : .6 });
+  });
+  for (const o of kill) o.parent.remove(o);
+}
+function hkPaint(h) {
+  if (!h.mesh) return;
+  if (ARENA_ASSET.hook && ARENA_ASSET.hook.scene) deToon(h.mesh);
+  h.mesh.traverse(o => { if (o.isMesh && o.material && /TeamCloth/.test(o.material.name || '')) { o.material = o.material.clone(); o.material.color = new T.Color(h.pcol).lerp(new T.Color(0xffffff), .08); } });
+}
 // ---- the hook field and its upgrades (gold buys hook damage, length, speed and width) ----
 const HK = { rw: 5.5, iw: 17, hz: 34, spotX: 13, slots: [-24, -12, 0, 12, 24],
   cols: [[0xe0402e, 0x3a6ae8, 0x36d0c4, 0x9a44e0, 0xf0d040], [0x50c040, 0xf08ac0, 0x9a9a9a, 0x8ac8f0, 0x2a7040]] };
@@ -174,7 +243,8 @@ const KIT_HOOK = {
   ab: null,
   lvl: kitLvl,
   fn: [
-    (h, L, dx, dz) => { const P = { h, L, x: h.x, z: h.z, dx, dz, out: 0, len: hookLen(h), spd: hookSpd(h), dmg: hookDmg(h), w: hookW(h), back: false, caught: null }; hookFx(P); Modes.hooks.push(P); Snd.play('whoosh', h); },
+    // the thrower winds up for a moment (Hook_Throw clip), then the hook flies from his hand
+    (h, L, dx, dz) => { const P = { h, L, x: h.x, z: h.z, dx, dz, wait: .26, out: 0, len: hookLen(h), spd: hookSpd(h), dmg: hookDmg(h), w: hookW(h), back: false, caught: null, pts: null, pcol: h.pcol }; h.face = Math.atan2(dx, dz); h.path = null; h.goal = null; h.target = null; hookFx(P); Modes.hooks.push(P); },
     (h) => { h.rotUntil = gameT + 5; h.rotTick = 0; ringFx(h.x, h.z, 4.5, 0x8dff5a, .5); },
     (h, L) => { h.armorBuff = 6 + 2 * L; h.armorBuffUntil = gameT + 5; h.speedBuff = .3; h.speedBuffUntil = gameT + 5; ringFx(h.x, h.z, 2.6, 0xc9d3e0, .6); Snd.play('magic', h); },
     (h, L) => {
@@ -239,9 +309,112 @@ function mBorder(root, w, d, step, tree) {
   for (let x = -w / 2; x <= w / 2; x += step) for (const z of [-d / 2, d / 2]) (tree && Math.random() < .5 ? mTree : mRock)(root, x + rand(-1, 1), z + rand(-1.5, 1.5), rand(1.1, 1.9));
   for (let z = -d / 2; z <= d / 2; z += step) for (const x of [-w / 2, w / 2]) (tree && Math.random() < .5 ? mTree : mRock)(root, x + rand(-1.5, 1.5), z + rand(-1, 1), rand(1.1, 1.9));
 }
+// ---------- the Hook Clash field: a scene built and baked in Blender (tools/blender/arena_hook.py) ----------
+// assets/arena_hook.glb holds the terrain and the props (rocks, trees, shrine, totems, a player-spot disc, colours baked
+// into the vertices); hook_albedo.webp is the terrain colour with its sky occlusion, hook_normal.webp an object-space normal map
+const ARENA_ASSET = {};
+function loadArena(id) {
+  if (id !== 'hook' || HEADLESS || !T.GLTFLoader) return Promise.resolve();
+  const A = ARENA_ASSET[id] || (ARENA_ASSET[id] = {});
+  if (A.p) return A.p;
+  const tex = (f, srgb) => new Promise(res => new T.TextureLoader().load('assets/' + f, t => {
+    t.flipY = false; if (srgb) t.colorSpace = T.SRGBColorSpace; t.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy()); res(t);
+  }, undefined, () => res(null)));
+  const glb = new Promise(res => new T.GLTFLoader().load(glbUrl('arena_' + id), res, undefined, () => res(null)));
+  return A.p = Promise.all([glb, tex('hook_albedo.webp', true), tex('hook_normal.webp', false)]).then(([g, alb, nrm]) => { if (g && alb && nrm) Object.assign(A, { scene: g.scene, alb, nrm }); });
+}
+// a sky-to-ground gradient for image-based light, so metal, wet stone and water have something to reflect
+let hookEnvTex = null;
+function hookEnv() {
+  if (hookEnvTex || HEADLESS) return hookEnvTex;
+  const s = new T.Scene(), g = new T.SphereGeometry(50, 32, 16), c = [], p = g.attributes.position;
+  const top = new T.Color(0x7fa6d4), hor = new T.Color(0xdfe2d6), bot = new T.Color(0x3c3426), k = new T.Color();
+  for (let i = 0; i < p.count; i++) { const y = p.getY(i) / 50; k.copy(hor).lerp(y > 0 ? top : bot, Math.pow(Math.abs(y), y > 0 ? .6 : .35)); c.push(k.r, k.g, k.b); }
+  g.setAttribute('color', new T.Float32BufferAttribute(c, 3));
+  s.add(new T.Mesh(g, new T.MeshBasicMaterial({ vertexColors: true, side: T.BackSide })));
+  const sunD = new T.Mesh(new T.SphereGeometry(3, 12, 8), new T.MeshBasicMaterial({ color: new T.Color(0xfff1d8).multiplyScalar(14) }));
+  sunD.position.set(-30, 70, 40).setLength(44); s.add(sunD);
+  const pm = new T.PMREMGenerator(renderer); hookEnvTex = pm.fromScene(s, .02).texture; pm.dispose();
+  return hookEnvTex;
+}
+// the river: flowing ripples, fresnel sky, a sun glint, deeper colour in the middle and foam along the banks and the islet
+function hookWater() {
+  const m = new T.ShaderMaterial({
+    transparent: true, depthWrite: false, fog: true,
+    uniforms: T.UniformsUtils.merge([T.UniformsLib.fog, {
+      uT: { value: 0 }, uSun: { value: new T.Vector3(-30, 70, 40).normalize() },
+      uDeep: { value: new T.Color(0x0e2c33) }, uShallow: { value: new T.Color(0x3f6458) }, uSky: { value: new T.Color(0xa9c3d2) },
+    }]),
+    vertexShader: `varying vec3 vW;
+      #include <fog_pars_vertex>
+      void main(){ vec4 w = modelMatrix * vec4(position, 1.); vW = w.xyz; vec4 mvPosition = viewMatrix * w; gl_Position = projectionMatrix * mvPosition;
+      #include <fog_vertex>
+      }`,
+    fragmentShader: `uniform float uT; uniform vec3 uSun, uDeep, uShallow, uSky; varying vec3 vW;
+      #include <fog_pars_fragment>
+      float hash(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+      float vn(vec2 p){ vec2 i = floor(p), f = fract(p); vec2 u = f * f * (3. - 2. * f);
+        return mix(mix(hash(i), hash(i + vec2(1., 0.)), u.x), mix(hash(i + vec2(0., 1.)), hash(i + vec2(1., 1.)), u.x), u.y); }
+      float wav(vec2 p){ vec2 fl = vec2(0., uT);
+        return vn(p * vec2(.9, .45) + fl * .55) * .5 + vn(p * vec2(2.1, 1.2) + fl * 1.1 + 3.1) * .3 + vn(p * vec2(4.7, 3.3) + fl * 1.9 + 7.7) * .2; }
+      void main(){
+        vec2 p = vW.xz; float e = .12;
+        vec3 n = normalize(vec3(wav(p - vec2(e, 0.)) - wav(p + vec2(e, 0.)), .55, wav(p - vec2(0., e)) - wav(p + vec2(0., e))));
+        vec3 V = normalize(cameraPosition - vW);
+        float fres = .04 + .96 * pow(1. - max(dot(n, V), 0.), 5.);
+        float ax = abs(p.x), rs = length(p);
+        float deep = smoothstep(5.3, 3.0, ax) * smoothstep(3.4, 5.4, rs);
+        vec3 col = mix(uShallow, uDeep, deep);
+        col = mix(col, uSky, clamp(fres * 1.5, 0., .8));
+        vec3 H = normalize(uSun + V);
+        col += pow(max(dot(n, H), 0.), 90.) * 1.3 * vec3(1., .95, .85);
+        float f = vn(p * vec2(3., 1.4) + vec2(0., uT * 1.4)), f2 = vn(p * 7. + vec2(0., uT * 2.3));
+        float foam = (smoothstep(4.5, 5.4, ax + (f - .5) * .9) + smoothstep(4.2, 3.5, rs + (f - .5) * .7)) * smoothstep(.3, .7, f * .7 + f2 * .3);
+        col = mix(col, vec3(.85, .9, .88), clamp(foam, 0., 1.) * .8);
+        gl_FragColor = vec4(col, clamp(mix(.42, .82, deep) + fres * .2 + foam * .45, 0., 1.));
+        #include <tonemapping_fragment>
+        #include <colorspace_fragment>
+        #include <fog_fragment>
+      }`,
+  });
+  const w = new T.Mesh(new T.PlaneGeometry(17, 80), m); w.rotation.x = -Math.PI / 2; w.position.y = -1.1; w.renderOrder = 2;
+  return w;
+}
+function hookLook() {
+  if (HEADLESS || hookLook.done) return; hookLook.done = true;
+  const day = { fog: 0x334433, sky: 0xbfd4ee, ground: 0x4a4230, light: 0xfff0dc };
+  MOOD.sun = MOOD.moon = day;
+  sun.intensity = 2.9; hemi.intensity = .5; renderer.toneMappingExposure = 1.0;
+  scene.fog.near = 110; scene.fog.far = 240;
+  if (typeof motes !== 'undefined' && motes) motes.visible = false;   // no fireflies or souls in daylight
+}
+function hookBaked(root, A) {
+  const env = hookEnv(); hookLook();
+  A.scene.traverse(o => {
+    if (!o.isMesh) return;
+    if (/Spot/.test(o.name)) { A.spot = o; o.visible = false; o.material = new T.MeshStandardMaterial({ color: 0x8a8070, roughness: .9, envMap: env, envMapIntensity: .5 }); o.receiveShadow = true; return; }
+    if (/Terrain/.test(o.name)) {
+      o.material = new T.MeshStandardMaterial({ map: A.alb, normalMap: A.nrm, normalMapType: T.ObjectSpaceNormalMap, roughness: .95, metalness: 0, envMap: env, envMapIntensity: .55 });
+      o.castShadow = false; o.receiveShadow = true;
+    } else {
+      o.material = new T.MeshStandardMaterial({ vertexColors: true, roughness: /Rock|Shrine/.test(o.name) ? .82 : .9, metalness: 0, envMap: env, envMapIntensity: .5 });
+      o.castShadow = !(IS_TOUCH && /Tree/.test(o.name)); o.receiveShadow = true;   // phones: the forest's shadows are left out
+    }
+  });
+  root.add(A.scene);
+  if (root.children[0] && root.children[0].geometry && root.children[0].geometry.type === 'PlaneGeometry') root.children[0].position.y = -9;
+  const w = hookWater(); root.add(w); Modes.water = w;
+  // the shrine's floating amber crystal
+  const cr = new T.Mesh(new T.OctahedronGeometry(.42, 0), new T.MeshStandardMaterial({ color: 0xffc860, emissive: 0xff9a2a, emissiveIntensity: 1.6, roughness: .2, metalness: .1 }));
+  cr.scale.y = 1.7; cr.position.set(0, 1.95, 0); root.add(cr); Modes.crystal = cr;
+  const sg = glow(0xffc870, 3, .4); sg.position.set(0, 1.95, 0); root.add(sg);
+  return A.spot;
+}
 const ARENA = {
   hook(root) {
+    const A = ARENA_ASSET.hook, baked = A && A.scene ? hookBaked(root, A) : null;
     const RW = HK.rw, X1 = HK.rw + HK.iw, HZ = HK.hz;
+    if (!(A && A.scene)) {
     // grass islands, one per team
     for (const s of [-1, 1]) {
       root.add(mesh(new T.BoxGeometry(HK.iw, 2, HZ * 2), M(0x4f7f32), s * (RW + HK.iw / 2), -1, 0, false));
@@ -262,6 +435,13 @@ const ARENA = {
     for (let k = 0; k < 40; k++) { mRock(root, rand(-RW + 1, RW - 1), rand(-HZ, HZ), rand(.3, .8), 0x857f96); root.children[root.children.length - 1].position.y -= 2.55; }
     const riv = new T.Mesh(new T.PlaneGeometry(RW * 2, HZ * 2 + 6), new T.MeshBasicMaterial({ color: 0x5a7690, transparent: true, opacity: .42 })); riv.rotation.x = -Math.PI / 2; riv.position.y = -1.1; root.add(riv);
     Modes.water = riv;
+    }
+    // chain links for every hook in flight, plus the ghost chain and catch circle of the aiming line
+    const lg = GC('mlink', () => { const g = new T.TorusGeometry(.17, .05, 4, 10); g.rotateX(Math.PI / 2); g.scale(1, 1, 1.5); return g; });
+    const links = new T.InstancedMesh(lg, M(0xdfe3ea, { metalness: .5, emissive: 0x3a3e46 }), 1600); links.count = 0; links.frustumCulled = false; root.add(links); Modes.links = links;
+    const ghost = new T.InstancedMesh(lg, new T.MeshBasicMaterial({ color: 0x9fe8ff, transparent: true, opacity: .55, depthWrite: false }), 80); ghost.count = 0; ghost.frustumCulled = false; root.add(ghost); Modes.alinks = ghost;
+    const aring = new T.Mesh(new T.RingGeometry(.84, 1, 32), new T.MeshBasicMaterial({ color: 0x9fe8ff, transparent: true, opacity: .7, depthWrite: false })); aring.rotation.x = -Math.PI / 2; aring.visible = false; root.add(aring); Modes.aring = aring;
+    if (!(A && A.scene)) {
     // saw-tooth earth banks dropping into the river
     const bank = M(0x8c6a40), bank2 = M(0x765631);
     for (const s of [-1, 1]) for (let z = -HZ; z <= HZ; z += 2.6) {
@@ -273,14 +453,17 @@ const ARENA = {
     root.add(mesh(new T.BoxGeometry(2.4, 1.8, 2.4), M(0xd8c8a0), 0, .5, 0));
     root.add(mesh(G.cone(2.2, 1.8, 4), M(0xc0402e), 0, 2.3, 0)); root.children[root.children.length - 1].rotation.y = Math.PI / 4;
     const sg = glow(0xffd36a, 8, .8); sg.position.set(0, 1.5, 0); root.add(sg);
+    }
     // a spot for each player, five a side, in each player's colour
     for (const s of [-1, 1]) HK.cols[s < 0 ? 0 : 1].forEach((col, k) => {
       const z = HK.slots[k], x = s * HK.spotX;
-      root.add(mesh(GC('hkspot', () => G.cyl(1.4, 1.5, .12, 10)), M(0x3a4a2a), x, .04, z, false));
-      for (const a of [Math.PI / 4, -Math.PI / 4]) { const bar = mesh(GC('hkx', () => G.box(2, .12, .4)), M(col, { emissive: col, emissiveIntensity: .5 }), x, .14, z, false); bar.rotation.y = a; root.add(bar); }
+      if (baked) { const d = baked.clone(); d.visible = true; d.position.set(x, gy(x, z) + .02, z); d.rotation.set(0, k * 1.3, 0); root.add(d); }
+      else root.add(mesh(GC('hkspot', () => G.cyl(1.4, 1.5, .12, 10)), M(0x3a4a2a), x, .04, z, false));
+      const xm = baked ? new T.MeshStandardMaterial({ color: col, emissive: col, emissiveIntensity: .9, roughness: .5 }) : M(col, { emissive: col, emissiveIntensity: .5 });
+      for (const a of [Math.PI / 4, -Math.PI / 4]) { const bar = mesh(GC(baked ? 'hkx2' : 'hkx', () => baked ? G.box(1.7, .06, .26) : G.box(2, .12, .4)), xm, x, baked ? .1 : .14, z, false); bar.rotation.y = a; root.add(bar); }
     });
     // totems along the outer edge of each island
-    for (const s of [-1, 1]) for (const z of [-26, 0, 26]) {
+    if (!baked) for (const s of [-1, 1]) for (const z of [-26, 0, 26]) {
       const g = new T.Group(); g.add(mesh(GC('hkt1', () => G.cyl(.35, .45, 4, 6)), M(0x5a3d26), 0, 2, 0)); g.add(mesh(GC('hkt2', () => G.box(1.1, .8, 1.1)), M(0x8a5a30), 0, 3.6, 0)); g.add(mesh(GC('hkt3', () => G.cone(.5, .9, 4)), M(0xd8c8a0), 0, 4.4, 0));
       g.position.set(s * (X1 - 1.2), 0, z); root.add(g);
     }
@@ -315,7 +498,8 @@ const RULES = {
     tick(dt) {
       for (const h of mHeroes()) h.gold += 1.6 * dt;
       // two hooks of different sides that meet knock each other back
-      const out = Modes.hooks.filter(P => !P.back);
+      for (const h of mHeroes()) h.loopAnim = null;
+      const out = Modes.hooks.filter(P => !P.back && P.pts);
       for (let i = 0; i < out.length; i++) for (let j = i + 1; j < out.length; j++) {
         const A = out[i], B = out[j];
         if (A.h.team !== B.h.team && !A.back && !B.back && (A.x - B.x) ** 2 + (A.z - B.z) ** 2 < (A.w + B.w) ** 2) {
@@ -325,8 +509,20 @@ const RULES = {
       }
       for (let i = Modes.hooks.length - 1; i >= 0; i--) {
         const P = Modes.hooks[i], h = P.h; let done = !h.alive;
+        const H = hkHand(h);
+        if (!done && !P.pts) {  // still winding up
+          P.wait -= dt; h.path = null; h.face = Math.atan2(P.dx, P.dz);
+          if (P.wait > 0) continue;
+          P.x = H.x; P.z = H.z; P.pts = [{ x: H.x, z: H.z }]; Snd.play('whoosh', h);
+        }
+        if (!done) {  // the hand end lays chain where the thrower walks, and takes it back in when he doubles back
+          const pts = P.pts;
+          if ((H.x - pts[0].x) ** 2 + (H.z - pts[0].z) ** 2 >= HK_STEP * HK_STEP) pts.unshift({ x: H.x, z: H.z });
+          while (pts.length > 1 && (H.x - pts[1].x) ** 2 + (H.z - pts[1].z) ** 2 < HK_STEP * HK_STEP) pts.shift();
+        }
         if (!done && !P.back) {
           const st = P.spd * dt; P.x += P.dx * st; P.z += P.dz * st; P.out += st;
+          const tip = P.pts[P.pts.length - 1]; if ((P.x - tip.x) ** 2 + (P.z - tip.z) ** 2 >= HK_STEP * HK_STEP) P.pts.push({ x: P.x, z: P.z });
           for (const u of units) if (u.kind === 'hero' && u.alive && u !== h && !u.pull && (u.x - P.x) ** 2 + (u.z - P.z) ** 2 < (u.r + P.w) ** 2) {
             P.caught = u; P.back = true; u.pull = P; u.path = null; u.target = null; u.chan = null;
             if (u.team !== h.team) {
@@ -340,13 +536,18 @@ const RULES = {
           // the chain stops at the cliffs round the arena
           if (P.out >= P.len || Math.abs(P.x) > HK.rw + HK.iw || Math.abs(P.z) > HK.hz) { if (P.out < P.len) sparks(P.x, 2, P.z, 0xd8c8a0, 6); P.back = true; }
         } else if (!done) {
-          const dx = h.x - P.x, dz = h.z - P.z, d = Math.hypot(dx, dz), st = P.spd * .9 * dt;
-          if (d <= Math.max(st, 2.2)) done = true;
-          else { P.x += dx / d * st; P.z += dz / d * st; }
-          if (P.caught) { const c = P.caught; if (!c.alive) { c.pull = null; P.caught = null; } else { c.x = P.x - dx / (d || 1) * .2; c.z = P.z - dz / (d || 1) * .2; c.stunUntil = Math.max(c.stunUntil, gameT + .15); } }
+          // the head runs back along the chain it laid, so whoever it holds follows the same bent path
+          h.loopAnim = 'Haul';
+          let st = P.spd * .9 * dt;
+          while (st > 0) {
+            const last = P.pts.length > 1, tg = last ? P.pts[P.pts.length - 1] : H, dx = tg.x - P.x, dz = tg.z - P.z, d = Math.hypot(dx, dz);
+            if (d <= st) { P.x = tg.x; P.z = tg.z; st -= d; if (last) P.pts.pop(); else { done = true; break; } }
+            else { P.x += dx / d * st; P.z += dz / d * st; st = 0; }
+          }
+          if (P.pts.length <= 1 && Math.hypot(H.x - P.x, H.z - P.z) < 1.2) done = true;
+          if (P.caught) { const c = P.caught; if (!c.alive) { c.pull = null; P.caught = null; } else { c.x = P.x; c.z = P.z; c.stunUntil = Math.max(c.stunUntil, gameT + .15); } }
         }
         if (done) { if (P.caught) { P.caught._side = Math.sign(P.caught.x) || P.caught._side; } hookDrop(P); Modes.hooks.splice(i, 1); continue; }
-        if (P.chain) { const y = gy(h.x, h.z) + 2; P.chain.position.set(h.x, y, h.z); P.head.position.set(P.x, y, P.z); P.chain.lookAt(P.x, y, P.z); P.chain.scale.set(1, 1, Math.max(.01, Math.hypot(P.x - h.x, P.z - h.z))); P.head.rotation.y = Math.atan2(P.dx, P.dz); P.head.scale.setScalar(P.w / 1.1); }
       }
       for (const h of mHeroes()) {
         if (!h.alive) { h.chan = null; continue; }
@@ -363,7 +564,7 @@ const RULES = {
       else if (gameT > 900) Modes.finish(kills[0] === kills[1] ? 1 - player.team : kills[0] > kills[1] ? 0 : 1);
     },
     // the camera leans toward the river so the far bank stays in sight
-    frame() { if (player) { camPeek = { x: player.x * .45, z: player.z }; } HKUP.refresh(); },
+    frame() { if (player) { camPeek = { x: player.x * .45, z: player.z }; } HKUP.refresh(); hkDraw(); },
     info() { return t('mi_hook', { k: this.goal }); },
     bot(h) {
       if (Math.random() < .25) HKUP.botBuy(h);
@@ -493,6 +694,7 @@ const Modes = {
   lineup(l) {
     const d = MODE_DEF[this.cur()];
     if (d.td) return [[], []];
+    if (d.only) return [Array(d.n).fill(d.only), Array(d.n).fill(d.only)];
     if (d.hero) return [l[0].slice(0, d.n), l[1].slice(0, d.n)];
     return l;
   },
@@ -528,15 +730,16 @@ const Modes = {
     buildKits(); ARENA[id](this.root);
     const kit = { hook: KIT_HOOK, fire: KIT_FIRE, soul: KIT_SOUL }[id];
     for (const tm of [0, 1]) lineup[tm].forEach((hid, k) => {
-      const mine = tm === 0 && hid === pick, h = makeHero(hid, tm, mine);
+      const mine = tm === 0 && (this.def.only ? k === 0 : hid === pick), h = makeHero(hid, tm, mine);
       if (mine) player = h;
       h.kit = id === 'hook' ? Object.assign({}, kit, { ab: kit.ab.map(a => Object.assign({}, a)) }) : kit; h.souls = 0; h.gold = 0;
-      if (id === 'hook') { h.hk = { dmg: 0, rng: 0, spd: 0, wid: 0 }; h.kit.ab[0].range = hookLen(h); }
+      if (id === 'hook') { h.hk = { dmg: 0, rng: 0, spd: 0, wid: 0 }; h.kit.ab[0].range = hookLen(h); h.pcol = HK.cols[tm][k % 5]; hkPaint(h); }
       while (h.level < this.def.lvl) h.level++;
       heroStats(h); this.revive(h, k);
     });
     if (!player) player = mHeroes(0)[0];
     let mi = $('minfo'); if (!mi) { mi = document.createElement('div'); mi.id = 'minfo'; $('hud').appendChild(mi); }
+    if (this.def.only && !portraits[this.def.only] && !HEADLESS) try { Object.assign(portraits, renderPortraits([this.def.only], 'image/webp')); } catch (e) { /* the portrait is only decoration */ }
     buildHud(); resize(); Ctl.start(); started = true; camTarget = { x: player.x, z: player.z };
     if (id === 'hook') HKUP.build();
     if (id === 'fire') this.rules.start();
@@ -544,7 +747,7 @@ const Modes = {
   },
   revive(h, k) {
     const p = this.rules.spawn(h, k === undefined ? mHeroes(h.team).indexOf(h) : k);
-    Object.assign(h, { alive: true, x: p.x, z: p.z, hp: h.maxHp, mana: h.maxMana, poison: null, leap: null, dash: null, y: 0, target: null, path: null, goal: null, stunUntil: 0, rootUntil: 0, slowUntil: 0, kb: null, pull: null, chan: null, _mdown: false, _side: Math.sign(p.z), vx: 0, vz: 0, _px: p.x, _pz: p.z, face: h.team ? 0 : Math.PI });
+    Object.assign(h, { alive: true, x: p.x, z: p.z, hp: h.maxHp, mana: h.maxMana, poison: null, leap: null, dash: null, y: 0, target: null, path: null, goal: null, stunUntil: 0, rootUntil: 0, slowUntil: 0, kb: null, pull: null, chan: null, _mdown: false, _side: Math.sign(p.x) || (h.team ? 1 : -1), vx: 0, vz: 0, _px: p.x, _pz: p.z, face: h.team ? 0 : Math.PI });
     if (h.mesh) { h.mesh.visible = true; h.mesh.position.set(h.x, 0, h.z); }
     ringFx(h.x, h.z, 3, TEAM_COL[h.team], .7);
   },
