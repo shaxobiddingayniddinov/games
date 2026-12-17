@@ -12,9 +12,9 @@ Object.assign(STR, {
   mo_maze: ["Minora yo'li", 'Тропа башен', 'Tower Trail'],
   mo_ring: ['Yashil halqa', 'Зелёное кольцо', 'Green Ring'],
   md_dota: ["Asosiy o'yin: uch yo'lak, minoralar, buyumlar, 5 ga 5.", 'Основная игра: три линии, башни, предметы, 5 на 5.', 'The main game: three lanes, towers, items, 5 against 5.'],
-  md_hook: ["Ikki jamoani daryo ajratadi, uni yurib o'tib bo'lmaydi. Ilmoq otib dushmanni o'z tomoningga tortib ol, qo'lga tushgan do'stingni qutqar. Oltinga ilmoqni kuchaytir, uzoqdan aniq tekkizsang zarar ikki barobar. 50 ta o'ldirishgacha, 5 ga 5.",
-    'Команды разделены рекой, её не перейти. Бросайте крюк, тащите врага на свою сторону, спасайте пойманных союзников. За золото улучшайте крюк, точный бросок с дальней дистанции наносит двойной урон. До 50 убийств, 5 на 5.',
-    'A river splits the teams and cannot be walked across. Throw your hook to drag foes to your side and pull back caught friends. Spend gold on your hook; a catch near full length hits twice as hard. First to 50 kills, 5 vs 5.'],
+  md_hook: ["Ikki jamoani daryo ajratadi, uni yurib o'tib bo'lmaydi. Ilmoq otib dushmanni o'z tomoningga tortib ol, qo'lga tushgan do'stingni qutqar. Oltinga ilmoqni kuchaytir, uzoqdan aniq tekkizsang zarar ikki barobar. O'rtadagi ziyoratgoh yonida HP tiklanadi, mana tugamaydi, daryodagi runalarni ilmoq bilan ilib olsang vaqtinchalik kuch beradi. 50 ta o'ldirishgacha, 5 ga 5.",
+    'Команды разделены рекой, её не перейти. Бросайте крюк, тащите врага на свою сторону, спасайте пойманных союзников. За золото улучшайте крюк, точный бросок с дальней дистанции наносит двойной урон. У святилища в центре восстанавливается HP, мана бесконечна, а руны в реке, вытащенные крюком, дают временную силу. До 50 убийств, 5 на 5.',
+    'A river splits the teams and cannot be walked across. Throw your hook to drag foes to your side and pull back caught friends. Spend gold on your hook; a catch near full length hits twice as hard. The shrine in the middle mends HP nearby, mana never runs out, and runes hooked out of the river give a burst of power. First to 50 kills, 5 vs 5.'],
   md_fire: ["Olov sharlari bilan raqibni chetga itarib lavaga tushir. Maydon asta kichrayadi. Raundda tirik qolgan jamoa ochko oladi, 3 ochko g'alaba. 4 ga 4.",
     'Огненными шарами выталкивайте врагов в лаву. Площадка постепенно сжимается. Выжившая команда берёт раунд, 3 раунда для победы. 4 на 4.',
     'Knock enemies off into the lava with fireballs. The platform keeps shrinking. The team left standing takes the round, 3 rounds to win. 4 vs 4.'],
@@ -61,6 +61,13 @@ Object.assign(STR, {
   mi_head: ['Aniq zarba!', 'Точный бросок!', 'Dead-eye hook!'],
   mi_clash: ["Zanjirlar to'qnashdi", 'Цепи столкнулись', 'Chains clashed'],
   mi_hook: ["{k} ta o'ldirishgacha", 'До {k} убийств', 'First to {k} kills'],
+  mi_rune: ["Daryoda runa paydo bo'ldi: ilmoq bilan ilib oling!", 'В реке появилась руна: достаньте её крюком!', 'A rune appeared in the river: hook it!'],
+  rn_haste: ['Shamol runasi', 'Руна ветра', 'Wind rune'], rd_haste: ['+60% tezlik', '+60% скорости', '+60% speed'],
+  rn_dd: ['Qudrat runasi', 'Руна мощи', 'Might rune'], rd_dd: ['ikki barobar zarar', 'двойной урон', 'double damage'],
+  rn_regen: ['Shifo runasi', 'Руна исцеления', 'Healing rune'], rd_regen: ['HP tez tiklanadi', 'HP быстро восстанавливается', 'HP comes back fast'],
+  rn_shield: ['Qalqon runasi', 'Руна щита', 'Shield rune'], rd_shield: ['300 zararni yutadi', 'поглощает 300 урона', 'soaks up 300 damage'],
+  rn_swift: ['Chaqqonlik runasi', 'Руна ловкости', 'Swift rune'], rd_swift: ["ilmoq tezroq, tezroq tayyor bo'ladi", 'крюк быстрее и чаще', 'faster hook, shorter cooldown'],
+  rn_reach: ['Uzun zanjir runasi', 'Руна длинной цепи', 'Long-chain rune'], rd_reach: ['ilmoq uzoqroq va kengroq', 'крюк дальше и шире', 'longer, wider hook'],
   mi_fire: ['Raund {r} · Hisob {a} : {b}', 'Раунд {r} · Счёт {a} : {b}', 'Round {r} · Score {a} : {b}'],
   mi_soul: ["{k} ta o'ldirishgacha · Jon {s}", 'До {k} убийств · Души {s}', 'First to {k} kills · Souls {s}'],
   mi_round_win: ['Raundni {team} oldi', 'Раунд за кланом «{team}»', '{team} take the round'],
@@ -115,7 +122,7 @@ const MODE_DEF = {
 // ---------- Zanjirchi: the one hero of Hook Clash, kept out of the pick list ----------
 (() => {
   const abt = li => ['k_hook', 'k_rot', 'k_hide', 'k_bite'].map(k => [STR[k][li], STR[k + '_d'][li]]);
-  addHero('zanjir', 'tank', 0, { melee: true, hp: 700, armor: 3, speed: 9 }, [
+  addHero('zanjir', 'tank', 0, { melee: true, hp: 700, armor: 3, speed: 7.6 }, [
     ['chain', 'dir', 21, 6, 40, 'dmg'], ['smoke', 'self', 4.5, 12, 50, 'dmg'], ['shield', 'self', 0, 14, 40, 'buff'], ['claw', 'point', 4.5, 30, 100, 'ult', 'foe']], {
     uz: ['Zanjirchi', "Bandargoh garpunchisi: og'ir temir ilmoqni zanjirda otib, dushmanni o'z qirg'og'iga sudrab keladi.", abt(0)],
     ru: ['Цепник', 'Портовый гарпунщик: бросает тяжёлый железный крюк на цепи и тащит врага к своему берегу.', abt(1)],
@@ -160,25 +167,32 @@ function hookDrop(P) { if (P.head) scene.remove(P.head); if (P.caught && P.caugh
 // where the chain leaves the thrower: his right hand, a little in front
 const hkHand = h => ({ x: h.x + Math.sin(h.face) * .9, z: h.z + Math.cos(h.face) * .9 });
 const HK_STEP = .5, HK_LINK = .4;
-const HK_D = new T.Object3D();
+const HK_D = new T.Object3D(), HK_V = new T.Vector3();
+// for drawing only: the real right fist of the model (the simulation keeps using hkHand)
+const hkFist = h => { if (!h.handBone || !h.mesh || !h.mesh.visible) return null; h.handBone.getWorldPosition(HK_V); return { x: HK_V.x, y: HK_V.y, z: HK_V.z }; };
 // draw every chain as a row of links along the path it lies on, and the aiming line for the player's hook
 function hkDraw() {
   const L = Modes.links; if (!L) return;
   let n = 0; const D = HK_D, max = L.instanceMatrix.count;
   const put = (I, i, x, y, z, ux, uz, k) => { D.position.set(x, y, z); D.rotation.set(0, Math.atan2(ux, uz), 0); if (k & 1) D.rotateZ(Math.PI / 2); D.updateMatrix(); I.setMatrixAt(i, D.matrix); };
+  const flying = new Set();
   for (const P of Modes.hooks) {
     if (!P.pts) { if (P.head) P.head.visible = false; continue; }
-    const h = P.h, y = gy(h.x, h.z) + 1.9, line = [hkHand(h), ...P.pts, { x: P.x, z: P.z }];
-    let s = 0, k = 0, lx = P.dx, lz = P.dz;
+    flying.add(P.h);
+    // the chain leaves the fist and drops to the height it flies at over its first couple of metres
+    const h = P.h, y = gy(h.x, h.z) + 1.9, F = hkFist(h), fy = F ? F.y - y : 0, line = [F || hkHand(h), ...P.pts, { x: P.x, z: P.z }];
+    let s = 0, k = 0, lx = P.dx, lz = P.dz, acc = 0;
     for (let j = 0; j < line.length - 1; j++) {
       const a = line[j], b = line[j + 1], dx = b.x - a.x, dz = b.z - a.z, d = Math.hypot(dx, dz); if (d < 1e-4) continue;
       const ux = dx / d, uz = dz / d; lx = ux; lz = uz;
-      for (; s < d && n < max; s += HK_LINK) put(L, n++, a.x + ux * s, y, a.z + uz * s, ux, uz, k++);
-      s -= d;
+      for (; s < d && n < max; s += HK_LINK) put(L, n++, a.x + ux * s, y + fy * Math.max(0, 1 - (acc + s) / 2), a.z + uz * s, ux, uz, k++);
+      s -= d; acc += d;
     }
     if (P.head) { P.head.visible = true; P.head.position.set(P.x, y, P.z); P.head.rotation.y = Math.atan2(lx, lz); P.head.scale.setScalar(.8 + .35 * P.w); }
   }
   L.count = n; L.instanceMatrix.needsUpdate = true;
+  // the hook in his fist is the one that flies: hide it while it is out
+  for (const u of units) if (u.handHook) u.handHook.visible = !flying.has(u);
   // aiming: a ghost chain as long as the hook reaches, with the catch circle at its end
   const G2 = Modes.alinks, R = Modes.aring; if (!G2) return;
   let A = null; const h = player;
@@ -209,14 +223,19 @@ function deToon(root) {
 function hkPaint(h) {
   if (!h.mesh) return;
   if (ARENA_ASSET.hook && ARENA_ASSET.hook.scene) deToon(h.mesh);
+  h.handHook = h.mesh.getObjectByName('HandHook') || null; h.handBone = h.mesh.getObjectByName('hand_R') || null;
   h.mesh.traverse(o => { if (o.isMesh && o.material && /TeamCloth/.test(o.material.name || '')) { o.material = o.material.clone(); o.material.color = new T.Color(h.pcol).lerp(new T.Color(0xffffff), .08); } });
 }
 // ---- the hook field and its upgrades (gold buys hook damage, length, speed and width) ----
-const HK = { rw: 5.5, iw: 17, hz: 34, spotX: 13, slots: [-24, -12, 0, 12, 24],
+const HK = { rw: 6.5, iw: 20.5, hz: 41, spotX: 15.5, slots: [-29, -14.5, 0, 14.5, 29], fr: 11.5,
   cols: [[0xe0402e, 0x3a6ae8, 0x36d0c4, 0x9a44e0, 0xf0d040], [0x50c040, 0xf08ac0, 0x9a9a9a, 0x8ac8f0, 0x2a7040]] };
 const HK_COST = [160, 320, 520, 780];
 const hkL = (h, k) => (h.hk && h.hk[k]) || 0;
-const hookLen = h => 21 + 4 * hkL(h, 'rng'), hookSpd = h => 44 + 9 * hkL(h, 'spd'), hookDmg = h => 85 + 45 * hkL(h, 'dmg'), hookW = h => 1 + .3 * hkL(h, 'wid');
+// a rune's power, while it lasts
+const hkRune = (h, k) => h.rune === k && gameT < (h.runeUntil || 0);
+// the hook flies at a pace the eye can follow (and a foe can step out of)
+const hookLen = h => 24 + 4 * hkL(h, 'rng') + (hkRune(h, 'reach') ? 8 : 0), hookSpd = h => (28 + 5 * hkL(h, 'spd')) * (hkRune(h, 'swift') ? 1.4 : 1),
+  hookDmg = h => (85 + 45 * hkL(h, 'dmg')) * (hkRune(h, 'dd') ? 2 : 1), hookW = h => (1 + .3 * hkL(h, 'wid')) * (hkRune(h, 'reach') ? 1.4 : 1);
 const HKUP = {
   keys: ['dmg', 'rng', 'spd', 'wid'], icons: { dmg: 'claw', rng: 'spear', spd: 'dash', wid: 'fan' }, t: 0,
   buy(h, k) {
@@ -228,7 +247,7 @@ const HKUP = {
   botBuy(h) { const ks = this.keys.slice().sort((a, b) => hkL(h, a) - hkL(h, b) + rand(-.6, .6)); for (const k of ks) if (this.buy(h, k)) return; },
   build() {
     let d = $('hkup'); if (d) d.remove(); d = document.createElement('div'); d.id = 'hkup';
-    d.innerHTML = `<div class="hkt">${t('hk_title')} · <b id="hkgold"></b></div>` + this.keys.map(k => `<button class="hku" data-k="${k}"><span class="ic">${svgI(this.icons[k], 20)}</span><span class="hn">${t('hk_' + k)}</span><span class="hp"></span><em></em></button>`).join('');
+    d.innerHTML = `<div class="hkt">${t('hk_title')} · <b id="hkgold"></b></div><div id="hkrune" hidden style="font:800 11px Nunito,sans-serif;padding:0 2px"></div>` + this.keys.map(k => `<button class="hku" data-k="${k}"><span class="ic">${svgI(this.icons[k], 20)}</span><span class="hn">${t('hk_' + k)}</span><span class="hp"></span><em></em></button>`).join('');
     $('hud').appendChild(d);
     d.onpointerdown = e => { const b = e.target.closest('.hku'); if (!b) return; e.preventDefault(); e.stopPropagation(); Snd.init(); if (!this.buy(player, b.dataset.k)) Snd.play('click'); };
     this.refresh(true);
@@ -236,15 +255,116 @@ const HKUP = {
   refresh(force) {
     const d = $('hkup'); if (!d || !player) return; this.t -= 1 / 60; if (!force && this.t > 0) return; this.t = .2;
     $('hkgold').textContent = Math.floor(player.gold);
+    const rr = $('hkrune'), on = player.rune && gameT < player.runeUntil;
+    rr.hidden = !on; if (on) { rr.textContent = '◆ ' + t('rn_' + player.rune) + ' · ' + Math.ceil(player.runeUntil - gameT) + 's'; rr.style.color = '#' + HK_RUNE[player.rune].col.toString(16).padStart(6, '0'); }
     d.querySelectorAll('.hku').forEach(b => { const k = b.dataset.k, lv = hkL(player, k); b.querySelector('.hp').textContent = '●'.repeat(lv) + '○'.repeat(4 - lv); b.querySelector('em').textContent = lv >= 4 ? t('td_max') : HK_COST[lv]; b.classList.toggle('poor', lv < 4 && player.gold < HK_COST[lv]); b.classList.toggle('max', lv >= 4); });
   },
 };
+// ---- runes: they float in the river where nobody can walk, so the only way to take one is to hook it out ----
+const HK_RUNE = {
+  haste: { col: 0xff7a3a, t: 10 }, dd: { col: 0x4a9aff, t: 12 }, regen: { col: 0x5aff7a, t: 6 },
+  shield: { col: 0xffd36a, t: 15 }, swift: { col: 0xc07aff, t: 12 }, reach: { col: 0x5ae8ff, t: 12 },
+};
+const HK_RUNE_SPOTS = [{ x: 0, z: -21 }, { x: 0, z: 21 }];
+function hkRuneSpawn(s) {
+  const keys = Object.keys(HK_RUNE), k = keys[Math.floor(Math.random() * keys.length)], c = HK_RUNE[k].col;
+  const r = { s, x: s.x, z: s.z, k, held: null, mesh: null };
+  if (!HEADLESS) {
+    const g = new T.Group();
+    g.add(new T.Mesh(GC('hkrune', () => new T.IcosahedronGeometry(.55, 0)), new T.MeshStandardMaterial({ color: c, emissive: c, emissiveIntensity: 1.5, roughness: .25, metalness: .2 })));
+    g.add(glow(c, 3.4, .75));
+    const ring = new T.Mesh(GC('hkrring', () => new T.RingGeometry(.8, 1.05, 28)), new T.MeshBasicMaterial({ color: c, transparent: true, opacity: .55, depthWrite: false, blending: T.AdditiveBlending, side: T.DoubleSide }));
+    ring.rotation.x = -Math.PI / 2; g.add(ring); g.userData.ring = ring;
+    Modes.root.add(g); r.mesh = g;
+  }
+  Modes.runes.push(r); ringFx(s.x, s.z, 3, c, .8, -1);
+}
+function hkRuneHome(r) { r.held = null; r.x = r.s.x; r.z = r.s.z; }
+function hkRuneGone(r) { const i = Modes.runes.indexOf(r); if (i >= 0) Modes.runes.splice(i, 1); if (r.mesh && r.mesh.parent) r.mesh.parent.remove(r.mesh); }
+function hkRuneGive(h, r) {
+  hkRuneGone(r);
+  const k = r.k, R = HK_RUNE[k]; h.rune = k; h.runeUntil = gameT + R.t;
+  if (k === 'haste') { h.speedBuff = .6; h.speedBuffUntil = h.runeUntil; }
+  else if (k === 'dd') { h.dmgBuff = 1; h.dmgBuffUntil = h.runeUntil; }
+  else if (k === 'regen') h.regenUntil = h.runeUntil;
+  else if (k === 'shield') { h.shieldHp = 300; h.shieldUntil = h.runeUntil; }
+  else if (k === 'swift') h.cds[0] = 0;
+  ringFx(h.x, h.z, 3.2, R.col, .7); burst(h.x, 1.6, h.z, R.col, 22, 5, .8); Snd.play('magic', h);
+  const txt = t('rn_' + k) + ': ' + t('rd_' + k), css = '#' + R.col.toString(16).padStart(6, '0');
+  if (h.isPlayer) announce(txt, css); else floatText(h.x, h.z, t('rn_' + k), css, .9);
+}
+function hkRunesTick() {
+  if (gameT >= Modes.runeAt) {
+    Modes.runeAt = gameT + 30; let any = false;
+    for (const s of HK_RUNE_SPOTS) if (!Modes.runes.some(r => r.s === s)) { hkRuneSpawn(s); any = true; }
+    if (any) announce(t('mi_rune'), '#bfe8ff');
+  }
+  for (const r of Modes.runes) if (r.held && !Modes.hooks.includes(r.held)) hkRuneHome(r);   // the hook that held it is gone
+}
+function hkRunesDraw() {
+  if (HEADLESS || !Modes.runes) return;
+  const tt = performance.now() / 1000;
+  for (const r of Modes.runes) {
+    if (!r.mesh) continue; const g = r.mesh;
+    g.position.set(r.x, r.held ? 1.9 : .35 + Math.sin(tt * 2.2 + r.s.z) * .15, r.z);
+    g.children[0].rotation.y = tt * 1.6; g.children[0].rotation.x = tt * .7;
+    const ring = g.userData.ring; ring.visible = !r.held; ring.position.y = -1.05 - g.position.y; ring.scale.setScalar(1 + (tt * .8 % 1) * .6); ring.material.opacity = .55 * (1 - tt * .8 % 1);
+  }
+  // a glow round whoever carries a rune's power
+  for (const h of units) {
+    if (h.kind !== 'hero') continue;
+    const on = h.alive && h.rune && gameT < h.runeUntil;
+    if (on && !h._rg) { h._rg = glow(HK_RUNE[h.rune].col, 4, .5); h._rgk = h.rune; Modes.root.add(h._rg); }
+    if (h._rg && (!on || h._rgk !== h.rune)) { h._rg.parent && h._rg.parent.remove(h._rg); h._rg = null; }
+    if (h._rg) { h._rg.position.set(h.x, 1.2, h.z); h._rg.material.opacity = .35 + .2 * Math.sin(tt * 6); }
+  }
+  if (Modes.fring) for (const c of Modes.fring.children) c.material.opacity = .3 + .14 * Math.sin(tt * 2);
+}
+// ---- the bots' eyes: a hook flying their way is seen after a reaction time that shrinks on harder settings ----
+function hkInBounds(u, x, z) {
+  const s = Math.sign(u.x) || 1; return { x: s * clamp(Math.abs(x) * (Math.sign(x) === s ? 1 : -1), HK.rw + .6, HK.rw + HK.iw - 1), z: clamp(z, -HK.hz + 1, HK.hz - 1) };
+}
+function hkDodges() {
+  for (const P of Modes.hooks) {
+    if (!P.pts || P.back) continue;
+    for (const u of units) {
+      if (u.kind !== 'hero' || !u.alive || u.team === P.h.team || u.isPlayer || u.pull || u.chan || (u._dg && u._dg.P === P)) continue;
+      const rx = u.x - P.x, rz = u.z - P.z, along = rx * P.dx + rz * P.dz, side = rx * P.dz - rz * P.dx;
+      if (along < -.5 || along > P.len - P.out + 1.5 || Math.abs(side) > u.r + P.w + .8) continue;
+      const sk = u.team ? diff.cast : .7;
+      u._dg = { P, at: gameT + .08 + (1 - sk) * .32 + rand(0, .1), ok: Math.random() < .2 + sk * .75, sg: side ? Math.sign(side) : (Math.random() < .5 ? 1 : -1) };
+    }
+  }
+  for (const u of units) {
+    const g = u._dg; if (!g || g.done || gameT < g.at) continue; g.done = true;
+    const P = g.P; if (!u.alive || u.pull || P.back || !Modes.hooks.includes(P)) continue;
+    const eta = ((u.x - P.x) * P.dx + (u.z - P.z) * P.dz) / P.spd, ab = abOf(u);
+    // too late to step aside: brace with the iron skin instead
+    if (eta < .28 && u.cds[2] <= 0 && u.mana >= ab[2].mana && Math.random() < .7) { castAbility(u, 2, u.x, u.z); continue; }
+    if (!g.ok) continue;
+    const d = u.r + P.w + 2.2, side = (s) => hkInBounds(u, u.x + P.dz * s * d, u.z - P.dx * s * d);
+    let a = side(g.sg), b = side(-g.sg);
+    const off = p => Math.abs((p.x - P.x) * P.dz - (p.z - P.z) * P.dx);
+    const go = off(a) >= off(b) - .5 ? a : b;
+    setGoal(u, go.x, go.z, true); u.target = null; u._dodgeUntil = gameT + .55;
+  }
+}
+// would a mate of h stand in the way of a hook thrown at t? (the first body on the line is the one caught)
+function hkBlocked(h, t, w, skip) {
+  const dx = t.x - h.x, dz = t.z - h.z, d = Math.hypot(dx, dz) || 1, ux = dx / d, uz = dz / d;
+  for (const u of units) {
+    if (u.kind !== 'hero' || !u.alive || u === h || u === skip || u.team !== h.team) continue;
+    const rx = u.x - h.x, rz = u.z - h.z, a = rx * ux + rz * uz;
+    if (a > 0 && a < d && Math.abs(rx * uz - rz * ux) < u.r + w) return true;
+  }
+  return false;
+}
 const KIT_HOOK = {
   ab: null,
   lvl: kitLvl,
   fn: [
     // the thrower winds up for a moment (Hook_Throw clip), then the hook flies from his hand
-    (h, L, dx, dz) => { const P = { h, L, x: h.x, z: h.z, dx, dz, wait: .26, out: 0, len: hookLen(h), spd: hookSpd(h), dmg: hookDmg(h), w: hookW(h), back: false, caught: null, pts: null, pcol: h.pcol }; h.face = Math.atan2(dx, dz); h.path = null; h.goal = null; h.target = null; hookFx(P); Modes.hooks.push(P); },
+    (h, L, dx, dz) => { const P = { h, L, x: h.x, z: h.z, dx, dz, wait: .26, out: 0, len: hookLen(h), spd: hookSpd(h), dmg: hookDmg(h), w: hookW(h), back: false, caught: null, pts: null, pcol: h.pcol }; h.face = Math.atan2(dx, dz); h.path = null; h.goal = null; h.target = null; hookFx(P); Modes.hooks.push(P); if (hkRune(h, 'swift')) h.cds[0] *= .4; },
     (h) => { h.rotUntil = gameT + 5; h.rotTick = 0; ringFx(h.x, h.z, 4.5, 0x8dff5a, .5); },
     (h, L) => { h.armorBuff = 6 + 2 * L; h.armorBuffUntil = gameT + 5; h.speedBuff = .3; h.speedBuffUntil = gameT + 5; ringFx(h.x, h.z, 2.6, 0xc9d3e0, .6); Snd.play('magic', h); },
     (h, L) => {
@@ -364,13 +484,13 @@ function hookWater() {
         vec3 V = normalize(cameraPosition - vW);
         float fres = .04 + .96 * pow(1. - max(dot(n, V), 0.), 5.);
         float ax = abs(p.x), rs = length(p);
-        float deep = smoothstep(5.3, 3.0, ax) * smoothstep(3.4, 5.4, rs);
+        float deep = smoothstep(6.3, 3.6, ax) * smoothstep(3.4, 5.4, rs);
         vec3 col = mix(uShallow, uDeep, deep);
         col = mix(col, uSky, clamp(fres * 1.2, 0., .45));   // far water at a low angle mirrors the sky, but never turns white
         vec3 H = normalize(uSun + V);
         col += pow(max(dot(n, H), 0.), 220.) * .55 * vec3(1., .95, .85);   // a soft sun glint, not a white sheet where the sun mirrors
         float f = vn(p * vec2(3., 1.4) + vec2(0., uT * 1.4)), f2 = vn(p * 7. + vec2(0., uT * 2.3));
-        float foam = (smoothstep(4.5, 5.4, ax + (f - .5) * .9) + smoothstep(4.2, 3.5, rs + (f - .5) * .7)) * smoothstep(.3, .7, f * .7 + f2 * .3);
+        float foam = (smoothstep(5.5, 6.4, ax + (f - .5) * .9) + smoothstep(4.2, 3.5, rs + (f - .5) * .7)) * smoothstep(.3, .7, f * .7 + f2 * .3);
         col = mix(col, vec3(.85, .9, .88), clamp(foam, 0., 1.) * .8);
         gl_FragColor = vec4(col, clamp(mix(.42, .82, deep) + fres * .2 + foam * .45, 0., 1.));
         #include <tonemapping_fragment>
@@ -378,7 +498,7 @@ function hookWater() {
         #include <fog_fragment>
       }`,
   });
-  const w = new T.Mesh(new T.PlaneGeometry(17, 80), m); w.rotation.x = -Math.PI / 2; w.position.y = -1.1; w.renderOrder = 2;
+  const w = new T.Mesh(new T.PlaneGeometry(HK.rw * 2 + 6, HK.hz * 2 + 14), m); w.rotation.x = -Math.PI / 2; w.position.y = -1.1; w.renderOrder = 2;
   return w;
 }
 function hookLook() {
@@ -441,6 +561,14 @@ const ARENA = {
     const lg = GC('mlink', () => { const g = new T.TorusGeometry(.17, .05, 4, 10); g.rotateX(Math.PI / 2); g.scale(1, 1, 1.5); return g; });
     const links = new T.InstancedMesh(lg, M(0xdfe3ea, { metalness: .5, emissive: 0x3a3e46 }), 1600); links.count = 0; links.frustumCulled = false; root.add(links); Modes.links = links;
     const ghost = new T.InstancedMesh(lg, new T.MeshBasicMaterial({ color: 0x9fe8ff, transparent: true, opacity: .55, depthWrite: false }), 80); ghost.count = 0; ghost.frustumCulled = false; root.add(ghost); Modes.alinks = ghost;
+    // the shrine's healing ring: two arcs on the banks (the water between needs none)
+    Modes.runes = []; Modes.runeAt = 10;
+    if (!HEADLESS) {
+      const th = Math.acos((HK.rw + .6) / HK.fr), fm = new T.MeshBasicMaterial({ color: 0x9dffb0, transparent: true, opacity: .42, depthWrite: false, blending: T.AdditiveBlending, side: T.DoubleSide });
+      const fg = new T.Group();
+      for (const a0 of [-th, Math.PI - th]) { const r = new T.Mesh(new T.RingGeometry(HK.fr - .3, HK.fr, 40, 1, a0, th * 2), fm); r.rotation.x = -Math.PI / 2; r.position.y = .12; fg.add(r); }
+      root.add(fg); Modes.fring = fg;
+    }
     const aring = new T.Mesh(new T.RingGeometry(.84, 1, 32), new T.MeshBasicMaterial({ color: 0x9fe8ff, transparent: true, opacity: .7, depthWrite: false })); aring.rotation.x = -Math.PI / 2; aring.visible = false; root.add(aring); Modes.aring = aring;
     if (!(A && A.scene)) {
     // saw-tooth earth banks dropping into the river
@@ -464,7 +592,7 @@ const ARENA = {
       for (const a of [Math.PI / 4, -Math.PI / 4]) { const bar = mesh(GC(baked ? 'hkx2' : 'hkx', () => baked ? G.box(1.7, .06, .26) : G.box(2, .12, .4)), xm, x, baked ? .1 : .14, z, false); bar.rotation.y = a; root.add(bar); }
     });
     // totems along the outer edge of each island
-    if (!baked) for (const s of [-1, 1]) for (const z of [-26, 0, 26]) {
+    if (!baked) for (const s of [-1, 1]) for (const z of [-31, 0, 31]) {
       const g = new T.Group(); g.add(mesh(GC('hkt1', () => G.cyl(.35, .45, 4, 6)), M(0x5a3d26), 0, 2, 0)); g.add(mesh(GC('hkt2', () => G.box(1.1, .8, 1.1)), M(0x8a5a30), 0, 3.6, 0)); g.add(mesh(GC('hkt3', () => G.cone(.5, .9, 4)), M(0xd8c8a0), 0, 4.4, 0));
       g.position.set(s * (X1 - 1.2), 0, z); root.add(g);
     }
@@ -520,6 +648,10 @@ const RULES = {
           const pts = P.pts;
           if ((H.x - pts[0].x) ** 2 + (H.z - pts[0].z) ** 2 >= HK_STEP * HK_STEP) pts.unshift({ x: H.x, z: H.z });
           while (pts.length > 1 && (H.x - pts[1].x) ** 2 + (H.z - pts[1].z) ** 2 < HK_STEP * HK_STEP) pts.shift();
+          // the chain is a rope: each link eases toward the middle of its neighbours, so a bend the thrower walks
+          // into it softens into a smooth curve that runs out into the straight line the head flew
+          const k = 1 - Math.exp(-dt * 7);
+          for (let j = 1; j < pts.length - 1; j++) { const a = pts[j - 1], b = pts[j + 1], p = pts[j]; p.x += ((a.x + b.x) / 2 - p.x) * k; p.z += ((a.z + b.z) / 2 - p.z) * k; }
         }
         if (!done && !P.back) {
           const st = P.spd * dt; P.x += P.dx * st; P.z += P.dz * st; P.out += st;
@@ -534,6 +666,8 @@ const RULES = {
             } else ringFx(u.x, u.z, 2, 0x9dffb0, .5);
             Snd.play('hit', u); break;
           }
+          // a rune floating in the river rides home on the hook
+          if (!P.back) for (const r of Modes.runes) if (!r.held && (r.x - P.x) ** 2 + (r.z - P.z) ** 2 < (P.w + .9) ** 2) { r.held = P; P.rune = r; P.back = true; Snd.play('gold', h); break; }
           // the chain stops at the cliffs round the arena
           if (P.out >= P.len || Math.abs(P.x) > HK.rw + HK.iw || Math.abs(P.z) > HK.hz) { if (P.out < P.len) sparks(P.x, 2, P.z, 0xd8c8a0, 6); P.back = true; }
         } else if (!done) {
@@ -548,10 +682,20 @@ const RULES = {
           if (P.pts.length <= 1 && Math.hypot(H.x - P.x, H.z - P.z) < 1.2) done = true;
           if (P.caught) { const c = P.caught; if (!c.alive) { c.pull = null; P.caught = null; } else { c.x = P.x; c.z = P.z; c.stunUntil = Math.max(c.stunUntil, gameT + .15); } }
         }
-        if (done) { if (P.caught) { P.caught._side = Math.sign(P.caught.x) || P.caught._side; } hookDrop(P); Modes.hooks.splice(i, 1); continue; }
+        if (P.rune) { P.rune.x = P.x; P.rune.z = P.z; }
+        if (done) { if (P.rune) { if (h.alive) hkRuneGive(h, P.rune); else hkRuneHome(P.rune); } if (P.caught) { P.caught._side = Math.sign(P.caught.x) || P.caught._side; } hookDrop(P); Modes.hooks.splice(i, 1); continue; }
       }
+      hkRunesTick(); hkDodges();
       for (const h of mHeroes()) {
         if (!h.alive) { h.chan = null; continue; }
+        if (h.kit && h.kit.ab) h.kit.ab[0].range = hookLen(h);
+        h.mana = h.maxMana;   // mana never runs out in this mode: the cooldowns are the only limit
+        // the shrine mends whoever stands in its ring, a little; a healing rune a lot
+        const fr = h.x * h.x + h.z * h.z < HK.fr * HK.fr && !h.pull, rg = gameT < (h.regenUntil || 0);
+        if (fr || rg) {
+          h.hp = Math.min(h.maxHp, h.hp + h.maxHp * ((fr ? .025 : 0) + (rg ? .09 : 0)) * dt);
+          if (Math.random() < dt * 3) burst(h.x, 1.3, h.z, rg ? 0x5aff7a : 0x9dffb0, 2, 1.5, .6);
+        }
         if (gameT < (h.rotUntil || 0)) { h.rotTick -= dt; if (h.rotTick <= 0) { h.rotTick = .5; const L = abLevel(h, 1); for (const e of enemiesIn(h.team, h.x, h.z, 4.5)) { dealDamage(h, e, 16 + 8 * L, 'magic'); slow(e, .65, .8); } burst(h.x, .8, h.z, 0x8dff5a, 10, 3, .7); } }
         const c = h.chan;
         if (c) {
@@ -565,30 +709,81 @@ const RULES = {
       else if (gameT > 900) Modes.finish(kills[0] === kills[1] ? 1 - player.team : kills[0] > kills[1] ? 0 : 1);
     },
     // the camera leans toward the river so the far bank stays in sight
-    frame() { if (player) { camPeek = { x: player.x * .45, z: player.z }; } HKUP.refresh(); hkDraw(); },
+    frame() { if (player) { camPeek = { x: player.x * .45, z: player.z }; } HKUP.refresh(); hkDraw(); hkRunesDraw(); },
     info() { return t('mi_hook', { k: this.goal }); },
     bot(h) {
       if (Math.random() < .25) HKUP.botBuy(h);
-      const side = h.team ? 1 : -1, mine = Math.sign(h.x) === side, foes = mFoes(h).filter(f => !f.pull);
-      const near = (list) => list.sort((a, b) => mDist(a, h) - mDist(b, h))[0];
-      const ready = i => h.cds[i] <= 0 && h.mana >= abOf(h)[i].mana && Math.random() < (h.team ? diff.cast : .7) + .25;
-      const ab = abOf(h);
-      if (!mine) { const f = near(foes.filter(f => Math.sign(f.x) !== side)); if (f) { h.target = f; if (mDist(f, h) < 4.5 && ready(1)) castAbility(h, 1, h.x, h.z); } if (h.hp < h.maxHp * .5 && ready(2)) castAbility(h, 2, h.x, h.z); return; }
-      const intr = near(foes.filter(f => Math.sign(f.x) === side));
-      if (intr) { h.target = intr; const d = mDist(intr, h); if (d < 5 && ready(3)) castAbility(h, 3, intr.x, intr.z); if (d < 4.5 && ready(1)) castAbility(h, 1, h.x, h.z); return; }
-      h.target = null;
-      if (h.cds[0] <= 0 && h.mana >= ab[0].mana) {
-        const len = hookLen(h), spd = hookSpd(h);
-        const lost = units.find(a => a.kind === 'hero' && a.alive && a !== h && a.team === h.team && Math.sign(a.x) !== side && !a.pull && mDist(a, h) < len);
-        if (lost && Math.random() < .6) { const p = mLead(h, lost, spd); castAbility(h, 0, p.x, p.z); return; }
-        const f = near(foes.filter(f => mDist(f, h) < len + 1));
-        if (f && Math.random() < (h.team ? diff.cast : .7) + .2) { const p = mLead(h, f, spd); castAbility(h, 0, p.x, p.z); return; }
+      if (gameT < (h._dodgeUntil || 0)) return;
+      const side = h.team ? 1 : -1, mySide = u => Math.sign(u.x) === side, mine = mySide(h), ab = abOf(h), sk = h.team ? diff.cast : .7;
+      const ready = i => h.cds[i] <= 0 && h.mana >= ab[i].mana, roll = p => Math.random() < p;
+      const foes = mFoes(h), mates = mHeroes(h.team).filter(a => a.alive && a !== h), byDist = l => l.sort((a, b) => mDist(a, h) - mDist(b, h));
+      const len = hookLen(h), spd = hookSpd(h), w = hookW(h), hooking = Modes.hooks.some(P => P.h === h);
+      const throwAt = (u, skip) => { const p = mLead(h, u, spd); if (Math.hypot(p.x - h.x, p.z - h.z) > len + .3 || hkBlocked(h, p, w, skip)) return false; return castAbility(h, 0, p.x, p.z); };
+      const brawl = f => {
+        const d = mDist(f, h); h.target = f;
+        if (d < 4.2 && ready(3) && roll(.45 + sk * .5)) { castAbility(h, 3, f.x, f.z); return; }
+        if (d < 4.4 && ready(1) && gameT > (h.rotUntil || 0)) castAbility(h, 1, h.x, h.z);
+        if (h.hp < h.maxHp * .55 && ready(2)) castAbility(h, 2, h.x, h.z);
+      };
+      // dragged onto the enemy bank: fight whoever is near, or run to the water's edge so a mate can hook us home
+      if (!mine) {
+        const f = foes.filter(f => !mySide(f) && !f.pull && mDist(f, h) < 8).sort((a, b) => a.hp / a.maxHp - b.hp / b.maxHp)[0];
+        if (f && (h.hp > h.maxHp * .35 || mDist(f, h) < 2.8)) { brawl(f); return; }
+        if (h.hp < h.maxHp * .5 && ready(2)) castAbility(h, 2, h.x, h.z);
+        h.target = null; setGoal(h, -side * (HK.rw + .7), clamp(h.z + rand(-2, 2), -HK.hz + 3, HK.hz - 3), true); return;
       }
-      // dodge a hook flying at us
-      const inc = Modes.hooks.find(P => !P.back && P.h.team !== h.team && Math.abs((h.x - P.x) * P.dz - (h.z - P.z) * P.dx) < 2.2 && (h.x - P.x) * P.dx + (h.z - P.z) * P.dz > 0);
-      if (inc && Math.random() < (h.team ? diff.cast : .6)) { const s = Math.random() < .5 ? 1 : -1; setGoal(h, h.x + inc.dz * 5 * s, h.z - inc.dx * 5 * s, true); return; }
-      // walk up and down the bank, closer to the river when the hook reaches far
-      if (!h.path || Math.random() < .08) setGoal(h, side * clamp(rand(HK.rw + 1.5, HK.rw + 9) + (hookLen(h) < 26 ? -1 : 2), HK.rw + 1, HK.rw + HK.iw - 2), clamp(h.z + rand(-12, 12), -HK.hz + 3, HK.hz - 3), true);
+      // an enemy dragged onto our bank: everyone near closes in, and the far ones haul him nearer
+      const intr = byDist(foes.filter(f => mySide(f) && !f.pull))[0];
+      if (intr && mDist(intr, h) < 22) {
+        if (mDist(intr, h) > 7 && ready(0) && !hooking && roll(.45 + sk * .45) && throwAt(intr)) return;
+        brawl(intr); return;
+      }
+      h.target = null;
+      // a mate stranded on the enemy bank: hook him home, walking to the water first if he is out of reach
+      const lost = byDist(mates.filter(a => !mySide(a) && !a.pull))[0];
+      if (lost) {
+        const d = mDist(lost, h);
+        if (ready(0) && !hooking && d < len - .4) { if (roll(.5 + sk * .45) && throwAt(lost, lost)) return; }
+        else if (h.cds[0] < 2.5 && !hooking) { setGoal(h, side * (HK.rw + 1.1), clamp(lost.z + rand(-2, 2), -HK.hz + 2, HK.hz - 2), true); return; }
+      }
+      // the best throw on offer: a foe standing still or stunned, one the hook can finish, one at the far end of the
+      // chain where it hits twice as hard; or a rune nobody on our side is already going for
+      if (ready(0) && !hooking) {
+        let best = null, bs = 0, bu = null;
+        for (const f of foes) {
+          if (f.pull || mySide(f)) continue;
+          const d = mDist(f, h); if (d > len + 1) continue;
+          const v = Math.hypot(f.vx || 0, f.vz || 0), far = d >= len * .8, dmg = hookDmg(h) * (far ? 2 : 1);
+          const s = 1 + (v < 1 ? 1.1 : 0) + (f.stunned() || f.chan ? 1.6 : 0) + (far ? .7 : 0) + (f.hp <= dmg ? 2.5 : 1 - f.hp / f.maxHp) - d / len * .4 + (f.isPlayer ? .2 : 0);
+          if (s > bs) { bs = s; best = f; bu = f; }
+        }
+        for (const r of Modes.runes || []) {
+          if (r.held || Modes.hooks.some(P => P.h.team === h.team && !P.back && P.pts && Math.abs((r.x - P.x) * P.dz - (r.z - P.z) * P.dx) < 1.5)) continue;
+          const d = Math.hypot(r.x - h.x, r.z - h.z); if (d > len - .3) continue;
+          const s = 1.7 - d / len * .3; if (s > bs) { bs = s; best = r; bu = null; }
+        }
+        if (best && roll(.25 + sk * .55 + bs * .08)) {
+          if (bu ? throwAt(bu) : !hkBlocked(h, best, w) && castAbility(h, 0, best.x + rand(-.4, .4) * (1 - sk), best.z + rand(-.4, .4) * (1 - sk))) return;
+        }
+      }
+      // where to stand: low on life, the shrine's ring (or out of reach if foes are waiting there); hook ready, up at
+      // the water to threaten; hook spent, back out of the enemy's reach; never a straight walk for long while a foe can throw
+      if (h.path && gameT < (h._walkUntil || 0)) return;
+      const danger = foes.some(f => !f.pull && f.cds[0] < .8 && mDist(f, h) < hookLen(f) + 1.5);
+      const lane = HK.slots[Math.max(0, mHeroes(h.team).indexOf(h)) % 5];
+      let x, z;
+      if (h.hp < h.maxHp * .4) {
+        if (danger && ready(2)) castAbility(h, 2, h.x, h.z);
+        const hot = foes.filter(f => !mySide(f) && Math.abs(f.z) < 12 && f.cds[0] < 1).length;
+        x = side * (HK.rw + (hot > 1 ? 9 : 2.5 + rand(0, 3))); z = hot > 1 ? clamp(h.z, -HK.hz + 3, HK.hz - 3) : rand(-5, 5);
+      } else {
+        const reach = h.cds[0] < 1.3;
+        const rn = (Modes.runes || []).find(r => !r.held && Math.abs(r.z - h.z) < 18);
+        x = side * (HK.rw + (reach ? rand(1.2, 4.5) : rand(6.5, 12)));
+        z = rn && reach ? lerp(h.z, rn.z, .7) : lane + rand(-7, 7);
+        if (danger) z = h.z + rand(2.5, 6) * (roll(.5) ? 1 : -1);
+      }
+      setGoal(h, x, clamp(z, -HK.hz + 2.5, HK.hz - 2.5), true); h._walkUntil = gameT + (danger ? rand(.35, .9) : rand(1.1, 2.4));
     },
   },
   fire: {
