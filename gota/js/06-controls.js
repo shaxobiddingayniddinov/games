@@ -278,7 +278,7 @@ const Ctl = {
     const h = player, a = abOf(h)[A.i], t = this.aimPoint(A);
     this.tint(A.cancel ? 0xff5a5a : 0x9fe8ff);
     if (a.aim === 'self' || !t.ux) { this.arrow.visible = false; this.area.visible = false; return; }
-    const ang = Math.atan2(t.ux, t.uz), len = Math.max(1.5, t.len);
+    const ang = Math.atan2(t.ux, t.uz), len = hideReach() && a.aim === 'dir' ? 5 : Math.max(1.5, t.len); // a fixed pointer, so the drag does not reveal the reach
     const body = this.arrow.children[0], head = this.arrow.children[1];
     this.arrow.visible = true; this.arrow.position.set(h.x, gy(h.x, h.z) + .24, h.z); this.arrow.rotation.y = ang;
     const w = a.aim === 'dir' ? 1.6 : .5; body.scale.set(w, 1, Math.max(.1, len - 1.6)); head.position.z = len - 1.6; head.scale.setScalar(a.aim === 'dir' ? 1.1 : .6);

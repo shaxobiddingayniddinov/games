@@ -1,6 +1,6 @@
 {
-  "name": "Gota",
-  "short_name": "Gota",
+  "name": "Warcrown",
+  "short_name": "Warcrown",
   "description": "3D MOBA: uch yo'lak, minoralar va dushman Tojini yiqitish.",
   "start_url": "./index.html",
   "display": "fullscreen",

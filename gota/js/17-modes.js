@@ -5,7 +5,7 @@
 
 Object.assign(STR, {
   h_mode: ['Rejim', 'Режим', 'Mode'],
-  mo_dota: ['Gota 5×5', 'Гота 5×5', 'Gota 5×5'],
+  mo_dota: ['Warcrown 5×5', 'Warcrown 5×5', 'Warcrown 5×5'],
   mo_hook: ['Ilmoq urushi', 'Войны крюков', 'Hook Wars'],
   mo_fire: ['Olov arenasi', 'Огненная арена', 'Fire Ring'],
   mo_soul: ['Jon dueli', 'Дуэль душ', 'Soul Duel'],

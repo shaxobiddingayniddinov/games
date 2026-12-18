@@ -128,7 +128,9 @@ function buildHud() {
 }
 function showTip(el, html) { const t = $('tip'); t.innerHTML = html; t.hidden = false; const r = el.getBoundingClientRect(); t.style.left = Math.max(8, Math.min(innerWidth - 290, r.left + r.width / 2 - 140)) + 'px'; t.style.top = (r.top - t.offsetHeight - 10) + 'px'; }
 function hideTip() { $('tip').hidden = true; }
-function showAim(r) { if (!aimRing) return; aimRing.visible = r > 0; aimRing.scale.setScalar(r || 1); }
+// Hook Clash keeps the hook's reach a secret: judging the distance is part of the skill, so no range circle there
+const hideReach = () => Modes.on && Modes.cur() === 'hook';
+function showAim(r) { if (!aimRing) return; if (hideReach()) r = 0; aimRing.visible = r > 0; aimRing.scale.setScalar(r || 1); }
 // at: a spot picked with the mouse in click-to-aim mode
 function castAuto(i, at) {
   const h = player; if (!h || !h.alive) return;

@@ -237,7 +237,7 @@ const STR = {
   net_hostnote: ["O'yin sizning telefoningizda yuradi: ilovani yopmang", 'Матч идёт на вашем телефоне: не сворачивайте приложение', 'The match runs on your phone: keep the app open'],
   net_host_tag: ['xona egasi', 'хозяин', 'host'],
   net_you: ['siz', 'вы', 'you'],
-  net_share: ["Gota: menga qo'shil! Xona kodi: {code}", 'Gota: заходи ко мне! Код комнаты: {code}', 'Gota: join me! Room code: {code}'],
+  net_share: ["Warcrown: menga qo'shil! Xona kodi: {code}", 'Warcrown: заходи ко мне! Код комнаты: {code}', 'Warcrown: join me! Room code: {code}'],
   net_copied: ['Kod nusxalandi', 'Код скопирован', 'Code copied'],
   net_hostleft: ['Xona egasi chiqib ketdi', 'Хозяин комнаты вышел', 'The host left the match'],
   net_lost: ['Aloqa uzildi', 'Связь потеряна', 'Connection lost'],
