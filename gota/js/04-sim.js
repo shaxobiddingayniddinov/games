@@ -24,7 +24,9 @@ function stepMove(u, dt) {
 }
 function angLerp(a, b, t) { let d = b - a; while (d > Math.PI) d -= 6.2832; while (d < -Math.PI) d += 6.2832; return a + d * t; }
 function inRange(u, t, extra = 0) { const r = u.range + u.r + t.r * .85 + .3 + extra; return d2(u, t) <= r * r; }
-function validTarget(u, t) { return t && t.alive && t.team !== u.team && t.kind !== 'fount' && !(t.isBld && t.invuln()) && !stealthed(t, u.team) && fowSees(u.team, t); }
+function validTarget(u, t) { return t && t.alive && (t.team !== u.team || canDeny(u, t)) && t.kind !== 'fount' && !(t.isBld && t.invuln()) && !stealthed(t, u.team) && fowSees(u.team, t); }
+// a hero may finish off an allied lane creep that is under half health, so the enemy does not get its gold
+function canDeny(u, t) { return u.kind === 'hero' && t.kind === 'creep' && t.team === u.team && t.hp < t.maxHp * RULE.denyBelow; }
 // the attack winds up (PHYS), and the blow itself lands in attackLands at its damage point
 function doAttack(u, t) {
   if (u.stunned()) return;
@@ -75,13 +77,15 @@ function update(dt) {
   if (Modes.on) { Modes.update(dt); return; }
   if (over) { updateProjs(dt); updateFx(dt); return; }
   gameT += dt; PHYS.dt = dt;
-  if (gameT >= nextWave) { spawnWave(); nextWave += 26; }
-  passiveT += dt; if (passiveT >= 1) { passiveT -= 1; for (const h of units) if (h.kind === 'hero') { h.gold += 2; h.totalGold += 2; } }
+  if (gameT >= nextWave) { spawnWave(); nextWave += RULE.waveEvery; }
+  passiveT += dt; if (passiveT >= RULE.passiveEvery) { passiveT -= RULE.passiveEvery; for (const h of units) if (h.kind === 'hero') { h.gold += RULE.passiveGold; h.totalGold += RULE.passiveGold; } }
+  runesTick();
+  if ((gameT * 2 | 0) !== ((gameT - dt) * 2 | 0)) for (const tm of [0, 1]) if (autopilot || !units.some(h => h.kind === 'hero' && h.team === tm && (h.isPlayer || h.remote))) botGlyph(tm);
   for (const c of CAMPS) if (c.respawn && gameT > c.respawn) { c.units.forEach(u => { if (u.mesh) scene.remove(u.mesh); }); units = units.filter(u => !c.units.includes(u)); spawnCamp(c); }
   for (const u of units) {
     u.moving = false;
     if (u.atkT > 0) u.atkT -= dt; if (u.hitFlash > 0) u.hitFlash -= dt; if (u.atkAnim > 0) u.atkAnim -= dt;
-    if (!u.alive) { if (u.kind === 'hero' && gameT >= u.deadUntil) respawn(u); continue; }
+    if (!u.alive) { if (u.kind === 'hero') { if (gameT >= u.deadUntil) respawn(u); else if (!u.isPlayer && !u.remote) botBuyback(u); } continue; }
     if (u.poison) tickPoison(u, dt);
     if (!u.alive) continue;
     PHYS.tick(u); if (!u.alive) continue;
@@ -96,6 +100,12 @@ function update(dt) {
   itemsTick(dt); updateProjs(dt); updateFx(dt);
   for (let i = units.length - 1; i >= 0; i--) { const u = units[i]; if (!u.alive && u.removeT && gameT > u.removeT) { if (u.mesh) scene.remove(u.mesh); units.splice(i, 1); } }
 }
+// a bot buys its way back when its base is in danger, or when it is rich and has long to wait
+function botBuyback(h) {
+  if (!canBuyback(h) || h.deadUntil - gameT < 15) return;
+  const base = towersOf[h.team].some(u => u.alive && (u.kind === 'toj' || u.tier >= 3) && u.hp < u.maxHp * .6 && units.some(e => e.alive && e.team === 1 - h.team && d2(e, u) < 22 * 22));
+  if (base || h.gold > buybackCost(h) + 1500) buyback(h);
+}
 function respawn(h) {
   const f = FOUNT[h.team]; h.alive = true; h.poison = null; h.leap = null; h.y = 0; h.recallT = 0; h.x = f.x + rand(-3, 3); h.z = f.z + rand(-3, 3); h.hp = h.maxHp; h.mana = h.maxMana; h.target = null; h.amove = null; h.hold = false; stopMove(h); h.botState = 'lane'; h.stunUntil = 0; h.rootUntil = 0; h.slowUntil = 0; h.tp = null; h.pot = null; h.mpot = null; h.liftUntil = 0;
   if (h.mesh) h.mesh.visible = true;
@@ -104,7 +114,7 @@ function respawn(h) {
   if (h.isPlayer) announce(t('respawned'), '#7dff8a');
 }
 function heroUpdate(h, dt) {
-  h.hp = Math.min(h.maxHp, h.hp + h.regen * dt); h.mana = Math.min(h.maxMana, h.mana + h.mregen * dt); tickStatus(h, dt);
+  h.hp = Math.min(h.maxHp, h.hp + h.regen * dt); h.mana = Math.min(h.maxMana, h.mana + h.mregen * dt); tickStatus(h, dt); runeRegenTick(h, dt);
   for (let i = 0; i < 4; i++) if (h.cds[i] > 0) h.cds[i] = Math.max(0, h.cds[i] - dt);
   const f = FOUNT[h.team];
   if (d2(h, f) < 13 * 13) { h.hp = Math.min(h.maxHp, h.hp + h.maxHp * .09 * dt); h.mana = Math.min(h.maxMana, h.mana + h.maxMana * .09 * dt); }
@@ -193,6 +203,7 @@ function creepUpdate(u, dt) {
   u.s += dir * u.curSpeed() * dt * .9;
 }
 function towerUpdate(u, dt) {
+  if (u.rax) return; // barracks do not shoot
   if (u.kind === 'fount') { const e = nearestEnemy(u, u.range, t => t.team !== 2); if (e) doAttack(u, e); return; }
   let t = u.target;
   // aggro: enemy hero hitting allied hero inside range
@@ -234,13 +245,15 @@ function botThink(h) {
     else setGoal(h, f.x, f.z);
     return;
   }
+  // a rune close by that no enemy hero is nearer to
+  const rn = !foes.length && botRune(h); if (rn) { h.target = null; setGoal(h, rn.x, rn.z); return; }
   // lane front
   let fs = null;
   for (const u of units) if (u.kind === 'creep' && u.alive && u.team === tm && u.lane === h.lane && u.s != null) if (fs === null || dir * u.s > dir * fs) fs = u.s;
-  const own = towersOf[tm].filter(t => t.alive && t.lane === h.lane); let safe = tm ? l.L - 6 : 6; for (const t of own) { const s = towerS(t, l); if (dir * s > dir * safe) safe = s; }
+  const own = towersOf[tm].filter(t => t.alive && t.lane === h.lane && !t.rax); let safe = tm ? l.L - 6 : 6; for (const t of own) { const s = towerS(t, l); if (dir * s > dir * safe) safe = s; }
   if (fs === null || dir * fs < dir * safe) fs = safe + dir * 3;
   let want = fs - dir * (h.melee ? 2 : 7);
-  const et = towersOf[1 - tm].filter(t => t.alive && t.lane === h.lane).sort((a, b) => dir * (towerS(a, l) - towerS(b, l)))[0];
+  const et = towersOf[1 - tm].filter(t => t.alive && t.lane === h.lane && !t.rax).sort((a, b) => dir * (towerS(a, l) - towerS(b, l)))[0];
   let underTowerRisk = null;
   if (et) {
     const es = towerS(et, l); const tanking = units.some(u => u.kind === 'creep' && u.alive && u.team === tm && d2(u, et) < 15 * 15);
@@ -264,7 +277,7 @@ function botThink(h) {
   }
   if (!tgt) {
     const bld = units.filter(u => u.alive && u.isBld && u.kind !== 'fount' && u.team !== tm && !u.invuln() && d2(u, h) < 26 * 26).sort((a, b) => d2(a, h) - d2(b, h))[0];
-    if (bld && (units.some(u => u.kind === 'creep' && u.alive && u.team === tm && d2(u, bld) < 14 * 14) || bld.target !== h && bld.kind !== 'tower' || hpP > .8 && bld.hp < bld.maxHp * .2)) tgt = bld;
+    if (bld && (units.some(u => u.kind === 'creep' && u.alive && u.team === tm && d2(u, bld) < 14 * 14) || bld.target !== h && (bld.kind !== 'tower' || bld.rax) || hpP > .8 && bld.hp < bld.maxHp * .2)) tgt = bld;
   }
   if (!tgt && !foes.length) tgt = bossTargetFor(h, pals, hpP);
   botCast(h, foes);
@@ -303,4 +316,4 @@ function botShop(h) { itemBotShop(h); }
 // the player at the shop: true, or why not ('gold' / 'full'); online guests send it to the host instead (09-net)
 function buyItem(id) { const r = buyFor(player, id); if (r === true) Snd.play('buy'); return r; }
 function sellItem(idx) { if (sellFor(player, idx)) Snd.play('gold'); }
-const nearShop = () => player && player.alive && d2(player, FOUNT[player.team]) < 26 * 26;
+const nearShop = () => !!shopAt(player); // by the fountain and its stalls, or by a roadside stall (20-shops)

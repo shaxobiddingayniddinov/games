@@ -12,9 +12,10 @@ const NROLE = {
   wraith:   { big: 1, hp: 1000, dmg: 46, range: 2.6, atkCd: 1.2, tint: 0x9fe0ee, eyes: 0x9fe8ff, ab: 'drain', cd: 7, size: 1.05 },
 };
 const CAMP_SET = {
-  beasts: ['tusk', 'tusk'], sparks: ['spark', 'spark'],                       // tier 1
-  brutes: ['brute', 'tusk', 'tusk'], menders: ['mender', 'spark', 'tusk'],    // tier 2
-  colossi: ['colossus', 'brute', 'brute'], wraiths: ['wraith', 'wraith', 'wraith'], // tier 3
+  beasts: ['tusk', 'tusk', 'tusk'], sparks: ['spark', 'spark', 'tusk'],              // tier 1: small
+  brutes: ['brute', 'tusk', 'tusk'], menders: ['mender', 'spark', 'tusk'],           // tier 2: medium
+  wraiths: ['wraith', 'tusk', 'tusk'], warband: ['brute', 'spark', 'spark'],         // tier 3: large
+  colossi: ['colossus', 'brute', 'brute'], elders: ['colossus', 'wraith', 'wraith'], // tier 4: ancient
 };
 const CAMP_AURA_ARMOR = 3, CAMP_AURA_AS = .2;
 const STOMP_R = 4.5, QUAKE_R = 7;
@@ -27,7 +28,7 @@ function spawnCampGuards(c) {
     const R = NROLE[role], big = !!R.big, a = i / set.length * 6.28, hx = c.x + Math.cos(a) * 2.5, hz = c.z + Math.sin(a) * 2.5;
     const u = spawnUnit({
       kind: 'neutral', team: 2, role, x: hx, z: hz, r: big ? 1.3 : 1, hp: R.hp * k, maxHp: R.hp * k, armor: 3 * k, dmg: R.dmg * k,
-      range: R.range, atkCd: R.atkCd, speed: 8, proj: R.proj, bounty: Math.round((big ? 80 : 45) * k), xpv: Math.round((big ? 70 : 45) * k),
+      range: R.range, atkCd: R.atkCd, speed: 8, proj: R.proj, bounty: Math.round((big ? 60 : 26) * k), bountyR: Math.round(6 * k), xpv: Math.round((big ? 70 : 35) * k),
       home: { x: hx, z: hz }, camp: c, abT: R.cd * .5, name: t('nr_' + role),
     }, golemModel(big, R.tint, R.eyes));
     if (u.mesh) u.mesh.scale.multiplyScalar((ASSETS.ok ? 1 : big ? 1.15 : .8) * (k > 1 ? 1.2 : 1) * (R.size || 1));

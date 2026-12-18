@@ -13,7 +13,7 @@ const QUAKE_SLAMS = 3, QUAKE_GAP = .55, QUAKE_RADIUS = 9;
 const RAIN_TICKS = 8, RAIN_GAP = .25, RAIN_RADIUS = 6;
 const BOSS_SLAM_EVERY = 7, BOSS_SLAM_WINDUP = 1.1, BOSS_SLAM_RADIUS = 7;
 const BOSS_BUFF_TIME = 90;
-const MULTI_KILL_WINDOW = 12;
+const MULTI_KILL_WINDOW = 18; // kills this close together count as one multi-kill (as on the classic map)
 const SHUTDOWN_GOLD_PER_KILL = 60;
 const MULTI_MAX = 5, STREAK_MAX = 7;
 
@@ -179,11 +179,16 @@ function tickBoss(u, dt) {
   });
 }
 function rewardBoss(u, killer) {
-  const B = BOSS[u.boss]; u.camp.respawn = gameT + B.respawn;
+  const B = BOSS[u.boss]; u.camp.respawn = gameT + (B.aegis ? rand(RULE.bossRespawn[0], RULE.bossRespawn[1]) : B.respawn);
   if (!killer) return;
   const tm = killer.team;
   for (const h of units) if (h.kind === 'hero' && h.team === tm) { giveGold(h, B.bounty, u.x, u.z); giveXp(h, B.xpv); }
   if (u.boss === 'buff') teamBuff[tm] = gameT + BOSS_BUFF_TIME;
+  // the aegis: the hero who struck the last blow (or the nearest one of that side) comes back once where he falls, for 5 minutes
+  if (B.aegis) {
+    const keeper = killer.kind === 'hero' ? killer : units.filter(h => h.kind === 'hero' && h.alive && h.team === tm).sort((a, b) => d2(a, u) - d2(b, u))[0];
+    if (keeper) { keeper.aegisUntil = gameT + RULE.aegisT; if (keeper === player) announce(tr('aegis_got', { t: Math.round(RULE.aegisT / 60) }), '#ffd36a'); feed(tr('aegis_feed', { name: keeper.name }), TEAM_CSS[tm]); }
+  }
   const bonus = u.boss === 'buff' ? tr('boss_bonus_buff', { t: BOSS_BUFF_TIME }) : tr('boss_bonus_gold', { g: B.bounty });
   announce(tr('boss_slain', { clan: tr('clan', { team: TEAM_NAME[tm] }), boss: B.name, bonus }), TEAM_CSS[tm]);
   feed(`${killer.name} → ${B.name}`, TEAM_CSS[tm]);
@@ -198,7 +203,7 @@ function bossTargetFor(h, pals, hpP) {
 // ---------- kill streaks ----------
 function onHeroKill(victim, killer) {
   if (victim.streak >= 3 && killer) {
-    giveGold(killer, SHUTDOWN_GOLD_PER_KILL * victim.streak, victim.x, victim.z);
+    if (Modes.on && Modes.rules) giveGold(killer, SHUTDOWN_GOLD_PER_KILL * victim.streak, victim.x, victim.z); // the main mode pays it in kill()
     announce(tr('shutdown', { killer: killer.name, victim: victim.name }), TEAM_CSS[killer.team]);
   }
   victim.streak = 0; victim.multi = 0; victim.leap = null; victim.y = 0;

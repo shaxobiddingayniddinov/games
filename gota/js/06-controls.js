@@ -91,7 +91,7 @@ const Ctl = {
   menu() {
     const sp = $('spells'), qu = $('qual');
     const drawS = () => {
-      sp.innerHTML = Object.entries(SPELLS).map(([k, s]) => `<button data-s="${k}" class="${k === spellPick ? 'on' : ''}">${svgI(s.icon, 20)}<span>${s.name}</span></button>`).join('');
+      sp.innerHTML = Object.entries(SPELLS).map(([k, s]) => `<button data-s="${k}" class="${k === spellPick ? 'on' : ''}">${s.img ? `<img class="spi" alt="" src="${s.img}">` : svgI(s.icon, 20)}<span>${s.name}</span></button>`).join('');
       $('sdesc').textContent = SPELLS[spellPick].d + ' ' + tr('cd_line', { cd: SPELLS[spellPick].cd }) + '.';
     };
     sp.onclick = e => { const b = e.target.closest('[data-s]'); if (!b) return; spellPick = b.dataset.s; try { localStorage.setItem('toj_spell', spellPick); } catch (er) { } Snd.init(); Snd.play('click'); drawS(); };
@@ -121,9 +121,9 @@ const Ctl = {
   hud() {
     const d = HEROES[player.hid];
     $('tabs').innerHTML = abOf(player).map((a, i) => `<button class="tab" data-i="${i}" aria-label="${a.name}">${abIc(a, 28)}<span class="cdv"></span><span class="cdt"></span></button>`).join('');
-    $('tspell').querySelector('.ic').innerHTML = svgI(SPELLS[spellPick].icon, 22);
+    $('tspell').querySelector('.ic').innerHTML = spIc(SPELLS[spellPick], 22);
     $('abs').insertAdjacentHTML('beforeend', `<span class="absep"></span>
-      <button class="abx" id="dspell" aria-label="${SPELLS[spellPick].name}"><span class="ic">${svgI(SPELLS[spellPick].icon, 22)}</span><span class="cdv"></span><span class="cdt"></span><b>${Keys.label('spell')}</b></button>
+      <button class="abx" id="dspell" aria-label="${SPELLS[spellPick].name}"><span class="ic">${spIc(SPELLS[spellPick], 22)}</span><span class="cdv"></span><span class="cdt"></span><b>${Keys.label('spell')}</b></button>
       <button class="abx" id="drecall" aria-label="${tr('a_recall')}"><span class="ic">${svgI('recall', 22)}</span><span class="cdv"></span><span class="cdt"></span><b>${Keys.label('recall')}</b></button>`);
     $('dspell').addEventListener('pointerdown', e => { e.preventDefault(); this.castSpell(); });
     $('drecall').addEventListener('pointerdown', e => { e.preventDefault(); this.toggleRecall(); });
@@ -219,7 +219,9 @@ const Ctl = {
     let t = null;
     if (mode === 'creep') {
       const cs = units.filter(u => (u.kind === 'creep' || (u.kind === 'neutral' && (!u.boss || u.aggro === h))) && ok(u)), dmg = h.curDmg();
-      t = cs.filter(u => u.hp <= dmg * 1.15).sort(by)[0] || cs.sort((a, b) => a.hp - b.hp)[0];
+      // an allied creep low enough to finish is a deny: taken only when one blow will do it
+      const dn = units.filter(u => u.alive && canDeny(h, u) && u.hp <= dmg * 1.15 && d2(u, h) < (R + u.r) ** 2);
+      t = cs.filter(u => u.hp <= dmg * 1.15).sort(by)[0] || dn.sort(by)[0] || cs.sort((a, b) => a.hp - b.hp)[0];
     } else if (mode === 'bld') t = units.filter(u => u.isBld && ok(u, 6)).sort(by)[0];
     else t = units.filter(u => u.kind === 'hero' && ok(u)).sort(by)[0] || units.filter(u => !u.isBld && ok(u) && (u.team !== 2 || u.aggro === h)).sort(by)[0] || units.filter(u => u.isBld && ok(u, 4)).sort(by)[0];
     const cur = h.target && validTarget(h, h.target) ? h.target : null;
@@ -301,7 +303,7 @@ const Ctl = {
     mm.addEventListener('contextmenu', e => e.preventDefault());
     mm.addEventListener('pointerdown', e => {
       e.preventDefault(); if (!started || over) return;
-      if (e.button === 2) { const p = at(e); playerMove(p.x, p.z); return; }
+      if (e.button === 2) { const p = at(e); PATROL = FOLLOW = null; playerMove(p.x, p.z); return; }
       pid = e.pointerId; cap(mm, pid); this.camTo(at(e));
     });
     mm.addEventListener('pointermove', e => { if (e.pointerId === pid) this.camTo(at(e)); });

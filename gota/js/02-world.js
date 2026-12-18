@@ -1,10 +1,12 @@
 'use strict';
 // ===== B: world, terrain, navigation, models =====
 let composer = null, renderer, scene, camera, sun, hemi, overlay, octx, camTarget = { x: 0, z: 0 };
+// the three lanes, run through the classic map's towers (18-rules SPOTS_RAW): each leaves its own corner of the
+// base between its two barracks, so the starts lie far apart; the top and bottom lanes turn at the map's corners
 const LANES_RAW = [
-  [[-80, 70], [-90, 30], [-90, -58], [-82, -82], [-58, -90], [30, -90], [70, -80]],
-  [[-74, 74], [0, 0], [74, -74]],
-  [[-70, 80], [-30, 90], [58, 90], [82, 82], [90, 58], [90, -30], [80, -70]],
+  [[-100.6, 79], [-100.6, 67.2], [-96.6, 19.7], [-96.6, -24.8], [-96, -74], [-95.5, -90], [-90, -101], [-78.4, -106.7], [8.6, -105.7], [59.2, -107.7], [68, -107.4]],
+  [[-79, 87], [-70.3, 78.4], [-55.1, 52.1], [-23.8, 28.8], [23.8, -28.8], [55.1, -52.1], [70.3, -78.4], [79, -87]],
+  [[-68, 107.4], [-59.2, 107.7], [-8.6, 105.7], [78.4, 106.7], [90, 101], [95.5, 90], [96, 74], [96.6, 24.8], [96.6, -19.7], [100.6, -67.2], [100.6, -79]],
 ];
 const LANE_NAMES = ['Yuqori', "O'rta", 'Pastki'];
 const LANES = LANES_RAW.map(pts => {
@@ -179,11 +181,12 @@ function paintGround(size) {
   for (const l of LANES) { path(l); g.strokeStyle = 'rgba(214,190,140,.28)'; g.lineWidth = 5 * S; g.stroke(); }
   for (let i = 0; i < 1800; i++) { const l = LANES[i % 3], p = laneAt(l, Math.random() * l.L); rand(0, 1); rand(0, 1); rand(0, 1); rand(0, 1); rand(0, 1); rand(0, 1); }   // keeps the seeded draws the woods use after this
   // bases
-  [[BASE[0], '#d8c08c', '#b59456'], [BASE[1], '#8d8199', '#4f4560']].forEach(([b, c1, c2], t) => {
-    g.fillStyle = 'rgba(30,24,14,.35)'; g.beginPath(); g.arc(W(b.x), W(b.z), 31 * S, 0, 6.3); g.fill();
-    g.fillStyle = c2; g.beginPath(); g.arc(W(b.x), W(b.z), 29 * S, 0, 6.3); g.fill();
-    for (let r = 27; r > 4; r -= 4.5) { g.strokeStyle = c1; g.lineWidth = 1.6 * S; g.beginPath(); g.arc(W(b.x), W(b.z), r * S, 0, 6.3); g.stroke(); }
-    for (let a = 0; a < 16; a++) { const an = a / 16 * Math.PI * 2; g.strokeStyle = c1; g.lineWidth = .8 * S; g.beginPath(); g.moveTo(W(b.x + Math.cos(an) * 5), W(b.z + Math.sin(an) * 5)); g.lineTo(W(b.x + Math.cos(an) * 29), W(b.z + Math.sin(an) * 29)); g.stroke(); }
+  [[BASE_C[0], '#d8c08c', '#b59456'], [BASE_C[1], '#8d8199', '#4f4560']].forEach(([b, c1, c2], t) => {
+    const R = BASE_R - 4;
+    g.fillStyle = 'rgba(30,24,14,.35)'; g.beginPath(); g.arc(W(b.x), W(b.z), (R + 2) * S, 0, 6.3); g.fill();
+    g.fillStyle = c2; g.beginPath(); g.arc(W(b.x), W(b.z), R * S, 0, 6.3); g.fill();
+    for (let r = R - 2; r > 4; r -= 4.5) { g.strokeStyle = c1; g.lineWidth = 1.6 * S; g.beginPath(); g.arc(W(b.x), W(b.z), r * S, 0, 6.3); g.stroke(); }
+    for (let a = 0; a < 16; a++) { const an = a / 16 * Math.PI * 2; g.strokeStyle = c1; g.lineWidth = .8 * S; g.beginPath(); g.moveTo(W(b.x + Math.cos(an) * 5), W(b.z + Math.sin(an) * 5)); g.lineTo(W(b.x + Math.cos(an) * R), W(b.z + Math.sin(an) * R)); g.stroke(); }
     const f = FOUNT[t]; g.fillStyle = t ? '#5b3f8a' : '#c99b45'; g.beginPath(); g.arc(W(f.x), W(f.z), 9 * S, 0, 6.3); g.fill();
   });
   // flowers
@@ -274,7 +277,8 @@ function forestPoints() {
     if (riverDist(x, z) < 9 && gy(x, z) < -.2) return false;
     if (trailDist(x, z) < TRAIL_W + 3.5) return false; // the trail from the dry creek up to the lane stays open
     if (slopeAt(x, z) > .4 || onRamp(x, z)) return false; // cliffs carry rocks, ramps stay open
-    for (const b of BASE) if (Math.hypot(x - b.x, z - b.z) < 38) return false;
+    for (const b of BASE_C) if (Math.hypot(x - b.x, z - b.z) < BASE_R + 4) return false;
+    for (const s of SIDE_SHOPS) if (Math.hypot(x - s.x, z - s.z) < 13) return false; // a clearing round each roadside stall
     for (const c of CAMPS) if (Math.hypot(x - c.x, z - c.z) < (c.boss ? 13 : 9)) return false;
     for (const w of ways) if (segD(x, z, w[0], w[1]) < 3.4) return false;
     for (const w of paths) if (segD(x, z, w[0], w[1]) < FOOTPATH_W) return false;
@@ -370,7 +374,7 @@ function buildTerrain() {
   grass.count = gi; grass.receiveShadow = true; scene.add(grass);
   // banners around bases
   for (let t = 0; t < 2; t++) for (let i = 0; i < 8; i++) {
-    const a = i / 8 * Math.PI * 2 + .2, b = BASE[t]; const x = b.x + Math.cos(a) * 27, z = b.z + Math.sin(a) * 27;
+    const a = i / 8 * Math.PI * 2 + .2, b = BASE_C[t]; const x = b.x + Math.cos(a) * (BASE_R - 5), z = b.z + Math.sin(a) * (BASE_R - 5);
     let near = false; for (const l of LANES) if (laneProj(l, x, z).d < 6) near = true; if (near) continue;
     const g = new T.Group(); g.add(mesh(new T.CylinderGeometry(.13, .16, 7, 6), M(0x3b2a1a), 0, 3.5, 0));
     g.add(mesh(new T.ConeGeometry(.3, .7, 6), E(TEAM_COL[t], 1), 0, 7.3, 0, false));
@@ -383,11 +387,8 @@ function buildTerrain() {
   buildNav();
 }
 const banners = [];
-function getTowerSpots() {
-  const r = [{ x: mk(62), z: mk(-70) }, { x: mk(70), z: mk(-62) }, { x: mk(-62), z: mk(70) }, { x: mk(-70), z: mk(62) }];
-  for (const l of LANES) for (const f of [.18, .38, .62, .82]) r.push(laneAt(l, l.L * f));
-  return r;
-}
+// every tower and barracks spot (18-rules), so props and decorations keep clear of them
+function getTowerSpots() { return structureSpots().map(s => ({ x: s.x, z: s.z, r: s.r })); }
 function buildNature(pts) {
   const towerSpots = getTowerSpots();
   // deeper, less candy greens (LOOK)
@@ -441,16 +442,18 @@ function buildNature(pts) {
   instanceProp('lily', lil, { cast: false }); instanceProp('plant', pl, { cast: false });
   // base buildings and camp props
   for (let t = 0; t < 2; t++) {
-    const b = BASE[t], side = t ? 'moon' : 'sun'; const placed = [];
-    const spots = [['barracks_' + side, 5, 4.2], ['archery_' + side, 5, 4.2], ['market_' + side, 5, 4], ['tent', 6, 2], ['tent', 6, 2], ['rack', 7, 1.2], ['barrel', 6, .8], ['crate', 6, .9], ['target', 7, 1], ['barrel', 6, .8]];
+    const b = BASE_C[t], side = t ? 'moon' : 'sun'; const placed = [];
+    // the barracks are real buildings now (18-rules), so only the market, tents and gear dress the base
+    const spots = [['tent', 6, 2], ['tent', 6, 2], ['rack', 7, 1.2], ['barrel', 6, .8], ['crate', 6, .9], ['target', 7, 1], ['barrel', 6, .8]];
     for (const [key, sc, r] of spots) {
       for (let tries = 0; tries < 80; tries++) {
-        const a = rand(0, 6.283), d = rand(12, 27); const x = b.x + Math.cos(a) * d, z = b.z + Math.sin(a) * d;
+        const a = rand(0, 6.283), d = rand(12, BASE_R - 8); const x = b.x + Math.cos(a) * d, z = b.z + Math.sin(a) * d;
         if (Math.abs(x) > HALF - 4 || Math.abs(z) > HALF - 4) continue;
         if (LANES.some(l => laneProj(l, x, z).d < 7 + r)) continue;
-        if (Math.hypot(x - FOUNT[t].x, z - FOUNT[t].z) < 10 + r || Math.hypot(x - b.x, z - b.z) < 10 + r) continue;
+        if (Math.hypot(x - FOUNT[t].x, z - FOUNT[t].z) < 10 + r || Math.hypot(x - BASE[t].x, z - BASE[t].z) < 10 + r) continue;
         if (placed.some(p => Math.hypot(p.x - x, p.z - z) < p.r + r + 1.5)) continue;
-        if (towerSpots.some(p => Math.hypot(p.x - x, p.z - z) < 5 + r)) continue;
+        if (shopStalls().some(p => Math.hypot(p.x - x, p.z - z) < STALL_R + r + 2)) continue; // the market stalls (20-shops)
+        if (towerSpots.some(p => Math.hypot(p.x - x, p.z - z) < 3 + p.r + r)) continue;
         if (slopeAt(x, z) > .3) continue;
         const o = propClone(key, sc); o.position.set(x, gy(x, z), z); o.rotation.y = Math.atan2(b.x - x, b.z - z) + (key.startsWith('market') ? 0 : rand(-.4, .4)); scene.add(o);
         placed.push({ x, z, r }); addObstacle(x, z, r); break;

@@ -21,17 +21,17 @@ const UPHILL_MISS = .25, UPHILL_DH = 1.4;   // a ranged attack on a target this 
 // raw 240-grid coordinates (scaled by mk), Sun side only; the Moon gets their point mirrors.
 // ramps: directions in which the edge eases into a walkable slope (radians; 0 = +x, PI/2 = +z, -PI/2 = toward the Moon side of the screen)
 const PLATEAUS_RAW = [
-  { x: 40, z: 72, r: 12, h: 3.6, ramps: [Math.PI, -Math.PI / 2] },          // ancient camp by the bottom lane
-  { x: -36, z: -3, r: 12, h: 3.6, ramps: [2.16, -Math.PI / 2 + .3] },       // ancient camp by the top lane
-  { x: -4, z: 20, r: 7.5, h: 3.2, ramps: [Math.PI / 2 + .5] },              // lookout hill beside the middle lane
+  { x: 45, z: 77, r: 9, h: 3.2, ramps: [Math.PI, -Math.PI / 2] },           // small camp on a rise by the bottom lane
+  { x: -46, z: 4, r: 12, h: 3.6, ramps: [2.16, -Math.PI / 2 + .3] },        // ancient camp between the top and the middle lane
+  { x: 1, z: 25, r: 7.5, h: 3.2, ramps: [Math.PI / 2 + .5] },               // lookout hill beside the middle lane (clear of it, so it is climbed by its ramp only)
   { x: -76, z: 2, r: 7.5, h: 3.0, ramps: [0] },                             // lookout hill inside the top lane
   { x: 14, z: 52, r: 8, h: 2.8, ramps: [-Math.PI / 2, Math.PI * .85] },     // knoll between the small camps
 ];
-const BASE_PLATEAU_R = 44, BASE_H = 4.2;
+const BASE_PLATEAU_R = BASE_R, BASE_H = 4.2;
 
 function plateauList() {
   const out = [];
-  for (const b of BASE) out.push({ x: b.x, z: b.z, r: BASE_PLATEAU_R, h: BASE_H, ramps: [], ph: 1.7 });
+  for (const b of BASE_C) out.push({ x: b.x, z: b.z, r: BASE_PLATEAU_R, h: BASE_H, ramps: [], ph: 1.7 });
   for (const p of PLATEAUS_RAW) for (const m of [1, -1]) out.push({ x: mk(p.x * m), z: mk(p.z * m), r: mk(p.r), h: p.h, ramps: p.ramps.map(a => m > 0 ? a : a + Math.PI), ph: p.x * .37 + p.z * .11 });
   return out;
 }
@@ -100,11 +100,29 @@ function onRamp(x, z) {
   }
   return false;
 }
-// points along every cliff face: solid for movement, and where the cliff rocks go
+// is this spot on a plateau's edge band (where the high ground drops away) and away from that plateau's own ramps
+// and from any lane? Then it is a wall
+function onRim(x, z) {
+  let ld = -1;
+  for (const p of (_pl || (_pl = plateauList()))) {
+    const dx = x - p.x, dz = z - p.z, d = Math.hypot(dx, dz); if (d > p.r * 1.2 + 2 || d < p.r * .8 - CLIFF_W - 2) continue;
+    const a = Math.atan2(dz, dx), r = p.r * (1 + .1 * Math.sin(3 * a + p.ph) + .06 * Math.sin(5 * a + p.ph * 2.3));
+    if (d < r - CLIFF_W - .9 || d > r + .9) continue;
+    let ramp = 0; for (const ra of p.ramps) ramp = Math.max(ramp, sstep(.6, .25, angDiff(a, ra)));
+    if (ramp > .1) continue;
+    if (ld < 0) ld = laneDist(x, z);
+    if (ld >= 11) return true;
+  }
+  return false;
+}
+// points along every cliff face: solid for movement, and where the cliff rocks go. As in the classic engine the high
+// ground is climbed by its ramps only: the whole edge band of a plateau is walled, not just its steepest part
 function cliffPoints() {
   const out = [], step = 1.4;
   for (let z = -HALF + 2; z < HALF - 2; z += step) for (let x = -HALF + 2; x < HALF - 2; x += step) {
-    if (slopeAt(x, z) < SLOPE_WALL || riverDist(x, z) < 12 || onRamp(x, z)) continue; // a ramp is never walled off
+    if (riverDist(x, z) < 12) continue;
+    const s = slopeAt(x, z);
+    if (!(s > .12 && onRim(x, z)) && (s < SLOPE_WALL || onRamp(x, z))) continue; // a ramp is never walled off
     out.push({ x, z, h: gy(x, z) });
   }
   return out;

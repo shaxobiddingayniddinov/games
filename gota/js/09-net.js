@@ -139,6 +139,8 @@ const Net = {
     const h = NET.heroOf.get(pid); if (!h || !h.remote || !Array.isArray(c) || over) return;
     const k = c[0];
     if (k === 'j') { h.joy = fin(c[1]) && fin(c[2]) && Math.hypot(c[1], c[2]) >= .15 ? [clamp(c[1], -1, 1), clamp(c[2], -1, 1)] : null; return; }
+    if (k === 'bb') { buyback(h); return; }
+    if (k === 'gl') { useGlyph(h.team); return; }
     if (!h.alive) return;
     if (k === 'm' || k === 'am' || k === 'h' || k === 'st' || (k === 'a' && !(h.target && h.target.id === c[1]))) PHYS.drop(h, k === 'h');
     if (k === 'm' && fin(c[1]) && fin(c[2])) { h.target = null; h.joy = null; h.amove = null; h.hold = false; setGoal(h, clamp(c[1], -EDGE, EDGE), clamp(c[2], -EDGE, EDGE), true); h.idle = false; }
@@ -149,8 +151,8 @@ const Net = {
     else if (k === 'c' && [0, 1, 2, 3].includes(c[1]) && fin(c[2]) && fin(c[3])) { if (castAbility(h, c[1], c[2], c[3])) h.recallT = 0; }
     else if (k === 's' && SPELLS[c[1]]) this.remoteSpell(h, c[1], fin(c[2]) ? c[2] : 0, fin(c[3]) ? c[3] : 0);
     else if (k === 'r') this.remoteRecall(h);
-    else if (k === 'b') { if (ITEM[c[1]] && d2(h, FOUNT[h.team]) < 26 * 26) buyFor(h, c[1]); }
-    else if (k === 'x' && Number.isInteger(c[1])) { if (d2(h, FOUNT[h.team]) < 26 * 26) sellFor(h, c[1]); }
+    else if (k === 'b') { if (ITEM[c[1]] && canBuyAt(shopAt(h), ITEM[c[1]])) buyFor(h, c[1]); }
+    else if (k === 'x' && Number.isInteger(c[1])) { if (shopAt(h)) sellFor(h, c[1]); }
     else if (k === 'u' && Number.isInteger(c[1])) { const ok = fin(c[2]) && fin(c[3]); useItem(h, c[1], ok ? clamp(c[2], -EDGE, EDGE) : null, ok ? clamp(c[3], -EDGE, EDGE) : null); }
   },
   remoteSpell(h, sid, dx, dz) {
@@ -191,7 +193,7 @@ const Net = {
       U.push(u.id, Math.round(u.x * 10), Math.round(u.z * 10), Math.round(u.face * 100), Math.ceil(Math.max(0, u.hp)), f);
       if (!u._nd) {
         u._nd = 1;
-        if (u.kind === 'creep') D.push([u.id, 'c', u.ctype, u.team, Math.ceil(u.maxHp), u.lane]);
+        if (u.kind === 'creep') D.push([u.id, 'c', u.ctype, u.team, Math.ceil(u.maxHp), u.lane, u.sup ? 1 : 0]);
         else if (u.boss) D.push([u.id, 'b', CAMPS.indexOf(u.camp), Math.ceil(u.maxHp)]);
         else if (u.kind === 'neutral') D.push([u.id, 'n', CAMPS.indexOf(u.camp), u.camp.units.indexOf(u)]);
         else if (u.kind === 'pet') D.push([u.id, 'p', u.ptype, u.team, Math.ceil(u.maxHp), u.hid]);
@@ -216,6 +218,8 @@ const Net = {
     // the host decides every outcome: here these only draw, and the player's actions go to the host
     dealDamage = () => 0; giveGold = () => { }; giveXp = () => { }; landAttack = () => { };
     const cmd = c => this.send({ t: 'cmd', c });
+    playerGlyph = () => { if (player && gameT >= glyphReady[player.team]) cmd(['gl']); else if (player) announce(t('glyph_cd', { s: Math.ceil(glyphReady[player.team] - gameT) }), '#ccc'); };
+    playerBuyback = () => { if (player && !player.alive) cmd(['bb']); };
     castAbility = (h, i, tx, tz) => { if (h !== player) return false; cmd(['c', i, r1(tx), r1(tz)]); return true; };
     playerMove = (x, z) => { if (!player || !player.alive) return; player.target = null; cmd(['m', r1(x), r1(z)]); moveMarker(x, z, 0x7dff8a); };
     playerAttack = t => { if (!player || !player.alive || !t || !t.nid) return; player.target = t; cmd(['a', t.nid]); moveMarker(t.x, t.z, 0xff5a5a); };
@@ -288,7 +292,7 @@ const Net = {
     const [, level, xp, mana, maxHp, maxMana, gold, k, de, as, cds, items, recall, spell, streak, y, dead, total, alive, hp] = a;
     if (level > h.level) {
       burst(h.x, 2, h.z, 0xfff3a0, 26, 9, 1.1); ringFx(h.x, h.z, 4, 0xfff3a0, .6);
-      if (h === player) { Snd.play('level'); announce(t('lvl_up', { n: level }) + (level === 5 ? t('ult_open') : ''), '#fff3a0'); }
+      if (h === player) { Snd.play('level'); announce(t('lvl_up', { n: level }) + (level === RULE.ultAt[0] ? t('ult_open') : ''), '#fff3a0'); }
     }
     if (h === player && gold - h.gold >= 15 && h.alive) { floatText(h.x, h.z, '+' + Math.round(gold - h.gold), '#ffd54a'); Snd.play('gold'); }
     Object.assign(h, { level, xp, mana, maxHp, maxMana, gold, k, de, as, streak, y: y / 10, totalGold: total, hp });
@@ -307,9 +311,10 @@ const Net = {
     const [id, kind] = d; if (NET.byId.has(id)) return;
     let u = null;
     if (kind === 'c') {
-      const [, , type, team, maxHp, lane] = d;
-      const st = type === 'ranged' ? { r: .8, range: 11, atkCd: 1.1 } : type === 'siege' ? { r: 1.3, range: 15, atkCd: 2.5 } : { r: .85, range: 2, atkCd: 1 };
-      u = spawnUnit({ kind: 'creep', ctype: type, team, lane, x: 0, z: 0, r: st.r, hp: maxHp, maxHp, range: st.range, atkCd: st.atkCd, speed: 7.6, siege: type === 'siege', name: tr('creep') }, creepModel(type, team));
+      const [, , type, team, maxHp, lane, sup] = d;
+      const st = RULE.creep[sup ? (type === 'ranged' ? 'sranged' : 'smelee') : type] || RULE.creep.melee;
+      u = spawnUnit({ kind: 'creep', ctype: type, sup: !!sup, team, lane, x: 0, z: 0, r: st.r, hp: maxHp, maxHp, range: st.range, atkCd: st.atkCd, speed: RULE.creepSpeed, siege: type === 'siege', name: tr('creep') }, creepModel(type, team));
+      if (sup && u.mesh) u.mesh.scale.multiplyScalar(1.18);
       if (!NET.wave) { NET.wave = 1; announce(t('creeps_out'), '#fff'); Snd.play('horn'); }
     } else if (kind === 'n' || kind === 'b') {
       const c = CAMPS[d[2]]; if (!c) return;
@@ -339,6 +344,9 @@ const Net = {
     else if (e[0] === 'hl') { const h = U(e[1]); if (h) { burst(h.x, 1.4, h.z, 0x7dff8a, 18, 5, .8); discFx(h.x, h.z, 12, 0x7dff8a, .6, .18); Snd.play('heal', h); } }
     else if (e[0] === 'iu') showItemUse(U(e[1]), e[2]);
     else if (e[0] === 'na') campFx(U(e[1]), e[2], U(e[3]));
+    else if (e[0] === 'gl') glyphFx(e[1]);
+    else if (e[0] === 'rn') runePut(e[1], e[2]);
+    else if (e[0] === 'rg') { runeGone(e[1]); const h = U(e[2]); if (h && RUNE[e[3]]) runeFx(h, e[3]); }
     else if (e[0] === 'bl') { const h = U(e[1]); if (h) { burst(h.x, 1.5, h.z, TEAM_COL[h.team], 18, 6, .5); Snd.play('whoosh', h); } }
   },
   showAttack(u, tg) {

@@ -117,9 +117,10 @@ function phoenixOnDeath(u) {
 // called by respawn(): rise where the hero fell
 function phoenixRise(h) {
   const p = h.phoenixAt; if (!p) return; h.phoenixAt = null;
-  h.x = p.x; h.z = p.z; h.hp = h.maxHp * .5; h.mana = h.maxMana * .5;
+  const aeg = h.aegisRise; h.aegisRise = false;
+  h.x = p.x; h.z = p.z; h.hp = h.maxHp * (aeg ? 1 : .5); h.mana = h.maxMana * (aeg ? 1 : .5);
   burst(h.x, 1.5, h.z, 0xff9a3c, 50, 10, 1.1); ringFx(h.x, h.z, 5, 0xffc857, .8); Snd.play('portal', h);
-  if (h.isPlayer) announce(t('it_phoenix'), '#ffc857');
+  if (h.isPlayer) announce(t(aeg ? 'aegis_rise' : 'it_phoenix'), '#ffc857');
 }
 
 // ---------- wards ----------
@@ -426,10 +427,11 @@ function invInit() {
 // ---------- the shop ----------
 const Shop = {
   tab: 'rec', sel: null,
-  tabs() { return [['rec', 'sh_rec'], ['c', 'sh_cons'], ['p', 'sh_parts'], ['b', 'sh_big']]; },
+  // one tab for each base stall (20-shops), in the order they stand
+  tabs() { return [['rec', 'sh_rec'], ['c', 'shp_c'], ['atk', 'shp_atk'], ['def', 'shp_def'], ['arc', 'shp_arc'], ['bw', 'shp_bw'], ['bm', 'shp_bm']]; },
   list() {
     if (this.tab === 'rec') return [...new Set([...(BOT_BUILD[player.hid] || []), 'kuza', 'mkuza', 'ward', 'tp'])].map(id => ITEM[id]);
-    return ITEMS.filter(i => i.cat === this.tab);
+    return ITEMS.filter(i => shopOf(i) === this.tab);
   },
   build() {
     $('shtabs').innerHTML = this.tabs().map(([k, s]) => `<button data-t="${k}" class="${k === this.tab ? 'on' : ''}">${t(s)}</button>`).join('');
@@ -445,6 +447,7 @@ const Shop = {
   select(id) { this.sel = id; Snd.play('click'); this.detail(); this.refresh(true); },
   buy(id) {
     if (!nearShop()) { announce(t('shop_base_only'), '#ffcf70'); return; }
+    if (!canBuyAt(shopAt(player), ITEM[id])) { announce(t('shop_side_only'), '#ffcf70'); return; }
     const r = buyItem(id);
     if (r === true) { announce(t('sh_bought', { name: ITEM[id].name }), '#ffd54a'); setTimeout(() => { this.detail(); this.refresh(true); }, isGuest() ? 250 : 0); }
     else announce(r === 'full' ? t('inv_full') : t('no_gold'), '#ffcf70');

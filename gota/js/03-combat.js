@@ -1,10 +1,11 @@
 'use strict';
 // ===== C: units, combat, abilities, effects =====
-// neutral camps of the Sun jungles (tier 1 small, 2 medium, 3 ancient); the Moon jungles mirror them through the centre
+// neutral camps of the Sun jungles, six a side as on the classic map: one small (tier 1), two medium (2), two large (3)
+// and one ancient camp (4), most of them between the middle and the bottom lane; the Moon jungles mirror them through the centre
 // each camp's kind (its guards and their abilities) is in CAMP_SET, 16-camps
 const SUN_CAMPS = [
-  { x: -14, z: 50, tier: 1, kind: 'beasts' }, { x: 18, z: 68, tier: 2, kind: 'brutes' }, { x: 40, z: 72, tier: 3, kind: 'colossi' }, { x: 8, z: 36, tier: 1, kind: 'sparks' },
-  { x: -54, z: 24, tier: 2, kind: 'menders' }, { x: -36, z: -3, tier: 3, kind: 'wraiths' }, { x: -68, z: -22, tier: 1, kind: 'beasts' },
+  { x: 45, z: 77, tier: 1, kind: 'beasts' }, { x: -6, z: 54, tier: 2, kind: 'brutes' }, { x: 42, z: 60, tier: 2, kind: 'menders' },
+  { x: 24, z: 66, tier: 3, kind: 'wraiths' }, { x: -17, z: 72, tier: 3, kind: 'warband' }, { x: -46, z: 4, tier: 4, kind: 'colossi' },
 ];
 const CAMPS = [
   ...SUN_CAMPS.map(c => ({ x: mk(c.x), z: mk(c.z), tier: c.tier, kind: c.kind })),
@@ -12,9 +13,10 @@ const CAMPS = [
   { x: mk(40), z: mk(40), boss: 'buff' }, { x: mk(-40), z: mk(-40), boss: 'gold' },
 ];
 // per tier: how many guards, how many of them big, and how much stronger than a medium camp
-const CAMP_TIER = { 1: { n: 2, big: 0, k: 1 }, 2: { n: 3, big: 1, k: 1 }, 3: { n: 3, big: 3, k: 1.5 } };
+const CAMP_TIER = { 1: { n: 3, big: 0, k: .8 }, 2: { n: 3, big: 1, k: 1 }, 3: { n: 3, big: 1, k: 1.25 }, 4: { n: 3, big: 3, k: 1.55 } };
 const BOSS = {
-  buff: { name: 'Qadimiy Sehrgar', hp: 5200, dmg: 95, armor: 9, range: 9, atkCd: 1.5, bounty: 320, xpv: 380, h: 6.2, respawn: 150, first: 120, eyes: 0xff5a5a, tint: 0xffd8d8 },
+  // the river's great guardian: as tough as the classic map's, back 8 to 11 minutes after it falls, and it leaves a second life (aegis)
+  buff: { name: 'Qadimiy Sehrgar', hp: 7500, dmg: 80, armor: 5, range: 9, atkCd: 1.2, bounty: 200, xpv: 380, h: 6.2, respawn: 150, first: 60, aegis: true, eyes: 0xff5a5a, tint: 0xffd8d8 },
   gold: { name: 'Suyak Qiroli', hp: 3600, dmg: 70, armor: 6, range: 3, atkCd: 1.3, bounty: 240, xpv: 260, h: 5.2, respawn: 120, first: 90, eyes: 0xffd54a, tint: 0xfff0c0 },
 };
 let units = [], projs = [], fx = [], timers = [], floaters = [], parts = [];
@@ -37,6 +39,7 @@ class Unit {
   invuln() {
     if (this.kind === 'fount' || gameT < this.invulnUntil) return true;
     if (this.prev && this.prev.some(p => p.alive)) return true;
+    if (this.prevAny && this.prevAny.every(p => p.alive)) return true; // the ancient's guards wake once any lane's last tower falls
     return false;
   }
   curSpeed() { let s = this.speed * (1 + (this.items ? this.stat('spd') : 0)); if (gameT < this.speedBuffUntil) s *= 1 + this.speedBuff; if (gameT < this.slowUntil) s *= this.slowF; if (this.spinUntil > gameT) s *= 1.3; return s; }
@@ -59,47 +62,56 @@ function heroStats(h) {
 }
 function makeHero(hid, team, isPlayer) {
   const d = HEROES[hid], f = FOUNT[team];
-  const h = spawnUnit({ kind: 'hero', hid, team, isPlayer, name: d.name, x: f.x + rand(-3, 3), z: f.z + rand(-3, 3), r: 1, range: d.range, melee: d.melee, speed: d.speed, level: 1, xp: 0, gold: 600, items: [], cds: [0, 0, 0, 0], lane: d.lane, k: 0, de: 0, as: 0, deadUntil: 0, botState: 'lane', buildIdx: 0, think: 0, totalGold: 0 }, heroModel(hid, team));
+  const h = spawnUnit({ kind: 'hero', hid, team, isPlayer, name: d.name, x: f.x + rand(-3, 3), z: f.z + rand(-3, 3), r: 1, range: d.range, melee: d.melee, speed: d.speed, level: 1, xp: 0, gold: RULE.startGold, items: [], cds: [0, 0, 0, 0], lane: d.lane, k: 0, de: 0, as: 0, deadUntil: 0, botState: 'lane', buildIdx: 0, think: 0, totalGold: 0 }, heroModel(hid, team));
   h.maxHp = 0; heroStats(h); h.hp = h.maxHp; h.mana = h.maxMana;
   if (isPlayer && h.mesh) h.mesh.userData.ring.material.color.setHex(0x7dff8a);
   return h;
 }
-const xpNeed = l => 120 + l * 100;
-function abLevel(h, i) { if (h.kit) return h.kit.lvl(h, i); const L = h.level; if (i === 3) return L >= 13 ? 3 : L >= 9 ? 2 : L >= 5 ? 1 : 0; return Math.min(4, Math.floor((L + 1) / 2) + (i === 0 && L >= 2 ? 0 : 0)); }
+function abLevel(h, i) { if (h.kit) return h.kit.lvl(h, i); const L = h.level; if (i === 3) { const U = RULE.ultAt; return L >= U[2] ? 3 : L >= U[1] ? 2 : L >= U[0] ? 1 : 0; } return Math.min(4, Math.floor((L + 1) / 2) + (i === 0 && L >= 2 ? 0 : 0)); }
 function giveXp(h, v) {
-  if (h.level >= 16) return; h.xp += v;
-  while (h.level < 16 && h.xp >= xpNeed(h.level)) {
+  if (h.level >= RULE.maxLevel) return; h.xp += v;
+  while (h.level < RULE.maxLevel && h.xp >= xpNeed(h.level)) {
     h.xp -= xpNeed(h.level); h.level++; heroStats(h); h.hp = Math.min(h.maxHp, h.hp + h.maxHp * .1);
     burst(h.x, 2, h.z, 0xfff3a0, 26, 9, 1.1); ringFx(h.x, h.z, 4, 0xfff3a0, .6);
-    if (h.isPlayer) { Snd.play('level'); announce(t('lvl_up', { n: h.level }) + (h.level === 5 ? t('ult_open') : ''), '#fff3a0'); }
+    if (h.isPlayer) { Snd.play('level'); announce(t('lvl_up', { n: h.level }) + (h.level === RULE.ultAt[0] ? t('ult_open') : ''), '#fff3a0'); }
   }
 }
 function giveGold(h, v, x, z) { v = Math.round(v * (h.team === 1 && !h.isPlayer && !h.remote ? diff.gold : 1)); h.gold += v; h.totalGold += v; if (h.isPlayer && v > 0) { floatText(x ?? h.x, z ?? h.z, '+' + v, LOOK.gold); Snd.play('gold'); } }
 
 // ---------- buildings ----------
 function setupMap() {
+  // every lane: three towers, each guarded by the one before it, and a melee and a ranged barracks behind the third;
+  // the two towers at the ancient wake when any lane's third tower falls, and the ancient when both of them are down
+  const S = structureSpots();
   for (let t = 0; t < 2; t++) {
-    const tier2s = [];
+    const t3s = [], t4s = [];
     LANES.forEach((l, li) => {
-      const s1 = t ? l.L * .62 : l.L * .38, s2 = t ? l.L * .82 : l.L * .18;
-      const p1 = laneAt(l, s1), p2 = laneAt(l, s2);
-      const t1 = makeTower(t, p1, li, 1, null), t2 = makeTower(t, p2, li, 2, [t1]); tier2s.push(t2);
+      const at = k => S.find(s => s.team === t && s.kind === 'tower' && s.lane === li && s.tier === k);
+      const t1 = makeTower(t, at(1), li, 1, null), t2 = makeTower(t, at(2), li, 2, [t1]), t3 = makeTower(t, at(3), li, 3, [t2]); t3s.push(t3);
+      for (const s of S) if (s.team === t && s.kind === 'rax' && s.lane === li) makeRax(t, s, [t3]);
     });
-    const bp = t ? { x: mk(62), z: mk(-70) } : { x: mk(-62), z: mk(70) };
-    const bt = makeTower(t, bp, -1, 3, tier2s); bt.maxHp = bt.hp = 2600; bt.dmg = 150;
-    const bp2 = t ? { x: mk(70), z: mk(-62) } : { x: mk(-70), z: mk(62) };
-    const bt2 = makeTower(t, bp2, -1, 3, tier2s); bt2.maxHp = bt2.hp = 2600; bt2.dmg = 150;
-    const toj = spawnUnit({ kind: 'toj', team: t, x: BASE[t].x, z: BASE[t].z, r: 6, hp: 4500, maxHp: 4500, armor: 10, dmg: 0, range: 0, prev: [bt, bt2], name: tr('toj') }, tojModel(t));
+    for (const s of S) if (s.team === t && s.tier === 4) { const u = makeTower(t, s, -1, 4, null); u.prevAny = t3s; t4s.push(u); }
+    const A = RULE.ancient;
+    const toj = spawnUnit({ kind: 'toj', team: t, x: BASE[t].x, z: BASE[t].z, r: 6, hp: A.hp, maxHp: A.hp, armor: A.armor, dmg: 0, range: 0, prev: t4s, name: tr('toj') }, tojModel(t));
     addObstacle(toj.x, toj.z, 5.2);
     const f = spawnUnit({ kind: 'fount', team: t, x: FOUNT[t].x, z: FOUNT[t].z, r: 0, hp: 1, maxHp: 1, dmg: 260, range: 20, atkCd: .8, name: tr('fount') }, fountainModel(t));
     towersOf[t].push(toj);
   }
   for (const c of CAMPS) spawnCamp(c);
+  buildShops();
   buildNav();
 }
 function makeTower(t, p, lane, tier, prev) {
-  const u = spawnUnit({ kind: 'tower', team: t, x: p.x, z: p.z, r: 2.6, hp: 1600, maxHp: 1600, armor: 9, dmg: 115, range: 17, atkCd: 1.0, lane, tier, prev, name: tr('tower'), bounty: 0 }, towerModel(t, tier === 3));
+  const R = RULE.tower[tier];
+  const u = spawnUnit({ kind: 'tower', team: t, x: p.x, z: p.z, r: 2.6, hp: R.hp, maxHp: R.hp, armor: R.armor, dmg: R.dmg, range: 17, atkCd: R.atkCd, lane, tier, prev, name: tr('tower'), bounty: 0 }, towerModel(t, tier >= 3));
   addObstacle(p.x, p.z, 2.4); towersOf[t].push(u); return u;
+}
+// a barracks does not shoot; while it stands its lane's creeps stay ordinary for the other side
+function makeRax(t, s, prev) {
+  const R = RULE.rax[s.ranged ? 'ranged' : 'melee'];
+  const u = spawnUnit({ kind: 'tower', rax: true, ranged: s.ranged, team: t, x: s.x, z: s.z, r: 3.2, hp: R.hp, maxHp: R.hp, armor: R.armor, dmg: 0, range: 0, atkCd: 1, lane: s.lane, tier: 0, prev, name: tr(s.ranged ? 'rax_ranged' : 'rax_melee'), bounty: 0 }, raxModel(t, s.ranged));
+  if (u.mesh) u.mesh.rotation.y = Math.atan2(BASE[t].x - s.x, BASE[t].z - s.z) + Math.PI;
+  addObstacle(s.x, s.z, 3); towersOf[t].push(u); return u;
 }
 function spawnCamp(c) {
   if (c.boss) return spawnBoss(c);
@@ -107,16 +119,23 @@ function spawnCamp(c) {
 }
 
 // ---------- creeps ----------
-let waveN = 0, nextWave = 3;
+// a wave every 30 s: three melee and one ranged creep, a siege engine every 7th wave, one more of each late in the game;
+// creeps grow every 7.5 minutes, and a lane whose enemy barracks are down sends super creeps of that kind
+let waveN = 0, nextWave = 3; // the first wave (RULE.firstWave; 18-rules loads after this file)
 function spawnWave() {
   waveN++;
-  const scale = 1 + waveN * .06;
+  const ups = Math.floor(gameT / RULE.upEvery);
   for (let t = 0; t < 2; t++) LANES.forEach((l, li) => {
-    const list = ['melee', 'melee', 'melee', 'ranged']; if (waveN % 3 === 0) list.push('siege'); if (waveN > 22) list.unshift('melee'); if (waveN > 36) list.push('ranged');
+    const sm = laneSuper(t, li, false), sr = laneSuper(t, li, true), list = ['melee', 'melee', 'melee'];
+    for (const a of RULE.extraMelee) if (gameT >= a) list.push('melee');
+    list.push('ranged'); for (const a of RULE.extraRanged) if (gameT >= a) list.push('ranged');
+    if (waveN % RULE.siegeEvery === 0) list.push('siege');
     list.forEach((type, i) => {
       const s = t ? l.L - 2 - i * 2.2 : 2 + i * 2.2; const p = laneAt(l, s); const off = rand(-1.5, 1.5);
-      const st = type === 'melee' ? { hp: 330, dmg: 20, range: 2, r: .85, bounty: 30, xpv: 30, atkCd: 1 } : type === 'ranged' ? { hp: 240, dmg: 26, range: 11, r: .8, bounty: 36, xpv: 36, atkCd: 1.1 } : { hp: 600, dmg: 44, range: 15, r: 1.3, bounty: 60, xpv: 60, atkCd: 2.5, siege: true };
-      spawnUnit({ kind: 'creep', ctype: type, team: t, lane: li, s, x: p.x + off, z: p.z + off, r: st.r, hp: st.hp * scale, maxHp: st.hp * scale, dmg: st.dmg * (1 + waveN * .03), armor: 1 + waveN * .1, range: st.range, atkCd: st.atkCd, speed: 7.6, bounty: st.bounty, xpv: st.xpv, siege: st.siege, name: tr('creep') }, creepModel(type, t));
+      const key = type === 'melee' && sm ? 'smelee' : type === 'ranged' && sr ? 'sranged' : type, C = RULE.creep[key];
+      const hp = C.hp + C.up[0] * ups, dmg = C.dmg + C.up[1] * ups;
+      const u = spawnUnit({ kind: 'creep', ctype: type, sup: key !== type, team: t, lane: li, s, x: p.x + off, z: p.z + off, r: C.r, hp, maxHp: hp, dmg, armor: C.armor, range: C.range, atkCd: C.atkCd, speed: RULE.creepSpeed, bounty: C.gold[0], bountyR: C.gold[1], xpv: C.xp, siege: type === 'siege', name: tr('creep') }, creepModel(type, t));
+      if (u.sup && u.mesh) u.mesh.scale.multiplyScalar(1.18);
     });
   });
   if (waveN === 1) { announce(t('creeps_out'), '#fff'); Snd.play('horn'); }
@@ -128,10 +147,13 @@ function dealDamage(src, tgt, amt, type = 'phys', silent) {
   if (type === 'magic' && src && src.team !== tgt.team && spellGuard(src, tgt, silent)) return 0;
   if (type === 'phys') { const a = tgt.curArmor(); amt *= 1 - (a * .06) / (1 + Math.abs(a) * .06); }
   else if (type === 'magic') { amt *= tgt.kind === 'hero' ? .82 : 1; if (src && src.amp) amt *= src.amp; }
-  if (tgt.isBld) { if (src && src.siege) amt *= 2.6; else if (src && src.kind === 'hero') amt *= .9; else if (src && src.kind === 'creep') amt *= .8; }
+  if (tgt.isBld && src) {
+    if (!Modes.on) { const M = RULE.bldMul; amt *= src.siege ? M.siege : src.kind === 'hero' ? M.hero : src.kind === 'creep' ? (src.range > 4 ? M.ranged : M.melee) : M.other; }
+    else if (src.siege) amt *= 2.6; else if (src.kind === 'hero') amt *= .9; else if (src.kind === 'creep') amt *= .8;
+  }
   if (tgt.kind === 'hero' && src && src.kind === 'tower') amt *= 1 + (tgt.towerHits = (tgt.towerHits || 0) + 1) * .0;
   amt = preDamage(tgt, Math.max(1, amt)); if (amt <= 0) return 0; tgt.hp -= amt; tgt.hitFlash = .12; itemDamaged(src, tgt);
-  if (src) { tgt.lastHitBy = src; if (src.kind === 'hero') tgt.dmgLog.set(src, gameT); }
+  if (src) { tgt.lastHitBy = src; if (src.kind === 'hero') tgt.dmgLog.set(src, gameT); if (src.kind === 'hero' || src.kind === 'tower') tgt.lastHurtT = gameT; }
   if (tgt.kind === 'neutral' && src && !tgt.aggro) { for (const n of tgt.camp.units) if (n.alive) n.aggro = src; }
   if (src && src.kind === 'hero' && tgt.kind === 'hero') tgt.lastHeroHitT = gameT;
   if (!silent && (src?.isPlayer || tgt.isPlayer) && amt >= 2) floatText(tgt.x, tgt.z, Math.round(amt), tgt.isPlayer ? '#ff6b6b' : type === 'magic' ? '#c9a8ff' : '#fff', tgt.isPlayer ? .85 : 1);
@@ -143,19 +165,38 @@ function kill(u, src) {
   const killer = src && src.kind === 'hero' ? src : null;
   burst(u.x, 1.5, u.z, u.team === 2 ? 0x9b7bff : TEAM_COL[u.team], u.kind === 'hero' ? 40 : 14, 7, .9);
   if (u.kind === 'creep' || u.kind === 'neutral' || u.kind === 'pet') {
-    if (killer) giveGold(killer, u.bounty + rand(0, 8), u.x, u.z);
-    const hs = units.filter(h => h.kind === 'hero' && h.alive && h.team !== u.team && d2(h, u) < 22 * 22);
-    for (const h of hs) giveXp(h, u.xpv * (1.05 / Math.sqrt(hs.length)) * (h === killer ? 1.1 : 1));
+    // an allied creep finished off by its own side is denied: no gold, and the enemy gets half the experience
+    const denied = !!(killer && killer.team === u.team);
+    if (killer && !denied) giveGold(killer, u.bounty + Math.floor(rand(0, (u.bountyR ?? 8) + 1)), u.x, u.z);
+    if (denied && (killer.isPlayer || (player && fowSees(player.team, u)))) floatText(u.x, u.z, '!', '#9fd0ff', 1.3);
+    // the experience is split evenly between the enemy heroes near it
+    const hs = units.filter(h => h.kind === 'hero' && h.alive && h.team !== u.team && h.team < 2 && d2(h, u) < RULE.xpRange * RULE.xpRange);
+    for (const h of hs) giveXp(h, u.xpv * (denied ? RULE.denyXp : 1) / hs.length);
     u.removeT = gameT + (u.mesh && u.mesh.userData.rig ? 3 : 1.2);
     if (u.boss) rewardBoss(u, killer);
-    else if (u.kind === 'neutral' && u.camp.units.every(n => !n.alive)) u.camp.respawn = gameT + 60;
+    else if (u.kind === 'neutral' && u.camp.units.every(n => !n.alive)) u.camp.respawn = Math.max(gameT + 1, Math.ceil(gameT / RULE.campEvery) * RULE.campEvery);
   } else if (u.kind === 'hero') {
-    u.de++; u.deadUntil = gameT + 4 + u.level * 1.8; kills[1 - u.team]++; phoenixOnDeath(u);
-    const bounty = Modes.on && Modes.rules && Modes.rules.bounty ? Modes.rules.bounty(u) : 130 + u.level * 16;
-    const assists = [...u.dmgLog.entries()].filter(([h, t]) => gameT - t < 12 && h !== killer && h.team !== u.team).map(e => e[0]);
-    if (killer) { killer.k++; giveGold(killer, bounty, u.x, u.z); giveXp(killer, 110 + u.level * 30); }
-    for (const a of assists) { a.as++; giveGold(a, bounty * .4); giveXp(a, 60 + u.level * 15); }
-    if (!killer) for (const h of units.filter(h => h.kind === 'hero' && h.team !== u.team && h.alive && d2(h, u) < 30 * 30)) { giveGold(h, bounty * .5); giveXp(h, 80); }
+    const modeRules = Modes.on && Modes.rules;
+    u.de++; u.deadUntil = gameT + (modeRules ? 4 + u.level * 1.8 : respawnTime(u.level)); kills[1 - u.team]++;
+    if (!modeRules && gameT < (u.aegisUntil || 0)) { u.aegisUntil = 0; u.deadUntil = gameT + 5; u.phoenixAt = { x: u.x, z: u.z }; u.aegisRise = true; ringFx(u.x, u.z, 3, 0xffd36a, 5, .2); }
+    else phoenixOnDeath(u);
+    const assists = [...u.dmgLog.entries()].filter(([h, t]) => gameT - t < 12 && h !== killer && h.team !== u.team && h.alive).map(e => e[0]);
+    if (modeRules) {
+      const bounty = Modes.rules.bounty ? Modes.rules.bounty(u) : 130 + u.level * 16;
+      if (killer) { killer.k++; giveGold(killer, bounty, u.x, u.z); giveXp(killer, 110 + u.level * 30); }
+      for (const a of assists) { a.as++; giveGold(a, bounty * .4); giveXp(a, 60 + u.level * 15); }
+      if (!killer) for (const h of units.filter(h => h.kind === 'hero' && h.team !== u.team && h.alive && d2(h, u) < 30 * 30)) { giveGold(h, bounty * .5); giveXp(h, 80); }
+    } else {
+      // the killer takes 200 + 9 a level and the price on the victim's run of kills; helpers share a smaller purse;
+      // the experience is split between every enemy hero near the fall; the fallen hero loses 30 gold a level
+      const streakBonus = streakEndGold(u.streak || 0), lvl = u.level;
+      if (killer) { killer.k++; giveGold(killer, heroKillGold(lvl) + streakBonus, u.x, u.z); }
+      for (const a of assists) { a.as++; giveGold(a, Math.round((killer ? 40 + 6 * lvl : heroKillGold(lvl)) / Math.max(1, assists.length) + (killer ? 20 : 0))); }
+      const near = units.filter(h => h.kind === 'hero' && h.alive && h.team !== u.team && h.team < 2 && (h === killer || assists.includes(h) || d2(h, u) < RULE.xpRange * RULE.xpRange));
+      for (const h of near) giveXp(h, heroKillXp(lvl) / near.length);
+      const loss = Math.min(u.gold, deathGoldLoss(lvl)); u.gold -= loss;
+      if (u.isPlayer && loss > 0) floatText(u.x, u.z, '-' + loss, '#ff8a6b');
+    }
     u.dmgLog.clear(); if (u.mesh && !u.mesh.userData.rig) u.mesh.visible = false;
     const kn = killer ? `${killer.name} (${TEAM_NAME[killer.team]})` : (src ? (src.kind === 'tower' ? t('tower') : t('creeps')) : '?');
     feed(`${kn} → ${u.name} (${TEAM_NAME[u.team]})`, TEAM_CSS[1 - u.team]);
@@ -166,11 +207,18 @@ function kill(u, src) {
     if (u.isPlayer) u.path = null;
   } else if (u.kind === 'tower') {
     Snd.play('tower', u); shake = Math.max(shake, dst(u, camTarget) < 40 ? .8 : 0);
-    for (const h of units) if (h.kind === 'hero' && h.team !== u.team) giveGold(h, 140);
-    if (killer) giveGold(killer, 80);
+    // the whole enemy team is paid for a building; whoever landed the last blow gets about 200 more
+    const pay = u.rax ? RULE.rax[u.ranged ? 'ranged' : 'melee'].gold : (RULE.tower[u.tier] || RULE.tower[1]).gold;
+    for (const h of units) if (h.kind === 'hero' && h.team !== u.team) giveGold(h, pay);
+    if (killer && killer.team !== u.team) giveGold(killer, Math.round(rand(150, 250)));
     if (u.team !== player.team) Hub.track('tower');
-    announce(u.team === player.team ? t('our_tower_down') : t('enemy_tower_down'), u.team === player.team ? '#ff8a6b' : TEAM_CSS[player.team]);
-    feed(t('feed_tower', { lane: LANE_NAMES[u.lane] || t('base'), team: TEAM_NAME[u.team] }), '#ddd');
+    if (u.rax) {
+      announce(u.team === player.team ? t('our_rax_down') : t('enemy_rax_down'), u.team === player.team ? '#ff8a6b' : TEAM_CSS[player.team]);
+      feed(t('feed_rax', { lane: LANE_NAMES[u.lane] || t('base'), team: TEAM_NAME[u.team] }), '#ddd');
+    } else {
+      announce(u.team === player.team ? t('our_tower_down') : t('enemy_tower_down'), u.team === player.team ? '#ff8a6b' : TEAM_CSS[player.team]);
+      feed(t('feed_tower', { lane: LANE_NAMES[u.lane] || t('base'), team: TEAM_NAME[u.team] }), '#ddd');
+    }
     burst(u.x, 6, u.z, 0xd8c8a8, 50, 12, 1.4);
     u.removeT = gameT + 2.5; u.sinking = true;
     if (ASSETS.ok && !HEADLESS) { const rn = propClone('ruin', 4.6); rn.position.set(u.x, gy(u.x, u.z) - 2.5, u.z); rn.rotation.y = rand(0, 6); scene.add(rn); fx.push({ obj: rn, t: 0, life: 1e9, upd: (o, k, dt) => { if (o.position.y < 0) o.position.y = Math.min(0, o.position.y + dt * 1.2); } }); }

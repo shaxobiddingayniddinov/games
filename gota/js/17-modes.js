@@ -1150,8 +1150,9 @@ const Modes = {
     box.innerHTML = MODE_LIST.map(id => `<button data-m="${id}"${id === MODE_ID ? ' class="on"' : ''}>${t('mo_' + id)}</button>`).join('');
     $('mdesc').textContent = t('md_' + MODE_ID);
     box.onclick = e => { const b = e.target.closest('[data-m]'); if (!b) return; MODE_ID = b.dataset.m; try { localStorage.setItem('toj_mode', MODE_ID); } catch (er) { } Snd.init(); Snd.play('click'); this.menu(); };
+    // Hook Clash has one hero for everyone, and the tower defences none: no hero list to pick from
     const d = MODE_DEF[MODE_ID], hide = (els, v) => els.forEach(el => { if (el) el.hidden = v; });
-    hide([$('hfilt').previousElementSibling, $('hfilt'), $('heroes')], !!d.td); hide([$('hdesc')], MODE_ID !== 'dota');
+    hide([$('hfilt').previousElementSibling, $('hfilt'), $('heroes')], !!(d.td || d.only)); hide([$('hdesc')], MODE_ID !== 'dota');
     hide([$('spells').previousElementSibling, $('spells'), $('sdesc')], MODE_ID !== 'dota');
     hide([$('online')], MODE_ID !== 'dota');
     document.body.dataset.mode = MODE_ID;
@@ -1190,6 +1191,7 @@ const Modes = {
     if (this.def.only && !portraits[this.def.only] && !HEADLESS) try { Object.assign(portraits, renderPortraits([this.def.only], 'image/webp')); } catch (e) { /* the portrait is only decoration */ }
     buildHud(); resize(); Ctl.start(); started = true; camTarget = { x: player.x, z: player.z };
     if (id === 'hook') { HKSHOP.open = false; HKSHOP.build(); }
+    Console.build();
     if (id === 'fire') this.rules.start();
     else announce(t('mo_' + id) + ' · ' + t('mi_fight'), TEAM_CSS[player.team]);
   },
@@ -1285,7 +1287,7 @@ const TDG = {
     [TDW, TDH] = TD_GRID[id]; TDX0 = -TDW * TDC / 2; TDZ0 = -TDH * TDC / 2;
     this.wps = TD_PATH[id].map(P => P.map(([i, j]) => ({ x: tdX(i), z: tdZ(j) })));
     for (const P of TD_PATH[id]) for (let k = 0; k + 1 < P.length; k++) { const [a, b] = P[k], [c, d] = P[k + 1]; const n = Math.max(Math.abs(c - a), Math.abs(d - b)); for (let s = 0; s <= n; s++) this.pathSet.add((a + Math.sign(c - a) * s) + ',' + (b + Math.sign(d - b) * s)); }
-    if (id === 'maze') this.sceneTrail(); else this.scene(); this.ui();
+    if (id === 'maze') this.sceneTrail(); else this.scene(); this.ui(); Console.build();
     camPeek = { x: 0, z: 1.5 }; camTarget = { x: 0, z: 1.5 };
     addEventListener('resize', () => { this.uz = 1; });
     announce(t('td_pick'), '#ffe2a8');
@@ -1559,7 +1561,8 @@ const TDG = {
     const top = $('tdtop'), bar = $('tdbar'); if (!top || !bar || !camPeek) return;
     camPeek.x = camTarget.x = this.px; camPeek.z = camTarget.z = this.fz + this.pz;
     if (this.uz > 1.001) return; this.px = this.pz = 0;
-    const a = top.getBoundingClientRect().bottom + 6, b = bar.getBoundingClientRect().top - 6, w = innerWidth;
+    const wc = $('wcon') && document.body.classList.contains('wctd'); // with the console the field sits above it
+    const a = wc ? 10 : top.getBoundingClientRect().bottom + 6, b = (wc ? $('wcon') : bar).getBoundingClientRect().top - 6, w = innerWidth;
     if (b - a < 60) return;
     const x0 = TDX0 - 2, x1 = TDX0 + TDW * TDC + 2, z0 = TDZ0 - 2, z1 = TDZ0 + TDH * TDC + 2;
     let l = 1e9, r = -1e9, t = 1e9, d = -1e9;

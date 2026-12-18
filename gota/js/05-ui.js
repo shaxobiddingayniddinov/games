@@ -15,6 +15,7 @@ const ICONS = {
   meteor: '<circle cx="15" cy="15" r="5"/><path d="M3 3l8 8M8 2l5 5M2 8l5 5"/>',
 };
 // a skill with a painted picture shows it, the rest keep their line icon
+const spIc = (sp, n) => sp.img ? `<img class="cpic" alt="" src="${sp.img}">` : svgI(sp.icon, n);
 const abIc = (a, s = 26) => a.img ? `<span class="ic im"><img alt="" src="${a.img}"></span>` : `<span class="ic">${svgI(a.icon, s)}</span>`;
 const svgI = (k, s = 26) => `<svg viewBox="0 0 24 24" width="${s}" height="${s}" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${ICONS[k]}</svg>`;
 let started = false, paused = false, pick = 'alanga', zoom = 1, mouseG = { x: 0, z: 0 }, portraits = {}, aimRing = null, markerT = 0;
@@ -29,6 +30,21 @@ function unitAt(g) {
   let best = null, bd = 1e9;
   for (const u of units) { if (!u.alive || u === player || u.kind === 'fount') continue; const rr = u.r + (u.kind === 'hero' ? 1.8 : 1.2); const dd = d2(u, g); if (dd < rr * rr && dd < bd) { bd = dd; best = u; } }
   return best;
+}
+// the unit under the mouse, judged along the view ray through its body (a click on a standing unit's chest lands on
+// the ground well behind its feet, so the ground point alone misses it); falls back to the ground point
+const _rp = new T.Vector3();
+function unitUnderRay(g) {
+  const o = ray.ray.origin, d = ray.ray.direction; let best = null, bs = 1e9;
+  for (const u of units) {
+    if (!u.alive || u === player || u.kind === 'fount' || (player && isHiddenFrom(u, player.team))) continue;
+    const top = u.isBld ? 5 : u.kind === 'hero' ? 2.6 : 1.8, rr = u.r + (u.isBld ? .6 : u.kind === 'hero' ? 1.1 : .8), y0 = gy(u.x, u.z);
+    for (const f of [.3, .65, 1]) {
+      _rp.set(u.x - o.x, y0 + top * f - o.y, u.z - o.z); const tt = _rp.dot(d); if (tt < 0) continue;
+      const dd = _rp.lengthSq() - tt * tt; if (dd < rr * rr && dd / (rr * rr) < bs) { bs = dd / (rr * rr); best = u; }
+    }
+  }
+  return best || unitAt(g);
 }
 function moveMarker(x, z, col) { ringFx(x, z, 1.6, col, .45); }
 function announce(text, color = '#fff') { if (HEADLESS) return; const a = $('ann'); const d = document.createElement('div'); d.textContent = text; d.style.color = color; a.appendChild(d); setTimeout(() => d.remove(), 2800); while (a.children.length > 3) a.firstChild.remove(); }
@@ -61,7 +77,7 @@ function buildMenu() {
   const shown = HERO_IDS.filter(id => heroFilter === 'all' || HEROES[id].cls === heroFilter);
   $('heroes').innerHTML = shown.map(id => { const d = HEROES[id]; return `<button class="hc${id === pick ? ' on' : ''}" data-h="${id}" title="${d.name} · ${d.role}"><img alt="" src="${portraits[id] || ''}"><span class="hn">${d.name}</span></button>`; }).join('');
   const hd = HEROES[pick];
-  $('hdesc').innerHTML = `<b>${hd.name}</b> · <span class="hrole">${hd.role}</span><br>${hd.desc}<span class="habs">${hd.ab.map(a => `<span class="hab">${svgI(a.icon, 16)}<b>${a.k}</b> ${a.name}<small>${a.d}</small></span>`).join('')}</span>`;
+  $('hdesc').innerHTML = `<b>${hd.name}</b> · <span class="hrole">${hd.role}</span><br>${hd.desc}<span class="habs">${hd.ab.map(a => `<span class="hab">${a.img ? `<img class="habi" alt="" src="${a.img}">` : svgI(a.icon, 16)}<b>${a.k}</b> ${a.name}<small>${a.d}</small></span>`).join('')}</span>`;
   $('hfilt').onclick = e => {
     const b = e.target.closest('button'); if (!b) return; Snd.init(); Snd.play('click');
     if (b.dataset.c === 'rnd') { const pool = shown.filter(id => id !== pick); pick = pool[Math.floor(Math.random() * pool.length)] || pick; try { localStorage.setItem('toj_pick', pick); } catch (er) { } if (NET.code) Net.sendPick(); }
@@ -96,7 +112,7 @@ function beginMatch(lineup) {
     assignLanes(side);
   }
   const myLane = player.lane;
-  buildHud(); resize(); Ctl.start(); started = true; camTarget = { x: player.x, z: player.z };
+  buildHud(); resize(); Ctl.start(); started = true; camTarget = { x: player.x, z: player.z }; Console.build();
   announce(t('intro', { hero: HEROES[player.hid].name, lane: LANE_NAMES[myLane] }), TEAM_CSS[player.team]);
   setTimeout(() => announce(t('kill_toj'), '#fff'), 2600);
 }
@@ -153,10 +169,14 @@ function initInput() {
   cv.addEventListener('pointerdown', e => {
     if (!started || over) return; Snd.init();
     const g = groundAt(e.clientX, e.clientY); if (!g) return; mouseG = g;
-    const u = unitAt(g), foe = u && u.team !== player.team;
-    const order = () => { if (foe) { if (u.isBld && u.invuln()) { announce(t('bld_protected'), '#ddd'); playerMove(g.x, g.z); } else playerAttack(u); } else playerMove(g.x, g.z); };
+    const u = e.pointerType === 'touch' ? unitAt(g) : unitUnderRay(g), foe = u && (u.team !== player.team || canDeny(player, u));
+    // right button: on a foe, attack it; on a friend that walks, follow it (as in the classic games); else walk there
+    const order = () => { if (foe) { if (u.isBld && u.invuln()) { announce(t('bld_protected'), '#ddd'); playerMove(g.x, g.z); } else playerAttack(u); } else if (u && u.team === player.team && !u.isBld) startFollow(u); else playerMove(g.x, g.z); };
     // touch: a tap selects what it hits (and attacks an enemy); empty ground clears the selection
     if (e.pointerType !== 'touch' && Keys.pending) { Keys.click(e, g, u); return; }
+    if (e.pointerType !== 'touch' && (e.button === 2 || !u)) PATROL = FOLLOW = null; // a new order ends a patrol or a follow
+    const st = !u && !Modes.on && (e.pointerType === 'touch' || e.button === 0) ? stallAt(g) : null;
+    if (st) { openStall(st); return; } // a click on a market stall opens the shop at its goods
     if (e.pointerType === 'touch') { if (Ctl.ptrs.size > 1) return; if (u) Sel.pick(u); else Sel.clear(); if (foe) order(); return; }
     // mouse, classic RTS style: left button selects a unit (or walks on empty ground), right button walks or attacks
     if (e.button === 0) { if (u) Sel.pick(u); else playerMove(g.x, g.z); return; }
@@ -239,6 +259,7 @@ function drawMinimap() {
     else if (u.boss) { c.beginPath(); c.arc(x, y, 4.5 * s * 2.2, 0, 6.3); c.fillStyle = '#e8c35a'; c.fill(); c.lineWidth = 2; c.strokeStyle = '#5a1a10'; c.stroke(); }
     else { c.fillStyle = col; c.fillRect(x - 1.2 * s * 2, y - 1.2 * s * 2, 2.4 * s * 2, 2.4 * s * 2); }
   }
+  if (!Modes.on) for (const r of runes) if (r && fowSees(myT, r)) { const x = P(r.x), y = P(r.z), q = 2.6 * s * 2.2; c.fillStyle = '#' + RUNE[r.k].col.toString(16).padStart(6, '0'); c.beginPath(); c.moveTo(x, y - q); c.lineTo(x + q, y); c.lineTo(x, y + q); c.lineTo(x - q, y); c.closePath(); c.fill(); c.lineWidth = 1; c.strokeStyle = '#111'; c.stroke(); }
   // camera view
   if (renderer) {
     const pts = [[0, 0], [innerWidth, 0], [innerWidth, innerHeight], [0, innerHeight]].map(([a, b]) => groundAt(a, b)).filter(Boolean);
@@ -253,7 +274,7 @@ function updateHud(dt) {
   const d = HEROES[h.hid];
   $('hpf').style.width = (h.hp / h.maxHp * 100) + '%'; $('hpt').textContent = `${Math.ceil(h.hp)} / ${Math.round(h.maxHp)}`;
   $('mpf').style.width = (h.mana / h.maxMana * 100) + '%'; $('mpt').textContent = `${Math.floor(h.mana)} / ${Math.round(h.maxMana)}`;
-  $('xpf').style.width = (h.level >= 16 ? 100 : h.xp / xpNeed(h.level) * 100) + '%'; $('plv').textContent = h.level;
+  $('xpf').style.width = (h.level >= RULE.maxLevel ? 100 : h.xp / xpNeed(h.level) * 100) + '%'; $('plv').textContent = h.level;
   invTick();
   const sets = [document.querySelectorAll('#abs .ab'), document.querySelectorAll('#tabs .tab')];
   for (const set of sets) set.forEach((b, i) => {
@@ -273,6 +294,7 @@ function updateHud(dt) {
     Shop.refresh();
     if (!$('board').hidden) drawBoard();
     const dead = !h.alive; $('dead').hidden = !dead; if (dead) $('deadt').textContent = Math.ceil(h.deadUntil - gameT);
+    rulesHud(h);
   }
 }
 function drawBoard() {
@@ -381,7 +403,7 @@ function frame(now) {
     sun.position.set(-30, 90, 40); sun.target.position.set(0, 0, 0);
   }
   if (composer) composer.render(); else renderer.render(scene, camera);
-  if (started) { if (Modes.td) Modes.frame(dt); else { fowFrame(dt); drawOverlay(dt); drawMinimap(); updateHud(dt); Ctl.tick(dt); Sel.tick(dt); Keys.tick(); gameplayTick(dt); if (Modes.on) Modes.frame(dt); } }
+  if (started) { if (Modes.td) Modes.frame(dt); else { fowFrame(dt); drawOverlay(dt); drawMinimap(); updateHud(dt); if (!Modes.on) runesDraw(); Ctl.tick(dt); Sel.tick(dt); Keys.tick(); patrolTick(dt); followTick(dt); Console.frame(dt); gameplayTick(dt); if (Modes.on) Modes.frame(dt); } }
 }
 function boot() {
   localizeData();

@@ -51,7 +51,8 @@ const Sel = {
     if (u.kind === 'hero') return `${HEROES[u.hid].role} · ${side}`;
     if (u.kind === 'pet') return `${t('u_pet')} · ${side}`;
     if (u.boss) return `${t('u_boss')} · ${side}`;
-    if (u.kind === 'tower') return `${LANE_NAMES[u.lane] ?? ''} · ${t('u_tier', { n: u.tier })} · ${side}`;
+    if (u.rax) return `${LANE_NAMES[u.lane] ?? ''} · ${side}`;
+    if (u.kind === 'tower') return `${LANE_NAMES[u.lane] ?? t('base')} · ${t('u_tier', { n: u.tier })} · ${side}`;
     return side;
   },
 
@@ -62,7 +63,8 @@ const Sel = {
     if (u.kind === 'pet') return 'pet_' + u.ptype + '_' + u.hid + '_' + u.team;
     if (u.boss) return 'boss_' + u.boss;
     if (u.kind === 'neutral') return u.role ? 'camp_' + u.role : u.r > 1.1 ? 'camp_big' : 'camp_small';
-    if (u.kind === 'tower') return 'tower_' + u.team + '_' + (u.tier === 3 ? 1 : 0);
+    if (u.rax) return 'rax_' + u.team + '_' + (u.ranged ? 1 : 0);
+    if (u.kind === 'tower') return 'tower_' + u.team + '_' + (u.tier >= 3 ? 1 : 0);
     return 'toj_' + u.team;
   },
   portrait(u) {
@@ -79,7 +81,8 @@ const Sel = {
     else if (u.kind === 'pet') { m = petModel(u.ptype, u.team, u.hid); frame = [.7, .6]; }
     else if (u.boss) { m = bossModel(u.boss); frame = [.78, .55]; }
     else if (u.kind === 'neutral') { const R = NROLE[u.role] || {}; m = golemModel(u.r > 1.1, R.tint, R.eyes); frame = [.76, .58]; }
-    else if (u.kind === 'tower') { m = towerModel(u.team, u.tier === 3); frame = [.44, .58]; }
+    else if (u.rax) { m = raxModel(u.team, u.ranged); frame = [.5, 1]; }
+    else if (u.kind === 'tower') { m = towerModel(u.team, u.tier >= 3); frame = [.44, .58]; }
     else { m = tojModel(u.team); frame = [.5, 1.05]; }
     if (!m) return '';
     const ud = m.userData;

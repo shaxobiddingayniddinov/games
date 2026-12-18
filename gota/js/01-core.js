@@ -15,8 +15,11 @@ const TEAM_COL = [0xffb547, 0xa77bff];
 const TEAM_CSS = ['#ffb547', '#a77bff'];
 const TEAM_NAME = ['Quyosh', 'Oy'];
 const IS_TOUCH = !HEADLESS && !!(window.matchMedia && matchMedia('(pointer: coarse)').matches);
-const BASE = [{ x: mk(-84), z: mk(84) }, { x: mk(84), z: mk(-84) }];
-const FOUNT = [{ x: mk(-100), z: mk(100) }, { x: mk(100), z: mk(-100) }];
+// the bases sit in the far corners as on the classic map: the ancient (BASE), the fountain behind it, and a high ground
+// (BASE_C, BASE_R) wide enough to hold the three lanes' last towers and barracks, which leave it far apart
+const BASE = [{ x: mk(-89), z: mk(97) }, { x: mk(89), z: mk(-97) }];
+const FOUNT = [{ x: mk(-107), z: mk(109) }, { x: mk(107), z: mk(-109) }];
+const BASE_C = [{ x: mk(-86), z: mk(92) }, { x: mk(86), z: mk(-92) }], BASE_R = mk(36);
 
 // ---------- graphics quality presets (menu: Past / O'rta / Yuqori) ----------
 const QUALITY = {

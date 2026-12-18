@@ -4,7 +4,7 @@
 const KEYS_STORE = 'gota_keys';
 const KEY_DEFAULT = {
   ab0: 'KeyQ', ab1: 'KeyW', ab2: 'KeyE', ab3: 'KeyR', spell: 'KeyD', recall: 'KeyF',
-  amove: 'KeyA', stop: 'KeyS', hold: 'KeyH', shop: 'KeyB', board: 'Tab', cam: 'Space', mute: 'KeyM',
+  move: 'KeyM', amove: 'KeyA', stop: 'KeyS', hold: 'KeyH', patrol: 'KeyP', shop: 'KeyB', board: 'Tab', cam: 'Space', mute: 'KeyN', glyph: 'KeyG', buyback: 'KeyY',
   it0: 'Digit1', it1: 'Digit2', it2: 'Digit3', it3: 'Digit4', it4: 'Digit5', it5: 'Digit6',
 };
 // these stay fixed: Esc cancels and closes, the rest are typing, zoom or browser keys
@@ -17,7 +17,8 @@ const Keys = {
   load() {
     try {
       const s = JSON.parse(localStorage.getItem(KEYS_STORE) || '{}');
-      if (s.bind) for (const a in KEY_DEFAULT) if (typeof s.bind[a] === 'string' && !KEY_RESERVED.has(s.bind[a])) this.bind[a] = s.bind[a];
+      // M and P became move and patrol, as in the classic games: an old saving that put another action there gives way
+      if (s.bind) for (const a in KEY_DEFAULT) if (typeof s.bind[a] === 'string' && !KEY_RESERVED.has(s.bind[a]) && !(a !== 'move' && a !== 'patrol' && !s.bind.move && (s.bind[a] === 'KeyM' || s.bind[a] === 'KeyP'))) this.bind[a] = s.bind[a];
       this.clickCast = !!s.click;
     } catch (e) { }
   },
@@ -58,9 +59,13 @@ const Keys = {
     switch (a) {
       case 'spell': Ctl.castSpell(); break;
       case 'recall': Ctl.toggleRecall(); break;
+      case 'glyph': if (!Modes.on) playerGlyph(); break;
+      case 'buyback': if (!Modes.on) playerBuyback(); break;
       case 'amove': if (player && player.alive) this.aim({ amove: true, range: 0 }); break;
-      case 'stop': this.cancel(); playerStop(); break;
-      case 'hold': this.cancel(); playerHold(); break;
+      case 'move': if (player && player.alive) this.aim({ move: true, range: 0 }); break;
+      case 'patrol': if (player && player.alive) this.aim({ patrol: true, range: 0 }); break;
+      case 'stop': this.cancel(); PATROL = FOLLOW = null; playerStop(); break;
+      case 'hold': this.cancel(); PATROL = FOLLOW = null; playerHold(); break;
       case 'shop': if (Modes.on && Modes.cur() === 'hook') HKSHOP.toggle(); else toggleShop(); break;
       case 'board': toggleBoard(true); break;
       case 'cam': Ctl.camHome(); break;
@@ -70,7 +75,7 @@ const Keys = {
   // waiting for a left click on the map: an ability's spot, or where to attack-move
   aim(p) {
     this.pending = p; document.body.classList.add('aiming');
-    const h = $('aimhint'); h.textContent = p.amove ? t('k_amove_aim') : t('k_aim'); h.hidden = false;
+    const h = $('aimhint'); h.textContent = t(p.amove ? 'k_amove_aim' : p.move ? 'k_move_aim' : p.patrol ? 'k_patrol_aim' : 'k_aim'); h.hidden = false;
   },
   cancel() {
     if (!this.pending) return;
@@ -79,7 +84,10 @@ const Keys = {
   click(e, g, u) {
     const p = this.pending; this.cancel();
     if (e.button !== 0) return; // the right button only cancels, as in classic RTS
+    if (p.move) { PATROL = FOLLOW = null; if (u && u.team === player.team && !u.isBld) startFollow(u); else playerMove(g.x, g.z); return; }
+    if (p.patrol) { startPatrol(g.x, g.z); return; }
     if (p.amove) {
+      PATROL = FOLLOW = null;
       const foe = u && u.team !== player.team && !(u.isBld && u.invuln());
       if (foe) playerAttack(u); else playerAmove(g.x, g.z);
       return;
