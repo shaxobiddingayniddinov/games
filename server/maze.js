@@ -8,16 +8,17 @@ const EMO = ['👍', '😂', '😮', '😡', '🔥', '👋'];
 const BOTS = [['Nova', '🤖'], ['Bolt', '👾'], ['Pixel', '🦾'], ['Orbit', '🛸'], ['Echo', '🤖'], ['Volt', '👾']];
 const TURN = 20e3, GRACE = 6e3, BOT_LVL = 1;
 const rooms = new Map();
-let queue = null, conns = 0;
+const queues = { c: null, r: null }; let conns = 0; // quick-match waiting room per mode (classic / race)
+const qk = r => (r.race ? 'r' : 'c');
 
 const send = (ws, o) => { if (ws && ws.readyState === 1) ws.send(JSON.stringify(o)); };
 const clean = (s, n) => String(s || '').replace(/[<>&"'\\\u0000-\u001f]/g, '').trim().slice(0, n);
 function newCode() { let s; do { s = ''; for (let i = 0; i < 5; i++) s += CH[Math.random() * CH.length | 0]; } while (rooms.has(s)); return s; }
-function sanitize(a) {
+function sanitize(a, N) { // N = board size (9 classic, 11 race)
   if (!a || typeof a !== 'object') return null;
-  const r = a.r | 0, c = a.c | 0;
-  if (a.t === 'm' && r >= 0 && r <= 8 && c >= 0 && c <= 8) return { t: 'm', r, c };
-  if (a.t === 'w' && (a.o === 'h' || a.o === 'v') && r >= 0 && r <= 7 && c >= 0 && c <= 7) return { t: 'w', o: a.o, r, c };
+  const r = a.r | 0, c = a.c | 0; N = N || 9;
+  if (a.t === 'm' && r >= 0 && r <= N - 1 && c >= 0 && c <= N - 1) return { t: 'm', r, c };
+  if (a.t === 'w' && (a.o === 'h' || a.o === 'v') && r >= 0 && r <= N - 2 && c >= 0 && c <= N - 2) return { t: 'w', o: a.o, r, c };
   if (a.t === 'p') return { t: 'p' };
   return null;
 }
@@ -26,9 +27,9 @@ const humans = r => r.p.filter(pl => !pl.bot);
 const each = (r, fn) => { for (const pl of r.p) if (!pl.bot && pl.ws) fn(pl); };
 const bcast = (r, o, except) => each(r, pl => { if (pl.ws !== except) send(pl.ws, o); });
 
-function lobby(r) { r.p.forEach((pl, i) => { if (!pl.bot) send(pl.ws, { t: 'room', code: r.code, n: r.n, quick: r.quick, you: i, seats: r.p.map(pub) }); }); }
-function startMsg(r, s) { return { t: 'start', code: r.code, mid: r.mid, n: r.n, you: s, first: r.first, seats: r.p.map(pub) }; }
-function syncMsg(r, s) { return { t: 'sync', code: r.code, mid: r.mid, n: r.n, you: s, first: r.first, seats: r.p.map(pub), round: r.round, score: r.score, k: r.k, state: r.state, winner: r.winner, S: E.pack(r.S) }; }
+function lobby(r) { r.p.forEach((pl, i) => { if (!pl.bot) send(pl.ws, { t: 'room', code: r.code, n: r.n, race: r.race ? 1 : 0, quick: r.quick, you: i, seats: r.p.map(pub) }); }); }
+function startMsg(r, s) { return { t: 'start', code: r.code, mid: r.mid, n: r.n, race: r.race ? 1 : 0, you: s, first: r.first, seats: r.p.map(pub) }; }
+function syncMsg(r, s) { return { t: 'sync', code: r.code, mid: r.mid, n: r.n, race: r.race ? 1 : 0, you: s, first: r.first, seats: r.p.map(pub), round: r.round, score: r.score, k: r.k, state: r.state, winner: r.winner, S: E.pack(r.S) }; }
 
 function begin(r, rematch) {
   if (!rematch) {
@@ -37,8 +38,8 @@ function begin(r, rematch) {
   }
   r.state = 'play'; r.mid++; r.round = 0; r.k = 0; r.winner = -1; r.again = new Set(); r.t = Date.now();
   r.score = new Array(r.n).fill(0);
-  r.S = E.newState(r.n, r.first);
-  if (queue === r.code) queue = null;
+  r.S = E.newState(r.n, r.first, r.race ? 'race' : 0);
+  if (queues[qk(r)] === r.code) queues[qk(r)] = null;
   r.p.forEach((pl, s) => { pl.seat = s; if (!pl.bot) send(pl.ws, startMsg(r, s)); });
   schedule(r, rematch ? 1800 : 3200); // clients show "rival found" + round banner first
 }
@@ -67,14 +68,14 @@ function roundOver(r) {
   const mid = r.mid;
   r.timer = setTimeout(() => {
     if (r.mid !== mid || r.state !== 'play' || !rooms.has(r.code)) return;
-    r.round++; r.S = E.newState(r.n, (r.first + r.round) % r.n);
+    r.round++; r.S = E.newState(r.n, (r.first + r.round) % r.n, r.race ? 'race' : 0);
     bcast(r, { t: 'round', round: r.round, first: r.first, k: r.k });
     schedule(r, 1600);
   }, 2600);
 }
 function closeRoom(r, why, win) {
   if (!rooms.has(r.code)) return;
-  clearTimeout(r.timer); rooms.delete(r.code); if (queue === r.code) queue = null;
+  clearTimeout(r.timer); rooms.delete(r.code); if (queues[qk(r)] === r.code) queues[qk(r)] = null;
   for (const pl of r.p) { clearTimeout(pl.drop); if (!pl.bot) send(pl.ws, { t: 'end', why, win }); }
 }
 // a player is gone for good (left, or offline too long)
@@ -83,7 +84,7 @@ function drop(r, pl) {
   clearTimeout(pl.drop);
   if (r.state === 'wait') {
     r.p.splice(r.p.indexOf(pl), 1);
-    if (!r.p.length) { rooms.delete(r.code); if (queue === r.code) queue = null; } else lobby(r);
+    if (!r.p.length) { rooms.delete(r.code); if (queues[qk(r)] === r.code) queues[qk(r)] = null; } else lobby(r);
     return;
   }
   const s = r.p.indexOf(pl), rest = humans(r).filter(h => h !== pl);
@@ -119,14 +120,15 @@ function attach(ws) {
       case 'host': case 'quick': {
         leave();
         const tok = clean(m.tok, 40);
+        const race = m.race ? 1 : 0, key = race ? 'r' : 'c';
         if (m.t === 'quick') {
-          const q = queue && rooms.get(queue);
+          const q = queues[key] && rooms.get(queues[key]);
           if (q && q.state === 'wait' && q.p.length === 1 && !q.p[0].off && q.p[0].tok !== tok) { enter(q, m); return begin(q); }
         }
         const n = m.t === 'host' && m.n === 4 ? 4 : 2;
-        const nr = { code: newCode(), n, p: [], first: Math.random() * n | 0, mid: 0, round: 0, k: 0, state: 'wait', quick: m.t === 'quick', again: new Set(), score: [], winner: -1, S: null, t: Date.now() };
+        const nr = { code: newCode(), n, race, p: [], first: Math.random() * n | 0, mid: 0, round: 0, k: 0, state: 'wait', quick: m.t === 'quick', again: new Set(), score: [], winner: -1, S: null, t: Date.now() };
         rooms.set(nr.code, nr); enter(nr, m);
-        if (nr.quick) queue = nr.code;
+        if (nr.quick) queues[key] = nr.code;
         return lobby(nr);
       }
       case 'join': {
@@ -150,7 +152,7 @@ function attach(ws) {
         return;
       case 'act': {
         if (!r || r.state !== 'play') return;
-        const a = sanitize(m.a), s = r.p.indexOf(me);
+        const a = sanitize(m.a, r.S && r.S.N), s = r.p.indexOf(me);
         if (!a || (m.k | 0) !== r.k) return send(ws, syncMsg(r, s));
         return void act(r, s, a, ws);
       }
@@ -201,6 +203,6 @@ setInterval(() => {
 function stats() {
   let playing = 0, waiting = 0;
   for (const r of rooms.values()) { if (r.state === 'wait') waiting++; else playing += humans(r).length; }
-  return { ok: true, online: conns, playing, waiting, quick: queue ? 1 : 0 };
+  return { ok: true, online: conns, playing, waiting, quick: queues.c ? 1 : 0, quickRace: queues.r ? 1 : 0 };
 }
 module.exports = { attach, stats };
