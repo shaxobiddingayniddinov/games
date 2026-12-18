@@ -15,7 +15,7 @@ Telegram Mini App game hub.
 - `index.html` = the hub (daily reward, invite banner, missions, featured, "All games" grid). Covers live in `img/<slug>.jpg` (640x360 JPEG).
 - `shared/pr.js` = `window.PR`: coins wallet, `add` / `spend`, daily reward, missions `POOL` (`{id, game, ev, goal, text, reward, max?}`), `track(game, ev, n)`, `toast`, `hap`, `notify`, `share`, `get` / `set`, `showAd` / `adOn` (Adsgram, rewarded only), `shop()` (Telegram Stars coin shop), `claimStars`.
 - Good recent templates for new games: `sand-shuttle/`, `dune-drop/`.
-- `server/` + `render.yaml`: online server for Maze Clash (hosted on Render).
+- `server/`: online server for Maze Clash, Coil Clash (`snake-arena`), Mafia and Gota. Since 2026-12-18 it runs on **Cloudflare** as the Worker `playrush-rooms` (one Durable Object `Rooms`, named "main"), URL `wss://playrush-rooms.shaxobiddingayniddinov1234.workers.dev` (`/maze`, `/mafia`, `/gota`, and `/` for Coil Clash). Entry `server/cf/rooms.js` wraps the same Node modules (`maze.js`, `mafia.js`, `gota.js`, `sim.js`; `cf/coil.js` = Coil Clash loop). Deploy: bundle with esbuild (`esbuild rooms.js --bundle --format=esm --platform=neutral --main-fields=main,module --alias:crypto=./crypto-shim.js --external:node:crypto`), then `PUT /accounts/<id>/workers/scripts/playrush-rooms` with metadata `main_module`, `compatibility_flags:["nodejs_compat"]`, binding `durable_object_namespace` ROOMS→Rooms (no `migrations` after the first upload, tag v1 already applied). The old Render service (`render.yaml`, coil-clash.onrender.com) stopped working on 2026-12-18 and is no longer used.
 
 ## Bot backend (Cloudflare Worker `playrush-bot`)
 - Code: `bot/worker.js`. URL: https://playrush-bot.shaxobiddingayniddinov1234.workers.dev

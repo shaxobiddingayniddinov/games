@@ -392,7 +392,7 @@ addEventListener('keydown',function(e){if(!canAct())return;var k={ArrowUp:[-1,0]
 // ================= ONLINE =================
 // The server is the referee: it keeps the real board, checks moves, runs the clock and plays bots.
 // Wire coordinates are canonical (seat 0 at the bottom); this client rotates them so it sits at the bottom.
-var QS=new URLSearchParams(location.search),WS_URL=QS.get('ws')||'wss://coil-clash.onrender.com/maze',BOT_LINK='https://t.me/PlayRushGames_bot?start=maze_';
+var QS=new URLSearchParams(location.search),WS_URL=QS.get('ws')||'wss://playrush-rooms.shaxobiddingayniddinov1234.workers.dev/maze',BOT_LINK='https://t.me/PlayRushGames_bot?start=maze_';
 var net={ws:null,state:'idle',code:'',n:2,you:0,q4:0,first:0,mid:0,k:0,seats:[],q:[],want:false,quick:false,tok:'',t0:0,last:0,hb:null,syncAt:0};
 try{net.tok=P.get('mz_tok','')||'';if(!net.tok){net.tok=Math.random().toString(36).slice(2)+Date.now().toString(36);P.set('mz_tok',net.tok)}}catch(e){net.tok=String(Math.random())}
 function tgUser(){try{return P.T.initDataUnsafe.user||null}catch(e){return null}}
