@@ -111,7 +111,7 @@ function initScene() {
   scene = new T.Scene();
   scene.background = new T.Color(0x0d1a17);
   scene.fog = new T.Fog(0x0d1a17, 90, 190);
-  camera = new T.PerspectiveCamera(45, 1, 1, 600);
+  camera = new T.PerspectiveCamera(55, 1, 1, 600);   // a 70-degree view across a 4:3 screen, as classic strategy cameras use
   hemi = new T.HemisphereLight(0xcfe3ff, 0x3a2f1c, .95); scene.add(hemi);
   sun = new T.DirectionalLight(0xfff0d6, 2.3); sun.position.set(-30, 70, 40); sun.castShadow = true;
   sun.shadow.mapSize.set(Q.shadowMap, Q.shadowMap); const sc = sun.shadow.camera; sc.left = -55; sc.right = 55; sc.top = 55; sc.bottom = -55; sc.near = 10; sc.far = 200; sun.shadow.bias = -.0008;

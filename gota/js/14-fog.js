@@ -14,7 +14,9 @@ function fowStamp(a, x, z, r) {
     for (let i = Math.max(0, ci - n), i1 = Math.min(GN - 1, ci + n); i <= i1; i++) if ((i - ci) * (i - ci) + dj <= r2) a[row + i] = 255;
   }
 }
-function fowRadius(u) {
+// at night a hero and a creep see less far (PHYS.sight); towers, wards and buildings do not
+function fowRadius(u) { const r = fowRadius0(u); return r ? PHYS.sight(u, r) : 0; }
+function fowRadius0(u) {
   if (u.kind === 'hero') return FOW_R.hero;
   if (u.kind === 'creep') return FOW_R.creep;
   if (u.kind === 'pet') return FOW_R.pet;

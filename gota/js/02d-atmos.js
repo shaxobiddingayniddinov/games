@@ -136,6 +136,9 @@ function tickMood(dt, menu) {
   hemi.color.setHex(MOOD.sun.sky).lerp(_mc.a.setHex(MOOD.moon.sky), moodK);
   hemi.groundColor.setHex(MOOD.sun.ground).lerp(_mc.a.setHex(MOOD.moon.ground), moodK);
   sun.color.setHex(MOOD.sun.light).lerp(_mc.a.setHex(MOOD.moon.light), moodK);
+  // night (PHYS): the light turns cool and dim; set afresh every frame, so it never builds up
+  const nk = menu ? 0 : PHYS.night();
+  if (nk) { const d = 1 - .42 * nk; sun.color.lerp(_mc.a.setHex(0x8fa8ff), .45 * nk).multiplyScalar(d); hemi.color.lerp(_mc.a.setHex(0x6f86c8), .4 * nk).multiplyScalar(1 - .3 * nk); hemi.groundColor.multiplyScalar(1 - .35 * nk); scene.fog.color.multiplyScalar(1 - .35 * nk); scene.background.copy(scene.fog.color); }
   if (composer) for (const p of composer.passes) if (p.uniforms && p.uniforms.uMoon) p.uniforms.uMoon.value = moodK;
   if (waterMat) waterMat.uniforms.uTime.value = performance.now() / 1000 * .6;
   tickMotes(dt);

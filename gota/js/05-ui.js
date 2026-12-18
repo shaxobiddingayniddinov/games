@@ -266,7 +266,7 @@ function updateHud(dt) {
     hudT = .25;
     $('gold').textContent = Math.floor(h.gold); $('sgold').textContent = Math.floor(h.gold);
     $('sk0').textContent = kills[0]; $('sk1').textContent = kills[1];
-    const m = Math.floor(gameT / 60), s = Math.floor(gameT % 60); $('clock').textContent = `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+    const m = Math.floor(gameT / 60), s = Math.floor(gameT % 60); $('clock').textContent = `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}` + (PHYS.on('dayNight') ? (PHYS.night() > .5 ? ' \u263E' : ' \u2600') : '');
     $('kda').textContent = `${h.k} / ${h.de} / ${h.as}`;
     const near = nearShop(), nx = (BOT_BUILD[h.hid] || []).map(id => ITEM[id]).find(it => !hasItem(h, it.id));
     $('shopBtn').classList.toggle('glow', near && !!nx && buyCheck(h, nx) === true); $('shopnote').textContent = near ? t('in_base') : t('go_base');
@@ -312,7 +312,7 @@ function animateRig(u, m, ud, dt) {
   } else if (u.atkAnim > (ud.lastAtk || 0) + .01 && !(u.castAt && gameT - u.castAt < .1)) {
     const list = R ? R.atk : u.ctype === 'ranged' ? ['1H_Ranged_Shoot'] : u.kind === 'neutral' && u.r > 1.1 ? ['Spellcast_Shoot'] : ['1H_Melee_Attack_Chop', '1H_Melee_Attack_Slice_Diagonal'];
     const nm = list[(Math.random() * list.length) | 0]; const c = ud.clips[nm];
-    if (c) { const ts = Math.max(1, c.duration / Math.max(.35, (u.atkCd || 1) * .85)); playAnim(ud, nm, { once: true, restart: true, ts, fade: .08 }); ud.busy = gameT + c.duration / ts * .9; }
+    if (c) { const ts = Math.max(1, c.duration / Math.max(.35, u.swingDur || (u.atkCd || 1) * .85)); playAnim(ud, nm, { once: true, restart: true, ts, fade: .08 }); ud.busy = gameT + c.duration / ts * .9; }
   }
   ud.lastAtk = u.atkAnim;
   if (u.spinUntil > gameT) playAnim(ud, '2H_Melee_Attack_Spinning', { ts: 1.4 });

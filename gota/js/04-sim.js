@@ -10,20 +10,31 @@ function stopMove(u) { u.goal = null; u.path = null; }
 function stepMove(u, dt) {
   if (!u.path || !u.path.length) return false;
   if (gameT < u.rootUntil || u.stunned()) return false;
+  // a swing not landed yet holds the unit while it still wants that target; anything else breaks the swing off
+  if (u.swing && !u.swing.hit) { if (u.target === u.swing.t || u.aggro === u.swing.t) return false; PHYS.cancel(u); }
+  else if (u.swing) u.swing = null;   // walking off cuts the recovery short
   const wp = u.path[0]; const dx = wp.x - u.x, dz = wp.z - u.z, dd = Math.hypot(dx, dz);
+  // turn toward the way first: it walks only once it faces within the propulsion window
+  if (dd > .05 && !PHYS.turn(u, Math.atan2(dx, dz), PHYS.propWin)) return true;
   const step = u.curSpeed() * dt;
   if (dd <= Math.max(step, .4)) { u.x = wp.x; u.z = wp.z; u.path.shift(); if (!u.path.length) { u.goal = null; u.path = null; } }
   else { u.x += dx / dd * step; u.z += dz / dd * step; }
-  u.face = angLerp(u.face, Math.atan2(dx, dz), Math.min(1, dt * 14)); u.moving = true;
+  u.moving = true;
   return true;
 }
 function angLerp(a, b, t) { let d = b - a; while (d > Math.PI) d -= 6.2832; while (d < -Math.PI) d += 6.2832; return a + d * t; }
 function inRange(u, t, extra = 0) { const r = u.range + u.r + t.r * .85 + .3 + extra; return d2(u, t) <= r * r; }
 function validTarget(u, t) { return t && t.alive && t.team !== u.team && t.kind !== 'fount' && !(t.isBld && t.invuln()) && !stealthed(t, u.team) && fowSees(u.team, t); }
+// the attack winds up (PHYS), and the blow itself lands in attackLands at its damage point
 function doAttack(u, t) {
+  if (u.stunned()) return;
+  if (PHYS.on('swing')) { PHYS.attack(u, t); return; }
   u.face = Math.atan2(t.x - u.x, t.z - u.z);
-  if (u.atkT > 0 || u.stunned()) return;
+  if (u.atkT > 0) return;
   u.atkT = u.atkCd / asMult(u); u.atkAnim = .28;
+  attackLands(u, t);
+}
+function attackLands(u, t) {
   const roll = rollAttack(u, u.kind === 'hero' ? u.curDmg() : u.dmg * dmgMult(u)), dmg = roll.dmg;
   if (attackMisses(u, t)) roll.miss = true;
   if (u.range > 4) {
@@ -63,7 +74,7 @@ let passiveT = 0;
 function update(dt) {
   if (Modes.on) { Modes.update(dt); return; }
   if (over) { updateProjs(dt); updateFx(dt); return; }
-  gameT += dt;
+  gameT += dt; PHYS.dt = dt;
   if (gameT >= nextWave) { spawnWave(); nextWave += 26; }
   passiveT += dt; if (passiveT >= 1) { passiveT -= 1; for (const h of units) if (h.kind === 'hero') { h.gold += 2; h.totalGold += 2; } }
   for (const c of CAMPS) if (c.respawn && gameT > c.respawn) { c.units.forEach(u => { if (u.mesh) scene.remove(u.mesh); }); units = units.filter(u => !c.units.includes(u)); spawnCamp(c); }
@@ -73,6 +84,7 @@ function update(dt) {
     if (!u.alive) { if (u.kind === 'hero' && gameT >= u.deadUntil) respawn(u); continue; }
     if (u.poison) tickPoison(u, dt);
     if (!u.alive) continue;
+    PHYS.tick(u); if (!u.alive) continue;
     if (u.kind === 'hero') heroUpdate(u, dt);
     else if (u.kind === 'creep') creepUpdate(u, dt);
     else if (u.kind === 'tower' || u.kind === 'fount') towerUpdate(u, dt);
@@ -106,6 +118,8 @@ function heroUpdate(h, dt) {
   if (tickLeap(h, dt)) return;
   if (h.spinUntil > gameT) { h.spinTick -= dt; if (h.spinTick <= 0) { h.spinTick = .5; for (const u of enemiesIn(h.team, h.x, h.z, 6)) dealDamage(h, u, 45 + 28 * h.spinL, 'magic'); Snd.play('hit', h); } h.face += dt * 18; }
   if (h.stunned()) return;
+  if (h.cast) return;   // winding up a spell: it neither walks nor thinks until the spell goes off
+  if (h.isPlayer && h.orders && h.orders.length) PHYS.next(h);
   if (h.remote) remoteControl(h, dt); else if (h.isPlayer && !autopilot) playerControl(h, dt); else if (h.kit) Modes.bot(h, dt); else { h.think -= dt; if (h.think <= 0) { h.think = (h.team === 1 ? diff.think : .3) * rand(.8, 1.2); botThink(h); } }
   // act
   if (h.target && !validTarget(h, h.target)) h.target = null;
@@ -145,7 +159,7 @@ function joySteer(h, a) {
 }
 function playerControl(h, dt) {
   if (joy && (Math.abs(joy.x) > .15 || Math.abs(joy.y) > .15)) {
-    h.target = null; h.amove = null; h.hold = false;
+    h.target = null; h.amove = null; h.hold = false; PHYS.drop(h);
     // camera looks from +z: screen up = -z
     const a = joySteer(h, Math.atan2(joy.x, -joy.y));
     h.path = [{ x: h.x + Math.sin(a) * 3, z: h.z + Math.cos(a) * 3 }]; h.goal = h.path[0]; playerIdleAcquire = true;
@@ -155,11 +169,12 @@ function playerControl(h, dt) {
   if (!h.path) playerIdleAcquire = true;
   if (!h.target && !h.path && playerIdleAcquire && !h.recallT && !h.tp) idleAcquire(h);
 }
-function playerMove(x, z) { const h = player; if (!h || !h.alive) return; h.target = null; h.amove = null; h.hold = false; setGoal(h, x, z, true); playerIdleAcquire = false; moveMarker(x, z, 0x7dff8a); }
-function playerAttack(t) { const h = player; if (!h || !h.alive) return; h.target = t; h.amove = null; h.hold = false; h.path = null; playerIdleAcquire = true; moveMarker(t.x, t.z, 0xff5a5a); }
-function playerAmove(x, z) { const h = player; if (!h || !h.alive) return; h.target = null; h.hold = false; h.amove = { x, z }; setGoal(h, x, z, true); playerIdleAcquire = false; moveMarker(x, z, 0xffa040); }
-function playerStop() { const h = player; if (!h || !h.alive) return; stopMove(h); h.target = null; h.amove = null; h.hold = false; playerIdleAcquire = false; }
-function playerHold() { const h = player; if (!h || !h.alive) return; stopMove(h); h.target = null; h.amove = null; h.hold = true; playerIdleAcquire = true; ringFx(h.x, h.z, 1.8, 0xffd36a, .4); }
+// Shift + an order puts it in the queue (PHYS.queue); a plain order clears the queue and breaks off a swing or a spell winding up
+function playerMove(x, z) { const h = player; if (!h || !h.alive) return; if (PHYS.queue(h, { k: 'move', x, z })) { moveMarker(x, z, 0x7dff8a); return; } PHYS.drop(h); h.target = null; h.amove = null; h.hold = false; setGoal(h, x, z, true); playerIdleAcquire = false; moveMarker(x, z, 0x7dff8a); }
+function playerAttack(t) { const h = player; if (!h || !h.alive) return; if (PHYS.queue(h, { k: 'atk', t })) { moveMarker(t.x, t.z, 0xff5a5a); return; } PHYS.drop(h, h.target === t); h.target = t; h.amove = null; h.hold = false; h.path = null; playerIdleAcquire = true; moveMarker(t.x, t.z, 0xff5a5a); }
+function playerAmove(x, z) { const h = player; if (!h || !h.alive) return; if (PHYS.queue(h, { k: 'amove', x, z })) { moveMarker(x, z, 0xffa040); return; } PHYS.drop(h); h.target = null; h.hold = false; h.amove = { x, z }; setGoal(h, x, z, true); playerIdleAcquire = false; moveMarker(x, z, 0xffa040); }
+function playerStop() { const h = player; if (!h || !h.alive) return; PHYS.drop(h); stopMove(h); h.target = null; h.amove = null; h.hold = false; playerIdleAcquire = false; }
+function playerHold() { const h = player; if (!h || !h.alive) return; PHYS.drop(h, true); stopMove(h); h.target = null; h.amove = null; h.hold = true; playerIdleAcquire = true; ringFx(h.x, h.z, 1.8, 0xffd36a, .4); }
 
 // ---------- creeps / towers / neutrals ----------
 function creepUpdate(u, dt) {

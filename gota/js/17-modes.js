@@ -153,7 +153,8 @@ Object.assign(STR, {
 
 const MODE_LIST = ['dota', 'hook', 'fire', 'soul', 'maze', 'ring'];
 const MODE_DEF = {
-  dota: {}, hook: { hero: true, n: 5, lvl: 3, only: 'zanjir' }, fire: { hero: true, n: 4, lvl: 3 }, soul: { hero: true, n: 3, lvl: 1 },
+  // phys: which parts of the shared unit physics (js/01c-phys.js) a mode leaves out; the hook keeps its own throw wind-up
+  dota: {}, hook: { hero: true, n: 5, lvl: 1, only: 'zanjir', phys: { dayNight: false, castPt: 0 } }, fire: { hero: true, n: 4, lvl: 3, phys: { dayNight: false } }, soul: { hero: true, n: 3, lvl: 1, phys: { dayNight: false, castPt: .1 } },
   maze: { td: true }, ring: { td: true },
 };
 // ---------- Zanjirchi: the one hero of Hook Clash, kept out of the pick list ----------
@@ -183,7 +184,8 @@ function mPush(u, dx, dz, v, by) {
 }
 // where the bot should aim: a little ahead of a moving target, with an error that shrinks on harder settings
 function mLead(h, u, speed) {
-  const tt = mDist(h, u) / speed, acc = h.team === 1 ? diff.cast : .7, err = (1 - acc) * 3.5;
+  // the wind-up before a spell goes off (PHYS) is part of the lead
+  const tt = mDist(h, u) / speed + (PHYS.on('cast') ? PHYS.castPtOf({ aim: 'dir' }) : 0), acc = h.team === 1 ? diff.cast : .7, err = (1 - acc) * 3.5;
   return { x: u.x + (u.vx || 0) * tt * acc + rand(-err, err), z: u.z + (u.vz || 0) * tt * acc + rand(-err, err) };
 }
 const kitLvl = (h, i) => i < 3 ? Math.min(4, 1 + Math.floor((h.level - 1) / 3)) : Math.min(3, 1 + Math.floor((h.level - 1) / 6));
@@ -1116,7 +1118,7 @@ const RULES = {
       if (h.hp < h.maxHp * .25) { setGoal(h, home, rand(-4, 4), true); h.target = null; return; }
       const f = mFoes(h).sort((a, b) => mDist(a, h) - mDist(b, h))[0];
       if (f) {
-        const d = mDist(f, h);
+        const pt = PHYS.on('cast') ? PHYS.castPtOf({ aim: 'dir' }) : 0, d = mDist({ x: f.x + (f.vx || 0) * pt, z: f.z + (f.vz || 0) * pt }, h);   // where the foe will be when the blast goes off
         for (const [i, r] of [[0, 4.5], [1, 9.5], [2, 14.5]]) if (Math.abs(d - r) < 2.2 && ok(i)) { const p = mLead(h, f, 60); castAbility(h, i, p.x, p.z); return; }
         if (d < 9 && ok(3) && Math.random() < .4) { castAbility(h, 3, h.x, h.z); return; }
         if (d < 7 && f.hp < h.hp) { h.target = f; return; }
@@ -1200,7 +1202,7 @@ const Modes = {
   update(dt) {
     if (this.td) { TDG.update(dt); return; }
     if (over) { updateProjs(dt); updateFx(dt); return; }
-    gameT += dt; const R = this.rules;
+    gameT += dt; PHYS.dt = dt; const R = this.rules;
     R.tick(dt);
     for (const u of units) {
       u.moving = false;
@@ -1212,6 +1214,7 @@ const Modes = {
       }
       if (dt > 0) { u.vx = lerp(u.vx || 0, (u.x - (u._px ?? u.x)) / dt, .25); u.vz = lerp(u.vz || 0, (u.z - (u._pz ?? u.z)) / dt, .25); } u._px = u.x; u._pz = u.z;
       if (u.poison) tickPoison(u, dt); if (!u.alive) continue;
+      PHYS.tick(u); if (!u.alive) continue;
       if (u.kind === 'hero') {
         if (u.kb) {
           u.x += u.kb.vx * dt; u.z += u.kb.vz * dt; const f = Math.exp(-2.4 * dt); u.kb.vx *= f; u.kb.vz *= f;

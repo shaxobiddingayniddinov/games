@@ -187,7 +187,7 @@ function projMesh(col, size = .35, stretch = 1) {
   const gl = glow(col, size * 6, .9); g.add(gl); scene.add(g); return g;
 }
 function homing(src, tgt, dmg, col, speed = 34, type = 'phys', size = .3) {
-  return projs[projs.push({ kind: 'h', src, tgt, dmg, type, x: src.x, z: src.z, y: src.kind === 'tower' ? 10 : src.kind === 'fount' ? 4 : 2, speed, mesh: projMesh(col, size, 1.8) }) - 1];
+  return projs[projs.push({ kind: 'h', src, tgt, dmg, type, x: src.x, z: src.z, y: src.kind === 'tower' ? 10 : src.kind === 'fount' ? 4 : 2, speed, mesh: projMesh(col, size, 1.8), d0: PHYS.on('arc') ? Math.hypot(tgt.x - src.x, tgt.z - src.z) : 0, dd: 0 }) - 1];
 }
 function linear(src, dx, dz, o) {
   const p = Object.assign({ kind: 'l', src, x: src.x, z: src.z, y: 1.8, dx, dz, speed: 40, max: 18, w: 1, travel: 0, hit: new Set(), pierce: false, onHit: null, onEnd: null }, o);
@@ -200,7 +200,7 @@ function updateProjs(dt) {
       const t = p.tgt; const dx = t.x - p.x, dz = t.z - p.z, dd = Math.hypot(dx, dz), step = p.speed * dt;
       const ty = t.kind === 'hero' ? 2 : t.isBld ? 4 : 1.2;
       if (dd <= step + .3) { if (t.alive && p.roll && p.roll.miss) floatText(t.x, t.z, tr('miss'), '#cfd3da', .9); else if (t.alive) { ATTACK_CTX = !!p.roll; const dealt = dealDamage(p.src, t, p.dmg, p.type); ATTACK_CTX = false; landAttack(p.src, t, dealt, p.roll); sparks(t.x, ty, t.z, p.mesh ? 0xffe9b0 : 0xffffff, 5); } done = true; }
-      else { p.x += dx / dd * step; p.z += dz / dd * step; p.y = lerp(p.y, ty, dt * 4); if (p.mesh) { p.mesh.rotation.y = Math.atan2(dx, dz); } }
+      else { p.x += dx / dd * step; p.z += dz / dd * step; p.y = lerp(p.y, ty, dt * 4); p.dd = dd; if (p.mesh) { p.mesh.rotation.y = Math.atan2(dx, dz); } }
       if (!t.alive && !done) { done = true; }
     } else {
       const step = p.speed * dt; p.x += p.dx * step; p.z += p.dz * step; p.travel += step;
@@ -213,7 +213,7 @@ function updateProjs(dt) {
       if (p.travel >= p.max) done = true;
       if (done && p.onEnd) p.onEnd(p);
     }
-    if (p.mesh) p.mesh.position.set(p.x, p.y + gy(p.x, p.z), p.z);
+    if (p.mesh) p.mesh.position.set(p.x, p.y + gy(p.x, p.z) + (p.kind === 'h' ? PHYS.arcY(p, p.dd) : 0), p.z);   // a missile flies in a low arc
     if (done) { if (p.mesh) scene.remove(p.mesh); projs.splice(i, 1); }
   }
 }
@@ -298,7 +298,20 @@ const ABIL = {
     (h, L, dx, dz, dd, tx, tz) => { meteor(h, tx, tz, L); },
   ],
 };
+// an order to cast: checked now, then the caster turns to the aim and winds up (PHYS), and castNow spends and casts
 function castAbility(h, i, tx, tz) {
+  if (!h.alive || h.stunned() || over || silenced(h)) return false;
+  const a = abOf(h)[i], L = abLevel(h, i);
+  if (L <= 0 || h.cds[i] > 0 || h.mana < a.mana) return false;
+  if (h.cast && h.cast.i === i) return false;
+  if (a.need === 'foe' && !pickFoe(h, tx, tz, 5)) { if (h.isPlayer) announce(t('no_target'), '#ddd'); return false; }
+  if (PHYS.queue(h, { k: 'cast', i, x: tx, z: tz })) return true;
+  if (h.isPlayer) PHYS.drop(h, true);
+  if (!PHYS.on('cast')) return castNow(h, i, tx, tz);
+  h.cast = null; PHYS.cancel(h); PHYS.cast(h, i, tx, tz, a);
+  return true;
+}
+function castNow(h, i, tx, tz, started) {
   if (!h.alive || h.stunned() || over || silenced(h)) return false;
   const a = abOf(h)[i], L = abLevel(h, i);
   if (L <= 0 || h.cds[i] > 0 || h.mana < a.mana) return false;
@@ -307,7 +320,8 @@ function castAbility(h, i, tx, tz) {
   if (a.aim === 'point' && dd > a.range) { tx = h.x + dx * a.range; tz = h.z + dz * a.range; dd = a.range; }
   // a spell that needs an enemy under the aim is not spent on empty ground
   if (a.need === 'foe' && !pickFoe(h, tx, tz, 5)) { if (h.isPlayer) announce(t('no_target'), '#ddd'); return false; }
-  h.mana -= a.mana; h.cds[i] = a.cd * (1 - Math.min(.3, h.level * .012)) * cooldownFactor(h); h.face = Math.atan2(dx, dz); h.atkAnim = .3; h.castIdx = i; h.castAt = gameT;
+  h.mana -= a.mana; h.cds[i] = a.cd * (1 - Math.min(.3, h.level * .012)) * cooldownFactor(h); h.face = Math.atan2(dx, dz);
+  if (!started) { h.atkAnim = .3; h.castIdx = i; h.castAt = gameT; }
   (h.kit ? h.kit.fn : ABIL[h.hid])[i](h, L, dx, dz, dd, tx, tz);
   if (h.isPlayer) stats.casts++;
   return true;
