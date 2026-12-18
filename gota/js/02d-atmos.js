@@ -19,12 +19,12 @@ function makeGradePass() {
         vec3 c = texture2D(tDiffuse, vUv).rgb;
         float l = dot(c, vec3(.299, .587, .114));
         c = (c - .5) * 1.08 + .5;                                         // contrast
-        c = mix(vec3(l), c, 1.14);                                        // saturation
+        c = mix(vec3(l), c, 1.06);                                        // saturation
         vec3 cold = mix(vec3(.02, .05, .12), vec3(.06, .02, .09), uMoon);
         c += cold * (1. - smoothstep(0., .45, l)) * .45;                  // shadows lean blue, violet over the blight
         c *= mix(vec3(1.), vec3(1.05, 1., .93), smoothstep(.55, 1., l));  // highlights lean warm
         vec2 d = vUv - .5; float v = smoothstep(.85, .3, length(d * vec2(1.25, 1.)));
-        c *= mix(.55, 1., v);                                             // vignette
+        c *= mix(.78, 1., v);                                             // a light vignette
         gl_FragColor = vec4(clamp(c, 0., 1.), 1.);
       }`,
     depthTest: false, depthWrite: false,
@@ -138,7 +138,8 @@ function tickMood(dt, menu) {
   sun.color.setHex(MOOD.sun.light).lerp(_mc.a.setHex(MOOD.moon.light), moodK);
   // night (PHYS): the light turns cool and dim; set afresh every frame, so it never builds up
   const nk = menu ? 0 : PHYS.night();
-  if (nk) { const d = 1 - .42 * nk; sun.color.lerp(_mc.a.setHex(0x8fa8ff), .45 * nk).multiplyScalar(d); hemi.color.lerp(_mc.a.setHex(0x6f86c8), .4 * nk).multiplyScalar(1 - .3 * nk); hemi.groundColor.multiplyScalar(1 - .35 * nk); scene.fog.color.multiplyScalar(1 - .35 * nk); scene.background.copy(scene.fog.color); }
+  if (nk) { const d = 1 - .55 * nk; sun.color.lerp(_mc.a.setHex(0x8fa8ff), .5 * nk).multiplyScalar(d); hemi.color.lerp(_mc.a.setHex(0x6f86c8), .5 * nk).multiplyScalar(1 - .42 * nk); hemi.groundColor.multiplyScalar(1 - .45 * nk); scene.fog.color.multiplyScalar(1 - .35 * nk); scene.background.copy(scene.fog.color); }
+  LOOK.syncKey(sun);
   if (composer) for (const p of composer.passes) if (p.uniforms && p.uniforms.uMoon) p.uniforms.uMoon.value = moodK;
   if (waterMat) waterMat.uniforms.uTime.value = performance.now() / 1000 * .6;
   tickMotes(dt);

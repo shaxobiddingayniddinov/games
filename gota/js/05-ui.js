@@ -308,17 +308,17 @@ function animateRig(u, m, ud, dt) {
   const R = u.kind === 'hero' || u.ptype === 'clone' ? HERO_RIG[u.hid] : null;
   if (R && u.castAt != null && u.castAt !== ud.lastCast) {
     ud.lastCast = u.castAt; const nm = R.cast[u.castIdx] || 'Spellcast_Shoot'; const c = ud.clips[nm];
-    if (c) { const ts = Math.max(1.2, c.duration / .75); playAnim(ud, nm, { once: true, restart: true, ts, fade: .08 }); ud.busy = gameT + c.duration / ts * .92; }
+    if (c) { const ts = Math.max(1.2, c.duration / .75); playAnim(ud, nm, { once: true, restart: true, ts, fade: LOOK.blend }); ud.busy = gameT + c.duration / ts * .92; }
   } else if (u.atkAnim > (ud.lastAtk || 0) + .01 && !(u.castAt && gameT - u.castAt < .1)) {
     const list = R ? R.atk : u.ctype === 'ranged' ? ['1H_Ranged_Shoot'] : u.kind === 'neutral' && u.r > 1.1 ? ['Spellcast_Shoot'] : ['1H_Melee_Attack_Chop', '1H_Melee_Attack_Slice_Diagonal'];
     const nm = list[(Math.random() * list.length) | 0]; const c = ud.clips[nm];
-    if (c) { const ts = Math.max(1, c.duration / Math.max(.35, u.swingDur || (u.atkCd || 1) * .85)); playAnim(ud, nm, { once: true, restart: true, ts, fade: .08 }); ud.busy = gameT + c.duration / ts * .9; }
+    if (c) { const ts = Math.max(1, c.duration / Math.max(.35, u.swingDur || (u.atkCd || 1) * .85)); playAnim(ud, nm, { once: true, restart: true, ts, fade: LOOK.blend }); ud.busy = gameT + c.duration / ts * .9; }
   }
   ud.lastAtk = u.atkAnim;
   if (u.spinUntil > gameT) playAnim(ud, '2H_Melee_Attack_Spinning', { ts: 1.4 });
-  else if (u.moving && !(ud.busy > gameT + .05 && ud.lastCast && gameT - u.castAt < .5)) { ud.busy = 0; playAnim(ud, 'Running_A', { ts: clamp(u.curSpeed() / (u.kind === 'hero' ? 9 : 7.5), .7, 1.7), fade: .12 }); }
+  else if (u.moving && !(ud.busy > gameT + .05 && ud.lastCast && gameT - u.castAt < .5)) { ud.busy = 0; playAnim(ud, 'Running_A', { ts: clamp(u.curSpeed() / (u.kind === 'hero' ? 9 : 7.5), .7, 1.7), fade: LOOK.blend }); }
   else if (!u.moving && !(ud.busy > gameT)) playAnim(ud, u.loopAnim && ud.clips[u.loopAnim] ? u.loopAnim : u.kind === 'creep' && ud.clips.Idle_Combat ? 'Idle_Combat' : 'Idle', { fade: .2 });
-  if (ud.ring) ud.ring.material.opacity = u.isPlayer ? .9 : u.kind === 'hero' ? .6 : .4;
+  if (ud.ring) { ud.ring.material.opacity = u.isPlayer ? .9 : u.kind === 'hero' ? .6 : .4; ud.ring.material.color.setHex(LOOK.ringCol(u)); }   // green yours, red the foe's, yellow neutral
   // far away units animate at a lower rate to save time on phones
   const far = Math.abs(u.x - camTarget.x) > 60 || Math.abs(u.z - camTarget.z) > 50;
   ud.acc = (ud.acc || 0) + dt; if (!far || ud.acc > .12) { ud.mixer.update(ud.acc); ud.acc = 0; }
@@ -334,7 +334,7 @@ function animateUnits(dt) {
       if (ud.body) { ud.body.position.y = u.moving ? Math.abs(Math.sin(u.anim)) * .2 : Math.sin(u.anim) * .04; ud.body.rotation.x = u.moving ? .08 : 0; }
       if (ud.legs) ud.legs.forEach((l, i) => l.rotation.x = u.moving ? Math.sin(u.anim + i * Math.PI) * .7 : 0);
       if (ud.armR) { const a = u.atkAnim > 0 ? Math.sin((u.atkAnim / .28) * Math.PI) * 1.7 : 0; ud.armR.rotation.x = -a + (u.moving ? Math.sin(u.anim) * .3 : 0); if (u.hid === 'yelqanot') { ud.armL.rotation.x = -1.3 - a * .2; ud.armR.rotation.x = -1.3 + a * .6; } }
-      if (ud.ring) ud.ring.material.opacity = u.isPlayer ? .9 : .55;
+      if (ud.ring) { ud.ring.material.opacity = u.isPlayer ? .9 : .55; ud.ring.material.color.setHex(LOOK.ringCol(u)); }
       const sc = u.hitFlash > 0 ? 1.06 : 1; if (ud.body) ud.body.scale.setScalar(sc);
     } else if (u.kind === 'tower') {
       if (ud.crystal) { ud.crystal.rotation.y += dt * 1.2; ud.crystal.position.y = ud.top + Math.sin(gameT * 2 + u.id) * .25; ud.glow.material.opacity = u.invuln() ? .35 : .75; if (!u.alive) ud.crystal.visible = false; }
@@ -359,12 +359,12 @@ function animateUnits(dt) {
 }
 function frame(now) {
   requestAnimationFrame(frame);
-  const dt = Math.min(.05, (now - lastT) / 1000 || .016); lastT = now; tickMood(dt, !started);
+  const dt = Math.min(.05, Math.max(0, (now - lastT) / 1000) || .016); lastT = now; tickMood(dt, !started);
   // an online match never stops for one phone; a window that changed size without telling (Telegram desktop) is caught here too
   if (innerWidth !== lastW || innerHeight !== lastH) resize();
   if (started && (!paused || NET.on)) update(dt); else if (!started) updateFx(0);
   if (riverTex) riverTex.offset.y -= dt * .12;
-  { const fz = started ? Math.max(1, camZoom()) : 1; scene.fog.far = started ? 190 * fz : 330; scene.fog.near = started ? 90 * fz : 160; }
+  { const fz = started ? Math.max(1, camZoom()) : 1; scene.fog.far = started ? LOOK.fog.far * fz : 330; scene.fog.near = started ? LOOK.fog.near * fz : 160; }
   for (const b of banners) b.rotation.y = b.userData.base + Math.sin(now / 600 + b.userData.ph) * .25;
   animateUnits(dt); updateParticles(dt);
   if (aimRing && player) aimRing.position.set(player.x, gy(player.x, player.z) + .2, player.z);
@@ -375,7 +375,7 @@ function frame(now) {
     const zz = Modes.td ? TDG.zoom() : camZoom(); camH = lerp(camH, gy(camTarget.x, camTarget.z), Math.min(1, dt * 3));
     shake = Math.max(0, shake - dt * 2.2); const sx = (Math.random() - .5) * shake, sz = (Math.random() - .5) * shake;
     camera.position.set(camTarget.x + sx, camH + 44 * zz, camTarget.z + 30 * zz + sz); camera.lookAt(camTarget.x + sx * .5, camH, camTarget.z - 2 + sz * .5);
-    sun.position.set(camTarget.x - 30, 70, camTarget.z + 40); sun.target.position.set(camTarget.x, 0, camTarget.z);
+    { const d = LOOK.shadowDir; sun.position.set(camTarget.x + d[0], d[1], camTarget.z + d[2]); } sun.target.position.set(camTarget.x, 0, camTarget.z);
   } else {
     menuAng += dt * .05; const R = 120 * MAP_K; camera.position.set(Math.cos(menuAng) * R, 70, Math.sin(menuAng) * R); camera.lookAt(0, 0, 0);
     sun.position.set(-30, 90, 40); sun.target.position.set(0, 0, 0);

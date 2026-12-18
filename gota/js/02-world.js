@@ -110,14 +110,15 @@ function glow(col, size, op = .8) { const s = new T.Sprite(new T.SpriteMaterial(
 function initScene() {
   scene = new T.Scene();
   scene.background = new T.Color(0x0d1a17);
-  scene.fog = new T.Fog(0x0d1a17, 90, 190);
+  scene.fog = new T.Fog(0x0d1a17, LOOK.fog.near, LOOK.fog.far);
   camera = new T.PerspectiveCamera(55, 1, 1, 600);   // a 70-degree view across a 4:3 screen, as classic strategy cameras use
   hemi = new T.HemisphereLight(0xcfe3ff, 0x3a2f1c, .95); scene.add(hemi);
-  sun = new T.DirectionalLight(0xfff0d6, 2.3); sun.position.set(-30, 70, 40); sun.castShadow = true;
+  // the sun casts the shadows from high up; the key light (LOOK) gives the low warm light from the viewer's left
+  sun = new T.DirectionalLight(0xfff0d6, LOOK.sunI); sun.position.set(...LOOK.shadowDir); sun.castShadow = true;
   sun.shadow.mapSize.set(Q.shadowMap, Q.shadowMap); const sc = sun.shadow.camera; sc.left = -55; sc.right = 55; sc.top = 55; sc.bottom = -55; sc.near = 10; sc.far = 200; sun.shadow.bias = -.0008;
-  scene.add(sun); scene.add(sun.target);
+  scene.add(sun); scene.add(sun.target); LOOK.lights(scene);
   // cool rim light from behind so characters separate from the ground
-  const rim = new T.DirectionalLight(0x9fd0ff, .9); rim.position.set(40, 30, -60); scene.add(rim);
+  const rim = new T.DirectionalLight(0x9fd0ff, .55); rim.position.set(40, 30, -60); scene.add(rim);
   if (!HEADLESS) {
     renderer = new T.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
     renderer.setPixelRatio(Math.min(devicePixelRatio || 1, Q.pr));
@@ -142,12 +143,12 @@ function paintGround(size) {
   const c = document.createElement('canvas'); c.width = c.height = size; const g = c.getContext('2d'); groundCanvas = c;
   const S = size / MAP, W = v => (v + HALF) * S;
   const grd = g.createLinearGradient(0, size, size, 0);
-  grd.addColorStop(0, '#8fae4c'); grd.addColorStop(.42, '#6f9d4c'); grd.addColorStop(.58, '#4f9474'); grd.addColorStop(1, '#3f7f86');
+  grd.addColorStop(0, '#7f9a46'); grd.addColorStop(.42, '#688a42'); grd.addColorStop(.58, '#527c58'); grd.addColorStop(1, '#466e66');   // painted olive greens (LOOK)
   g.fillStyle = grd; g.fillRect(0, 0, size, size);
   for (let i = 0; i < 2600; i++) {
     const x = Math.random() * size, y = Math.random() * size, r = rand(3, 26) * S;
     const sunSide = (x - (size - y)) / size; // <0 sun
-    g.fillStyle = sunSide < 0 ? `hsla(${rand(65, 95)},${rand(30, 50)}%,${rand(30, 48)}%,.10)` : `hsla(${rand(150, 190)},${rand(25, 45)}%,${rand(28, 44)}%,.10)`;
+    g.fillStyle = sunSide < 0 ? `hsla(${rand(55, 95)},${rand(25, 45)}%,${rand(24, 50)}%,.17)` : `hsla(${rand(140, 190)},${rand(20, 40)}%,${rand(22, 44)}%,.17)`;
     g.beginPath(); g.arc(x, y, r, 0, 6.3); g.fill();
   }
   paintBlight(g, size, S, W);
@@ -166,7 +167,6 @@ function paintGround(size) {
     const tg = g.createLinearGradient(t0 * S, 0, t1 * S, 0); tg.addColorStop(0, 'rgba(96,84,58,0)'); tg.addColorStop(.18, 'rgba(110,92,62,.8)'); tg.addColorStop(1, 'rgba(150,124,84,.9)');
     g.fillStyle = 'rgba(60,48,30,.35)'; g.fillRect(Math.min(t0, t1) * S, -tw * 1.35, Math.abs(t1 - t0) * S, tw * 2.7);
     g.fillStyle = tg; g.fillRect(Math.min(t0, t1) * S, -tw, Math.abs(t1 - t0) * S, tw * 2);
-    g.strokeStyle = 'rgba(200,176,128,.45)'; g.lineWidth = .9 * S; g.setLineDash([4 * S, 6 * S]); g.beginPath(); g.moveTo(t0 * S, 0); g.lineTo(t1 * S, 0); g.stroke(); g.setLineDash([]);
     for (let t = TRAIL_A + 6; t < TRAIL_B - 8; t += rand(4, 7)) { g.fillStyle = `rgba(${rand(120, 160) | 0},${rand(112, 140) | 0},${rand(96, 120) | 0},.7)`; g.beginPath(); g.ellipse(sg * t * S, rand(-1.4, 1.4) * S, rand(.6, 1.1) * S, rand(.4, .8) * S, rand(0, 3), 0, 6.3); g.fill(); }
   }
   g.restore();
@@ -175,11 +175,9 @@ function paintGround(size) {
   g.lineCap = 'round'; g.lineJoin = 'round';
   for (const l of LANES) { path(l); g.strokeStyle = 'rgba(70,52,30,.55)'; g.lineWidth = 12 * S; g.stroke(); }
   for (const l of LANES) { path(l); g.strokeStyle = '#b89a68'; g.lineWidth = 9 * S; g.stroke(); }
-  for (const l of LANES) { path(l); g.strokeStyle = 'rgba(214,190,140,.6)'; g.lineWidth = 4 * S; g.setLineDash([6 * S, 9 * S]); g.stroke(); g.setLineDash([]); }
-  for (let i = 0; i < 1800; i++) { // pebbles on lanes
-    const l = LANES[i % 3], p = laneAt(l, Math.random() * l.L); g.fillStyle = `rgba(${rand(90, 140)},${rand(70, 110)},${rand(50, 80)},.5)`;
-    g.beginPath(); g.arc(W(p.x + rand(-4, 4)), W(p.z + rand(-4, 4)), rand(.2, .7) * S, 0, 6.3); g.fill();
-  }
+  // the worn middle of a lane is a little paler; pebbles, ruts and cracks come from the painted dirt tile (LOOK)
+  for (const l of LANES) { path(l); g.strokeStyle = 'rgba(214,190,140,.28)'; g.lineWidth = 5 * S; g.stroke(); }
+  for (let i = 0; i < 1800; i++) { const l = LANES[i % 3], p = laneAt(l, Math.random() * l.L); rand(0, 1); rand(0, 1); rand(0, 1); rand(0, 1); rand(0, 1); rand(0, 1); }   // keeps the seeded draws the woods use after this
   // bases
   [[BASE[0], '#d8c08c', '#b59456'], [BASE[1], '#8d8199', '#4f4560']].forEach(([b, c1, c2], t) => {
     g.fillStyle = 'rgba(30,24,14,.35)'; g.beginPath(); g.arc(W(b.x), W(b.z), 31 * S, 0, 6.3); g.fill();
@@ -300,7 +298,7 @@ function buildTerrain() {
   const tex = new T.CanvasTexture(gc); tex.colorSpace = T.SRGBColorSpace; tex.anisotropy = 4;
   // the relief: cliffs become solid first, so trees, rocks and the nav grid all see them
   const cliffs = addCliffObstacles();
-  const ground = new T.Mesh(groundGeometry(Math.round(MAP / (Q.ground < 2048 ? 1.4 : 1))), new T.MeshStandardMaterial({ map: tex, roughness: .95, vertexColors: true }));
+  const ground = new T.Mesh(groundGeometry(Math.round(MAP / (Q.ground < 2048 ? 1.4 : 1))), LOOK.ground(new T.MeshStandardMaterial({ map: tex, roughness: .95, vertexColors: true })));
   ground.receiveShadow = true; scene.add(ground);
   const outer = new T.Mesh(new T.PlaneGeometry(900, 900), new T.MeshStandardMaterial({ color: 0x1f3a2a, roughness: 1 }));
   outer.rotation.x = -Math.PI / 2; outer.position.y = RIVER_BED - .5; scene.add(outer); // below the river valley, which sinks under 0
@@ -392,7 +390,8 @@ function getTowerSpots() {
 }
 function buildNature(pts) {
   const towerSpots = getTowerSpots();
-  const col = new T.Color(); const sunT = [0xd8f0a0, 0xc0e890, 0xe8e0a0, 0xb0d890], moonT = [0x8c84a4, 0x7a7092, 0x9a8fb4, 0x6f6888];
+  // deeper, less candy greens (LOOK)
+  const col = new T.Color(); const sunT = [0xa8bc88, 0x98b07e, 0xb4b88a, 0x8ea676], moonT = [0x8c84a4, 0x7a7092, 0x9a8fb4, 0x6f6888];
   const tint = (x, z) => col.setHex((isBlight(x, z) ? moonT : sunT)[(Math.random() * 4) | 0]).clone();
   // withered trees on the blight; the bark texture is brown, a cold tint turns it ashen
   const deadT = [0xd0d4ff, 0xc0c4f4, 0xdcd4ff, 0xb4b8ec], hasDead = !!ASSETS.props.DeadTreeA;
@@ -606,7 +605,7 @@ function fountainModelP(team) {
 // ---------- 3D model versions (fall back to the simple shapes above) ----------
 function teamRing(root, team, r1 = 1.25, r2 = 1.55) {
   const ring = new T.Mesh(GC('ring' + r1, () => new T.RingGeometry(r1, r2, 32)), new T.MeshBasicMaterial({ color: TEAM_COL[team] ?? 0x9bff7a, transparent: true, opacity: .8, depthWrite: false }));
-  ring.rotation.x = -Math.PI / 2; ring.position.y = .08; root.add(ring); return ring;
+  ring.rotation.x = -Math.PI / 2; ring.position.y = .08; root.add(ring); LOOK.blob(root, r2 * 1.2); return ring;
 }
 function heroModel(id, team) {
   if (!ASSETS.ok) return heroModelP(id, team);

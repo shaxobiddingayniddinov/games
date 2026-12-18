@@ -74,7 +74,7 @@ function giveXp(h, v) {
     if (h.isPlayer) { Snd.play('level'); announce(t('lvl_up', { n: h.level }) + (h.level === 5 ? t('ult_open') : ''), '#fff3a0'); }
   }
 }
-function giveGold(h, v, x, z) { v = Math.round(v * (h.team === 1 && !h.isPlayer && !h.remote ? diff.gold : 1)); h.gold += v; h.totalGold += v; if (h.isPlayer && v > 0) { floatText(x ?? h.x, z ?? h.z, '+' + v, '#ffd54a'); Snd.play('gold'); } }
+function giveGold(h, v, x, z) { v = Math.round(v * (h.team === 1 && !h.isPlayer && !h.remote ? diff.gold : 1)); h.gold += v; h.totalGold += v; if (h.isPlayer && v > 0) { floatText(x ?? h.x, z ?? h.z, '+' + v, LOOK.gold); Snd.play('gold'); } }
 
 // ---------- buildings ----------
 function setupMap() {

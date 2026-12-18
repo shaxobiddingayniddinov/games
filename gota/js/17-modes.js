@@ -737,7 +737,7 @@ function hookLook() {
   if (HEADLESS || hookLook.done) return; hookLook.done = true;
   const day = { fog: 0x334433, sky: 0xbfd4ee, ground: 0x4a4230, light: 0xfff0dc };
   MOOD.sun = MOOD.moon = day;
-  sun.intensity = 2.9; hemi.intensity = .5; renderer.toneMappingExposure = 1.0;
+  sun.intensity = 1.9; hemi.intensity = .5; renderer.toneMappingExposure = 1.0; if (LOOK.key) LOOK.key.intensity = 1.1;
   scene.fog.near = 110; scene.fog.far = 240;
   if (typeof motes !== 'undefined' && motes) motes.visible = false;   // no fireflies or souls in daylight
 }

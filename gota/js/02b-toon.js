@@ -7,8 +7,8 @@ const Toon = {
   res: { value: new T.Vector2(1280, 720) }, px: { value: 1.5 },
   gradient() {
     if (this.grad) return this.grad;
-    const t = new T.DataTexture(new Uint8Array([92, 168, 255]), 3, 1, T.RedFormat);
-    t.minFilter = t.magFilter = T.NearestFilter; t.generateMipmaps = false; t.needsUpdate = true;
+    const a = LOOK.gradient(), t = new T.DataTexture(a, a.length, 1, T.RedFormat);   // smooth painted light, or hard anime steps (LOOK.cel)
+    t.minFilter = t.magFilter = LOOK.cel ? T.NearestFilter : T.LinearFilter; t.generateMipmaps = false; t.needsUpdate = true;
     return this.grad = t;
   },
   convert(m) {
@@ -28,9 +28,9 @@ const Toon = {
     m.onBeforeCompile = sh => {
       sh.fragmentShader = sh.fragmentShader.replace('#include <opaque_fragment>', `{
         float rf = 1.0 - saturate(dot(normal, normalize(vViewPosition)));
-        outgoingLight += diffuseColor.rgb * smoothstep(.6, .68, rf) * .45 + vec3(.05, .07, .1) * smoothstep(.45, .95, rf);
+        ${LOOK.rimGlsl()}
         float lum = dot(outgoingLight, vec3(.299, .587, .114));
-        outgoingLight = max(mix(vec3(lum), outgoingLight, 1.22), 0.0);
+        outgoingLight = max(mix(vec3(lum), outgoingLight, satK), 0.0);
       }
       #include <opaque_fragment>`);
     };
@@ -56,7 +56,7 @@ const Toon = {
   },
   // lvl: 1 heroes, 2 bosses / camps / buildings, 3 lane creeps, 9 never (thin-boned skeletons would drown in ink); the quality setting says how far down to go
   outline(root, lvl) {
-    if (HEADLESS || !root || lvl > (Q.lines || 0)) return root;
+    if (HEADLESS || !root || !LOOK.lines || lvl > (Q.lines || 0)) return root;
     const list = [];
     root.traverse(o => {
       if (!o.isMesh || o.userData.outline || !o.geometry || !o.geometry.attributes.normal) return;

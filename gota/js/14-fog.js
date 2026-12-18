@@ -49,8 +49,8 @@ function fowShader(sh) {
   sh.vertexShader = 'uniform mat4 uFowView;\nvarying vec2 vFowP;\n' + sh.vertexShader.replace('#include <fog_vertex>', 'vFowP = (uFowView * mvPosition).xz;\n#include <fog_vertex>');
   sh.fragmentShader = 'uniform sampler2D uFowTex;\nuniform float uFowOn;\nvarying vec2 vFowP;\n' + sh.fragmentShader.replace('#include <fog_fragment>', `if (uFowOn > .5) {
       float fv = texture2D(uFowTex, (vFowP + ${HALF.toFixed(2)}) / ${MAP.toFixed(2)}).r;
-      vec3 dim = vec3(dot(gl_FragColor.rgb, vec3(.299, .587, .114))) * vec3(.62, .66, .86);
-      gl_FragColor.rgb = mix(mix(gl_FragColor.rgb, dim, .45) * .38, gl_FragColor.rgb, fv);
+      // unseen ground under a dark blue-black veil (LOOK.fowTint at LOOK.fowA)
+      gl_FragColor.rgb = mix(mix(gl_FragColor.rgb, vec3(${LOOK.fowTint.map(v => v.toFixed(4)).join(', ')}), ${LOOK.fowA.toFixed(3)}), gl_FragColor.rgb, fv);
     }
     #include <fog_fragment>`);
 }
