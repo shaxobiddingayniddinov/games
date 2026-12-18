@@ -49,7 +49,7 @@ const Console = {
     $('wcgold').appendChild($('goldrow'));
     $('wccmd').appendChild($('abs'));
     const cmds = [['move', 'move'], ['stop', 'stop'], ['hold', 'hold'], ['attack', 'amove'], ['patrol', 'patrol']];
-    if (!mode) cmds.push(['glyph', 'glyph']); else if (mode === 'hook') cmds.push(['shop', 'shop']);
+    if (!mode) cmds.push(['glyph', 'glyph']); else if (mode === 'hook' || mode === 'fire') cmds.push(['shop', 'shop']);
     $('abs').insertAdjacentHTML('afterbegin', cmds.map(([k, a]) => `<button class="cmd c-${k}" data-cmd="${a}" aria-label="${t('c_' + k)}">${cmdIc(k)}<span class="cdv"></span><b>${Keys.label(a)}</b></button>`).join(''));
     const rc = $('drecall') && $('drecall').querySelector('.ic'); if (rc) rc.innerHTML = cmdIc('recall');
     $('abs').addEventListener('pointerdown', e => {
@@ -64,7 +64,7 @@ const Console = {
   },
   order(a) {
     if (a === 'glyph') { playerGlyph(); return; }
-    if (a === 'shop') { if (Modes.on && Modes.cur() === 'hook') HKSHOP.toggle(); else toggleShop(); return; }
+    if (a === 'shop') { if (Modes.on && Modes.cur() === 'hook') HKSHOP.toggle(); else if (Modes.on && Modes.cur() === 'fire') WLSHOP.toggle(); else toggleShop(); return; }
     if (!player || !player.alive) return;
     if (a === 'stop') { Keys.cancel(); PATROL = FOLLOW = null; playerStop(); return; }
     if (a === 'hold') { Keys.cancel(); PATROL = FOLLOW = null; playerHold(); return; }

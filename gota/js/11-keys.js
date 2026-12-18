@@ -66,7 +66,7 @@ const Keys = {
       case 'patrol': if (player && player.alive) this.aim({ patrol: true, range: 0 }); break;
       case 'stop': this.cancel(); PATROL = FOLLOW = null; playerStop(); break;
       case 'hold': this.cancel(); PATROL = FOLLOW = null; playerHold(); break;
-      case 'shop': if (Modes.on && Modes.cur() === 'hook') HKSHOP.toggle(); else toggleShop(); break;
+      case 'shop': if (Modes.on && Modes.cur() === 'hook') HKSHOP.toggle(); else if (Modes.on && Modes.cur() === 'fire') WLSHOP.toggle(); else toggleShop(); break;
       case 'board': toggleBoard(true); break;
       case 'cam': Ctl.camHome(); break;
       case 'mute': $('mute').click(); break;

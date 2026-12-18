@@ -1180,7 +1180,7 @@ const Modes = {
     for (const tm of [0, 1]) lineup[tm].forEach((hid, k) => {
       const mine = tm === 0 && (this.def.only ? k === 0 : hid === pick), h = makeHero(hid, tm, mine);
       if (mine) player = h;
-      h.kit = id === 'hook' ? Object.assign({}, kit, { ab: kit.ab.map(a => Object.assign({}, a)) }) : kit; h.souls = 0; h.gold = 0;
+      h.kit = id === 'hook' || id === 'fire' ? Object.assign({}, kit, { ab: kit.ab.map(a => Object.assign({}, a)) }) : kit; h.souls = 0; h.gold = 0;
       if (id === 'hook') { h.hk = { dmg: 0, rng: 0, spd: 0, wid: 0 }; h.hi = {}; h.hkp = 2; h._kSeen = 0; h.gold = 150; h._spd0 = h.speed; hkSyncKit(h); h.pcol = HK.cols[tm][k % 5]; hkPaint(h); }
       while (h.level < this.def.lvl) h.level++;
       h._lvSeen = h.level;
@@ -1219,8 +1219,9 @@ const Modes = {
       PHYS.tick(u); if (!u.alive) continue;
       if (u.kind === 'hero') {
         if (u.kb) {
-          u.x += u.kb.vx * dt; u.z += u.kb.vz * dt; const f = Math.exp(-2.4 * dt); u.kb.vx *= f; u.kb.vz *= f;
-          const sp = Math.hypot(u.kb.vx, u.kb.vz); if (sp < 1.2) u.kb = null; else if (sp > 4) { u.moving = true; continue; }
+          u.x += u.kb.vx * dt; u.z += u.kb.vz * dt; const f = Math.exp(-(u.kbF || 2.4) * dt); u.kb.vx *= f; u.kb.vz *= f;
+          // a push in the fire ring fades slowly and the mage can still walk while it flies
+          const sp = Math.hypot(u.kb.vx, u.kb.vz); if (sp < (u.kbF ? .3 : 1.2)) u.kb = null; else if (sp > 4 && !u.kbWalk) { u.moving = true; continue; }
         }
         if (u.pull || u.chan || u.toss) { u.moving = !!u.pull; continue; }
         heroUpdate(u, dt);

@@ -58,6 +58,7 @@ function heroStats(h) {
   h.maxHp = d.hp + d.hpL * L + h.stat('hp') + (h.hkHp || 0); h.maxMana = d.mana + d.manaL * L + h.stat('mana');
   h.dmg = d.dmg + d.dmgL * L; h.armor = d.armor + d.armorL * L; h.regen = d.regen + L * .15 + h.stat('regen'); h.mregen = d.mregen + L * .12 + h.stat('mregen');
   h.atkCd = d.cd / (1 + L * .02 + h.stat('as')); h.amp = 1 + h.stat('amp') + L * .015;
+  if (h.onStats) h.onStats(h);   // a mode may set its own numbers (the fire ring's mage)
   h.hp = hpPct * h.maxHp; h.mana = mpPct * h.maxMana;
 }
 function makeHero(hid, team, isPlayer) {
