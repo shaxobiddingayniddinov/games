@@ -18,7 +18,7 @@ const FEATURED = [
   ['🏃', 'Obby Rush', 'obby-rush/'], ['🐍', 'Coil Clash', 'snake-arena/'],
   ['🧟', 'Zombie Lane', 'zombie-lane/'], ['🏹', 'Stick Archer', 'stick-archer/']
 ];
-const ALL = ['arena-blitz','army-clash','block-burst','bounce-brawl','combo-climb','feather-dash','hexa-pop','gobble-hole','horde-hero','jelly-brigade','mafia','maze-clash','melody-tap','merge-pets','mind-flip','neon-pulse','obby-rush','penguin-plunge','pocket-tycoon','raccoon-rise','riftbow','snake-arena','stick-archer','stick-swing', 'storm-drop','terra-conquest','timber-blocks','tower-stack','turf-rush','wobble-royale','zombie-lane'];
+const ALL = ['arena-blitz','army-clash','block-burst','bounce-brawl','combo-climb','feather-dash','hexa-pop','gobble-hole','horde-hero','jelly-brigade','mafia','maze-clash','melody-tap','merge-pets','mind-flip','neon-pulse','obby-rush','penguin-plunge','pocket-tycoon','raccoon-rise','rebound-fc','riftbow','snake-arena','stick-archer','stick-swing', 'storm-drop','terra-conquest','timber-blocks','tower-stack','turf-rush','wobble-royale','zombie-lane'];
 
 // ---------------- texts ----------------
 const L = {
@@ -296,6 +296,12 @@ async function onMessage(env, m) {
       await track(env, m.from, 'mafia_invite');
       const code = mf[1].toUpperCase();
       return api(env, 'sendMessage', { chat_id: m.chat.id, text: `🎩 <b>MAFIA</b>\n\nRoom / Xona: <code>${code}</code> 👇`, parse_mode: 'HTML', reply_markup: { inline_keyboard: [[{ text: t.play, web_app: { url: APP + 'mafia/?room=' + code } }]] } });
+    }
+    const fc = /^fc_([A-Za-z0-9]{5})$/.exec(p);
+    if (fc) { // friend invite to a Rebound FC room
+      await track(env, m.from, 'fc_invite');
+      const code = fc[1].toUpperCase();
+      return api(env, 'sendMessage', { chat_id: m.chat.id, text: `⚽ <b>REBOUND FC</b> — 2v2\n\nRoom / Xona: <code>${code}</code> 👇`, parse_mode: 'HTML', reply_markup: { inline_keyboard: [[{ text: t.play, web_app: { url: APP + 'rebound-fc/?room=' + code } }]] } });
     }
     const vm = /^vip_([A-Za-z0-9]{6,12})$/.exec(p);
     if (vm) return vipRedeem(env, m, vm[1]);

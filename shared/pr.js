@@ -66,6 +66,8 @@
     { id: 'pp_dist', game: 'plunge', ev: 'dist', goal: 600, max: 1, text: 'Slide 600 m in Penguin Plunge', reward: 120 },
     { id: 'pp_fish', game: 'plunge', ev: 'fish', goal: 80, text: 'Catch 80 fish in Penguin Plunge', reward: 100 },
     { id: 'mf_online', game: 'mafia', ev: 'online', goal: 1, text: 'Play an online Mafia game with friends', reward: 150 },
+    { id: 'fc_goal', game: 'futsal', ev: 'goal', goal: 5, text: 'Score 5 goals in Rebound FC', reward: 120 },
+    { id: 'fc_win', game: 'futsal', ev: 'win', goal: 2, text: 'Win 2 matches in Rebound FC', reward: 150 },
     { id: 'tj_win', game: 'toj', ev: 'win', goal: 1, text: 'Win a match in Warcrown', reward: 150 },
     { id: 'tj_kills', game: 'toj', ev: 'kill', goal: 8, text: 'Defeat 8 heroes in Warcrown', reward: 120 },
     { id: 'tj_towers', game: 'toj', ev: 'tower', goal: 4, text: 'Destroy 4 towers in Warcrown', reward: 100 },
