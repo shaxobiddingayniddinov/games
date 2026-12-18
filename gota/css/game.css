@@ -389,3 +389,8 @@ body.mode #ann{top:96px}
   #hkshop .hsg{gap:4px}#hkshop .hss{margin:3px 2px 2px;font-size:9.5px}
   .hsc{padding:3px 2px;gap:0}.hsc .hn{font-size:9px;min-height:2.2em}.hsc .hl{font-size:8px;min-height:1em}.hsc em{font-size:10.5px}.hsc .ic svg{width:16px;height:16px}
   #hkshop .hsd{margin-top:4px;font-size:10.5px;padding:3px 7px;min-height:0}#hkshop .hsh{font-size:13px}#hkshop .hsx{width:24px;height:24px}}
+/* below Telegram's own buttons (its back button sits at the top left), and big enough for a thumb */
+body.tg #hkup{top:calc(8px + var(--tg-safe-area-inset-top,0px) + var(--tg-content-safe-area-inset-top,0px))}
+body.tg #hkshop{--tgt:calc(var(--tg-safe-area-inset-top,0px) + var(--tg-content-safe-area-inset-top,0px));top:calc(50% + var(--tgt) / 2);max-height:calc(96vh - var(--tgt))}
+body.touch #hkup{left:calc(8px + env(safe-area-inset-left))}body.touch .hkob{padding:7px 12px;font-size:13px}
+
