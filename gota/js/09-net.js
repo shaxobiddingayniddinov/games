@@ -2,7 +2,7 @@
 // ===== N: online play with friends =====
 // The room creator's phone runs the real match ("host"). Other phones ("guests") send their
 // commands to it through the hub server and draw the match from its snapshots (10 per second).
-const NET_URL = new URLSearchParams(location.search).get('ws') || 'wss://playrush-rooms.shaxobiddingayniddinov1234.workers.dev/gota';
+const NET_URL = new URLSearchParams(location.search).get('ws') || 'wss://coil-clash.onrender.com/gota';
 const NET_SNAP_MS = 100, NET_LOST_MS = 9000;
 const NET_BOT_LINK = 'https://t.me/PlayRushGames_bot?start=g_gota';
 const NET = { on: false, role: '', ws: null, you: 0, host: 0, seats: [], code: '', state: '', byId: new Map(), heroOf: new Map(), ev: [], snapT: 0, lastSnap: 0, joyKey: '', joyT: 0, endT: 0, team: 0, wave: 0 };
