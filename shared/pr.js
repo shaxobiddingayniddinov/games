@@ -68,6 +68,7 @@
     { id: 'mf_online', game: 'mafia', ev: 'online', goal: 1, text: 'Play an online Mafia game with friends', reward: 150 },
     { id: 'fc_goal', game: 'futsal', ev: 'goal', goal: 5, text: 'Score 5 goals in Rebound FC', reward: 120 },
     { id: 'fc_win', game: 'futsal', ev: 'win', goal: 2, text: 'Win 2 matches in Rebound FC', reward: 150 },
+    { id: 'fc_orb', game: 'futsal', ev: 'orb', goal: 8, text: 'Grab 8 magic orbs in Rebound FC', reward: 120 },
     { id: 'tj_win', game: 'toj', ev: 'win', goal: 1, text: 'Win a match in Warcrown', reward: 150 },
     { id: 'tj_kills', game: 'toj', ev: 'kill', goal: 8, text: 'Defeat 8 heroes in Warcrown', reward: 120 },
     { id: 'tj_towers', game: 'toj', ev: 'tower', goal: 4, text: 'Destroy 4 towers in Warcrown', reward: 100 },

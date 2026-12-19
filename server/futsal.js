@@ -12,7 +12,7 @@ function newCode() { let s; do { s = ''; for (let i = 0; i < 5; i++) s += CH[Mat
 const humans = r => r.seats.filter(s => s && !s.bot);
 const pub = s => s ? { name: s.name, av: s.av, bot: s.bot ? 1 : 0, off: s.ws ? 0 : 1 } : null;
 function info(r) { // lobby / seat list for everybody in the room
-  r.seats.forEach((s, i) => { if (s && s.ws) send(s.ws, { t: 'room', code: r.code, you: i, host: r.host, state: r.state, seats: r.seats.map(pub) }); });
+  r.seats.forEach((s, i) => { if (s && s.ws) send(s.ws, { t: 'room', code: r.code, you: i, host: r.host, state: r.state, mode: r.mode || 'classic', seats: r.seats.map(pub) }); });
 }
 function bcast(r, o) { const m = JSON.stringify(o); for (const s of r.seats) if (s && s.ws) send(s.ws, m); }
 
@@ -21,7 +21,7 @@ function start(r) {
   let b = Math.random() * BOTS.length | 0;
   for (let i = 0; i < 4; i++) if (!r.seats[i]) { const t = BOTS[b++ % BOTS.length]; r.seats[i] = { name: t[0], av: t[1], bot: true, tok: '' }; }
   r.state = 'play'; r.mid = (r.mid || 0) + 1; r.t = Date.now();
-  const M = r.M = F.newMatch({});
+  const M = r.M = F.newMatch({ magic: r.mode === 'magic' });
   r.seats.forEach((s, i) => { M.players[i].bot = !!(s.bot || !s.ws); M.players[i].lvl = 1; });
   bcast(r, { t: 'start', mid: r.mid, seats: r.seats.map(pub) });
   info(r);
@@ -64,10 +64,10 @@ function attach(ws) {
     const r = room;
     switch (m.t) {
       case 'ping': return send(ws, { t: 'pong', id: m.id });
-      case 'in': { // turn buttons held
+      case 'in': { // held controls: turn, sprint, stop, shoot charge
         if (!r || !r.M || r.state !== 'play') return;
         const p = r.M.players[seat]; if (!p || p.bot) return;
-        p.l = m.l ? 1 : 0; p.r = m.r ? 1 : 0; return;
+        F.input(r.M, seat, { l: m.l ? 1 : 0, r: m.r ? 1 : 0, run: m.run ? 1 : 0, stop: m.stop ? 1 : 0, sh: m.sh ? 1 : 0 }); return;
       }
       case 'act': { if (r && r.M && r.state === 'play' && !r.M.players[seat].bot) F.press(r.M, seat, m.a); return; }
       case 'host': {
@@ -100,6 +100,7 @@ function attach(ws) {
         const to = seatFree(r, 1 - (seat % 2)); if (to < 0) return send(ws, { t: 'err', e: 'teamfull' });
         r.seats[to] = r.seats[seat]; r.seats[seat] = null; if (r.host === seat) r.host = to; seat = to; return info(r);
       }
+      case 'mode': if (r && r.host === seat && r.state !== 'play') { r.mode = m.m === 'magic' ? 'magic' : 'classic'; info(r); } return;
       case 'start': if (r && r.host === seat && r.state !== 'play') start(r); return;
       case 'leave': return leave();
     }
@@ -108,7 +109,7 @@ function attach(ws) {
     const s = j.seats[i];
     if (s.ws && s.ws !== ws) { try { s.ws.removeAllListeners('close'); s.ws.close(); } catch (e) {} conns--; }
     s.ws = ws; s.bot = false; room = j; seat = i;
-    if (j.M && j.state === 'play') { j.M.players[i].bot = false; j.M.players[i].l = j.M.players[i].r = 0; send(ws, { t: 'start', mid: j.mid, seats: j.seats.map(pub), re: 1 }); }
+    if (j.M && j.state === 'play') { j.M.players[i].bot = false; F.input(j.M, i, { l: 0, r: 0, run: 0, stop: 0, sh: 0 }); send(ws, { t: 'start', mid: j.mid, seats: j.seats.map(pub), re: 1 }); }
     if (j.host < 0) j.host = i;
     info(j);
   }
