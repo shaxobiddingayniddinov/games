@@ -22,7 +22,9 @@ const SHOP_KINDS = {
   side: { roof: 0x6f5a3a, cloth: 0xe6d3a8, gem: 0xffe7a0 },
 };
 // raw 240-grid offsets from the Sun fountain toward the base (the Moon gets the point mirror), after the classic map
-const SHOP_LAYOUT = [['c', .5, -5.4], ['atk', .5, -10.6], ['def', 4.6, -14.4], ['arc', 9.8, -14.4], ['bw', 7.4, .4], ['bm', 13.6, .4]];
+// the base shops stand in an arc around the fountain, just outside the ring where heroes come back to life:
+// [kind, angle in degrees] with 0 along the map's top edge and 90 down its side, both turned away from the corner
+const SHOP_LAYOUT = [['bm', -6], ['bw', 15], ['c', 36], ['atk', 57], ['def', 78], ['arc', 99]], SHOP_RING = 18.5;
 const SIDE_SHOPS = [{ x: mk(110), z: mk(66) }, { x: mk(-110), z: mk(-66) }];
 const STALL_R = 2.6;
 
@@ -31,9 +33,9 @@ let _stalls = null;
 function shopStalls() {
   if (_stalls) return _stalls;
   _stalls = [];
-  for (let t = 0; t < 2; t++) for (const [kind, dx, dz] of SHOP_LAYOUT) {
-    const s = t ? -1 : 1;
-    _stalls.push({ x: FOUNT[t].x + mk(dx) * s, z: FOUNT[t].z + mk(dz) * s, kind, team: t });
+  for (let t = 0; t < 2; t++) for (const [kind, deg] of SHOP_LAYOUT) {
+    const s = t ? -1 : 1, a = deg * Math.PI / 180;
+    _stalls.push({ x: FOUNT[t].x + Math.cos(a) * SHOP_RING * s, z: FOUNT[t].z - Math.sin(a) * SHOP_RING * s, kind, team: t });
   }
   for (const p of SIDE_SHOPS) _stalls.push({ x: p.x, z: p.z, kind: 'side', team: 2 });
   return _stalls;
@@ -90,13 +92,34 @@ function stallModel(kind, team) {
   const gl = glow(k.gem, 2.6, .45); gl.position.set(0, 1.9, 1.05); g.add(gl);
   return Toon.outline(g, 2);
 }
+// the buildings made from the user's painted concept sheets (assets/shop_<kind>.glb, image-to-3D then trimmed);
+// the simple stall above stands in until a model has loaded, or for good if it is missing
+const SHOP_GLB = {}, SHOP_SIZE = { side: 6.8 };
+// which way each model's door faces, measured once from the models (radians added to the stall's turn)
+const SHOP_YAW = { c: 0, atk: 0, def: 0, arc: 0, bw: 0, bm: 0, side: 0 };
+function shopGlb(kind) {
+  if (HEADLESS || !T.GLTFLoader) return Promise.resolve(null);
+  return SHOP_GLB[kind] || (SHOP_GLB[kind] = new Promise(res => new T.GLTFLoader().load(glbUrl('shop_' + kind), g => res(g.scene), undefined, () => res(null))));
+}
+function fitShop(src, kind) {
+  const g = src.clone(true), box = new T.Box3().setFromObject(g), sz = box.getSize(new T.Vector3());
+  const k = (SHOP_SIZE[kind] || 5.6) / Math.max(sz.x, sz.z);
+  g.scale.setScalar(k); g.position.set(-(box.min.x + box.max.x) / 2 * k, -box.min.y * k, -(box.min.z + box.max.z) / 2 * k);
+  g.traverse(m => { if (m.isMesh) { m.castShadow = true; m.receiveShadow = true; if (m.material) { m.material.roughness = 1; m.material.metalness = 0; } } });
+  const w = new T.Group(); w.add(g); w.userData.h = sz.y * k; return w;
+}
 // built with the map: the stalls stand solid like any building, and carry their names
 function buildShops() {
   for (const s of shopStalls()) {
     addObstacle(s.x, s.z, STALL_R);
     if (HEADLESS) continue;
-    const o = stallModel(s.kind, s.team), aim = s.team === 2 ? { x: 0, z: 0 } : BASE_C[s.team];
+    const o = stallModel(s.kind, s.team), aim = s.team === 2 ? { x: 0, z: 0 } : FOUNT[s.team];   // doors face the fountain
     o.position.set(s.x, gy(s.x, s.z), s.z); o.rotation.y = Math.atan2(aim.x - s.x, aim.z - s.z); scene.add(o);
     const lb = stallLabel(t('shp_' + s.kind), s.team === 2 ? '#ffe7a0' : '#f3d58a'); lb.position.set(s.x, gy(s.x, s.z) + 5.3, s.z); scene.add(lb);
+    shopGlb(s.kind).then(src => {
+      if (!src || !o.parent) return;
+      const m = fitShop(src, s.kind); m.position.copy(o.position); m.rotation.y = o.rotation.y + SHOP_YAW[s.kind];
+      o.parent.add(m); o.parent.remove(o); lb.position.y = m.position.y + m.userData.h + 1;
+    });
   }
 }
