@@ -219,6 +219,7 @@ async function listUsers(env) {
   do { const r = await env.STATS.list({ prefix: 'u:', cursor }); for (const k of r.keys) out.push([k.name.slice(2), k.metadata || {}]); cursor = r.list_complete ? null : r.cursor; } while (cursor);
   return out;
 }
+const TRACK_FROM = Date.parse('2026-12-20T07:00:00Z'); // play tracking started here
 const flag = c => /^[A-Z]{2}$/.test(c || '') && c !== 'XX' && c !== 'T1' ? String.fromCodePoint(...[...c].map(x => 127397 + x.charCodeAt(0))) : '🏳';
 async function countPrefix(env, prefix) {
   let n = 0, cursor;
@@ -239,22 +240,25 @@ async function stats(env) {
   const top = o => Object.entries(o || {}).sort((a, b) => b[1] - a[1]).slice(0, 6).map(([k, v]) => `${esc(k)} ${v}`).join(' · ') || '—';
   const hm = t => new Date(t + 5 * 3600e3).toISOString().slice(11, 16);
   const recent = days.slice().reverse().flatMap(d => d[1].last || []).slice(0, 10);
-  let out = `📊 <b>Play Rush — hisobot</b> · ${today}\n\n` +
-    `👥 Jami obunachilar: <b>${+(total || 0)}</b>${blocked ? `  (🚫 bloklagan: ${blocked})` : ''}\n` +
+  const dm = t => { const d = new Date(t + 5 * 3600e3).toISOString(); return d.slice(0, 10) === today ? d.slice(11, 16) : d.slice(8, 10) + '.' + d.slice(5, 7); };
+  const nk = (n, w) => { n = String(n || '—'); return esc(n.length > w ? n.slice(0, w - 1) + '…' : n); };
+  const new7 = wk.filter(u => u[1].t >= TRACK_FROM), new7p = new7.filter(u => u[1].pd).length;
+  const ccs = Object.entries(cc).sort((a, b) => b[1] - a[1]).slice(0, 8).map(([k, v]) => `${flag(k)} ${v}`).join('  ');
+  let out = `📊 <b>Play Rush</b> · ${today.slice(8)}.${today.slice(5, 7)}\n\n` +
+    `👥 Obunachilar: <b>${+(total || 0)}</b>${blocked ? ` · 🚫 ${blocked}` : ''}\n` +
     `🆕 Yangi: bugun <b>${T.n || 0}</b> · kecha <b>${Y.n || 0}</b> · 7 kun <b>${week}</b>\n` +
-    `🎮 Faol (bot yoki o'yin ochgan): bugun <b>${actT}</b> · kecha <b>${actY}</b>\n` +
-    `🕹 O'yin ochgan (haqiqiy o'yinchi): jami <b>${players.length}</b> · bugun <b>${playT}</b>\n` +
-    (wk.length ? `🤖 7 kunda kelib, birorta o'yin ochmagan: <b>${wk.length - wkPlay}</b> / ${wk.length}\n` : '') +
-    `⭐ Stars jami: <b>${+(stars || 0)}</b>\n\n` +
-    `📈 <b>Yangi obunachilar, 7 kun:</b>\n<code>` + days.map(([k, d]) => `${k.slice(5)} ${'█'.repeat(Math.round((d.n || 0) / max * 12)) || '·'} ${d.n || 0}`).join('\n') + `</code>\n\n` +
-    `🌍 Bugungi tillar: ${top(T.lang)}\n📣 Bugungi manbalar: ${top(T.src)}\n` +
-    `🗺 Davlatlar (o'yin ochganlar): ${Object.entries(cc).sort((a, b) => b[1] - a[1]).slice(0, 8).map(([k, v]) => flag(k) + ' ' + esc(k) + ' ' + v).join(' · ') || '—'}`;
-  if (recent.length) out += `\n\n🙋 <b>So'nggi obunachilar:</b>\n` + recent.map(r => {
+    `🎮 Faol: bugun <b>${actT}</b> · kecha <b>${actY}</b>\n` +
+    `🕹 O'ynaganlar: bugun <b>${playT}</b> · jami <b>${players.length}</b>\n` +
+    (new7.length ? `👻 Kelib o'ynamaganlar: <b>${new7.length - new7p}</b> / ${new7.length}\n` : '') +
+    (+stars ? `⭐ Stars: <b>${+stars}</b>\n` : '') +
+    `\n<code>` + days.map(([k, d]) => `${k.slice(8)}.${k.slice(5, 7)} ${('█'.repeat(Math.round((d.n || 0) / max * 10)) || '·').padEnd(10)} ${d.n || 0}`).join('\n') + `</code>\n\n` +
+    `🌍 Til: ${top(T.lang)}\n📣 Manba: ${top(T.src)}` + (ccs ? `\n🗺 Davlat: ${ccs}` : '');
+  if (recent.length) out += `\n\n🙋 <b>So'nggi obunachilar</b>\n` + recent.map(r => {
     let m = r[5] ? byId.get(String(r[5])) : null;
     if (!m) { const f = users.find(u => u[1].n && u[1].n === String(r[0]).slice(0, 20) && Math.abs((u[1].t || 0) - r[4]) < 60e3); m = f && f[1]; }
-    const act = m && m.pd ? `${flag(m.c)} ${esc(m.c)} · 🎮 ${m.pd} kun${m.g && m.g.length ? ' (' + esc(m.g.slice(0, 2).join(', ')) + ')' : ''}${m.as ? ' · ' + esc(m.as) : ''}` : '👻 o\'yin ochmagan';
-    return `• ${esc(r[0]) || '—'}${r[1] ? ' (@' + esc(r[1]) + ')' : ''} — ${esc(r[2])} · ${esc(r[3])} · ${hm(r[4])}\n   ${act}${m && m.pr ? ' · ⭐premium' : ''}`;
-  }).join('\n') + `\n<i>👻 = botni ochgan, lekin birorta o'yin ochmagan (bot yoki qiziqib ko'rgan odam). Davlat faqat o'yin ochganda aniqlanadi.</i>`;
+    const ic = m && m.pd ? flag(m.c) : r[4] >= TRACK_FROM ? '👻' : '❔';
+    return `${ic} ${nk(r[0], 14)} · ${esc(r[3])} · ${dm(r[4])}${m && m.pd ? ` · 🎮${m.pd}` : ''}`;
+  }).join('\n') + `\n\n<i>👻 o'ynamagan · ❔ eski, noma'lum · 🎮 o'ynagan kunlar</i>`;
   const writes = (T.n || 0) * 3 + actT;
   if (writes > 700) out += `\n\n⚠️ Bugun ~${writes} ta KV yozuvi — bepul limit 1000/kun. Cloudflare Workers Paid ($5/oy) ga o'tish vaqti keldi.`;
   return out;
