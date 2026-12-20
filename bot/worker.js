@@ -171,13 +171,13 @@ async function track(env, user, src, refId) {
     const name = String(user.first_name || '').slice(0, 40), uname = String(user.username || '').slice(0, 40), lc = String(user.language_code || '??').slice(0, 2).toLowerCase(), s = src || 'direct';
     const rec = JSON.stringify({ t: Date.now(), l: lc, s, n: name, u: uname });
     if (await env.STATS.get('b:' + user.id)) { // came back after blocking the bot — not a new user
-      await env.STATS.put(key, rec); await env.STATS.delete('b:' + user.id); return;
+      await env.STATS.put(key, rec, { metadata: { t: Date.now(), n: name.slice(0, 20), l: lc, s } }); await env.STATS.delete('b:' + user.id); return;
     }
-    await env.STATS.put(key, rec);
+    await env.STATS.put(key, rec, { metadata: { t: Date.now(), n: name.slice(0, 20), l: lc, s, pr: user.is_premium ? 1 : 0 } });
     const dk = 'd:' + dayKey(), d = JSON.parse(await env.STATS.get(dk) || '{}');
     d.n = (d.n || 0) + 1; d.src = d.src || {}; d.lang = d.lang || {};
     d.src[s] = (d.src[s] || 0) + 1; d.lang[lc] = (d.lang[lc] || 0) + 1;
-    d.last = [[name, uname, s, lc, Date.now()]].concat(d.last || []).slice(0, 25);
+    d.last = [[name, uname, s, lc, Date.now(), user.id]].concat(d.last || []).slice(0, 25);
     await env.STATS.put(dk, JSON.stringify(d), { expirationTtl: 400 * 86400 });
     if (refId && String(refId) !== String(user.id)) { // reward the friend who invited them (+500, collected in the Mini App)
       const inv = JSON.parse(await env.STATS.get('u:' + refId) || 'null');
@@ -196,6 +196,30 @@ async function markActive(env, id) { // one key per user per day
   if (!env.STATS || !id) return;
   try { const k = 'act:' + dayKey() + ':' + id; if (!(await env.STATS.get(k))) await env.STATS.put(k, '1', { expirationTtl: 3 * 86400 }); } catch (e) {}
 }
+// The Mini App pinged /hit (once a day per device): remember the country (from Cloudflare), network, games and play days.
+// Stored as KV metadata on u:<id>, so /stats reads every user with a single list() call. 1 write per player per day.
+async function markPlay(env, req, u, game) {
+  if (!env.STATS) return;
+  try {
+    const key = 'u:' + u.id, r = await env.STATS.getWithMetadata(key);
+    if (!r || r.value == null) return;
+    const m = r.metadata || {}, today = dayKey(), cf = req.cf || {};
+    if (!m.t) { try { const v = JSON.parse(r.value); m.t = v.t; m.n = String(v.n || '').slice(0, 20); m.l = v.l; m.s = v.s; } catch (e) {} }
+    if (m.lp === today && m.c) return;
+    if (m.lp !== today) m.pd = (m.pd || 0) + 1;
+    m.lp = today; m.c = String(cf.country || m.c || '??').slice(0, 2);
+    if (cf.asOrganization) m.as = String(cf.asOrganization).slice(0, 24);
+    const g = String(game || '').replace(/[^a-z0-9-]/g, '').slice(0, 20);
+    if (g) { m.g = (m.g || []).filter(x => x !== g); m.g.unshift(g); m.g = m.g.slice(0, 4); }
+    await env.STATS.put(key, r.value, { metadata: m });
+  } catch (e) { console.log('play', e.message); }
+}
+async function listUsers(env) {
+  const out = []; let cursor;
+  do { const r = await env.STATS.list({ prefix: 'u:', cursor }); for (const k of r.keys) out.push([k.name.slice(2), k.metadata || {}]); cursor = r.list_complete ? null : r.cursor; } while (cursor);
+  return out;
+}
+const flag = c => /^[A-Z]{2}$/.test(c || '') && c !== 'XX' && c !== 'T1' ? String.fromCodePoint(...[...c].map(x => 127397 + x.charCodeAt(0))) : '🏳';
 async function countPrefix(env, prefix) {
   let n = 0, cursor;
   do { const r = await env.STATS.list({ prefix, cursor }); n += r.keys.length; cursor = r.list_complete ? null : r.cursor; } while (cursor);
@@ -206,7 +230,11 @@ async function stats(env) {
   const now = Date.now(), today = dayKey(now), yest = dayKey(now - 86400e3);
   const days = [];
   for (let i = 6; i >= 0; i--) { const k = dayKey(now - i * 86400e3); days.push([k, JSON.parse(await env.STATS.get('d:' + k) || '{}')]); }
-  const [total, blocked, actT, actY, stars] = await Promise.all([env.STATS.get('c:users'), countPrefix(env, 'b:'), countPrefix(env, 'act:' + today + ':'), countPrefix(env, 'act:' + yest + ':'), env.STATS.get('c:stars')]);
+  const [total, blocked, actT, actY, stars, users] = await Promise.all([env.STATS.get('c:users'), countPrefix(env, 'b:'), countPrefix(env, 'act:' + today + ':'), countPrefix(env, 'act:' + yest + ':'), env.STATS.get('c:stars'), listUsers(env)]);
+  const byId = new Map(users), players = users.filter(u => u[1].pd), cc = {};
+  for (const [, m] of players) cc[m.c || '??'] = (cc[m.c || '??'] || 0) + 1;
+  const wk = users.filter(u => u[1].t && now - u[1].t < 7 * 86400e3), wkPlay = wk.filter(u => u[1].pd).length;
+  const playT = players.filter(u => u[1].lp === today).length;
   const T = days[6][1], Y = days[5][1], week = days.reduce((a, d) => a + (d[1].n || 0), 0), max = Math.max(1, ...days.map(d => d[1].n || 0));
   const top = o => Object.entries(o || {}).sort((a, b) => b[1] - a[1]).slice(0, 6).map(([k, v]) => `${esc(k)} ${v}`).join(' · ') || '—';
   const hm = t => new Date(t + 5 * 3600e3).toISOString().slice(11, 16);
@@ -215,10 +243,18 @@ async function stats(env) {
     `👥 Jami obunachilar: <b>${+(total || 0)}</b>${blocked ? `  (🚫 bloklagan: ${blocked})` : ''}\n` +
     `🆕 Yangi: bugun <b>${T.n || 0}</b> · kecha <b>${Y.n || 0}</b> · 7 kun <b>${week}</b>\n` +
     `🎮 Faol (bot yoki o'yin ochgan): bugun <b>${actT}</b> · kecha <b>${actY}</b>\n` +
+    `🕹 O'yin ochgan (haqiqiy o'yinchi): jami <b>${players.length}</b> · bugun <b>${playT}</b>\n` +
+    (wk.length ? `🤖 7 kunda kelib, birorta o'yin ochmagan: <b>${wk.length - wkPlay}</b> / ${wk.length}\n` : '') +
     `⭐ Stars jami: <b>${+(stars || 0)}</b>\n\n` +
     `📈 <b>Yangi obunachilar, 7 kun:</b>\n<code>` + days.map(([k, d]) => `${k.slice(5)} ${'█'.repeat(Math.round((d.n || 0) / max * 12)) || '·'} ${d.n || 0}`).join('\n') + `</code>\n\n` +
-    `🌍 Bugungi tillar: ${top(T.lang)}\n📣 Bugungi manbalar: ${top(T.src)}`;
-  if (recent.length) out += `\n\n🙋 <b>So'nggi obunachilar:</b>\n` + recent.map(r => `• ${esc(r[0]) || '—'}${r[1] ? ' (@' + esc(r[1]) + ')' : ''} — ${esc(r[2])} · ${hm(r[4])}`).join('\n');
+    `🌍 Bugungi tillar: ${top(T.lang)}\n📣 Bugungi manbalar: ${top(T.src)}\n` +
+    `🗺 Davlatlar (o'yin ochganlar): ${Object.entries(cc).sort((a, b) => b[1] - a[1]).slice(0, 8).map(([k, v]) => flag(k) + ' ' + esc(k) + ' ' + v).join(' · ') || '—'}`;
+  if (recent.length) out += `\n\n🙋 <b>So'nggi obunachilar:</b>\n` + recent.map(r => {
+    let m = r[5] ? byId.get(String(r[5])) : null;
+    if (!m) { const f = users.find(u => u[1].n && u[1].n === String(r[0]).slice(0, 20) && Math.abs((u[1].t || 0) - r[4]) < 60e3); m = f && f[1]; }
+    const act = m && m.pd ? `${flag(m.c)} ${esc(m.c)} · 🎮 ${m.pd} kun${m.g && m.g.length ? ' (' + esc(m.g.slice(0, 2).join(', ')) + ')' : ''}${m.as ? ' · ' + esc(m.as) : ''}` : '👻 o\'yin ochmagan';
+    return `• ${esc(r[0]) || '—'}${r[1] ? ' (@' + esc(r[1]) + ')' : ''} — ${esc(r[2])} · ${esc(r[3])} · ${hm(r[4])}\n   ${act}${m && m.pr ? ' · ⭐premium' : ''}`;
+  }).join('\n') + `\n<i>👻 = botni ochgan, lekin birorta o'yin ochmagan (bot yoki qiziqib ko'rgan odam). Davlat faqat o'yin ochganda aniqlanadi.</i>`;
   const writes = (T.n || 0) * 3 + actT;
   if (writes > 700) out += `\n\n⚠️ Bugun ~${writes} ta KV yozuvi — bepul limit 1000/kun. Cloudflare Workers Paid ($5/oy) ga o'tish vaqti keldi.`;
   return out;
@@ -610,8 +646,8 @@ export default {
     }
     if (['/invoice', '/claim', '/hit', '/ai'].includes(url.pathname) && req.method === 'OPTIONS') return new Response(null, { status: 204, headers: CORS });
     if (url.pathname === '/hit' && req.method === 'POST') { // the Mini App says "this user played today"
-      const u = await webAppUser(env, (await req.json().catch(() => ({}))).init);
-      if (u) await markActive(env, u.id);
+      const body = await req.json().catch(() => ({})), u = await webAppUser(env, body.init);
+      if (u) { await track(env, u, 'app'); await markPlay(env, req, u, body.g); }
       return jres({ ok: !!u });
     }
     if (url.pathname === '/ai' && req.method === 'POST') return aiReply(env, await req.json().catch(() => ({})));
