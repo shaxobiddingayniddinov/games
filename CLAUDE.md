@@ -12,6 +12,7 @@ Telegram Mini App game hub.
 - Bot: **@PlayRushGames_bot**. Site (GitHub Pages): https://shaxobiddingayniddinov.github.io/games/
 - Repo: `shaxobiddingayniddinov/games`, branch `main`. GitHub Pages deploys on push.
 - Every game is one self-contained `<slug>/index.html` that loads `https://telegram.org/js/telegram-web-app.js` and `../shared/pr.js`.
+- Phones' Telegram caches the hub: bot buttons open it with `?v=APP_V` (`bot/worker.js`, bump APP_V + run `/setup` if a phone still shows an old hub), and the hub reloads itself once per session when the live page has more game cards.
 - `index.html` = the hub (daily reward, invite banner, missions, featured, "All games" grid). Covers live in `img/<slug>.jpg` (640x360 JPEG).
 - `shared/battery.js` (2026-12-18): battery saver loaded **before** `pr.js` in every game page (Gota: before its three bundle). It wraps `requestAnimationFrame`: full fps while the screen is touched or a key is held, ~30 fps after 8 s with no input, ~10 fps after 2 min. Games must move by elapsed time (dt from the rAF timestamp), not per frame. Every new game page includes `<script src="../shared/battery.js"></script>` before `pr.js`; a game can opt out with `window.PR_FULL_FPS=true`.
 - `shared/pr.js` = `window.PR`: coins wallet, `add` / `spend`, daily reward, missions `POOL` (`{id, game, ev, goal, text, reward, max?}`), `track(game, ev, n)`, `toast`, `hap`, `notify`, `share`, `get` / `set`, `showAd` / `adOn` (Adsgram, rewarded only), `shop()` (Telegram Stars coin shop), `claimStars`.
