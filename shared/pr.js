@@ -72,6 +72,9 @@
     { id: 'tj_win', game: 'toj', ev: 'win', goal: 1, text: 'Win a match in Warcrown', reward: 150 },
     { id: 'tj_kills', game: 'toj', ev: 'kill', goal: 8, text: 'Defeat 8 heroes in Warcrown', reward: 120 },
     { id: 'tj_towers', game: 'toj', ev: 'tower', goal: 4, text: 'Destroy 4 towers in Warcrown', reward: 100 },
+    { id: 'cc_alt', game: 'chain', ev: 'alt', goal: 60, max: 1, text: 'Climb 60 m in Chain Crew', reward: 120 },
+    { id: 'cc_cp', game: 'chain', ev: 'cp', goal: 3, text: 'Reach 3 checkpoints in Chain Crew', reward: 100 },
+    { id: 'cc_top', game: 'chain', ev: 'top', goal: 1, text: 'Ring the summit bell in Chain Crew', reward: 250 },
   ];
   function missions() {
     if (D.mis.date !== today()) {
