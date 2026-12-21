@@ -12,13 +12,15 @@ const APP = 'https://shaxobiddingayniddinov.github.io/games/';
 const WELCOME_IMG = APP + 'img/welcome.jpg';
 
 const FEATURED = [
+  ['⛓', 'Chain Crew', 'chain-crew/'], ['⚽', 'Rebound FC', 'rebound-fc/'],
+  ['👑', 'Warcrown', 'gota/'], ['🧸', 'Toy Siege', 'toy-siege/'],
   ['🎹', 'Melody Tap', 'melody-tap/'], ['🗺', 'Turf Rush', 'turf-rush/'],
   ['⚡', 'Neon Pulse', 'neon-pulse/'], ['🧱', 'Maze Clash', 'maze-clash/'],
   ['🐦', 'Feather Dash', 'feather-dash/'], ['🧠', 'Mind Flip', 'mind-flip/'],
   ['🏃', 'Obby Rush', 'obby-rush/'], ['🐍', 'Coil Clash', 'snake-arena/'],
   ['🧟', 'Zombie Lane', 'zombie-lane/'], ['🏹', 'Stick Archer', 'stick-archer/']
 ];
-const ALL = ['arena-blitz','army-clash','block-burst','bounce-brawl','combo-climb','feather-dash','hexa-pop','gobble-hole','horde-hero','jelly-brigade','mafia','maze-clash','melody-tap','merge-pets','mind-flip','neon-pulse','obby-rush','penguin-plunge','pocket-tycoon','raccoon-rise','rebound-fc','riftbow','snake-arena','stick-archer','stick-swing', 'storm-drop','terra-conquest','timber-blocks','tower-stack','turf-rush','wobble-royale','zombie-lane'];
+const ALL = ['arena-blitz','army-clash','block-burst','bounce-brawl','combo-climb','feather-dash','hexa-pop','gobble-hole','horde-hero','jelly-brigade','mafia','maze-clash','melody-tap','merge-pets','mind-flip','neon-pulse','chain-crew','dune-drop','gota','sand-shuttle','toy-siege','obby-rush','penguin-plunge','pocket-tycoon','raccoon-rise','rebound-fc','riftbow','snake-arena','stick-archer','stick-swing', 'storm-drop','terra-conquest','timber-blocks','tower-stack','turf-rush','wobble-royale','zombie-lane'];
 
 // ---------------- texts ----------------
 const L = {
@@ -270,7 +272,7 @@ function mainKeyboard(t, env, params) {
   const share = `https://t.me/share/url?url=${encodeURIComponent('https://t.me/' + BOT + '?start=ref_' + params.uid)}&text=${encodeURIComponent(t.shareMsg)}`;
   const kb = [
     [{ text: t.play, web_app: { url: appUrl('', params.q) } }],
-    [{ text: `🎹 Melody Tap · ${t.newTag}`, web_app: { url: appUrl('melody-tap/', params.q) } }, { text: `🗺 Turf Rush · ${t.newTag}`, web_app: { url: appUrl('turf-rush/', params.q) } }],
+    [{ text: `⛓ Chain Crew · ${t.newTag}`, web_app: { url: appUrl('chain-crew/', params.q) } }, { text: `⚽ Rebound FC · ${t.newTag}`, web_app: { url: appUrl('rebound-fc/', params.q) } }],
     [{ text: t.random, web_app: { url: appUrl(rnd, params.q) } }, { text: t.games, callback_data: 'games' }],
     [{ text: t.invite, url: share }]
   ];
