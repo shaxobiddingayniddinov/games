@@ -154,8 +154,9 @@ async function secretFor(env) {
   const d = await crypto.subtle.digest('SHA-256', new TextEncoder().encode('playrush:' + env.BOT_TOKEN));
   return [...new Uint8Array(d)].slice(0, 20).map(b => b.toString(16).padStart(2, '0')).join('');
 }
+const APP_V = '20261221'; // bump to make phones load a fresh copy of the hub (Telegram caches the page)
 function appUrl(path, params) {
-  const q = new URLSearchParams(params || {}).toString();
+  const q = new URLSearchParams(Object.assign({}, params || {}, path ? {} : { v: APP_V })).toString();
   return APP + (path || '') + (q ? '?' + q : '');
 }
 
@@ -185,7 +186,7 @@ async function track(env, user, src, refId) {
       const inv = JSON.parse(await env.STATS.get('u:' + refId) || 'null');
       if (inv) {
         await env.STATS.put('cr:' + refId + ':ref' + user.id, '500');
-        await api(env, 'sendMessage', { chat_id: refId, parse_mode: 'HTML', text: L[lang(inv.l)].refGot(esc(name) || '🙂'), reply_markup: { inline_keyboard: [[{ text: L[lang(inv.l)].play, web_app: { url: APP } }]] } });
+        await api(env, 'sendMessage', { chat_id: refId, parse_mode: 'HTML', text: L[lang(inv.l)].refGot(esc(name) || '🙂'), reply_markup: { inline_keyboard: [[{ text: L[lang(inv.l)].play, web_app: { url: appUrl('') } }]] } });
       }
     }
     const total = +(await env.STATS.get('c:users') || 0) + 1;
@@ -376,7 +377,7 @@ async function onMessage(env, m) {
     if (r.ok) await api(env, 'pinChatMessage', { chat_id: chan(env), message_id: r.result.message_id, disable_notification: true });
     return api(env, 'sendMessage', { chat_id: m.chat.id, text: r.ok ? '✅ Posted and pinned in ' + chan(env) : '❌ Failed — is the bot an admin of the channel? ' + esc(r.description || '') });
   }
-  if (c === '/help') return api(env, 'sendMessage', { chat_id: m.chat.id, text: t.help, parse_mode: 'HTML', reply_markup: { inline_keyboard: [[{ text: t.play, web_app: { url: APP } }]] } });
+  if (c === '/help') return api(env, 'sendMessage', { chat_id: m.chat.id, text: t.help, parse_mode: 'HTML', reply_markup: { inline_keyboard: [[{ text: t.play, web_app: { url: appUrl('') } }]] } });
   if ((c === '/vip' || c === '/vipoff' || c === '/viplist') && isAdmin(env, uid) && env.STATS) return vipAdmin(env, m, c, text);
   if (c === '/stats' && isAdmin(env, uid)) return api(env, 'sendMessage', { chat_id: m.chat.id, text: await stats(env), parse_mode: 'HTML' });
   if (c === '/notify' && isAdmin(env, uid) && env.STATS) { // new-subscriber alerts on/off
@@ -384,7 +385,7 @@ async function onMessage(env, m) {
     await env.STATS.put('cfg:notify', off ? 'off' : 'on');
     return api(env, 'sendMessage', { chat_id: m.chat.id, text: off ? '🔕 Yangi obunachi xabarlari o\'chirildi. Yoqish: /notify on' : '🔔 Har bir yangi obunachi haqida xabar keladi. O\'chirish: /notify off' });
   }
-  return api(env, 'sendMessage', { chat_id: m.chat.id, text: t.fallback, reply_markup: { inline_keyboard: [[{ text: t.play, web_app: { url: APP } }]] } });
+  return api(env, 'sendMessage', { chat_id: m.chat.id, text: t.fallback, reply_markup: { inline_keyboard: [[{ text: t.play, web_app: { url: appUrl('') } }]] } });
 }
 // ---------------- VIP gift links (admin) ----------------
 // /vip [coins] -> one-time link t.me/<bot>?start=vip_<code>; only the first person who opens it gets the coins (collected in the Mini App)
@@ -520,7 +521,7 @@ async function onPaid(env, m) {
   await env.STATS.put('cr:' + m.from.id + ':' + ch, String(pk.coins));
   const bump = async k => { const v = +(await env.STATS.get(k) || 0); await env.STATS.put(k, String(v + sp.total_amount)); };
   await bump('c:stars');
-  await api(env, 'sendMessage', { chat_id: m.chat.id, parse_mode: 'HTML', text: `✅ <b>Thank you!</b> +${pk.coins.toLocaleString('en-US')} 🪙 coins are added to your Play Rush wallet.`, reply_markup: { inline_keyboard: [[{ text: '🎮 PLAY', web_app: { url: APP } }]] } });
+  await api(env, 'sendMessage', { chat_id: m.chat.id, parse_mode: 'HTML', text: `✅ <b>Thank you!</b> +${pk.coins.toLocaleString('en-US')} 🪙 coins are added to your Play Rush wallet.`, reply_markup: { inline_keyboard: [[{ text: '🎮 PLAY', web_app: { url: appUrl('') } }]] } });
   if (env.ADMIN_ID) await api(env, 'sendMessage', { chat_id: env.ADMIN_ID, text: `⭐ +${sp.total_amount} Stars — ${pk.title} — user ${m.from.id}\n/refund ${m.from.id} ${ch}` });
 }
 
@@ -583,7 +584,7 @@ async function setup(env, origin) {
     out.push(['description:' + code, (await api(env, 'setMyDescription', lc ? { description: t.desc, language_code: lc } : { description: t.desc })).ok]);
     out.push(['short:' + code, (await api(env, 'setMyShortDescription', lc ? { short_description: t.short, language_code: lc } : { short_description: t.short })).ok]);
   }
-  out.push(['menuButton', (await api(env, 'setChatMenuButton', { menu_button: { type: 'web_app', text: L.en.menu, web_app: { url: APP } } })).ok]);
+  out.push(['menuButton', (await api(env, 'setChatMenuButton', { menu_button: { type: 'web_app', text: L.en.menu, web_app: { url: APP + '?v=' + APP_V } } })).ok]);
   return out;
 }
 

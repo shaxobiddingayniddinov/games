@@ -196,4 +196,8 @@ el.innerHTML='<div class="dh"><b>Daily reward</b><small>'+(s.streak?'🔥 '+s.st
 var b=document.getElementById('dcl');b.onclick=function(){var r=P.claimDaily();if(r){P.notify('success');P.snd(660,.4,'triangle',.12);P.toast('+'+r+' coins','Daily reward');dl()}}}
 function ms(){var L=P.missions(),el=document.getElementById('mis');el.innerHTML='';L.forEach(function(m){var d=document.createElement('div');d.className='mi'+(m.claimed?' dn':'');d.innerHTML='<div class="tx">'+(m.claimed?'✔ ':'')+m.text+'<div class="bar"><i style="width:'+Math.round(m.prog/m.goal*100)+'%"></i></div></div>'+(m.done&&!m.claimed?'<button>Claim '+m.reward+'</button>':'<span class="rw">'+(m.claimed?'Done':m.prog+'/'+m.goal+' · '+m.reward)+'</span>');var b=d.querySelector('button');if(b)b.onclick=function(){var r=P.claimMission(m.id);if(r){P.notify('success');P.toast('+'+r+' coins','Mission reward');ms()}};el.appendChild(d)})}
 dl();ms();P.updateBars();document.addEventListener('visibilitychange',function(){if(!document.hidden){dl();ms();P.updateBars()}})})();
+</script>
+<script>// Telegram on phones can keep an old copy of this page: if the live page has more games, reload it under a fresh URL (once per session).
+(function(){try{if(sessionStorage.prFresh)return;var n=document.querySelectorAll('a.card').length;
+fetch(location.pathname+'?fresh='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(t){var m=t.match(new RegExp('<a class="card" hre'+'f="','g'));if(m&&m.length>n){sessionStorage.prFresh=1;var u=new URL(location.href);u.searchParams.set('v',Date.now());location.replace(u.toString())}}).catch(function(){})}catch(e){}})();
 </script></body></html>
