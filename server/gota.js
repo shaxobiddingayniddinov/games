@@ -37,8 +37,9 @@ function attach(ws) {
   conns++;
   let room = null, seat = null;
   ws.on('message', buf => {
-    // the host's snapshots are relayed as they are, without parsing (they are the bulk of the traffic)
-    if (room && seat && seat.pid === room.host && room.state === 'play' && buf[0] === 0x7b && buf.slice(0, 7).toString() === '{"t":"s') {
+    // the host's snapshots are relayed as they are, without parsing (they are the bulk of the traffic).
+    // Node hands over a Buffer, the Cloudflare wrapper a string: compare as text so both work
+    if (room && seat && seat.pid === room.host && room.state === 'play' && String(buf.slice(0, 7)) === '{"t":"s') {
       room.t = Date.now(); const str = buf.toString();
       for (const s of room.seats) if (s !== seat && s.ws.readyState === 1 && s.ws.bufferedAmount < 256e3) s.ws.send(str);
       return;
