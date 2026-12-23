@@ -184,6 +184,10 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 function rng(s){return function(){s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
 
 // ================= TUNING =================
+// CHAIN PHYSICS: every climber weighs the same. The only thing that holds a standing climber is the friction of their boots, in body weights:
+// standing still 1.08 (a jerk breaks it: then 0.88), walking 1.15, bracing (GRAB on the ground) 1.4. So one friend who falls slides one careless climber off the ledge, a braced one holds them,
+// and two who fall take two unprepared friends along. A hanging climber is weak: alone they only get part of the way up the chain.
+const FRI=0.88,FRI_S=1.08,FRI_W=1.15,FRI_B=1.4;
 const G=26,R=0.42,RUN=5.4,ACC_G=48,ACC_A=24,ACC_ICE=4.5,JUMP=9.8,LINK=2.7,GRIP=4.5,CLIMB=3.5,WALL=7,SUB=4,FDT=1/60;
 const SKINS=[{n:'Ember',c:'#ff7a2f',d:'#9c3a12',l:'#ffb47e',f:'#f2c39b'},{n:'Reef',c:'#19c7ae',d:'#0a6b5e',l:'#8ff3e3',f:'#c98f62'},{n:'Ion',c:'#8f6bff',d:'#4a2eae',l:'#cbbaff',f:'#f5d6b8'},{n:'Volt',c:'#ffcf2a',d:'#9e7404',l:'#fff1a6',f:'#9a6442'}];
 const HIDS=['temirqal','boron','alanga','yelqanot'];
@@ -201,7 +205,7 @@ let TOPY=252;
 let CFG={m:'tower',seed:921226,lv:0,mod:'',h:252},SEG=[];
 const MODS={moon:{n:'MOON GRAVITY',e:'🌙',d:'Everyone floats'},ice:{n:'ICE AGE',e:'🧊',d:'Every ledge is slippery'},storm:{n:'STORM',e:'🌪',d:'The wind never stops'},gold:{n:'GOLD RUSH',e:'💰',d:'Golden pitons everywhere'},night:{n:'NIGHT CLIMB',e:'🔦',d:'Only your headlamps'}};
 const segAt=y=>{let i=0;for(let k=0;k<SEG.length;k++)if(y>=SEG[k].y-1)i=k;return i},zoneAt=y=>SEG.length?SEG[segAt(y)].z:0;
-const rushH=lv=>Math.min(150,48+lv*7),rushV=lv=>Math.min(1,0.34+lv*0.033);
+const rushH=lv=>Math.min(150,48+lv*7),rushV=lv=>Math.min(0.8,0.33+lv*0.02);
 const rushCfg=lv=>({m:'rush',seed:7001+lv*131,lv,mod:lv%5===0?['ice','moon','storm','night'][(lv/5-1)%4]:'',h:rushH(lv)});
 function dayKey(){const d=new Date();return d.getFullYear()*10000+(d.getMonth()+1)*100+d.getDate()}
 const dailyCfg=()=>{const k=dayKey(),d=new Date();return{m:'daily',seed:k,lv:7,mod:Object.keys(MODS)[(d.getDate()+d.getMonth())%5],h:96}};
@@ -297,7 +301,8 @@ function buildLevel(){
   cur=pl;
  }
  // the crew stands on the step below a team block while they stack up, so that step must not crumble away
- for(let i=1;i<PATH.length;i++)if(PATH[i].team||PATH[i].s.k==='crumble'&&PATH[i-1].s.k==='crumble'){const b=PATH[i].team?PATH[i-1]:PATH[i];if(b.s.k==='crumble')b.s.k=b.s.z===2?'snow':b.s.z>=4?'crown':'rock'}
+ // crumbling ledges: never two in three, never right under or over a tall block (the chain needs a place to rest)
+ for(let i=1;i<PATH.length;i++)if(PATH[i].team||PATH[i].s.k==='crumble'&&(PATH[i-1].s.k==='crumble'||PATH[i-1].team||i>1&&PATH[i-2].s.k==='crumble')){const b=PATH[i].team?PATH[i-1]:PATH[i];if(b.s.k==='crumble')b.s.k=b.s.z===2?'snow':b.s.z>=4?'crown':'rock'}
  if(mod==='storm'){WIND.length=0;WIND.push({y0:3,y1:TOPY+20,amp:7,per:7,ph:0})}
  // gear orbs float above the route (own random stream, so the tower itself never changes)
  {const q=rng(CFG.seed^0x51f3),K=rush?['boots','freeze','heart','coins','chain','feather','freeze']:['boots','grip','coins','feather','chain'];let k=(q()*K.length)|0;
@@ -324,14 +329,14 @@ const windAt=(t,y)=>{for(const w of WIND)if(y>w.y0&&y<w.y1){const v=Math.sin(6.2
 
 // ================= SIMULATION =================
 let CK=0;
-function mkPlayer(i,s,x,y){return{i,name:s.name||'',skin:s.skin|0,hat:s.hat||'hard',bot:!!s.bot,pid:s.pid||0,x,y,vx:0,vy:0,gr:0,wasGr:1,gs:null,gvx:0,gvy:0,grab:null,gx:0,gy:0,gnx:0,st:1,face:1,cl:0,co:0,jb:0,pcd:0,regrab:0,emo:-1,emoT:0,inp:{l:0,r:0,j:0,g:0,p:0},jHeld:0,pHeld:0,pReq:0,imp:0,peakY:y,scr:0,sc:null,idx:0,hd:0,burn:0,dang:0,gl:s.gl||[0,0,0],b:{stuck:0,best:0,hold:0,cd:-1,air:0,wait:0}}}
+function mkPlayer(i,s,x,y){return{i,name:s.name||'',skin:s.skin|0,hat:s.hat||'hard',bot:!!s.bot,pid:s.pid||0,x,y,vx:0,vy:0,gr:0,wasGr:1,gs:null,gvx:0,gvy:0,grab:null,gx:0,gy:0,gnx:0,st:1,face:1,cl:0,co:0,jb:0,pcd:0,regrab:0,emo:-1,emoT:0,inp:{l:0,r:0,j:0,g:0,p:0},jHeld:0,pHeld:0,pReq:0,imp:0,peakY:y,scr:0,sc:null,idx:0,hd:0,burn:0,dang:0,ten:0,br:0,brF:0,jerkT:0,gl:s.gl||[0,0,0],b:{stuck:0,best:0,hold:0,cd:-1,air:0,wait:0}}}
 function newWorld(seats,hard,cpi){
- const M={t:0,tick:0,hard:!!hard,pl:[],cr:{},got:{},cp:cpi||0,ev:[],win:0,winT:0,peak:0,falls:0,lastClank:0,fx:{},og:{},hp:3,over:0,lava:-9,rush:isRush(),v:CFG.m==='daily'?0.62:rushV(CFG.lv)*(CFG.mod==='storm'||CFG.mod==='night'?0.88:1),gm:CFG.mod==='moon'?0.62:1,teamT:0,sameT:0,saves:0};
+ const M={t:0,tick:0,hard:!!hard,pl:[],cr:{},got:{},cp:cpi||0,ev:[],win:0,winT:0,peak:0,falls:0,lastClank:0,fx:{},og:{},hp:3,over:0,lava:-9,rush:isRush(),v:CFG.m==='daily'?0.62:rushV(CFG.lv)*(CFG.mod==='storm'||CFG.mod==='night'?0.88:1),gm:CFG.mod==='moon'?0.62:1,teamT:0,sameT:0,saves:0,rl:[0,0,0],rt:[0,0,0],ry:[0,0,0]};
  const c=CPS[M.cp]||CPS[0];
  seats.forEach((s,i)=>M.pl.push(mkPlayer(i,s,clamp(c.x+(i-1.5)*Math.min(1.1,c.hw*0.5),-WALL+0.6,WALL-0.6),c.y+R+0.02)));
  M.peak=c.y;return M
 }
-function respawn(M){const c=CPS[M.cp];for(const p of M.pl){Object.assign(p,{x:clamp(c.x+(p.i-1.5)*Math.min(1.1,c.hw*0.5),-WALL+0.6,WALL-0.6),y:c.y+R+0.05,vx:0,vy:0,grab:null,sc:null,cl:0,st:1,peakY:c.y+R,scr:0,idx:c.s&&c.s.path||0,dang:0})}M.cr={};M.ev.push({k:'resp'})}
+function respawn(M){const c=CPS[M.cp];for(const p of M.pl){Object.assign(p,{x:clamp(c.x+(p.i-1.5)*Math.min(1.1,c.hw*0.5),-WALL+0.6,WALL-0.6),y:c.y+R+0.05,vx:0,vy:0,grab:null,sc:null,cl:0,st:1,peakY:c.y+R,scr:0,idx:c.s&&c.s.path||0,dang:0,ten:0,br:0,brF:0})}M.cr={};M.rl=[0,0,0];M.rt=[0,0,0];M.ev.push({k:'resp'})}
 const isGone=(M,s)=>s.k==='crumble'&&M.cr[s.id]&&M.cr[s.id].g;
 function release(M,p,cd){p.grab=null;p.regrab=cd||0.3}
 function findGrab(M,p){
@@ -384,10 +389,13 @@ function scStep(M,p,h){
    if(s&&!c.fr&&s.k==='crumble'&&!M.cr[s.id]){M.cr[s.id]={s:M.t};M.ev.push({k:'cru',id:s.id,s:1})}}
   return}
  if(c.hum&&!p.inp.j&&!c.auto||c.t>7){p.sc=null;p.cl=0;p.clb=0.25;p.vx=p.vy=0;return}
- const ex=clamp(s.x+c.sd*(s.hw+R+0.06),-WALL+R,WALL-R),top=s.y+s.hh+R,sp=CLIMB*(p.bot?1.5:1.25)*(1+0.14*(p.gl[1]|0)),dx=ex-p.x;
+ const ex=clamp(s.x+c.sd*(s.hw+R+0.06),-WALL+R,WALL-R),top=s.y+s.hh+R,sp=CLIMB*(p.bot?1.3:1.05)*(1+0.14*(p.gl[1]|0)),dx=ex-p.x;
  p.vx=clamp(dx*12,-7,7);p.vy=Math.abs(dx)<0.6||p.y<s.y-s.hh-R-0.3?sp:0.4;p.x+=p.vx*h;p.y+=p.vy*h;p.cl=1;p.wasGr=0;p.gr=0;p.grab=null;
  if(p.y>=top){const by=c.by,idx=c.idx;leap(M,p,s,s.x+c.sd*Math.max(0,s.hw-0.55),idx);M.ev.pop();M.ev.push({k:'mantle',i:p.i,by});if(!p.bot||by>=0&&!M.pl[by].bot)M.saves++}
 }
+// link k joins climbers k and k+1; pulling a friend in makes it shorter for a while
+const LNK=(M,k)=>Math.max(0.85,LK(M)-M.rl[k]);
+const dangling=q=>!q.sc&&!q.gr&&!q.grab&&q.ten>0.3;
 const chainLen=(M,a,b)=>{const d=Math.hypot(b.x-a.x,b.y-a.y);if(d<LINK*0.55)return d;const w=wrapPath(M,a.x,a.y,b.x,b.y);return w?w.L:d};
 function stepWorld(M,dt){
  M.t+=dt;M.tick++;poseAll(M.t);
@@ -413,49 +421,57 @@ function regroup(M,dt){
  M.warps=(M.warps||0)+1}
 // YANK: jerk the chain toward you. Saves a dangling friend, or rips a clinging one off the wall.
 function yank(M,p){
- const pw=1+0.15*(p.gl[2]|0);p.pcd=1.1/pw;
+ const pw=1+0.15*(p.gl[2]|0);p.pcd=1.1/pw;let pull=0;
  for(const n of[M.pl[p.i-1],M.pl[p.i+1]]){if(!n)continue;const dx=p.x-n.x,dy=p.y-n.y,d=Math.hypot(dx,dy);if(d<0.5)continue;
-  // a yank on a friend who hangs below hauls them all the way up
-  if(!n.sc&&!n.gr&&n.y<p.y-0.8&&p.gr&&p.gs&&p.gs.path!=null){hoist(M,n,p.gs,p.idx,p.i);n.sc.auto=1;n.sc.t=0;continue}
+  // a friend who hangs below: every pull takes in a piece of chain, their weight pulls back at your feet
   if(n.sc)continue;
+  if(!n.gr&&!n.grab&&n.y<p.y-0.6||n.y<p.y-1.6&&p.gr){const k=Math.min(p.i,n.i);if(p.gr||p.grab){M.rt[k]=Math.min(LK(M)-0.85,Math.max(M.rt[k],M.rl[k])+0.62*pw);M.ry[k]=M.t;n.by=p.i;n.byT=M.t;p.brF=Math.max(p.brF,0.35);pull=1}continue}
   if(n.grab){n.st-=0.42;if(n.st<=0){n.st=0;release(M,n)}}
   if(!n.grab){n.vx+=dx/d*7.5*pw;n.vy+=dy/d*7.5*pw+2;n.gr=0}
   p.vx-=dx/d*1.8}
- M.ev.push({k:'yank',i:p.i,x:p.x,y:p.y})
+ if(pull)p.pcd=0.45/pw;M.ev.push({k:pull?'pull':'yank',i:p.i,x:p.x,y:p.y})
 }
 function substep(M,h){
- const pl=M.pl,N=pl.length,LN=LK(M),GG=G*M.gm;
+ const pl=M.pl,N=pl.length,GG=G*M.gm;
+ for(let k=0;k<N-1;k++){if(M.t-M.ry[k]>1.5)M.rt[k]=Math.max(0,M.rt[k]-0.7*h);M.rl[k]+=clamp(M.rt[k]-M.rl[k],-2*h,2.6*h)}
  for(const p of pl){
   const I=p.inp,mv=(I.r?1:0)-(I.l?1:0);if(mv)p.face=mv;
-  p.ceilN=Math.max(0,(p.ceilN||0)-1);p.jb=Math.max(0,p.jb-h);p.co=Math.max(0,p.co-h);p.pcd=Math.max(0,p.pcd-h);p.regrab=Math.max(0,p.regrab-h);p.hd=Math.max(0,p.hd-h);
+  p.ceilN=Math.max(0,(p.ceilN||0)-1);p.jb=Math.max(0,p.jb-h);p.co=Math.max(0,p.co-h);p.pcd=Math.max(0,p.pcd-h);p.regrab=Math.max(0,p.regrab-h);p.hd=Math.max(0,p.hd-h);p.brF=Math.max(0,p.brF-h);p.br=0;p.jerkT=Math.max(0,p.jerkT-h);
   if(p.sc){scStep(M,p,h);continue}
   if(p.grab){
    const s=p.grab;
    if(!I.g||p.st<=0||isGone(M,s)){release(M,p)}
-   else{if(!fxOn(M,'grip'))p.st-=h/(GRIP*(p.bot?4:1+0.2*(p.gl[0]|0)));const c=Math.cos(s.a),sn=Math.sin(s.a);p.x=s.x+p.gx*c-p.gy*sn;p.y=s.y+p.gx*sn+p.gy*c;const v=ptVel(s,p.x,p.y);p.vx=v[0];p.vy=v[1];p.cl=0;
+   else{if(!fxOn(M,'grip'))p.st-=h*(0.7+0.8*Math.min(4,p.ten))/(GRIP*(p.bot?4:1+0.2*(p.gl[0]|0)));const c=Math.cos(s.a),sn=Math.sin(s.a);p.x=s.x+p.gx*c-p.gy*sn;p.y=s.y+p.gx*sn+p.gy*c;const v=ptVel(s,p.x,p.y);p.vx=v[0];p.vy=v[1];p.cl=0;
     // jumping off a hold is a small hop away from the wall (no wall-climbing alone)
     if(p.jb>0){release(M,p,0.45);p.jb=0;p.vy=JUMP*0.45;p.vx+=p.gnx*3.5+mv*1.5;M.ev.push({k:'jump',i:p.i})}
     continue}
   }else if(I.g&&p.st>0.1&&p.regrab<=0){
    const hit=findGrab(M,p);
-   if(hit){const s=hit.s,c=Math.cos(s.a),sn=Math.sin(s.a),dx=p.x-s.x,dy=p.y-s.y;p.grab=s;p.gx=dx*c+dy*sn;p.gy=-dx*sn+dy*c;p.gnx=hit.nx;p.cl=0;if(!p.gr)p.st-=0.12;
+   if(hit&&hit.ny>0.93){if(p.gr||p.wasGr){p.br=1;if(p.ten>0.4&&!p.brE){p.brE=1;M.ev.push({k:'brace',i:p.i})}}if(p.ten>0.25&&!fxOn(M,'grip'))p.st-=h*0.075*p.ten/(1+0.2*(p.gl[0]|0))} // on the ground GRAB means: dig in
+   else if(hit){const s=hit.s,c=Math.cos(s.a),sn=Math.sin(s.a),dx=p.x-s.x,dy=p.y-s.y;p.grab=s;p.gx=dx*c+dy*sn;p.gy=-dx*sn+dy*c;p.gnx=hit.nx;p.cl=0;if(!p.gr)p.st-=0.12;
     M.ev.push({k:'grab',i:p.i,x:p.x-hit.nx*R,y:p.y-hit.ny*R});continue}
   }
   // climbing the chain: hold jump in the air while a neighbour stands or holds on above you
   let cn=null;
   p.clb=Math.max(0,(p.clb||0)-h);
-  if(!p.gr&&I.j&&p.jb<=0&&p.clb<=0){for(const n of[pl[p.i-1],pl[p.i+1]]){if(!n||!(n.gr||n.wasGr||n.grab||n.cl||n.co>0)||n.y<p.y+0.2)continue;const d=chainLen(M,p,n);if(d>(p.cl?0.95:LN*0.86)){cn=n;break}}}
-  if(cn&&cn.gr!==undefined&&(cn.gr||cn.wasGr)&&(cn.gs||cn.wasGs)&&(cn.gs||cn.wasGs).path!=null&&cn.y>p.y+0.5){hoist(M,p,cn.gs||cn.wasGs,cn.idx,cn.i);scStep(M,p,h);continue}
-  if(cn){const cw=wrapPath(M,p.x,p.y,cn.x,cn.y),tx0=cw?cw.fx+cw.sx*R:cn.x,ty0=cw?cw.fy+cw.sy*R:cn.y,dx=tx0-p.x,dy=ty0-p.y,dt0=Math.hypot(dx,dy)||1e-6,d=cw?cw.L:dt0;p.ceilT=Math.max(0,(p.ceilT||0)-h);
-   if(p.ceilT>0&&!isGone(M,p.ceil)){const s=p.ceil,ex1=s.x+s.hw+R+0.1,ex0=s.x-s.hw-R-0.1,ex=Math.abs(ex1-p.x)+Math.abs(ex1-cn.x)<Math.abs(ex0-p.x)+Math.abs(ex0-cn.x)?ex1:ex0;p.vx=lerp(p.vx,clamp((ex-p.x)*8,-CLIMB,CLIMB),0.4);p.vy=Math.min(p.vy,0.3)}
-   else{p.vx=lerp(p.vx,dx/dt0*CLIMB+(cn.gr||cn.wasGr?cn.gvx:0),0.3);p.vy=lerp(p.vy,dy/dt0*CLIMB,0.3)}if(!p.cl)M.ev.push({k:'climb',i:p.i});p.cl=1;p.clw=!!cw;
+  if(!p.gr&&I.j&&p.jb<=0&&p.clb<=0){for(const n of[pl[p.i-1],pl[p.i+1]]){if(!n||!(n.gr||n.wasGr||n.grab||n.cl||n.co>0)||n.y<p.y+0.2)continue;const d=chainLen(M,p,n);if(d>(p.cl?0.95:LNK(M,Math.min(p.i,n.i))*0.86)){cn=n;break}}}
+  const lk=cn?Math.min(p.i,cn.i):0,helped=cn&&(p.bot||cn.br||cn.inp.g&&(cn.gr||cn.wasGr)||M.rl[lk]>0.4);
+  if(cn&&helped&&(cn.gr||cn.wasGr)&&(cn.gs||cn.wasGs)&&(cn.gs||cn.wasGs).path!=null&&cn.y>p.y+0.5){hoist(M,p,cn.gs||cn.wasGs,cn.idx,cn.i);scStep(M,p,h);continue}
+  if(cn){const CL=CLIMB*(helped?0.8:0.29)*(1+0.14*(p.gl[1]|0)),cw=wrapPath(M,p.x,p.y,cn.x,cn.y),tx0=cw?cw.fx+cw.sx*R:cn.x,ty0=cw?cw.fy+cw.sy*R:cn.y,dx=tx0-p.x,dy=ty0-p.y,dt0=Math.hypot(dx,dy)||1e-6,d=cw?cw.L:dt0;p.ceilT=Math.max(0,(p.ceilT||0)-h);
+   if(p.ceilT>0&&!isGone(M,p.ceil)){const s=p.ceil,ex1=s.x+s.hw+R+0.1,ex0=s.x-s.hw-R-0.1,ex=Math.abs(ex1-p.x)+Math.abs(ex1-cn.x)<Math.abs(ex0-p.x)+Math.abs(ex0-cn.x)?ex1:ex0;p.vx=lerp(p.vx,clamp((ex-p.x)*8,-CL,CL),0.4);p.vy=Math.min(p.vy,0.3)}
+   else{p.vx=lerp(p.vx,dx/dt0*CL+(cn.gr||cn.wasGr?cn.gvx:0),0.3);p.vy=lerp(p.vy,dy/dt0*CL,0.3)}
+   // their weight still hangs on the friend above, and tired arms give up
+   if(!cn.grab&&!cn.sc){const nx=(cw?cw.lx:p.x)-cn.x,ny=(cw?cw.ly:p.y)-cn.y,nl=Math.hypot(nx,ny)||1e-6;cn.vx+=nx/nl*GG*h*0.95;cn.vy+=ny/nl*GG*h*0.95;cn.tj=(cn.tj||0)+GG*h}
+   if(!helped){p.st-=h/(1.35*(1+0.2*(p.gl[0]|0)));if(p.st<=0){p.st=0;p.clb=1.3;p.cl=0;M.ev.push({k:'slip',i:p.i});continue}}if(!p.cl&&M.t-(p.clE||-9)>0.5){p.clE=M.t;M.ev.push({k:'climb',i:p.i})}p.cl=1;p.clw=!!cw;
    if(d<1.25&&(cn.gr||cn.wasGr)){
     // the friend hauls you over the lip: land on their ledge
     const g=cn.gs||cn.wasGs,ty=g&&!g.a?g.y+g.hh+R+0.03:cn.y;
     p.vy=Math.min(11,Math.sqrt(2*G*Math.max(0.2,ty-p.y+0.3)));p.haulT=0.4;p.haulD=Math.sign(cn.x-p.x)||p.face;p.cl=0;M.ev.push({k:'mantle',i:p.i})}}
   else{
    p.cl=0;const ice=p.gs&&p.gs.k==='ice';
-   const tgt=mv*RUN+(p.gr?p.gvx:0),acc=p.gr?(ice?ACC_ICE:mv?ACC_G:ACC_G*1.3):ACC_A*(mv?1:0.3);
+   const brace=p.br&&p.st>0.02||p.brF>0,load=p.gr&&p.ten>0.18;
+   const tgt=(p.br?0:mv*RUN)+(p.gr?p.gvx:0);let acc=p.gr?(ice?ACC_ICE:mv?ACC_G:ACC_G*1.3):ACC_A*(mv?1:0.3);
+   if(load)acc=Math.min(ice?1e9:acc,G*(brace?p.bot?1.9:FRI_B:mv?FRI_W:Math.abs(p.vx-p.gvx)<0.3?FRI_S:FRI)*(ice?0.68:1)); // boots slide when the chain pulls harder than they grip
    p.vx+=clamp(tgt-p.vx,-acc*h,acc*h);const fea=p.vy<0&&fxOn(M,'feather');p.vy-=GG*h*(fea?0.4:1);if(fea&&p.vy<-6)p.vy=-6;
    // a short tap is a short hop: letting go on the way up cuts the jump
    if(p.jmp){if(p.vy<=0)p.jmp=0;else if(!I.j){p.vy*=0.65;p.jmp=0}}
@@ -466,24 +482,32 @@ function substep(M,h){
   if(p.vy<-30)p.vy=-30;
   p.x+=p.vx*h;p.y+=p.vy*h;p.wasGr=p.gr;p.wasGs=p.gs;p.gr=0;p.gs=null;
  }
- // the chain: links are rope (they only resist stretching) and bend round a ledge corner; grabbers are anchors, standing climbers are heavier
- for(let it=0;it<2;it++)for(let i=0;i<N-1;i++){const a=pl[i],b=pl[i+1];
-  const d=Math.hypot(b.x-a.x,b.y-a.y);if(d<1e-6)continue;
-  if((a.sc||b.sc)&&d<LN*1.6)continue;
-  const cw=d>LINK*0.55?wrapPath(M,a.x,a.y,b.x,b.y):null;
-  let uax,uay,ubx,uby,L;
+ // the chain: links are rope (they only resist stretching) and bend round a ledge corner. Everybody weighs the same, only a climber who holds on to rock is fixed.
+ // Impulses are solved for the whole chain together, so a jerk or a hanging weight travels from friend to friend.
+ const T=[];
+ for(let i=0;i<N-1;i++){const a=pl[i],b=pl[i+1],LN=LNK(M,i),d=Math.hypot(b.x-a.x,b.y-a.y);if(d<1e-6||d<LN*0.5)continue;
+  if((a.sc||b.sc)&&d<LN*1.6){const q=a.sc?a:b,o=a.sc?b:a; // a jumper gets caught by a friend who is falling
+   if(!(q.sc.k===1&&!q.sc.hot&&!o.sc&&!o.gr&&!o.grab&&!o.cl&&o.vy<-4&&d>LN*1.02))continue;q.sc=null;q.co=0}
+  const cw=wrapPath(M,a.x,a.y,b.x,b.y);let uax,uay,ubx,uby,L;
   if(cw){const ax=cw.fx-a.x,ay=cw.fy-a.y,la=Math.hypot(ax,ay)||1e-6,bx=cw.lx-b.x,by=cw.ly-b.y,lb=Math.hypot(bx,by)||1e-6;uax=ax/la;uay=ay/la;ubx=bx/lb;uby=by/lb;L=cw.L}
   else{uax=(b.x-a.x)/d;uay=(b.y-a.y)/d;ubx=-uax;uby=-uay;L=d}
-  if(L<=LN)continue;
-  // anchors: a holder does not move, a stander or a chain climber is heavy, a dangler is light
-  const wa=a.grab||a.sc?0:a.wasGr?0.3:a.cl?0.35:1,wb=b.grab||b.sc?0:b.wasGr?0.3:b.cl?0.35:1,ws=wa+wb;if(ws<=0)continue;
-  const c=L-LN;a.x+=uax*c*wa/ws;a.y+=uay*c*wa/ws;b.x+=ubx*c*wb/ws;b.y+=uby*c*wb/ws;
-  const rv=-(a.vx*uax+a.vy*uay)-(b.vx*ubx+b.vy*uby);
-  if(rv>0){const j=rv/ws;a.vx+=uax*j*wa;a.vy+=uay*j*wa;b.vx+=ubx*j*wb;b.vy+=uby*j*wb;
-   if(it===0&&rv>5.5&&M.t-M.lastClank>0.14){M.lastClank=M.t;const ex=cw?cw.fx:(a.x+b.x)/2,ey=cw?cw.fy:(a.y+b.y)/2;M.ev.push({k:'clank',x:ex,y:ey,v:Math.min(rv,22)})}
-   if(a.grab&&rv>3)a.st-=rv*0.011;if(b.grab&&rv>3)b.st-=rv*0.011}
+  if(L<LN-0.03)continue;
+  const wa=a.grab||a.sc?0:1,wb=b.grab||b.sc?0:1;if(!(wa+wb))continue;
+  T.push({a,b,uax,uay,ubx,uby,wa,wb,ws:wa+wb,bias:Math.min((L-LN)*22,a.sc||b.sc?1.5:5),mx:a.sc||b.sc?G*h*1.5:1e9, /* a climber on a planned jump pulls with their own strength, not like a crane */c:L-LN,j:0,cx:cw?cw.fx:(a.x+b.x)/2,cy:cw?cw.fy:(a.y+b.y)/2,hit:-(a.vx*uax+a.vy*uay)-(b.vx*ubx+b.vy*uby)})}
+ if(T.length){
+  for(const p of pl){p.v0=p.vx;p.v1=p.vy}
+  for(let it=0;it<8;it++)for(const q of T){const rv=-(q.a.vx*q.uax+q.a.vy*q.uay)-(q.b.vx*q.ubx+q.b.vy*q.uby)+q.bias,j0=q.j;q.j=clamp(j0+rv/q.ws,0,q.mx);const j=q.j-j0;
+   q.a.vx+=q.uax*j*q.wa;q.a.vy+=q.uay*j*q.wa;q.b.vx+=q.ubx*j*q.wb;q.b.vy+=q.uby*j*q.wb}
+  for(const q of T){q.a.tj=(q.a.tj||0)+q.j;q.b.tj=(q.b.tj||0)+q.j;
+   if(q.hit>5.5&&M.t-M.lastClank>0.14){M.lastClank=M.t;M.ev.push({k:'clank',x:q.cx,y:q.cy,v:Math.min(q.hit,22)})}
+   if(q.a.grab&&q.hit>3)q.a.st-=q.hit*0.011;if(q.b.grab&&q.hit>3)q.b.st-=q.hit*0.011;
+   if(q.c>0.12&&(q.mx>1e8||q.c>LINK)){const c=(q.c-0.12)*0.5/q.ws;q.a.x+=q.uax*c*q.wa;q.a.y+=q.uay*c*q.wa;q.b.x+=q.ubx*c*q.wb;q.b.y+=q.uby*c*q.wb}} // far too long (a throw, a respawn): pull it back
+  for(const p of pl)if(p.wasGr&&!p.sc&&p.jerkT<=0){const dv=Math.hypot(p.vx-p.v0,p.vy-p.v1);if(dv>2.4){p.jerkT=0.5;M.ev.push({k:'jerk',i:p.i,v:Math.min(dv,14)})}}
  }
- for(const p of pl){if(p.grab||p.sc)continue;collide(M,p)}
+ for(const p of pl){const f=Math.min(8,(p.tj||0)/(G*h));p.tj=0;p.ten+=(f-p.ten)*(f>p.ten?0.12:0.05);if(p.ten<0.2)p.brE=0}
+ for(const p of pl){if(p.grab||p.sc)continue;collide(M,p);
+  if(!p.gr&&!p.sc)for(const n of[pl[p.i-1],pl[p.i+1]]){const s=n&&!n.sc?n.grab||n.gr&&n.gs:null;if(!s||s.a||s.path==null)continue;const top=s.y+s.hh+R,pulled=M.rl[Math.min(p.i,n.i)]>=0.5;if(!pulled&&!p.cl||n.y<top-1)continue;
+   if(p.y<top&&top-p.y<(pulled?1.05:0.5)&&Math.abs(p.x-s.x)<s.hw+R+0.55){const by=p.byT>M.t-4?p.by:n.i;leap(M,p,s,s.x+(p.x<s.x?-1:1)*Math.max(0,s.hw-0.5),n.idx);M.ev.pop();M.ev.push({k:'mantle',i:p.i,by});M.rt[Math.min(p.i,n.i)]=0;if(!p.bot||!pl[by].bot)M.saves++;break}}}
  // climbers slip past each other side by side, but one landing on top stands on the friend's head
  for(let i=0;i<N;i++)for(let j=i+1;j<N;j++){const a=pl[i],b=pl[j];if(a.sc||b.sc)continue;let dx=b.x-a.x,dy=b.y-a.y;const d2=dx*dx+dy*dy;if(d2>=4*R*R||d2<1e-8)continue;
   const d=Math.sqrt(d2);dx/=d;dy/=d;if(Math.abs(dy)<0.5)continue;
@@ -520,7 +544,7 @@ function after(M,dt){
   if(p.gr||p.grab){const fell=p.peakY-p.y;if(fell>7){M.falls++;M.ev.push({k:'fell',i:p.i,m:Math.round(fell)})}p.peakY=p.y;p.scr=0}
   else{if(p.y>p.peakY)p.peakY=p.y;if(p.vy<-15&&!p.scr&&p.peakY-p.y>4){p.scr=1;M.ev.push({k:'scream',i:p.i})}}
   p.imp=0;
-  if(p.gr||p.grab)p.st=Math.min(1,p.st+(p.grab?0:dt*0.55));else p.st=Math.min(1,p.st+dt*0.06);
+  if(p.gr||p.grab)p.st=Math.min(1,p.st+(p.grab||p.br&&p.ten>0.25?0:dt*(p.ten>0.4?0.15:0.55)));else if(!p.cl)p.st=Math.min(1,p.st+dt*0.13);
   if(p.y>M.peak)M.peak=p.y;
   if(!M.hard&&p.gr&&p.gs)for(let k=M.cp+1;k<CPS.length;k++)if(CPS[k].s===p.gs){M.cp=k;M.ev.push({k:'cp',n:k,x:CPS[k].x,y:CPS[k].y})}
   for(const q of PIT)if(!M.got[q.id]&&Math.abs(p.x-q.x)<0.75&&Math.abs(p.y-q.y)<0.85){M.got[q.id]=1;M.ev.push({k:'pit',id:q.id,i:p.i})}
@@ -534,7 +558,7 @@ function after(M,dt){
 // LAVA RUSH: the lava waits a moment, then climbs. It hurries when it is far behind and never outruns a crew that keeps moving.
 function lavaStep(M,dt){
  let hi=-1e9,lo=1e9;for(const p of M.pl)if(!p.bot||M.allBot){hi=Math.max(hi,p.y);lo=Math.min(lo,p.y)}
- if(M.t>4&&!fxOn(M,'freeze')){const gap=hi-M.lava;M.lava+=M.v*(gap>15?2.6:gap>10?1.5:gap<4.5?0.72:1)*dt}
+ if(M.t>(CFG.lv<11?8:4)&&!fxOn(M,'freeze')){const gap=hi-M.lava;M.lava+=M.v*(gap>15?2.6:gap>10?1.5:gap<(CFG.lv<11?6.5:4.5)?(CFG.lv<11?0.5:0.72):1)*dt}
  for(const p of M.pl){p.burn=Math.max(0,p.burn-dt);if(p.y-R>M.lava+0.05||p.burn>0||p.sc&&p.sc.hot)continue;
   p.burn=2.2;let k=PATH.findIndex(q=>q.top>M.lava+4.2&&!isGone(M,q.s));if(k<0)k=PATH.length-1;const q=PATH[k];
   leap(M,p,q.s,clamp(p.x,q.x0+0.45,q.x1-0.45),k,null,1);
@@ -551,7 +575,7 @@ function crewThink(M,dt){
  const nx=PATH[lead.idx+1];if(M.teamK!==lead.idx){M.teamK=lead.idx;M.teamT=M.sameT=0}M.sameT+=dt;if(nx&&nx.team)M.teamT+=dt; // counts on while the person keeps jumping at the wall
  for(const p of M.pl){if(p.bot||p.auto)continue;
   const up=!p.gr&&!p.grab&&!p.sc&&(Math.abs(p.vy)<4||M.sameT>14)?[M.pl[p.i-1],M.pl[p.i+1]].find(n=>n&&n.gr&&n.gs&&n.gs.path!=null&&n.y>p.y+0.8):null;
-  p.dang=up?p.dang+dt:0;if(up&&M.assist&&(p.dang>2.6||M.sameT>14)&&!p.inp.g){M.sameT=0;p.dang=0;hoist(M,p,up.gs,up.idx,up.i);p.sc.auto=1;M.ev.push({k:'haul',i:p.i})}}
+  p.dang=up?p.dang+dt:0;if(up&&M.assist&&(p.dang>9||M.sameT>14)&&!p.inp.g){M.sameT=0;p.dang=0;hoist(M,p,up.gs,up.idx,up.i);p.sc.auto=1;M.ev.push({k:'haul',i:p.i})}}
 }
 // nobody can stand on a bounce pad, so bots go straight to the ledge after it
 const padSkip=i=>PATH[i]&&PATH[i].s.k==='bounce'&&PATH[i+1]?i+1:i;
@@ -560,11 +584,15 @@ function botThink(M,p,dt){
  const lead=M.lead,LN=LK(M),ns=[M.pl[p.i-1],M.pl[p.i+1]].filter(Boolean),isL=p===lead;
  b.stuck=lead.y>p.y+2.2?b.stuck+dt:0;
  // a neighbour hangs on a tight chain: hold on tight
- if(p.gr||p.grab)for(const n of ns)if(!n.sc&&!n.gr&&!n.grab&&n.y<p.y-0.6&&Math.hypot(n.x-p.x,n.y-p.y)>LN*0.8)b.hold=0.3;
- if(!p.gr&&!p.grab){b.air+=dt;b.hold=0; // knocked off: catch the chain and climb back to whoever stands above
+ b.yk=Math.max(0,(b.yk||0)-dt);b.see=b.see||0;let hang=null;
+ if(p.gr||p.grab)for(const n of ns)if(!n.sc&&!n.gr&&!n.grab&&n.y<p.y-0.5&&(n.ten>0.3||n.vy<-2.5))hang=n;
+ // a friend falls or hangs: dig in after a short reaction, then pull them up piece by piece
+ b.see=hang?b.see+dt:0;if(hang&&b.see>0.07||p.gr&&p.ten>0.3&&M.pl.some(q=>!q.gr&&!q.grab&&!q.sc&&q.y<p.y-0.5&&q.ten>0.2))b.hold=0.25;
+ if(hang&&(p.gr||p.grab)&&b.see>0.7&&b.yk<=0&&hang.ten>0.3&&Math.abs(p.vx)<1.5){I.p=1;b.yk=0.62+Math.random()*0.2}
+ if(!p.gr&&!p.grab){b.air+=dt;if(b.hold>0){b.hold-=dt;I.g=1;return} // knocked off: catch the chain and climb back to whoever stands above
   let up=null;for(const q of M.pl)if(q!==p&&!q.sc&&(q.gr&&q.gs&&q.gs.path!=null||q.grab)&&q.y>p.y+0.4&&Math.hypot(q.x-p.x,q.y-p.y)<LN*1.35*Math.abs(q.i-p.i)&&(!up||Math.abs(q.i-p.i)<Math.abs(up.i-p.i)))up=q;
-  if(up&&b.air>0.4&&!isGone(M,PATH[up.idx].s))hoist(M,p,PATH[up.idx].s,up.idx,up.i);
-  else if(b.air>1.4&&p.vy>-9||b.air>3.2){b.air=0;const k=padSkip(clamp(Math.max(lead.idx,isL?p.idx:0)|0,0,PATH.length-1)),q=PATH[k];if(!isGone(M,q.s))leap(M,p,q.s,p.x,k)} // stuck in the air (a bounce pad, a snagged chain)
+  if(up&&b.air>(p.ten>0.3?3.4:0.7)&&!isGone(M,PATH[up.idx].s))hoist(M,p,PATH[up.idx].s,up.idx,up.i);
+  else if(b.air>1.4&&p.vy>-9&&p.ten<0.3||b.air>4.5){b.air=0;const k=padSkip(clamp(Math.max(lead.idx,isL?p.idx:0)|0,0,PATH.length-1)),q=PATH[k];if(!isGone(M,q.s))leap(M,p,q.s,p.x,k)} // stuck in the air (a bounce pad, a snagged chain)
   else if(p.vy<-9)I.g=1;return}
  b.air=0;if(b.hold>0){b.hold-=dt;I.g=1;return}
  const my=p.idx|0,ni=padSkip(my+1),cur=PATH[my],nx=PATH[ni],k=Math.abs(p.i-lead.i);let want=isL?my+1:lead.idx|0,now=false;
@@ -592,6 +620,9 @@ function botThink(M,p,dt){
   b.wait=!isL&&lead.gr&&lead.idx<my-1?b.wait+dt:0;if(b.wait>1.6&&my>0){b.wait=1.2;const d=PATH[my-1];leap(M,p,d.s,clamp(p.x,d.x0+0.4,d.x1-0.4),my-1);return}
   if(!isL&&cur){const ln=PATH[(lead.idx|0)+1],back=ln?(ln.x>lead.x?-1:1):(p.i<lead.i?-1:1);tx=clamp(lead.x+back*0.8*k,cur.x0+0.3,cur.x1-0.3)}
  }
+ // slippery ledge: stay off the rim and brake in time
+ const icy=p.gs&&p.gs.k==='ice'&&cur&&cur.s===p.gs,mg=icy?Math.min(0.85,(cur.x1-cur.x0)*0.36):0;if(icy&&tx!=null)tx=clamp(tx,cur.x0+mg,cur.x1-mg);
+ if(icy&&Math.abs(p.vx)>0.4){const st=p.x+p.vx*Math.abs(p.vx)/(2*ACC_ICE);if(st>cur.x1-0.25){I.l=1;return}if(st<cur.x0+0.25){I.r=1;return}}
  if(tx!=null){const dx=tx-p.x;if(dx>0.2)I.r=1;else if(dx<-0.2)I.l=1}
 }
 
@@ -622,6 +653,8 @@ const SFX={
  emo(){tone(660,0.07,'sine',0.06,990)},
  resp(){tone(300,0.3,'sine',0.08,900);noise(0.3,0.06,3000,1)},
  boost(){tone(260,0.26,'square',0.05,1040);tone(520,0.2,'triangle',0.08,1560,0.03);noise(0.16,0.1,2200,1,0,5200)},
+ jerk(v){const k=Math.min(1,v/9);tone(95,0.22,'sine',0.2*k+0.05,45);noise(0.16,0.14*k+0.03,420,0.9);[930,1410].forEach((f,i)=>tone(f,0.12,'triangle',0.03*k,f*0.9,i*0.01))},
+ slip(){noise(0.34,0.1,900,1.2,0,300);tone(420,0.3,'triangle',0.06,170)},
  haul(){noise(0.22,0.1,1100,1.2,0,2600);[392,587].forEach((f,i)=>tone(f,0.14,'triangle',0.08,f*1.02,0.06+i*0.08))},
  rescue(){noise(0.5,0.26,500,0.6,0,2600);tone(120,0.4,'sawtooth',0.09,420)},
  hurt(){noise(0.3,0.3,900,0.7,0,200);tone(220,0.35,'sawtooth',0.1,70)},
@@ -686,7 +719,7 @@ const lavaY=()=>M&&mode!=='menu'?(M.rush?M.lava:-99):mode==='online'&&isRush()?n
 const fxLeft=k=>M?Math.max(0,(M.fx[k]||0)-M.t):netFx[k]||0;
 const CHAINS=[{id:'steel',n:'Steel',p:0,c:['#2c3038','#c9d1dc','']},{id:'gold',n:'Gold',p:500,c:['#6a4300','#ffd75e','rgba(255,200,60,.5)']},{id:'frost',n:'Frost',p:800,c:['#1c4f78','#c8f4ff','rgba(120,215,255,.6)']},{id:'toxic',n:'Toxic',p:1100,c:['#1d4a10','#a6ff5e','rgba(140,255,80,.55)']},{id:'magma',n:'Magma',p:1500,c:['#5a1204','#ffa04a','rgba(255,90,20,.75)']},{id:'void',n:'Void',p:2200,c:['#1c0b3d','#c79bff','rgba(160,90,255,.75)']}];
 const chainOf=id=>CHAINS.find(c=>c.id===id)||CHAINS[0];
-const GEARS=[{n:'Strong grip',e:'✊',d:l=>'Hold on '+(l*20)+'% longer'},{n:'Fast hands',e:'🧗',d:l=>'Climb the chain '+(l*14)+'% faster'},{n:'Heavy yank',e:'🔗',d:l=>'Yank '+(l*15)+'% harder and more often'}],GP=[150,350,700,1200,2000];
+const GEARS=[{n:'Strong grip',e:'✊',d:l=>'Hold and dig in '+(l*20)+'% longer'},{n:'Fast hands',e:'🧗',d:l=>'Climb the chain '+(l*14)+'% faster, even alone'},{n:'Heavy yank',e:'🔗',d:l=>'Yank '+(l*15)+'% harder and more often'}],GP=[150,350,700,1200,2000];
 const FXI={boots:['🚀','ROCKET BOOTS','Jump higher'],feather:['🪶','FEATHER','Fall softly'],grip:['🧤','IRON GRIP','Your grip never tires'],chain:['⛓️','LONG CHAIN','More slack for everyone'],freeze:['❄️','LAVA FROZEN','Run!'],heart:['❤️','EXTRA HEART',''],coins:['🪙','COINS','+60']};
 
 function seatsSolo(){const sk=save.skin|0,out=[{name:'You',skin:sk,hat:save.hat,gl:save.g}];const names=['Gus','Mira','Toby','Rex','Lumi','Dax'];let k=0;for(let i=0;i<4&&out.length<4;i++){if(i===sk)continue;out.push({name:names[(k+++(save.runs|0))%names.length],skin:i,hat:HATS[(i*3+1)%4].id,bot:1})}
@@ -730,6 +763,7 @@ function onEv(e){
   case'jump':if(P0){P0.sq=-0.22;puff(P0.x,P0.y-R,4,'rgba(230,220,200,.8)',1.6,0.16)}if(mine){SFX.jump();P.hap('light');learn('jump')}else if(near(P0))SFX.jump();break;
   case'land':if(P0){P0.sq=Math.min(0.35,e.v/40);puff(P0.x,P0.y-R,e.v>14?12:6,'rgba(220,205,180,.85)',e.v/6,0.22);if(e.v>16&&near(P0))cam.shake=Math.max(cam.shake,e.v/60)}if(near(P0))SFX.land(e.v);if(mine&&e.v>12)P.hap('medium');break;
   case'clank':if(nearY(e.y)){SFX.clank(e.v);sparks(e.x,e.y,Math.min(14,e.v|0));if(e.v>12)cam.shake=Math.max(cam.shake,0.12)}break;
+  case'brace':if(mine)learn('grab');break;
   case'grab':sparks(e.x,e.y,4);if(mine){learn('grab');SFX.grab();P.hap('medium')}else if(near(P0))SFX.grab();break;
   case'boost':SFX.boost();if(P0){P0.sq=-0.3;floatText(P0.x,P0.y+1.1,'BOOST!','#8dffb0');ring(e.x,e.y,'#8dffb0');puff(e.x,e.y,8,'rgba(150,255,190,.8)',2.6,0.16)}cam.punch=0.05;if(mine){P.hap('heavy');learn('team')}break;
   case'rescue':SFX.rescue();if(P0){sparks(P0.x,P0.y,14);puff(P0.x,P0.y,14,'rgba(255,140,50,.9)',4,0.3)}break;
@@ -738,6 +772,9 @@ function onEv(e){
   case'haul':if(near(P0)){SFX.haul()}if(mine)floatText(P0.x,P0.y+1.1,'HAULED UP!','#ffe066');break;
   case'orb':{const q=ORB[e.id],f=FXI[e.o];VORB[e.id]=1;SFX.orb();P.track('chain','orb',1);if(q){ring(q.x,q.y,'#ffe066');sparks(q.x,q.y,18)}cam.punch=0.05;if(e.o==='coins')runCoins+=60;if(e.i===me)P.notify('success');showBanner(f[0]+' '+f[1],f[2]||' ');break}
   case'yank':SFX.yank();if(mine)learn('yank');if(P0)ring(P0.x,P0.y,'#ff8a7a');if(P0)puff(P0.x,P0.y,6,'rgba(255,120,100,.7)',2.5,0.14);if(mine)P.hap('heavy');break;
+  case'pull':SFX.haul();if(P0){ring(P0.x,P0.y,'#ffe066');P0.sq=0.16}if(mine){learn('yank');P.hap('medium')}break;
+  case'jerk':if(P0&&near(P0)){SFX.jerk(e.v);P0.sq=0.22;puff(P0.x,P0.y-R,4+e.v|0,'rgba(225,205,175,.85)',2.4,0.16);if(mine){cam.shake=Math.max(cam.shake,Math.min(0.42,e.v*0.045));cam.punch=Math.max(cam.punch||0,0.02);P.hap('heavy')}}break;
+  case'slip':if(P0){floatText(P0.x,P0.y+1,'TOO TIRED!','#ff9a7a');SFX.slip()}if(mine){P.hap('medium');learn('weak')}break;
   case'climb':if(mine)SFX.climb();break;
   case'warp':if(P0){puff(P0.x,P0.y,14,'rgba(255,255,255,.85)',3,0.3);sparks(P0.x,P0.y,8)}if(near(P0))SFX.mantle();break;
   case'mantle':if(near(P0))SFX.mantle();if(mine)learn('climb');if(e.by===me&&!mine&&P0){floatText(P0.x,P0.y+1,'SAVED!','#8dffb0');P.hap('medium')}break;
@@ -755,7 +792,7 @@ function onEv(e){
 let floats=[],rings=[],flash=0;
 function ring(x,y,c){if(rings.length<12)rings.push({x,y,c,l:0.45})}
 // ---- teaching by doing: one short hint at a time, shown only when the moment comes, gone after you have done it a few times
-const HN={move:['◀ ▶','Walk to the next ledge','bR'],jump:['JUMP','Hold it longer to go higher','bJ',3],climb:['HOLD JUMP','Climb the chain back up','bJ',3],team:['TEAMWORK',"Hop on a friend's head, then JUMP",'bJ',3],grab:['HOLD GRAB','A friend is hanging. Be the anchor!','bG',1],yank:['YANK','Pull your friend back up','bP',3],lava:['🌋 LAVA','It is rising. Keep climbing!','',1]};
+const HN={move:['◀ ▶','Walk to the next ledge','bR'],jump:['JUMP','Hold it longer to go higher','bJ',3],climb:['HOLD JUMP','Climb while a friend holds you','bJ',3],weak:['TOO WEAK','Alone you cannot make it. Wait for a pull!','',2],team:['TEAMWORK',"Hop on a friend's head, then JUMP",'bJ',3],grab:['HOLD GRAB','Dig in, or the weight drags you down!','bG',3],yank:['YANK','Tap again and again to pull them up','bP',4],lava:['🌋 LAVA','It is rising. Keep climbing!','',1]};
 let hintK=null,hintT={},hintX=0;
 function learn(k){if(!inGame||mode==='menu')return;const h=save.hn||(save.hn={});if((h[k]|0)<9){h[k]=(h[k]|0)+1}}
 function hintReset(){hintT={};hintX=null;showHint(null)}
@@ -765,8 +802,9 @@ function hintUpdate(dt,p){
  if(hintX===null&&p.gr)hintX=p.x;if(hintX!==null&&need('move')&&Math.abs(p.x-hintX)>1.6)learn('move');
  const ns=[V[me-1],V[me+1]].filter(Boolean),hang=!p.gr&&!p.grab&&!p.cl&&Math.abs(p.vy)<5&&ns.some(n=>n.gr&&n.y>p.y+0.9),fr=p.gr&&ns.some(n=>!n.gr&&!n.cl&&!n.grab&&n.y<p.y-1.3&&Math.abs(n.vy)<5);
  const i=p.gr?pathIdx(p.y,p.x):-1,cur=PATH[i],nx=PATH[i+1],e=nx&&cur?(nx.x>cur.x?Math.min(cur.x1,nx.x0)-p.x:p.x-Math.max(cur.x0,nx.x1)):9;let k=null;
- if(T('climb',hang)>0.3&&need('climb'))k='climb';
- else if(T('fr',fr)>0.35&&(need('grab')||need('yank')))k=need('grab')?'grab':'yank';
+ if(hang&&p.st<0.12&&need('weak'))k='weak';
+ else if(T('climb',hang)>0.3&&need('climb'))k='climb';
+ else if(T('fr',fr)>0.12&&(need('grab')||need('yank')))k=need('grab')&&hintT.fr<1.4&&!p.br?'grab':'yank';
  else if(T('team',!!(nx&&nx.team))>0.5&&need('team'))k='team';
  else if(need('move'))k='move';
  else if(need('jump')&&nx&&!nx.team&&p.gr&&e<2.4)k='jump';
@@ -985,11 +1023,14 @@ function hatDraw(c,hat,u,face){
 }
 function climberDraw(c,p,u,px,py,a){
  const S=SKINS[p.skin|0]||SKINS[0],face=p.face||1,air=!p.gr&&!p.grab,fall=air&&p.vy<-8,OL='rgba(16,12,20,.92)',lw=Math.max(1.5,u*0.05);
- c.save();c.translate(px,py+R*u);c.scale(1+a.sq*0.55,1-a.sq);c.translate(0,-R*u);
+ const hang=air&&!p.cl&&(a.ten||0)>0.35,strain=p.gr&&!p.grab?clamp(((a.ten||0)-0.25)*1.3+(p.br?0.35:0),0,1):0,rs=a.rs||1; // rs: which side the chain pulls to
+ c.save();c.translate(px,py+R*u);c.rotate(-rs*strain*0.42+(hang?Math.sin(rt*3.1+p.x)*0.13:0));c.scale(1+a.sq*0.55,1-a.sq);c.translate(0,-R*u);
  const run=p.gr&&Math.abs(p.vx-(p.gvx||0))>0.6,ph=a.ph;
  const hip=u*0.2,legs=[];
  for(const e of[-1,1]){let fx,fy;
-  if(run){fx=Math.sin(ph+(e<0?0:Math.PI))*u*0.24;fy=hip+u*0.24-Math.max(0,Math.cos(ph+(e<0?0:Math.PI)))*u*0.12}
+  if(run&&strain<0.3){fx=Math.sin(ph+(e<0?0:Math.PI))*u*0.24;fy=hip+u*0.24-Math.max(0,Math.cos(ph+(e<0?0:Math.PI)))*u*0.12}
+  else if(strain>0.25){fx=rs*u*0.16*strain+e*u*(0.16+0.06*strain);fy=hip+u*(0.24-(e===rs?0:0.03))}
+  else if(hang){fx=e*u*0.1+Math.sin(rt*7+e*1.4)*u*0.12;fy=hip+u*(0.27+Math.cos(rt*7+e)*0.04)}
   else if(p.grab||p.cl){fx=e*u*0.14+Math.sin(rt*6+e)*u*0.04;fy=hip+u*0.24}
   else if(air){fx=e*u*0.17+(fall?Math.sin(rt*22+e)*u*0.12:0);fy=p.vy>0?hip+u*0.1:hip+u*0.26}
   else{fx=e*u*0.13;fy=hip+u*0.24}
@@ -1002,6 +1043,8 @@ function climberDraw(c,p,u,px,py,a){
  const sh=-u*0.1;let hands;
  if(p.grab){const gx=-(p.gnx||-face)*u*0.5;hands=[[gx,-u*0.15],[gx*0.8,u*0.05]]}
  else if(p.cl){const t=rt*9;hands=[[a.look*u*0.25,-u*0.55+Math.sin(t)*u*0.1],[a.look*u*0.18,-u*0.5-Math.sin(t)*u*0.1]]}
+ else if(strain>0.25){const t=Math.sin(rt*26)*u*0.02*strain;hands=[[rs*u*0.36+t,-u*0.02],[rs*u*0.5-t,u*0.06]]}
+ else if(hang){const w=Math.sin(rt*6+p.x)*u*0.05;hands=[[-u*0.07+w,-u*0.72],[u*0.09+w,-u*0.6]]}
  else if(fall){hands=[[-u*0.42,-u*0.5+Math.sin(rt*20)*u*0.12],[u*0.42,-u*0.5-Math.sin(rt*20)*u*0.12]]}
  else if(air){hands=[[-u*0.38,-u*0.3],[u*0.38,-u*0.3]]}
  else if(run){hands=[[Math.sin(ph+Math.PI)*u*0.28,u*0.12],[Math.sin(ph)*u*0.28,u*0.12]]}
@@ -1013,6 +1056,8 @@ function climberDraw(c,p,u,px,py,a){
  for(const e of[-1,1]){const ex=hx+face*u*0.08+e*u*0.1,ey=hy-u*0.03;c.fillStyle='#fff';c.beginPath();c.ellipse(ex,ey,u*0.075,a.blink>0?u*0.012:u*(fall?0.09:0.07),0,0,6.283);c.fill();c.strokeStyle=OL;c.lineWidth=lw*0.6;c.stroke();if(a.blink<=0){c.fillStyle='#1a1420';c.beginPath();c.arc(ex+lx+face*u*0.015,ey+ly,u*(fall?0.025:0.035),0,6.283);c.fill()}}
  c.strokeStyle=OL;c.lineWidth=lw*0.8;c.beginPath();
  if(fall){c.fillStyle='#3a1418';c.ellipse(hx+face*u*0.08,hy+u*0.14,u*0.05,u*0.075,0,0,6.283);c.fill()}
+ else if(hang){c.fillStyle='#3a1418';c.ellipse(hx+face*u*0.07,hy+u*0.13,u*0.06,u*0.04,0,0,6.283);c.fill()}
+ else if(strain>0.25){c.fillStyle='#fff';c.fillRect(hx+face*u*0.08-u*0.08,hy+u*0.095,u*0.16,u*0.075);c.strokeRect(hx+face*u*0.08-u*0.08,hy+u*0.095,u*0.16,u*0.075);c.moveTo(hx+face*u*0.08,hy+u*0.095);c.lineTo(hx+face*u*0.08,hy+u*0.17);c.stroke()}
  else if(p.grab||p.cl){c.moveTo(hx+face*u*0.02,hy+u*0.14);c.lineTo(hx+face*u*0.15,hy+u*0.14);c.stroke()}
  else{c.arc(hx+face*u*0.08,hy+u*0.08,u*0.07,0.3,2.8);c.stroke()}
  c.translate(hx,hy+u*0.42);hatDraw(c,p.hat,u,face);
@@ -1022,7 +1067,7 @@ function rr2(c,x,y,w,h,r){c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r)
 function playersDraw(){
  const u=cam.s;
  for(let i=0;i<V.length;i++){const p=V[i],a=LOOK[i]||(LOOK[i]={ph:0,sq:0,blink:0,bt:2,look:0});const px=sx(p.x),py=sy(p.y);if(py<-80||py>H+80)continue;
-  if(p.st<0.999&&(p.grab||(i===me&&mode!=='menu'))){ctx.lineWidth=Math.max(3,u*0.08);ctx.strokeStyle='rgba(0,0,0,.35)';ctx.beginPath();ctx.arc(px,py,u*0.78,0,6.283);ctx.stroke();ctx.strokeStyle=p.st>0.35?'#ffe066':'#ff5a4a';ctx.beginPath();ctx.arc(px,py,u*0.78,-Math.PI/2,-Math.PI/2+6.283*Math.max(0,p.st));ctx.stroke()}
+  if(p.st<0.999&&(p.grab||p.br||p.cl||(i===me&&mode!=='menu'))){ctx.lineWidth=Math.max(3,u*0.08);ctx.strokeStyle='rgba(0,0,0,.35)';ctx.beginPath();ctx.arc(px,py,u*0.78,0,6.283);ctx.stroke();ctx.strokeStyle=p.st>0.35?'#ffe066':'#ff5a4a';ctx.beginPath();ctx.arc(px,py,u*0.78,-Math.PI/2,-Math.PI/2+6.283*Math.max(0,p.st));ctx.stroke()}
   if(p.gr){ctx.fillStyle='rgba(0,0,0,.3)';ctx.beginPath();ctx.ellipse(px,py+R*u,u*0.4,u*0.08,0,0,6.283);ctx.fill()}
   if(p.burn>0.9&&parts.length<240)for(let k=0;k<2;k++)parts.push({x:p.x+(Math.random()-0.5)*0.5,y:p.y-0.2,vx:(Math.random()-0.5),vy:1+Math.random()*2,l:0.5,m:0.5,s:0.1+Math.random()*0.08,c:k?'#ffd76a':'#ff6a1a',t:'e',g:-1});
   if(fxLeft('boots')>0&&!p.gr&&p.vy>1&&parts.length<240&&mode!=='menu')parts.push({x:p.x+(Math.random()-0.5)*0.3,y:p.y-R,vx:(Math.random()-0.5),vy:-2,l:0.35,m:0.35,s:0.09,c:'#ffb04a',t:'e',g:0});
@@ -1063,6 +1108,10 @@ function camUpdate(dt){if(cam.lock)return;
  cam.punch=Math.max(0,(cam.punch||0)-dt*0.22);
 }
 function anim(dt){for(let i=0;i<V.length;i++){const p=V[i],a=LOOK[i]||(LOOK[i]={ph:0,sq:0,blink:0,bt:2,look:0});
+ a.ten=lerp(a.ten||0,Math.min(3,p.ten||0),1-Math.exp(-dt*9));{let bx=0,bs=0;for(const n of[V[i-1],V[i+1]])if(n){const w=(n.gr||n.grab?0.15:1)*Math.max(0.1,p.y-n.y+0.6);if(w>bs){bs=w;bx=n.x-p.x}}if(Math.abs(bx)>0.15)a.rs=bx>0?1:-1}
+ // boots skid: dust while the chain drags a standing climber
+ if(p.gr&&a.ten>0.4&&Math.abs(p.vx-(p.gvx||0))>0.7&&mode!=='menu'&&parts.length<200&&Math.random()<dt*34)parts.push({x:p.x+(Math.random()-0.5)*0.4,y:p.y-R,vx:-p.vx*0.25+(Math.random()-0.5),vy:0.7+Math.random()*1.2,l:0.5,m:0.5,s:0.13,c:'rgba(225,205,175,.85)',t:'p',g:2});
+ if((p.gr||p.grab)&&a.ten>0.9&&mode!=='menu'&&parts.length<200&&Math.random()<dt*7)parts.push({x:p.x+(Math.random()-0.5)*0.5,y:p.y+0.6,vx:(Math.random()-0.5)*2.4,vy:2.2+Math.random(),l:0.5,m:0.5,s:0.055,c:'#a8e4ff',t:'p',g:9});
  const rv=Math.abs(p.vx-(p.gvx||0));a.ph+=dt*(p.gr?rv*2.6:0);if(p.sq){a.sq=p.sq;p.sq=0}a.sq=lerp(a.sq,0,1-Math.exp(-dt*10));
  a.bt-=dt;if(a.bt<0){a.blink=0.12;a.bt=2+Math.random()*3}a.blink-=dt;a.look=lerp(a.look,clamp(p.vx/4,-1,1)+(p.face||1)*0.3,1-Math.exp(-dt*6))}}
 function fallLines(){const p=V[me];if(!p||mode==='menu'||p.vy>-13)return;ctx.strokeStyle='rgba(255,255,255,'+Math.min(0.5,(-p.vy-13)*0.05)+')';ctx.lineWidth=2;ctx.beginPath();for(let i=0;i<14;i++){const x=((i*83.7+((rt*7)|0)*31)%W),y=((i*131+rt*-1500)%H+H)%H;ctx.moveTo(x,y);ctx.lineTo(x,y+60)}ctx.stroke()}
@@ -1217,11 +1266,11 @@ function hatsPanel(){
 $('mHats').onclick=()=>{SFX.click();hatsPanel()};
 function howPanel(back){
  $('pBody').innerHTML='<h2>HOW TO CLIMB</h2><div class="how">'+
-  '<div><b class="i">🔗</b><span>Four climbers, one chain. If one falls, <em>everybody</em> feels it.</span></div>'+
-  '<div><b class="i">⬆</b><span><em>JUMP</em> over gaps. <em>Hold JUMP in the air</em> to climb the chain up to a friend standing above.</span></div>'+
-  '<div><b class="i">✊</b><span>Hold <em>GRAB</em> to cling to rock or the cliff and catch friends who slip. Grip runs out!</span></div>'+
+  '<div><b class="i">🔗</b><span>Four climbers, one chain. Everybody has weight: if one falls, <em>all</em> get dragged.</span></div>'+
+  '<div><b class="i">⬆</b><span>Hanging? You are weak alone. <em>Hold JUMP</em> to climb while a friend holds or pulls you.</span></div>'+
+  '<div><b class="i">✊</b><span>Hold <em>GRAB</em>: dig in on the ground, cling to rock in the air. Not ready? A falling friend drags you off!</span></div>'+
   '<div><b class="i">🧗</b><span>Tall blocks need teamwork: jump off a friend\'s head, then the rest climb the chain.</span></div>'+
-  '<div><b class="i">😈</b><span><em>YANK</em> pulls your neighbours toward you — to save them… or to rip them off the wall.</span></div>'+
+  '<div><b class="i">😈</b><span>Tap <em>YANK</em> again and again to pull a hanging friend up. Or rip a friend off the wall…</span></div>'+
   '<div><b class="i">🌋</b><span><em>LAVA RUSH</em>: outrun the lava, 3 hearts. <em>TOWER</em>: 252 m, flags save your climb. <em>HARDCORE</em>: no flags.</span></div></div>'+
   '<button class="big" id="hGo">GOT IT</button>';
  $('panel').classList.remove('hidden');$('hGo').onclick=()=>{SFX.click();save.seenHow=1;sv();if(back)back();else $('panel').classList.add('hidden')}}
@@ -1260,7 +1309,7 @@ const net={ws:null,st:'idle',code:'',you:0,host:0,seats:[],snaps:[],off:null,evq
   else if(m.t==='err'){const tx={nocode:'Room not found. Check the code.',full:'This room is full.',started:'That climb already started.',busy:'Server is busy — try again soon.',taken:'That color is taken.'}[m.e]||'Something went wrong.';
    if(m.e==='taken'){P.toast('🎨 '+tx,'');return}net.close();netUI('fail',tx)}
  },
- snap(){if(!M)return;const p=M.pl.map(q=>[Math.round(q.x*100),Math.round(q.y*100),Math.round(q.vx*10),Math.round(q.vy*10),(q.gr?1:0)|(q.grab?2:0)|(q.cl?4:0)|(q.face>0?8:0)|((q.gnx||0)>0?16:0)|(q.burn>0.9?32:0),Math.round(q.st*99),q.emoT>0?q.emo:-1,Math.round((q.gvx||0)*10),q.skin,hatIdx(q.hat)]);
+ snap(){if(!M)return;const p=M.pl.map(q=>[Math.round(q.x*100),Math.round(q.y*100),Math.round(q.vx*10),Math.round(q.vy*10),(q.gr?1:0)|(q.grab?2:0)|(q.cl?4:0)|(q.face>0?8:0)|((q.gnx||0)>0?16:0)|(q.burn>0.9?32:0)|(q.br||q.brF>0?64:0),Math.round(q.st*99),q.emoT>0?q.emo:-1,Math.round((q.gvx||0)*10),q.skin,hatIdx(q.hat),Math.round(Math.min(6,q.ten)*10)]);
   const cr=[];for(const id in M.cr)cr.push([+id,M.cr[id].g?2:1]);
   const o={t:'s',k:M.tick,T:Math.round(M.t*1000),p,cr,cp:M.cp,g:Object.keys(M.got).map(Number),h:M.hard?1:0,c:[CFG.m,CFG.seed,CFG.lv,CFG.mod,CFG.h,save.chain]};if(M.rush){o.l=Math.round(M.lava*100);o.hp=M.hp}const og=Object.keys(M.og);if(og.length)o.og=og.map(Number);const fx={};let nf=0;for(const k in M.fx)if(M.fx[k]>M.t){fx[k]=Math.round((M.fx[k]-M.t)*10);nf=1}if(nf)o.f=fx;if(net.evq.length){o.e=net.evq.filter(e=>e.k!=='cru');net.evq=[]}
   net.send(JSON.stringify(o))},
@@ -1272,7 +1321,7 @@ const net={ws:null,st:'idle',code:'',you:0,host:0,seats:[],snaps:[],off:null,evq
   const L2=B||A,t=B?clamp((rtn-A.ts)/(B.ts-A.ts),0,1):0;viewT=B?lerp(A.ts,B.ts,t):A.ts;
   const seats=net.order();
   for(let i=0;i<L2.p.length;i++){const a=A.p[i]||L2.p[i],b=B?B.p[i]||a:a,q=L2.p[i],v=V[i]||(V[i]={i,x:0,y:0,vx:0,vy:0,skin:i,hat:'hard',name:'',emo:-1,emoT:0,st:1});
-   v.x=lerp(a[0],b[0],t)/100;v.y=lerp(a[1],b[1],t)/100;v.vx=b[2]/10;v.vy=b[3]/10;const f=q[4];v.gr=f&1;v.grab=f&2;v.cl=f&4;v.face=f&8?1:-1;v.gnx=f&16?1:-1;v.burn=f&32?1:0;v.st=q[5]/99;v.gvx=(q[7]||0)/10;v.skin=q[8]|0;v.hat=(HATS[q[9]|0]||HATS[0]).id;
+   v.x=lerp(a[0],b[0],t)/100;v.y=lerp(a[1],b[1],t)/100;v.vx=b[2]/10;v.vy=b[3]/10;const f=q[4];v.gr=f&1;v.grab=f&2;v.cl=f&4;v.face=f&8?1:-1;v.gnx=f&16?1:-1;v.burn=f&32?1:0;v.br=f&64?1:0;v.ten=(q[10]||0)/10;v.st=q[5]/99;v.gvx=(q[7]||0)/10;v.skin=q[8]|0;v.hat=(HATS[q[9]|0]||HATS[0]).id;
    const e=q[6];if(e>=0&&v.emo!==e){v.emo=e;v.emoT=2.4}else if(e<0&&v.emoT<=0)v.emo=-1;if(v.emoT>0)v.emoT-=0.016;
    const st=seats[i];v.name=st?st.name:'Bot'}
   V.length=L2.p.length;
