@@ -74,6 +74,7 @@
     { id: 'tj_towers', game: 'toj', ev: 'tower', goal: 4, text: 'Destroy 4 towers in Warcrown', reward: 100 },
     { id: 'cc_alt', game: 'chain', ev: 'alt', goal: 60, max: 1, text: 'Climb 60 m in Chain Crew', reward: 120 },
     { id: 'cc_cp', game: 'chain', ev: 'cp', goal: 3, text: 'Reach 3 checkpoints in Chain Crew', reward: 100 },
+    { id: 'cc_lava', game: 'chain', ev: 'lava', goal: 2, text: 'Escape the lava 2 times in Chain Crew', reward: 120 },
     { id: 'cc_top', game: 'chain', ev: 'top', goal: 1, text: 'Ring the summit bell in Chain Crew', reward: 250 },
   ];
   function missions() {

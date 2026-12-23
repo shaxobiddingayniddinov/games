@@ -49,14 +49,14 @@ function attach(ws) {
     if (m.t === 'create' && !room) {
       if (rooms.size >= MAX_ROOMS) { send(ws, { t: 'err', e: 'busy' }); return; }
       const team = m.team === 1 ? 1 : 0, hid = HEROES.includes(m.hid) ? m.hid : HEROES[0];
-      room = { code: newCode(), host: 1, next: 2, seats: [], state: 'lobby', t: Date.now() };
+      room = { code: newCode(), g: clean(m.g, 4) || '', host: 1, next: 2, seats: [], state: 'lobby', t: Date.now() };
       seat = { pid: 1, ws, name: clean(m.name, 16) || 'Player', team, hid };
       room.seats.push(seat); rooms.set(room.code, room); lobby(room);
     } else if (m.t === 'join' && !room) {
       const r = rooms.get(clean(m.code, 5).toUpperCase());
-      if (!r) { send(ws, { t: 'err', e: 'nocode' }); return; }
+      if (!r || r.g !== (clean(m.g, 4) || '')) { send(ws, { t: 'err', e: 'nocode' }); return; } // several games share these rooms: a code opens only in its own game
       if (r.state !== 'lobby') { send(ws, { t: 'err', e: 'started' }); return; }
-      if (r.seats.length >= MAX_SEATS) { send(ws, { t: 'err', e: 'full' }); return; }
+      if (r.seats.length >= (r.g === 'cc' ? 4 : MAX_SEATS)) { send(ws, { t: 'err', e: 'full' }); return; }
       const slot = freeSlot(r, m.team === 1 ? 1 : 0, m.hid);
       if (!slot) { send(ws, { t: 'err', e: 'full' }); return; }
       room = r; seat = { pid: r.next++, ws, name: clean(m.name, 16) || 'Player', team: slot.team, hid: slot.hid };

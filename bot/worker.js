@@ -154,7 +154,7 @@ async function secretFor(env) {
   const d = await crypto.subtle.digest('SHA-256', new TextEncoder().encode('playrush:' + env.BOT_TOKEN));
   return [...new Uint8Array(d)].slice(0, 20).map(b => b.toString(16).padStart(2, '0')).join('');
 }
-const APP_V = '20261221'; // bump to make phones load a fresh copy of the hub (Telegram caches the page)
+const APP_V = '20261223'; // bump to make phones load a fresh copy of the hub (Telegram caches the page)
 function appUrl(path, params) {
   const q = new URLSearchParams(Object.assign({}, params || {}, path ? {} : { v: APP_V })).toString();
   return APP + (path || '') + (q ? '?' + q : '');
@@ -345,6 +345,12 @@ async function onMessage(env, m) {
       await track(env, m.from, 'fc_invite');
       const code = fc[1].toUpperCase();
       return api(env, 'sendMessage', { chat_id: m.chat.id, text: `⚽ <b>REBOUND FC</b> — 2v2\n\nRoom / Xona: <code>${code}</code> 👇`, parse_mode: 'HTML', reply_markup: { inline_keyboard: [[{ text: t.play, web_app: { url: APP + 'rebound-fc/?room=' + code } }]] } });
+    }
+    const cc = /^cc_([A-Za-z0-9]{5})$/.exec(p);
+    if (cc) { // friend invite to a Chain Crew room
+      await track(env, m.from, 'cc_invite');
+      const code = cc[1].toUpperCase();
+      return api(env, 'sendMessage', { chat_id: m.chat.id, text: `🧗 <b>CHAIN CREW</b>\n\nRoom / Xona: <code>${code}</code> 👇`, parse_mode: 'HTML', reply_markup: { inline_keyboard: [[{ text: t.play, web_app: { url: APP + 'chain-crew/?room=' + code } }]] } });
     }
     const vm = /^vip_([A-Za-z0-9]{6,12})$/.exec(p);
     if (vm) return vipRedeem(env, m, vm[1]);
