@@ -1,2 +1,6 @@
 sfx.mp3 is made from sounds of "SFX Kit by Wyzowl" (https://github.com/wyzowl/sfx-kit), taken from the npm package @fastmotion/sfx 0.7.0.
 Licence: CC0 1.0 Universal (public domain): free for any use, no credit needed.
+
+music.mp3 is a cut and processed loop made for this game from "Epic Music" by viacheslavstarostin (Pixabay 642023), chosen by the owner of the game.
+Licence: Pixabay Content License (https://pixabay.com/service/license-summary/): free to use inside a game, no credit needed;
+the music may not be sold or handed out on its own.

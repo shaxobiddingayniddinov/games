@@ -9,3 +9,6 @@ sfx.mp3 is one mixed file made for this game. It holds short, cut and processed 
    audiopapkin 295849, daviddumaisaudio 194039, dragon-studio 401724 472378 386156 376892 382706,
    freesound_community 103347 44538 39172 43604 103774, koiroylers 355748, olenchic 155027, placidplace 21420,
    ribhavagrawal 230553, soundreality 137135, universfield 352695 567238, vadim_makes_sound 546619
+
+music.mp3 is one mixed file of three cut and processed loops made for this game, from Pixabay music chosen by the owner (same licence as 2):
+   leberch 262600 (menu), lnplusmusic 323181 (hiding), tunetank 414103 (chase)
