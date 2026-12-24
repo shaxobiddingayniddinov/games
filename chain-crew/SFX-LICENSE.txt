@@ -1,0 +1,2 @@
+sfx.mp3 is made from sounds of "SFX Kit by Wyzowl" (https://github.com/wyzowl/sfx-kit), taken from the npm package @fastmotion/sfx 0.7.0.
+Licence: CC0 1.0 Universal (public domain): free for any use, no credit needed.
