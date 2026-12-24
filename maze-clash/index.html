@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Maze Clash</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
-<script src="../shared/battery.js"></script>
+<script src="../shared/battery.js?v=2"></script>
 <script src="../shared/pr.js"></script>
 <script src="../server/maze-engine.js?v=race1"></script>
 <style>
@@ -600,7 +600,7 @@ function update(dt){T+=dt;updParts(dt);zv+=-zk*480*dt;zv*=Math.exp(-dt*12);zk=cl
  if(!inGame){demoT+=dt;if(demoT>.9&&!hop[0]&&!hop[1]){demoT=0;demoStep()}}}
 var fast=true;
 function busyFx(){if(parts.length||wallFx.length||shake>0||flash>0||Math.abs(zk)>.002||Math.abs(zv)>.02||ptr)return true;for(var i=0;i<4;i++)if(hop[i])return true;return false}
-function loop(now){var dt=Math.min(.05,(now-last)/1000);last=now;if(!qLow&&fast){pn++;pa+=dt;if(pn>=90){if(pa/pn>1/36){qLow=true;MAXP=200;layout()}pa=0;pn=0}}update(dt);render();
+function loop(now){var dt=Math.min(.05,(now-last)/1000);last=now;if(!qLow&&fast){pn++;pa+=dt;if(pn>=90){if(PR_battery.slow(pn/pa,36)){qLow=true;MAXP=200;layout()}pa=0;pn=0}}update(dt);render();
  fast=busyFx();if(fast)requestAnimationFrame(loop);else setTimeout(function(){requestAnimationFrame(loop)},26)}
 
 // ================= MENU / SHOP =================

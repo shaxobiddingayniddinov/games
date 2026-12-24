@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Dark Deck</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
-<script src="../shared/battery.js"></script>
+<script src="../shared/battery.js?v=2"></script>
 <script src="../shared/pr.js"></script>
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -779,7 +779,7 @@ let prT=4,brT=0,siT=0;function nerves(dt,m,dg){if(S.ph!==2)return;if((prT-=dt)<0
  if(S.lit>0){if((siT-=dt)<0){siT=2.05;SFX.siren(m.dead?0.08:0.15)}}else siT=2.4}
 function frame(ts){requestAnimationFrame(frame);let dt=Math.min(0.1,(ts-last)/1000||0.016);last=ts;if(document.hidden)return;rt+=dt;
  // too slow? draw fewer pixels
- if(inGame&&!paused){fpsN++;fpsT+=dt;if(fpsT>4){const f=fpsN/fpsT;fpsN=fpsT=0;if(f<44&&gql<2&&window.PR_battery&&PR_battery.idle()<4000&&++slowT>1){slowT=0;gql++;resize()}}}
+ if(inGame&&!paused){fpsN++;fpsT+=dt;if(fpsT>4){const f=fpsN/fpsT;fpsN=fpsT=0;if(gql<2&&PR_battery.slow(f,44)&&++slowT>1){slowT=0;gql++;resize()}}}
  if(!S)return;const run=!paused||mode==='online';let sd=dt;if(hitS>0){hitS-=dt;if(mode!=='online')sd=dt*0.12}
  const m=me>=0?S.pl[me]:null;
  if(run){if(m&&inGame)readIn(m);

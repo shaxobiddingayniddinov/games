@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Turf Rush</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
-<script src="../shared/battery.js"></script>
+<script src="../shared/battery.js?v=2"></script>
 <script src="../shared/pr.js"></script>
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -427,7 +427,7 @@ function update(rdt){if(slowT>0){slowT-=rdt;if(slowT<=0)slow=1}var dt=rdt*slow;T
 
 // ================= LOOP =================
 var last=performance.now(),pa=0,pn=0;
-function loop(now){requestAnimationFrame(loop);var rdt=Math.min(.1,(now-last)/1000);last=now;if(!qLow){pn++;pa+=rdt;if(pn>=90){if(pa/pn>1/38){qLow=true;resize()}pa=0;pn=0}}
+function loop(now){requestAnimationFrame(loop);var rdt=Math.min(.1,(now-last)/1000);last=now;if(!qLow){pn++;pa+=rdt;if(pn>=90){if(PR_battery.slow(pn/pa,38)){qLow=true;resize()}pa=0;pn=0}}
  if(st!=='pause')update(rdt);render()}
 resize();addEventListener('resize',resize);menuInfo();startDemo();requestAnimationFrame(loop);
 if(DEBUG)window.__tr={set zoom(v){zOv=v},set focus(i){focus=P[i]},get st(){return st},get me(){return me},get P(){return P},own:own,trl:trl,cnt:cnt,N:N,capture:capture,kill:kill,pct:pct,start:startGame,set mode(v){mode=v},get timeLeft(){return timeLeft},set timeLeft(v){timeLeft=v},endGame:endGame,bot:bot};

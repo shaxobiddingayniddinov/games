@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Chain Crew</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
-<script src="../shared/battery.js"></script>
+<script src="../shared/battery.js?v=2"></script>
 <script src="../shared/pr.js"></script>
 <script src="../shared/three.min.js"></script>
 <style>
@@ -1031,7 +1031,7 @@ const RD=new T3.WebGLRenderer({canvas:cv,antialias:true,powerPreference:'default
 RD.outputColorSpace=T3.SRGBColorSpace;RD.shadowMap.enabled=true;RD.shadowMap.type=T3.PCFSoftShadowMap;RD.toneMapping=T3.CustomToneMapping;RD.toneMappingExposure=0.72;RD.info.autoReset=false;
 let W=0,H=0,QUAL=0,POST=null;
 // 0 ultra .. 4 basic. post = bloom, light shafts and grading; sh = shadow map size
-const TIER=[{d:2,post:1,sh:2048},{d:1.3,post:1,sh:1024},{d:1.3,post:0,sh:1024},{d:1.15,post:0,sh:1024},{d:1,post:0,sh:0}];
+const TIER=[{d:2,post:1,sh:2048},{d:1.2,post:1,sh:1024},{d:1.3,post:0,sh:1024},{d:1.15,post:0,sh:1024},{d:1,post:0,sh:0}];
 const SC=new T3.Scene(),CAM=new T3.PerspectiveCamera(58,1,0.15,460);SC.fog=new T3.Fog('#bfe0f5',30,120);
 function layout(){W=innerWidth;H=innerHeight;const q=TIER[QUAL];RD.setPixelRatio(Math.min(q.d,window.devicePixelRatio||1));RD.setSize(W,H,false);CAM.aspect=W/H;CAM.fov=W<H?62:52;CAM.updateProjectionMatrix();if(q.post)postSize();else postFree();
  if(SUN.castShadow!==q.sh>0||SUN.shadow.mapSize.x!==q.sh&&q.sh){SUN.castShadow=q.sh>0;if(q.sh)SUN.shadow.mapSize.set(q.sh,q.sh);if(SUN.shadow.map){SUN.shadow.map.dispose();SUN.shadow.map=null}}}
@@ -1924,7 +1924,7 @@ function step1(){for(const p of M.pl){p.ox=p.x;p.oy=p.y;p.oz=p.z}stepWorld(M,FDT
 function applyIn(p){const w=worldDir();p.inp.x=w[0];p.inp.z=w[1];p.inp.j=IN.j;p.inp.g=IN.g;if(IN.k){p.inp.k=IN.k;IN.k=0}}
 // ---- power: AUTO, BEAUTY and SAVER ----
 let stillN=0,capF=0,batLow=false,nextF=0;const PHONE=TOUCH&&Math.min(screen.width,screen.height)<900;
-function gfxMode(){const m=save.gq|0,sv2=m===2||m===0&&batLow;capF=sv2?33.3:0;setQ(m===1?0:sv2?3:PHONE?1:0);slowT=slowN=0;cam.touchT=8}
+function gfxMode(){const m=save.gq|0;PR_battery.free=m===1;PR_battery.heavy=m===0;const sv2=m===2||m===0&&batLow;capF=sv2?33.3:0;setQ(m===1?0:sv2?3:PHONE?1:0);slowT=slowN=0;cam.touchT=8}
 function gfxNext(){save.gq=((save.gq|0)+1)%3;sv();gfxMode();return gfxName()}
 const gfxName=()=>['AUTO','BEAUTY','SAVER'][save.gq|0];
 if(navigator.getBattery)navigator.getBattery().then(b=>{const f=()=>{const l=!b.charging&&b.level<=0.2;if(l!==batLow){batLow=l;if(!(save.gq|0))gfxMode()}};b.addEventListener('levelchange',f);b.addEventListener('chargingchange',f);f()}).catch(()=>{});
@@ -1939,7 +1939,7 @@ function frame(ts){
   // a still picture behind a panel is drawn once, then the phone rests
   if(paused){if(++stillN<4||stillN%30===0)draw(0.0001,al)}else{stillN=0;draw(dt,al)}
   // a phone that cannot keep up gets a softer picture step by step
-  if(inGame&&!paused&&!document.hidden&&!(window.PR_battery&&PR_battery.gap())&&cam.touchT>0&&QUAL<4&&save.gq!==1){cam.touchT-=dt;slowT+=rd;if(++slowN===90){if(slowT/slowN>(capF>20?0.041:0.0215))setQ(QUAL+1);slowT=slowN=0}}
+  if(inGame&&!paused&&!document.hidden&&cam.touchT>0&&QUAL<4&&save.gq!==1){cam.touchT-=dt;slowT+=rd;if(++slowN===90){if(PR_battery.slow(slowN/slowT,capF>20?24:46))setQ(QUAL+1);slowT=slowN=0}}
  }catch(e){if(DEBUG)console.error(e);else throw e}}
 function flushEv(){if(!M)return;const ev=M.ev;M.ev=[];if(mode==='online'&&net.isHost())net.evq.push(...ev);for(const e of ev){if(mode==='menu'&&e.k!=='cru')continue;onEv(e)}}
 // ================= EVENTS (sounds, particles, coins) =================

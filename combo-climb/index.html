@@ -88,11 +88,12 @@
   body.touch.ing #toast{bottom:calc(max(18px,env(safe-area-inset-bottom)) + 140px)}
   #over .panel{padding:10px} #over .res b{font-size:19px} #over .mis{margin-bottom:5px!important;padding:5px 9px!important}
   @media (max-height:760px){#over .title{font-size:30px}#over .big{padding:9px}#over .g1{font-size:24px}}
-  @media (max-height:560px){.logo{font-size:44px}.g1{font-size:24px}.big{padding:8px}.menu{width:min(560px,100%);grid-template-columns:1fr 1fr 1fr}.g1{grid-column:1/4}}
+  @media (max-height:560px){.logo{font-size:44px}.g1{font-size:24px}.big{padding:8px}}
+  @media (max-height:560px) and (min-width:480px){.menu{width:min(560px,100%);grid-template-columns:1fr 1fr 1fr}.g1{grid-column:1/4}}
 </style>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <script>(function(){try{var W=window.Telegram&&Telegram.WebApp;if(W){W.ready();W.expand();W.disableVerticalSwipes&&W.disableVerticalSwipes();W.requestFullscreen&&W.requestFullscreen();W.setHeaderColor&&W.setHeaderColor("#000000");}}catch(e){}})();</script>
-<script src="../shared/battery.js"></script>
+<script src="../shared/battery.js?v=2"></script>
 <script src="../shared/pr.js"></script>
 <script>window.__prPlay=function(){var n=Date.now();if(n-(window.__prT||0)<45000)return;window.__prT=n;try{PR.track("any","play",1)}catch(e){}};</script>
 </head>

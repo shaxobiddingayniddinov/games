@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Toy Siege</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
-<script src="../shared/battery.js"></script>
+<script src="../shared/battery.js?v=2"></script>
 <script src="../shared/pr.js"></script>
 <script src="../shared/three.min.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -354,7 +354,7 @@ function music(on,mode,bpm){if(!ac())return;MUS.on=on;if(mode!=null)MUS.mode=mod
 
 // ================= renderer & scene =================
 var cv=$('c'),RD=new THREE.WebGLRenderer({canvas:cv,antialias:true,powerPreference:'high-performance'});
-var DPR=Math.min(window.devicePixelRatio||1,2);RD.setPixelRatio(DPR);
+var DPR=Math.min(window.devicePixelRatio||1,PR_battery.phone?1.5:2);RD.setPixelRatio(DPR);
 RD.toneMapping=THREE.NoToneMapping;RD.shadowMap.enabled=true;RD.shadowMap.type=THREE.PCFSoftShadowMap;var HQ=/[?&]hq/.test(location.search);
 var scene=new THREE.Scene();scene.background=new THREE.Color('#5aa84a');
 var cam=new THREE.PerspectiveCamera(30,1,1,400);
@@ -1544,7 +1544,7 @@ function frame(nw){requestAnimationFrame(frame);var dt=Math.min(.05,(nw-last)/10
  else{intro=0;var fv=VH>VW?40:30;if(cam.fov!==fv){cam.fov=fv;cam.updateProjectionMatrix()}var p=menuPos();cam.position.copy(p);cam.lookAt(0,0,1.5);menuAnim(TT);if(!frame.lt||TT-frame.lt>1){frame.lt=TT;if(VIEW==='lobby'&&!$('lobby').classList.contains('hidden'))renderSlotsLite()}}
  updWorld(dt);updP(dt);updFX(dt);autoQ(dt);RD.render(scene,cam);drawOverlay(dt)}
 // adaptive quality: lower resolution first, then soft shadows, if the phone struggles
-var AQ={t:0,lv:0};function autoQ(dt){if(HQ||PAUSED)return;AQ.t+=dt;if(AQ.t<4)return;if(fpsA<44&&AQ.lv<3){AQ.lv++;AQ.t=0;if(AQ.lv===1){DPR=Math.min(DPR,1.5);RD.setPixelRatio(DPR);resize()}else if(AQ.lv===2){DPR=Math.min(DPR,1.2);RD.setPixelRatio(DPR);resize()}else{sun.shadow.mapSize.set(1024,1024);if(sun.shadow.map){sun.shadow.map.dispose();sun.shadow.map=null}}}else if(fpsA>=44)AQ.t=0}
+var AQ={t:0,lv:0};function autoQ(dt){if(HQ||PAUSED)return;AQ.t+=dt;if(AQ.t<4)return;if(PR_battery.slow(fpsA,44)&&AQ.lv<3){AQ.lv++;AQ.t=0;if(AQ.lv===1){DPR=Math.min(DPR,1.5);RD.setPixelRatio(DPR);resize()}else if(AQ.lv===2){DPR=Math.min(DPR,1.2);RD.setPixelRatio(DPR);resize()}else{sun.shadow.mapSize.set(1024,1024);if(sun.shadow.map){sun.shadow.map.dispose();sun.shadow.map=null}}}else if(!PR_battery.slow(fpsA,44))AQ.t=0}
 function menuPos(){var a=Math.sin(TT*.07)*.55,r=36;return new THREE.Vector3(Math.sin(a)*r*.55,30,Math.cos(a)*r)}
 function renderSlotsLite(){var t=now();if(S.unl&&S.unl.end<=t){renderSlots();return}var u=document.querySelector('.slot.unl');if(u&&S.unl){var tx=u.lastChild;if(tx&&tx.nodeType===3)tx.textContent='⏳ '+fmtL((S.unl.end-t)/1000)}
  var fc=$('freeC');if(fc){var fr=S.free<=t,sm=fc.querySelector('small');if(sm)sm.textContent=fr?'Tap to open!':'in '+fmtL((S.free-t)/1000);fc.classList.toggle('rdy',fr)}}

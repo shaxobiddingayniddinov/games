@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Fakers</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
-<script src="../shared/battery.js"></script>
+<script src="../shared/battery.js?v=2"></script>
 <script src="../shared/pr.js"></script>
 <script src="../shared/three.min.js"></script>
 <style>
@@ -120,7 +120,7 @@ const RD=new T3.WebGLRenderer({canvas:cv,antialias:true,powerPreference:'default
 RD.outputColorSpace=T3.SRGBColorSpace;RD.shadowMap.enabled=true;RD.shadowMap.type=T3.PCFSoftShadowMap;RD.shadowMap.autoUpdate=false;RD.toneMapping=T3.CustomToneMapping;RD.toneMappingExposure=0.8;RD.info.autoReset=false;
 let w=0,h=0,QUAL=0,POST=null,rt=0;
 // 0 best .. 3 simplest. post = bloom and grading; sh = shadow map size; cr = people in the stands
-const TIER=[{d:2,post:1,sh:2048,sv:2},{d:1.4,post:1,sh:2048,sv:3},{d:1.3,post:0,sh:1024,sv:4},{d:1,post:0,sh:1024,sv:8}];
+const TIER=[{d:2,post:1,sh:2048,sv:2},{d:1.25,post:1,sh:1536,sv:2},{d:1.3,post:0,sh:1024,sv:4},{d:1,post:0,sh:1024,sv:8}];
 const SC=new T3.Scene(),CAM=new T3.PerspectiveCamera(60,1,0.07,220);
 const col=c=>new T3.Color(c),V1=new T3.Vector3(),V2=new T3.Vector3(),VP=new T3.Vector3(),M4=new T3.Matrix4(),Q4=new T3.Quaternion(),E3=new T3.Euler(),N3=new T3.Matrix3(),C1=new T3.Color(),C2=new T3.Color(),VS=new T3.Vector3(1,1,1),UP=new T3.Vector3(0,1,0);
 const HEMI=new T3.HemisphereLight('#cfe2ff','#3a4560',0.7),SUN=new T3.DirectionalLight('#fff4de',2.4);SUN.castShadow=true;
@@ -1034,9 +1034,9 @@ function tick(dt){rt+=dt;GU.uT.value=rt;if(inGame&&G){const p=G.ps[me];if(!p.bot
   drawPeople(dt,rt);propsStep(dt);partStep(dt);bitStep(dt);boltStep(dt);if(MAP.water.length&&QUAL<3&&rnd()<dt*26){const q=MAP.water[0],a=rnd()*TAU;pt('p',q[0],q[1]+.15,q[2],Math.cos(a)*1.3,1.6+rnd(),Math.sin(a)*1.3,'#d8f6ff',.07,.8,{g:6,d:.4,a:.8})}camStep(dt,rt);if(PNT.on&&PNT.sT>0&&(PNT.sT-=dt)<=0)PNT.score();marks(dt,rt);hud(dt);labels(dt);if(G.ph==='end')endStep(dt)}
  else menuTick(dt);SKY.position.copy(CAM.position);shadows();return false}
 function frame(now){requestAnimationFrame(frame);const n=now/1000;let dt=n-last;if(gfx30&&dt<.0303)return;last=n;if(dt<=0)return;const real=dt;dt=Math.min(dt,.05);if(glOff||window.DBG_MAN)return;const sk=tick(dt);if(!sk)renderFrame();
- if(real<.2&&document.visibilityState==='visible'){fps=lerp(fps,1/real,.04);if(!save.gq&&inGame&&!sk&&!gfx30&&performance.now()-lastTouch<6000&&QUAL<3){if(fps<44)badT+=real;else badT=Math.max(0,badT-real*.5);if(badT>2.8){badT=0;fps=60;setQ(QUAL+1);save.qa=QUAL;sv()}}}}
+ if(real<.2&&document.visibilityState==='visible'){fps=lerp(fps,1/real,.04);if(!save.gq&&inGame&&!sk&&!gfx30&&performance.now()-lastTouch<6000&&QUAL<3){if(PR_battery.slow(fps,44))badT+=real;else badT=Math.max(0,badT-real*.5);if(badT>2.8){badT=0;fps=60;setQ(QUAL+1);save.qa=QUAL;sv()}}}}
 let lastTouch=0,batLow=false;addEventListener('pointerdown',()=>{lastTouch=performance.now();ac()},{passive:true,capture:true});addEventListener('pointermove',()=>{lastTouch=performance.now()},{passive:true});addEventListener('keydown',()=>{lastTouch=performance.now()});
-function gfxMode(){const g=save.gq|0,s=g===2||(g===0&&batLow),ph=/Mobi|Android|iPhone|iPad/i.test(navigator.userAgent);gfx30=s;setQ(s?3:g===1?0:save.qa!=null?save.qa:ph?1:0)}
+function gfxMode(){const g=save.gq|0;if(save.qv!==2){save.qv=2;save.qa=null}PR_battery.free=g===1;PR_battery.heavy=g===0;const s=g===2||(g===0&&batLow),ph=/Mobi|Android|iPhone|iPad/i.test(navigator.userAgent);gfx30=s;setQ(s?3:g===1?0:save.qa!=null?save.qa:ph?1:0)}
 if(navigator.getBattery)navigator.getBattery().then(b=>{const f=()=>{const l=!b.charging&&b.level<=.2;if(l!==batLow){batLow=l;gfxMode()}};f();b.onlevelchange=b.onchargingchange=f}).catch(()=>{});
 addEventListener('resize',()=>{layout();LT={}});
 // ================= MENU =================

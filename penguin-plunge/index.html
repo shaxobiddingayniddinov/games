@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Penguin Plunge</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
-<script src="../shared/battery.js"></script>
+<script src="../shared/battery.js?v=2"></script>
 <script src="../shared/pr.js"></script>
 <script src="../shared/three.min.js"></script>
 <style>
@@ -145,7 +145,7 @@ function hap(t){try{PR.hap(t)}catch(e){}}
 /* ===== three setup ===== */
 var cv=$('c'),W=innerWidth,H=innerHeight;
 var R=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:true,powerPreference:'high-performance'});
-var DPR=Math.min(2,devicePixelRatio||1);R.setPixelRatio(DPR);R.setSize(W,H);R.setClearColor(0x000000,0);
+var DPR=Math.min(PR_battery.phone?1.5:2,devicePixelRatio||1);R.setPixelRatio(DPR);R.setSize(W,H);R.setClearColor(0x000000,0);
 var scene=new THREE.Scene();scene.fog=new THREE.Fog(0xe4f3ff,40,150);
 var cam=new THREE.PerspectiveCamera(64,W/H,.1,260);
 scene.add(new THREE.HemisphereLight(0xffffff,0xc4d8f0,1.55));

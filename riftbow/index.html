@@ -3,7 +3,7 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Riftbow: Dungeon Hunter</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
-<script src="../shared/battery.js"></script>
+<script src="../shared/battery.js?v=2"></script>
 <script src="../shared/pr.js"></script>
 <script src="../shared/three.min.js"></script>
 <style>
@@ -201,7 +201,7 @@ function notify(t){try{PR.notify(t)}catch(e){}}
 
 /* ============ renderer / scene ============ */
 var gl=$('gl'),RD=new THREE.WebGLRenderer({canvas:gl,antialias:true,powerPreference:'high-performance'});
-var DPR=Math.min(window.devicePixelRatio||1,2);RD.setPixelRatio(DPR);
+var DPR=Math.min(window.devicePixelRatio||1,PR_battery.phone?1.5:2);RD.setPixelRatio(DPR);
 var scene=new THREE.Scene();scene.background=new THREE.Color(0x06050d);scene.fog=new THREE.Fog(0x06050d,30,52);
 var cam=new THREE.PerspectiveCamera(42,1,.5,140);
 var hemi=new THREE.HemisphereLight(0xc4d4ff,0x2a1838,1.25);scene.add(hemi);

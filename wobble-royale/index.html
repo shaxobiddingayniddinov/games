@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Wobble Royale</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
-<script src="../shared/battery.js"></script>
+<script src="../shared/battery.js?v=2"></script>
 <script src="../shared/pr.js"></script>
 <script src="../shared/three.min.js"></script>
 <style>
@@ -217,7 +217,7 @@ function music(on,vol){if(!ac())return;MUS.on=on;if(on){if(MUS.next<AC.currentTi
 
 // ================= renderer & scene =================
 var cv=$('c'),RD=new THREE.WebGLRenderer({canvas:cv,antialias:true,powerPreference:'high-performance'});
-var DPR=Math.min(window.devicePixelRatio||1,2);RD.setPixelRatio(DPR);
+var DPR=Math.min(window.devicePixelRatio||1,PR_battery.phone?1.5:2);RD.setPixelRatio(DPR);
 var scene=new THREE.Scene(),HORIZON=new THREE.Color('#ffd9f2');scene.fog=new THREE.Fog(HORIZON,70,190);
 var cam=new THREE.PerspectiveCamera(60,1,.3,600);
 scene.add(new THREE.HemisphereLight(0xf4f0ff,0xb6a0d8,1.7));
@@ -1150,7 +1150,7 @@ setMute(muted);
 // ================= loop =================
 var last=performance.now(),fpsA=60,adaptT=0,hudT=0;
 function frame(now){requestAnimationFrame(frame);var dt=Math.min(.05,(now-last)/1000);last=now;fpsA+=(1/Math.max(dt,.001)-fpsA)*.05;
- adaptT+=dt;if(adaptT>2.5){adaptT=0;if(fpsA<45&&DPR>1.1){DPR=Math.max(1,DPR-.25);RD.setPixelRatio(DPR);resize()}}
+ adaptT+=dt;if(adaptT>2.5){adaptT=0;if(PR_battery.slow(fpsA,45)&&DPR>1.1){DPR=Math.max(1,DPR-.25);RD.setPixelRatio(DPR);resize()}}
  if(!paused&&phase!=='menu'&&phase!=='over'&&ROUND){gameTick(dt);fixedAcc+=dt;var n=0;while(fixedAcc>=STEP&&n<4){simStep(STEP);fixedAcc-=STEP;n++}if(n===4)fixedAcc=0;
   for(var i=0;i<chars.length;i++)animChar(chars[i],dt);
   if(phase==='play'||phase==='count'){hudT-=dt;if(hudT<=0){hudT=.2;updHud()}}}

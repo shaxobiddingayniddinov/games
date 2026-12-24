@@ -64,7 +64,7 @@
 </style>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <script>(function(){try{var W=window.Telegram&&Telegram.WebApp;if(W){W.ready();W.expand();W.disableVerticalSwipes&&W.disableVerticalSwipes();W.requestFullscreen&&W.requestFullscreen();W.setHeaderColor&&W.setHeaderColor("#000000");}}catch(e){}})();</script>
-<script src="../shared/battery.js"></script>
+<script src="../shared/battery.js?v=2"></script>
 <script src="../shared/pr.js"></script>
 <script>window.__prPlay=function(){var n=Date.now();if(n-(window.__prT||0)<45000)return;window.__prT=n;try{PR.track("any","play",1)}catch(e){}};</script>
 </head>
@@ -861,7 +861,7 @@ let last = performance.now(), ftAvg = 16, perfT = 0;
 function loop(now){
   const raw = Math.min(.05, (now - last) / 1000); last = now;
   ftAvg = ftAvg * .95 + raw * 1000 * .05; perfT += raw;
-  if (perfT > 2) { perfT = 0; if (ftAvg > 24 && DPR > 1) { DPR = Math.max(1, DPR - .5); resize(); } }
+  if (perfT > 2) { perfT = 0; if (PR_battery.slow(1000 / ftAvg, 41) && DPR > 1) { DPR = Math.max(1, DPR - .5); resize(); } }
   let dt = Math.min(1 / 30, raw);
   if (slow > 0) { slow -= raw; dt *= .3; }
   if (state === 'play' && G.started) updatePlay(dt);

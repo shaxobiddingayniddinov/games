@@ -79,6 +79,7 @@
   .tc .hitb{background:rgba(255,70,85,.45)} .tc .jmp{background:rgba(31,200,255,.4)}
   #touch1 .L{left:max(16px,env(safe-area-inset-left))} #touch1 .R{right:max(16px,env(safe-area-inset-right))}
   #touch2 .L{left:max(16px,env(safe-area-inset-left))} #touch2 .R{right:max(16px,env(safe-area-inset-right))}
+  @media (max-width:400px){.tc{gap:8px}.tc button{width:70px;height:70px;font-size:14px}#touch1 .L,#touch2 .L{left:10px}#touch1 .R,#touch2 .R{right:10px}}
   @media (pointer:fine){#touch1,#touch2{display:none!important}}
   /* result */
   #result{background:radial-gradient(circle at 50% 40%,rgba(122,60,255,.6),rgba(27,18,64,.92))}
@@ -96,7 +97,7 @@
 </style>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <script>(function(){try{var W=window.Telegram&&Telegram.WebApp;if(W){W.ready();W.expand();W.disableVerticalSwipes&&W.disableVerticalSwipes();W.requestFullscreen&&W.requestFullscreen();W.setHeaderColor&&W.setHeaderColor("#000000");}}catch(e){}})();</script>
-<script src="../shared/battery.js"></script>
+<script src="../shared/battery.js?v=2"></script>
 <script src="../shared/pr.js"></script>
 <script>window.__prPlay=function(){var n=Date.now();if(n-(window.__prT||0)<45000)return;window.__prT=n;try{PR.track("any","play",1)}catch(e){}};</script>
 </head>

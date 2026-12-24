@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>PODIUM</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
-<script src="../shared/battery.js"></script>
+<script src="../shared/battery.js?v=2"></script>
 <script src="../shared/pr.js"></script>
 <script src="../shared/three.min.js"></script>
 <style>
@@ -105,11 +105,11 @@ const fbm=(x,y,o)=>{let s=0,a=.5,f=1;for(let i=0;i<(o||4);i++){s+=noise(x*f+i*17
 // ================= 3D: RENDERER, QUALITY STEPS, LAST PASSES =================
 const T3=THREE,CNV=$('c');
 T3.ShaderChunk.tonemapping_pars_fragment=T3.ShaderChunk.tonemapping_pars_fragment.replace('vec3 CustomToneMapping( vec3 color ) { return color; }','vec3 CustomToneMapping(vec3 c){c*=toneMappingExposure;float p=max(c.r,max(c.g,c.b));c=mix(c,vec3(p),smoothstep(1.6,9.,p)*.55);return clamp((c*(2.51*c+.03))/(c*(2.43*c+.59)+.14),0.,1.);}');
-const RD=new T3.WebGLRenderer({canvas:CNV,antialias:true,powerPreference:'high-performance',alpha:false});
+const RD=new T3.WebGLRenderer({canvas:CNV,antialias:true,powerPreference:'default',alpha:false});
 RD.outputColorSpace=T3.SRGBColorSpace;RD.shadowMap.enabled=true;RD.shadowMap.type=T3.PCFShadowMap;RD.shadowMap.autoUpdate=false;RD.toneMapping=T3.CustomToneMapping;RD.toneMappingExposure=0.8;RD.info.autoReset=false;
 let w=0,h=0,QUAL=0,POST=null,rt=0;
 // 0 best .. 3 simplest: d = sharpness, ms = smooth edges, ssr = real reflections on wet ground, mb = motion blur, sh = shadow map, sv = a new shadow every n frames
-const TIER=[{d:1.8,post:1,ms:4,ssr:18,mb:8,sh:2048,sv:1},{d:1.35,post:1,ms:2,ssr:11,mb:6,sh:1536,sv:2},{d:1.15,post:1,ms:0,ssr:0,mb:4,sh:1024,sv:3},{d:1,post:0,ms:0,ssr:0,mb:0,sh:1024,sv:5}];
+const TIER=[{d:1.8,post:1,ms:4,ssr:18,mb:8,sh:2048,sv:1},{d:1.2,post:1,ms:2,ssr:7,mb:4,sh:1024,sv:2},{d:1.15,post:1,ms:0,ssr:0,mb:4,sh:1024,sv:3},{d:1,post:0,ms:0,ssr:0,mb:0,sh:1024,sv:5}];
 const SC=new T3.Scene(),CAM=new T3.PerspectiveCamera(50,1,0.1,2400);SC.add(CAM);
 const col=c=>new T3.Color(c),V1=new T3.Vector3(),V2=new T3.Vector3(),VV3=new T3.Vector3(),VP=new T3.Vector3(),M4=new T3.Matrix4(),M5=new T3.Matrix4(),QT4=new T3.Quaternion(),E3=new T3.Euler(),C1=new T3.Color(),C2=new T3.Color(),UP=new T3.Vector3(0,1,0);
 const HEMI=new T3.HemisphereLight('#cfe2ff','#3a4560',0.2),SUN=new T3.DirectionalLight('#fff4de',2.4);SUN.castShadow=true;
@@ -1551,8 +1551,8 @@ function tick(dt){rt+=dt;GU.uT.value=rt;CRU.uCh.value=damp(CRU.uCh.value,0,.7,dt
  else return 1;
  CAM.updateMatrixWorld();cellUpd();PF.upd(dt);SK.upd(dt);MK.upd();WX.upd(dt);FL.beg();if(LK&&LK.night||mode==='menu'||mode==='pod')for(const f of FLS)FL.put(f[0],f[1],f[2],f[3],f[4],f[5],f[6]);FL.end();FXV.flash=damp(FXV.flash,0,5,dt)}
 let last=0,fps=60,fN=0,fS=0,gfx30=false,batLow=false,slow2=0;
-function frame(now){requestAnimationFrame(frame);const n=now/1000;let dt=n-last;if(gfx30&&dt<.0303)return;last=n;if(dt<=0)return;const real=dt;dt=Math.min(dt,.05);if(glOff||window.DBG_MAN)return;const sk=tick(dt);if(!sk&&!window.DBG_NR)renderFrame(dt);if(real<.5&&mode==='play'&&!paused&&EV&&EV.it<=0){fS+=real;fN++;if(fS>2.4){fps=fN/fS;fS=0;fN=0;const lim=gfx30?0:38;if(fps<lim&&save.gq===0&&QUAL<3){if(++slow2>=2){slow2=0;save.qa=QUAL+1;sv();setQ(QUAL+1)}}else slow2=0}}}
-function gfxMode(){const g=save.gq|0,s=g===2||(g===0&&batLow),ph=/Mobi|Android|iPhone|iPad/i.test(navigator.userAgent),weak=(navigator.hardwareConcurrency||8)<=4||(navigator.deviceMemory||8)<=3;gfx30=s;setQ(s?3:g===1?0:save.qa!=null?save.qa:ph?(weak&&!/iPhone|iPad/.test(navigator.userAgent)?2:1):0)}
+function frame(now){requestAnimationFrame(frame);const n=now/1000;let dt=n-last;if(gfx30&&dt<.0303)return;last=n;if(dt<=0)return;const real=dt;dt=Math.min(dt,.05);if(glOff||window.DBG_MAN)return;const sk=tick(dt);if(!sk&&!window.DBG_NR)renderFrame(dt);if(real<.5&&mode==='play'&&!paused&&EV&&EV.it<=0){fS+=real;fN++;if(fS>2.4){fps=fN/fS;fS=0;fN=0;const lim=gfx30?0:38;if(PR_battery.slow(fps,lim)&&save.gq===0&&QUAL<3){if(++slow2>=2){slow2=0;save.qa=QUAL+1;sv();setQ(QUAL+1)}}else slow2=0}}}
+function gfxMode(){const g=save.gq|0;if(save.qv!==2){save.qv=2;save.qa=null}PR_battery.free=g===1;PR_battery.heavy=g===0;const s=g===2||(g===0&&batLow),ph=/Mobi|Android|iPhone|iPad/i.test(navigator.userAgent),weak=(navigator.hardwareConcurrency||8)<=4||(navigator.deviceMemory||8)<=3;gfx30=s;setQ(s?3:g===1?0:save.qa!=null?save.qa:ph?(weak&&!/iPhone|iPad/.test(navigator.userAgent)?2:1):0)}
 if(navigator.getBattery)navigator.getBattery().then(b=>{const f=()=>{const l=!b.charging&&b.level<=.2;if(l!==batLow){batLow=l;gfxMode()}};f();b.onlevelchange=b.onchargingchange=f}).catch(()=>{});
 const myName=()=>{let n='';try{n=TG.initDataUnsafe.user.first_name}catch(e){}return String(n||L('Player')).slice(0,14)};
 let rsz=0;const onSize=()=>{clearTimeout(rsz);rsz=setTimeout(()=>{layout();if(EV){EV.tw=0;EV.mh=0;if(EV.on&&mode==='play'){const t=$('tip').className;hudRows()}}},60)};addEventListener('resize',onSize);addEventListener('orientationchange',onSize);

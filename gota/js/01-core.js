@@ -24,12 +24,13 @@ const BASE_C = [{ x: mk(-86), z: mk(92) }, { x: mk(86), z: mk(-92) }], BASE_R = 
 // ---------- graphics quality presets (menu: Past / O'rta / Yuqori) ----------
 const QUALITY = {
   past: { name: 'Past', lines: 1, pr: 1, shadows: false, shadowMap: 1024, bloom: false, grade: false, grass: 2600, trees: 1300, ground: 1536, ambient: .4, pmax: 600 },
-  orta: { name: "O'rta", lines: 2, pr: 1.5, shadows: true, shadowMap: 1024, bloom: true, grade: true, grass: 5200, trees: 2000, ground: 2048, ambient: .75, pmax: 1200 },
+  orta: { name: "O'rta", lines: 2, pr: 1.25, shadows: true, shadowMap: 1024, bloom: true, grade: true, grass: 5200, trees: 2000, ground: 2048, ambient: .75, pmax: 1200 },
   yuqori: { name: 'Yuqori', lines: 3, pr: 2, shadows: true, shadowMap: 2048, bloom: true, grade: true, grass: 9500, trees: 2800, ground: 2048, ambient: 1, pmax: 2200 },
 };
 let QKEY = (() => { try { return localStorage.getItem('toj_q') || (IS_TOUCH ? 'orta' : 'yuqori'); } catch (e) { return 'orta'; } })();
 if (!QUALITY[QKEY]) QKEY = 'orta';
 const Q = QUALITY[QKEY];
+if (window.PR_battery) { PR_battery.heavy = QKEY !== 'yuqori'; PR_battery.free = QKEY === 'yuqori'; } // phones: cool frame rate, full rate only in the best quality
 
 // ---------- Hero data (original heroes) ----------
 const HEROES = {

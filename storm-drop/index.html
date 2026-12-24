@@ -3,7 +3,7 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Storm Drop: Battle Royale</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
-<script src="../shared/battery.js"></script>
+<script src="../shared/battery.js?v=2"></script>
 <script src="../shared/pr.js"></script>
 <script src="../shared/three.min.js"></script>
 <style>
@@ -222,7 +222,7 @@ function notify(t){try{PR.notify(t)}catch(e){}}
 
 /* ============ renderer / scene ============ */
 var gl=$('gl'),RD=new THREE.WebGLRenderer({canvas:gl,antialias:true,powerPreference:'high-performance'});
-var DPR=Math.min(window.devicePixelRatio||1,1.6);RD.setPixelRatio(DPR);
+var DPR=Math.min(window.devicePixelRatio||1,PR_battery.phone?1.4:1.6);RD.setPixelRatio(DPR);
 RD.shadowMap.enabled=true;RD.shadowMap.type=THREE.PCFSoftShadowMap;
 var scene=new THREE.Scene();scene.background=new THREE.Color(0x1a6a8a);scene.fog=new THREE.Fog(0x1a6a8a,60,120);
 var cam=new THREE.PerspectiveCamera(40,1,1,260);
@@ -917,7 +917,7 @@ function frame(now){
  if(window.__camO){var co=window.__camO;cam.position.set(co[0],co[1],co[2]);cam.lookAt(co[3],co[4],co[5])}
  RD.render(scene,cam);drawHud(rdt);
  /* adaptive quality */
- if(SCR==='game'&&QUAL>0){if(FPSv<38)lowT+=rdt;else lowT=Math.max(0,lowT-rdt);if(lowT>3){lowT=0;QUAL--;if(QUAL===1){RD.shadowMap.enabled=false;scene.traverse(function(o){if(o.material&&o.material.needsUpdate!==undefined)o.material.needsUpdate=true})}else{RD.setPixelRatio(Math.min(DPR,1.25));resize()}}}}
+ if(SCR==='game'&&QUAL>0){if(PR_battery.slow(FPSv,38))lowT+=rdt;else lowT=Math.max(0,lowT-rdt);if(lowT>3){lowT=0;QUAL--;if(QUAL===1){RD.shadowMap.enabled=false;scene.traverse(function(o){if(o.material&&o.material.needsUpdate!==undefined)o.material.needsUpdate=true})}else{RD.setPixelRatio(Math.min(DPR,1.25));resize()}}}}
 
 /* ============ boot ============ */
 function init(){

@@ -4,9 +4,14 @@
 // keep the same speed; only the number of frames per second drops.
 //   touching / holding a button / pressing keys -> full rate, but never more than 60 fps: a 90/120/144 Hz screen
 //                                                would otherwise draw up to twice the frames for the same game
-//   no input for 8 s   -> ~30 fps   (menus, results, watching a battle)
+//   no input for 2-8 s -> ~30 fps   (menus, results, watching a battle; 2 s on phones in 3D games, 4 s in 2D games)
 //   no input for 120 s -> ~10 fps   (phone left on the table)
-// A game can opt out with window.PR_FULL_FPS = true.
+// COOL PHONE (2026-12-24, the owner's phone got hot): the heavy 3D games set PR_battery.heavy = true for their AUTO
+// graphics: on a phone they run at an even part of the screen's own rate (60 Hz -> 30, 90 -> 45, 120 -> 40 fps).
+// In every other game a phone that cannot hold 60 fps would run flat out all the time and get hot. After three
+// slow stretches the game is locked to an even 30 fps, so the phone rests half of the time; remembered for a day.
+// A game's own quality check must ask PR_battery.slow(fps, limit), never compare with a fixed number.
+// A game can opt out with window.PR_FULL_FPS = true, or only out of the 30 fps lock with PR_battery.free = true.
 (function () {
   if (window.__prBattery || !window.requestAnimationFrame) return;
   window.__prBattery = true;
@@ -25,21 +30,66 @@
   addEventListener('keyup', function () { keys = 0; poke(); }, opt);
   addEventListener('blur', function () { held = 0; keys = 0; });
   document.addEventListener('visibilitychange', poke);
-  function gap() {
-    if (window.PR_FULL_FPS || held > 0 || keys) return 0;
-    var idle = now() - lastIn;
-    return idle > 120000 ? 100 : idle > 8000 ? 33 : 0;
+  var phone = false, slug = (location.pathname.match(/([\w-]+)\/(?:index\.html)?$/) || [])[1] || 'hub';
+  try { phone = matchMedia('(pointer: coarse)').matches && Math.min(screen.width, screen.height) < 900; } catch (e) {}
+  // games where a tap is all there is and seconds pass between two taps
+  var BEAT = /^(neon-pulse|melody-tap|tower-stack|feather-dash|stick-swing)$/.test(slug);
+  var gl = 0, cool = false, KEY = 'pr_cool_' + slug;
+  try { cool = phone && now() + performance.timeOrigin - (+localStorage.getItem(KEY) || 0) < 864e5; } catch (e) {}
+  if (phone) try {
+    var GC = HTMLCanvasElement.prototype.getContext;
+    HTMLCanvasElement.prototype.getContext = function (k) { if (/webgl/.test(k)) gl = 1; return GC.apply(this, arguments); };
+  } catch (e) {}
+  // the screen's own rate, from the shortest steps between two display frames
+  var rt = 0, ds = [], hz = 60;
+  function rate(t) {
+    var d = t - rt; if (d <= 0) return; rt = t;
+    if (d < 60) ds.push(d);
+    if (ds.length < 60) return;
+    ds.sort(function (a, b) { return a - b; }); d = ds[12]; ds.length = 0;
+    hz = d < 7.6 ? 144 : d < 9.7 ? 120 : d < 13.5 ? 90 : 60;
   }
+  var STEPC = { 60: 33.3, 90: 22.2, 120: 25, 144: 27.7 };
+  function locked() { return cool && !api.free; }
+  var capT = -1e9, capG = 33; // when the frames were held back last
+  function gap() {
+    if (window.PR_FULL_FPS) return 0;
+    var idle = now() - lastIn, on = held > 0 || keys;
+    if (!on && idle > 120000) return 100;
+    if (locked() || (!on && idle > (!phone || BEAT ? 8000 : gl ? 2000 : 4000))) return 33;
+    return phone && api.heavy && !api.free ? STEPC[hz] : 0;
+  }
+  // how fast do the frames really come while the game asks for 60?
+  var mT = 0, mN = 0, bad = 0, prev = 0;
+  function watch(t, g) {
+    var d = t - prev; prev = t;
+    if (g) { capT = t; capG = g; }
+    if (!phone || cool || api.free || g > 30 || window.PR_FULL_FPS || document.hidden) { mT = mN = 0; return; }
+    if (d > 120 || d <= 0) return; // loading, a shader being built, coming back
+    mT += d; mN++;
+    if (mT < 3000) return;
+    bad = mN / mT * 1000 < (g ? 840 / g : 50) ? bad + 1 : 0; mT = mN = 0;
+    if (bad >= 3) { cool = true; try { localStorage.setItem(KEY, Math.round(now() + performance.timeOrigin)); } catch (e) {} }
+  }
+  var api = window.PR_battery = {
+    free: false, heavy: false, phone: phone,
+    idle: function () { return now() - lastIn; }, gap: gap,
+    // for a game's own quality check: is `fps` really slow, or is it only this saver holding frames back?
+    slow: function (fps, lim) { return fps < (now() - capT < 4000 ? (gap() > 50 ? 0 : Math.min(lim, 830 / capG)) : lim); },
+    cool: function (v) { if (v != null) cool = !!v; return locked(); }
+  };
   var raw = window.requestAnimationFrame.bind(window), rawCancel = window.cancelAnimationFrame.bind(window);
   var seq = 0, live = {}, allowT = -1, next = 0, STEP = 1000 / 60;
   window.requestAnimationFrame = function (cb) {
     var id = ++seq;
     function tick(t) {
+      rate(t);
       var g = gap();
       // one decision per display frame, shared by every loop on the page
       if (t !== allowT) {
         if (g ? t - allowT < g - 4 : !window.PR_FULL_FPS && t < next - 3) { live[id] = raw(tick); return; }
         allowT = t;
+        watch(t, g);
         next = Math.max(next + STEP, t); // keeps the average at 60 on screens whose rate is not a multiple of it
       }
       delete live[id];
@@ -49,6 +99,12 @@
     return id;
   };
   window.cancelAnimationFrame = function (id) { if (live[id] != null) { rawCancel(live[id]); delete live[id]; } };
+  // A blurred glass panel over a moving picture is drawn again in every frame: too dear for a phone.
+  if (phone) try {
+    var st = document.createElement('style');
+    st.textContent = '*{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}';
+    (document.head || document.documentElement).appendChild(st);
+  } catch (e) {}
   // Sound off while the player is somewhere else: page hidden, Mini App minimised, or (on a computer) another
   // window in front, which the browser does not report as hidden. The sound is turned down at the very end of the
   // chain instead of stopping the clock, so nothing piles up and plays all at once on the way back.
@@ -94,5 +150,4 @@
     } catch (e) {}
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', tg); else tg();
-  window.PR_battery = { idle: function () { return now() - lastIn; }, gap: gap };
 })();

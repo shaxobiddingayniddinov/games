@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Feather Dash</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
-<script src="../shared/battery.js"></script>
+<script src="../shared/battery.js?v=2"></script>
 <script src="../shared/pr.js"></script>
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -644,7 +644,7 @@ function render(){var sk=curSkin();var sx=shake?rr(-1,1)*shake*.6:0,sy=shake?rr(
 // ---------- loop ----------
 var last=performance.now(),slowAcc=0,slowN=0;
 function loop(now){requestAnimationFrame(loop);var rdt=Math.min(.05,(now-last)/1000);last=now;
- if(!qLow){slowN++;slowAcc+=rdt;if(slowN>=90){if(slowAcc/slowN>1/38&&st!=='pause'){qLow=true;MAXP=220;resize()}slowAcc=0;slowN=0}}
+ if(!qLow){slowN++;slowAcc+=rdt;if(slowN>=90){if(PR_battery.slow(slowN/slowAcc,38)&&st!=='pause'){qLow=true;MAXP=220;resize()}slowAcc=0;slowN=0}}
  if(st==='pause'){render();return}
  if(slowT>0){slowT-=rdt}else tsc=lerp(tsc,1,Math.min(1,rdt*4));
  var dt=rdt*tsc;T+=dt;

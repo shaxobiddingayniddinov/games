@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Gobble Hole</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
-<script src="../shared/battery.js"></script>
+<script src="../shared/battery.js?v=2"></script>
 <script src="../shared/pr.js"></script>
 <script src="../shared/three.min.js"></script>
 <style>
@@ -183,7 +183,7 @@ var SFX={
 
 // ---------- renderer ----------
 var cv=$('c'),RD=new THREE.WebGLRenderer({canvas:cv,antialias:true,stencil:true,powerPreference:'high-performance'});
-var DPR=Math.min(window.devicePixelRatio||1,2);RD.setPixelRatio(DPR);
+var DPR=Math.min(window.devicePixelRatio||1,PR_battery.phone?1.5:2);RD.setPixelRatio(DPR);
 var scene=new THREE.Scene(),SKY=new THREE.Color('#bfe8ff');scene.background=SKY;scene.fog=new THREE.Fog(SKY,60,200);
 var cam=new THREE.PerspectiveCamera(50,1,1,600);
 scene.add(new THREE.HemisphereLight(0xf2f8ff,0x9fc488,1.9));
@@ -541,7 +541,7 @@ setMute(muted);
 // ---------- loop ----------
 var last=performance.now(),fpsA=60,adaptT=0,slowF=0;
 function frame(now){requestAnimationFrame(frame);var dt=Math.min(.05,(now-last)/1000);last=now;fpsA+=(1/Math.max(dt,.001)-fpsA)*.05;
- adaptT+=dt;if(adaptT>2){adaptT=0;if(fpsA<44&&DPR>1.2){DPR=Math.max(1,DPR-.25);RD.setPixelRatio(DPR);resize()}}
+ adaptT+=dt;if(adaptT>2){adaptT=0;if(PR_battery.slow(fpsA,44)&&DPR>1.2){DPR=Math.max(1,DPR-.25);RD.setPixelRatio(DPR);resize()}}
  if(!paused){var gdt=dt;if(state==='end')gdt*=Math.max(.25,1-endT*.6);gameTick(dt);step(gdt)}
  updCam(dt);RD.render(scene,cam)}
 setupRound(true);updMenu();requestAnimationFrame(frame);

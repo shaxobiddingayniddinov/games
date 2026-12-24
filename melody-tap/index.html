@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Melody Tap</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
-<script src="../shared/battery.js"></script>
+<script src="../shared/battery.js?v=2"></script>
 <script src="../shared/pr.js"></script>
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -355,7 +355,7 @@ function buildShop(){var g=$('grid');g.innerHTML='';THEMES.forEach(function(th,i
 
 // ================= LOOP =================
 var last=performance.now(),pa=0,pn=0;
-function loop(now){requestAnimationFrame(loop);var dt=Math.min(.05,(now-last)/1000);last=now;if(!qLow){pn++;pa+=dt;if(pn>=90){if(pa/pn>1/38){qLow=true;resize();BGk=''}pa=0;pn=0}}
+function loop(now){requestAnimationFrame(loop);var dt=Math.min(.05,(now-last)/1000);last=now;if(!qLow){pn++;pa+=dt;if(pn>=90){if(PR_battery.slow(pn/pa,38)){qLow=true;resize();BGk=''}pa=0;pn=0}}
  if(st!=='pause'&&st!=='menu')update(dt);else if(st==='menu'){T+=dt;bok.forEach(function(b){b.y-=b.v*dt;if(b.y<-.2){b.y=1.2;b.x=rnd()}})}if(st!=='menu')render()}
 resize();addEventListener('resize',function(){resize();BGk=''});buildMenu();demo();requestAnimationFrame(loop);
 window.PR_onExit=function(){};

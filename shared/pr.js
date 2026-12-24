@@ -267,3 +267,81 @@
     try { if (initData() && (!sessionStorage.getItem('pr_claimed') || /[?&]claim=1/.test(location.search))) { sessionStorage.setItem('pr_claimed', '1'); setTimeout(function () { claim(0); }, 1500); } } catch (e) {}
   }
 })();
+// Phone held sideways. Games made for an upright phone ask to turn it (and stay upright once they were);
+// in all other games a menu that is taller than the screen gets smaller, so every button can be reached.
+(function () {
+  if (window.PR_NOFIT) return;
+  var T = null; try { T = window.Telegram && Telegram.WebApp; } catch (e) {}
+  var m = /\/([a-z0-9-]+)\/(?:index\.html)?$/.exec(location.pathname), slug = m ? m[1] : '';
+  if (!slug || slug === 'games') return;
+  // these have their own layout for a phone held sideways
+  var OWN = { 'fakers': 1, 'podium': 1, 'zarb': 1, 'gota': 1, 'silk-drift': 1, 'dark-deck': 1, 'rebound-fc': 1 }[slug], css = null;
+  var UP = { 'block-burst': 1, 'hexa-pop': 1, 'timber-blocks': 1, 'dune-drop': 1, 'sand-shuttle': 1, 'melody-tap': 1, 'merge-pets': 1, 'maze-clash': 1, 'jelly-brigade': 1, 'toy-siege': 1, 'riftbow': 1, 'mafia': 1 }[slug];
+  var touch = 'ontouchstart' in window || navigator.maxTouchPoints > 0, box = null, skip = false, last = '';
+  function side() { return touch && innerWidth > innerHeight && innerHeight < 500; }
+  function lock() {
+    try {
+      if (!T || !T.isVersionAtLeast || !T.isVersionAtLeast('8.0')) return;
+      if (UP) { if (!side() && innerHeight > innerWidth && !T.isOrientationLocked) T.lockOrientation(); }
+      else if (T.isOrientationLocked) T.unlockOrientation();
+    } catch (e) {}
+  }
+  function ask(on) {
+    if (on && !box) {
+      var l = 'en'; try { l = (T && T.initDataUnsafe && T.initDataUnsafe.user && T.initDataUnsafe.user.language_code || navigator.language || 'en').slice(0, 2); } catch (e) {}
+      var t = { uz: ['Telefonni tik ushlang', 'Bu o‘yin tik holatda o‘ynaladi', 'Baribir o‘ynash'], ru: ['Поверните телефон', 'Эта игра вертикальная', 'Всё равно играть'] }[l] || ['Turn your phone upright', 'This game is played upright', 'Play anyway'];
+      box = document.createElement('div');
+      box.style.cssText = 'position:fixed;inset:0;z-index:2147483000;background:#0b0d12;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center;font:800 22px/1.2 system-ui,-apple-system,sans-serif;touch-action:none';
+      box.innerHTML = '<style>@keyframes prTurn{0%,22%{transform:rotate(90deg)}55%,100%{transform:rotate(0)}}</style><div style="width:52px;height:88px;border:5px solid #ffc93c;border-radius:14px;position:relative;animation:prTurn 1.9s cubic-bezier(.3,1.4,.5,1) infinite alternate"><i style="position:absolute;left:50%;bottom:6px;width:16px;height:4px;margin-left:-8px;border-radius:3px;background:#ffc93c"></i></div><div style="margin-top:10px">' + t[0] + '</div><div style="font-weight:600;font-size:14px;opacity:.65">' + t[1] + '</div><button style="margin-top:10px;padding:10px 18px;border:0;border-radius:12px;background:rgba(255,255,255,.12);color:#fff;font:700 14px/1 system-ui">' + t[2] + '</button>';
+      ['touchstart', 'touchmove', 'pointerdown', 'mousedown'].forEach(function (k) { box.addEventListener(k, function (e) { e.stopPropagation(); }); });
+      box.querySelector('button').addEventListener('click', function (e) { e.stopPropagation(); skip = true; ask(false); fit(); });
+      document.body.appendChild(box);
+      try { window.dispatchEvent(new Event('blur')); } catch (e) {}
+    } else if (!on && box) { box.remove(); box = null; }
+  }
+  // the part of a window that sticks out above and below, measured against the window itself (so zoom does not matter)
+  function sticks(el) {
+    var o = el.getBoundingClientRect(), c = el.children, a = 0, i, r, st;
+    if (o.height < 10) return 0;
+    for (i = 0; i < c.length; i++) {
+      r = c[i].getBoundingClientRect(); if (r.height < 4 || r.width < 4) continue;
+      st = getComputedStyle(c[i]); if (st.position === 'absolute' || st.position === 'fixed' || st.display === 'none') continue;
+      a = Math.max(a, (o.top - r.top) / o.height, (r.bottom - o.bottom) / o.height);
+    }
+    return a;
+  }
+  // small phone held upright: only when a button cannot be reached at all
+  function cut(el) {
+    var B = el.querySelectorAll('button,a'), i, r, q, st;
+    for (i = 0; i < B.length; i++) {
+      r = B[i].getBoundingClientRect(); if (r.height < 8 || r.width < 8 || (r.bottom < innerHeight + 5 && r.top > -5)) continue;
+      for (q = B[i]; q; q = q.parentElement) { st = getComputedStyle(q); if (q === el) { if (!/auto|scroll/.test(st.overflowY)) return true; r = el.firstElementChild.getBoundingClientRect(); return el.scrollTop < 2 && r.top < el.getBoundingClientRect().top - 4; } if (st.visibility === 'hidden' || st.opacity === '0' || (q !== B[i] && /auto|scroll/.test(st.overflowY))) break; }
+    }
+    return false;
+  }
+  function fit() {
+    if (document.hidden) return;
+    var on = side(); lock();
+    if (!on) skip = false;
+    ask(UP && on && !skip);
+    if (OWN) return;
+    if (on && !css) { css = document.createElement('style'); css.textContent = '@media(orientation:landscape) and (max-height:499px){.ov>button,.scr>button,.menu>button,#menu>button,#over>button,#start>button{flex-shrink:0!important}}'; document.head.appendChild(css); }
+    var L = document.querySelectorAll('.ov,.scr,.menu,.screen,.overlay,.modal,#menu,#over,#start'), i, e, st, k, n, key;
+    var small = !on && touch && innerHeight > innerWidth && innerHeight < 640 && innerWidth < 480;
+    for (i = 0; i < L.length; i++) {
+      e = L[i];
+      if ((!on && !small) || (on && UP && !skip)) { if (e.prZ) { e.style.zoom = ''; e.prZ = 0; e.prK = ''; } continue; }
+      if (!e.offsetWidth || e.offsetHeight * (e.prZ || 1) < innerHeight * .8 || e.offsetWidth * (e.prZ || 1) < innerWidth * .8) { if (!e.prZ) continue; }
+      st = getComputedStyle(e);
+      if (st.visibility === 'hidden' || (st.position !== 'fixed' && st.position !== 'absolute')) continue;
+      key = innerWidth + 'x' + innerHeight + ':' + e.childElementCount + ':' + e.textContent.length;
+      if (e.prK === key) continue;
+      e.prK = key; e.style.zoom = ''; e.prZ = 0;
+      if (small ? !cut(e) : sticks(e) < .004) continue;
+      var ok = false; for (k = .92; k > .42; k -= .05) { e.style.zoom = k; e.prZ = k; if (sticks(e) < .004) { ok = true; break; } }
+      if (!ok && /auto|scroll/.test(st.overflowY)) { e.style.zoom = ''; e.prZ = 0; } // a long list: it scrolls
+    }
+  }
+  function go() { fit(); setInterval(fit, 400); addEventListener('resize', function () { setTimeout(fit, 60); }); }
+  if (document.body) go(); else addEventListener('DOMContentLoaded', go);
+})();

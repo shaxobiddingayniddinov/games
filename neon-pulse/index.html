@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Neon Pulse</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
-<script src="../shared/battery.js"></script>
+<script src="../shared/battery.js?v=2"></script>
 <script src="../shared/pr.js"></script>
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -400,7 +400,7 @@ function buildShop(){var g=$('grid');g.innerHTML='';ICONS.forEach(function(ic,i)
 
 // ================= LOOP =================
 var last=performance.now(),pa=0,pn=0;
-function loop(now){requestAnimationFrame(loop);var rdt=Math.min(.25,(now-last)/1000);last=now;if(!qLow){pn++;pa+=rdt;if(pn>=90){if(pa/pn>1/36){qLow=true;resize()}pa=0;pn=0}}
+function loop(now){requestAnimationFrame(loop);var rdt=Math.min(.25,(now-last)/1000);last=now;if(!qLow){pn++;pa+=rdt;if(pn>=90){if(PR_battery.slow(pn/pa,36)){qLow=true;resize()}pa=0;pn=0}}
  if(st!=='pause')update(rdt);render()}
 resize();addEventListener('resize',resize);menuInfo();startDemo();requestAnimationFrame(loop);
 window.PR_onExit=function(){songStop()};

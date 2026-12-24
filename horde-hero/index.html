@@ -125,12 +125,13 @@
   .foot{position:fixed;bottom:max(8px,env(safe-area-inset-bottom));left:0;right:0;text-align:center;font-size:12px;opacity:.7;pointer-events:none}
   .daily{display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap}
   .daily .card{width:150px;cursor:default}
-  @media (max-height:640px){.logo{font-size:44px}.g1{font-size:24px}.big{padding:8px}.menu{width:min(600px,100%);grid-template-columns:1fr 1fr 1fr}.g1{grid-column:1/4}.up{padding:5px 10px 5px 5px}.up canvas{width:48px;height:48px}#lvlT{font-size:30px}.res b{font-size:16px}}
+  @media (max-height:640px){.logo{font-size:44px}.g1{font-size:24px}.big{padding:8px}.up{padding:5px 10px 5px 5px}.up canvas{width:48px;height:48px}#lvlT{font-size:30px}.res b{font-size:16px}}
+  @media (max-height:640px) and (min-width:480px){.menu{width:min(600px,100%);grid-template-columns:1fr 1fr 1fr}.g1{grid-column:1/4}}
   @media (max-width:420px){.res{grid-template-columns:1fr 1fr}.grid{grid-template-columns:repeat(auto-fill,minmax(130px,1fr))}.card canvas{width:80px;height:80px}}
 </style>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <script>(function(){try{var W=window.Telegram&&Telegram.WebApp;if(W){W.ready();W.expand();W.disableVerticalSwipes&&W.disableVerticalSwipes();W.requestFullscreen&&W.requestFullscreen();W.setHeaderColor&&W.setHeaderColor("#000000");}}catch(e){}})();</script>
-<script src="../shared/battery.js"></script>
+<script src="../shared/battery.js?v=2"></script>
 <script src="../shared/pr.js"></script>
 <script>window.__prPlay=function(){var n=Date.now();if(n-(window.__prT||0)<45000)return;window.__prT=n;try{PR.track("any","play",1)}catch(e){}};</script>
 </head>
