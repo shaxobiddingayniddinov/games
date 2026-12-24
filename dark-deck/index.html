@@ -525,7 +525,7 @@ function ambient(){const s=AC.createBufferSource(),f=AC.createBiquadFilter(),g=A
 // far noises of an old ship: metal groans, a drip, a crackle on the radio
 let shT=6;function shipSnd(dt,st){if(st<1||!SPB||(shT-=dt)>0)return;shT=6+Math.random()*9;PAN=Math.random()*1.6-0.8;const k=Math.random();if(k<0.4)sp(any('crk','cr2'),0.14+Math.random()*0.1,0.6+Math.random()*0.3,0,0,1800);else if(k<0.6)sp('rmb',0.3,0.7);else if(k<0.8)sp('drp',0.14,0.8);else sp('rad',0.07,0.8,0,0.9);PAN=0}
 // recorded music: three loops in one file (hiding, chase, menu), kept at 32 kHz to save memory. The small tune below plays until it is loaded
-const MUL={hid:[0.1,40.8,0.8],cha:[41.07,48,1.15],men:[89.24,28.8,1.2]};let MUB=null,MUO=0,MUD=null,muL=0,muC='',muN=null,muH=0,muS=0;
+const MUL={hid:[0.1,40.8,0.8],cha:[41.07,48,0.7],men:[89.24,28.8,1.2]};let MUB=null,MUO=0,MUD=null,muL=0,muC='',muN=null,muH=0,muS=0;
 const muDec=(c,b)=>new Promise((y,n)=>c.decodeAudioData(b,y,n));
 function muLoad(){if(muL||!AC||save.nm||!save.snd)return;const c=navigator.connection;if(c&&(c.saveData||/2g/.test(c.effectiveType||'')))return;muL=1;fetch('music.mp3?v=1').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(b=>{let o=null;try{o=new(window.OfflineAudioContext||window.webkitOfflineAudioContext)(2,1,32000)}catch(e){}return o?muDec(o,b.slice(0)).catch(()=>muDec(AC,b)):muDec(AC,b)}).then(b=>{const a=b.getChannelData(0);let i=0;while(i<b.sampleRate*0.14&&Math.abs(a[i])<0.3)i++;MUO=i/b.sampleRate;MUD=AC.createGain();MUD.connect(MUG);MUB=b}).catch(()=>{muL=0;setTimeout(muLoad,20000)})}
 function muStop(fast){if(!muN)return;const t=AC.currentTime;muN.g.gain.setTargetAtTime(0,t,fast?0.12:0.7);muN.s.stop(t+(fast?1:4.5));muN=null;muC=''}
@@ -696,9 +696,12 @@ function drawMap(){const c=$('mapC'),w=c.clientWidth,h=c.clientHeight;if(!w)retu
 // ================= INPUT =================
 const IN={x:0,y:0,run:0},KEY={};let joyId=-1,jx=0,jy=0,joyR=52;
 const pad=$('pad'),joy=$('joy'),nub=$('nub');
-pad.addEventListener('pointerdown',e=>{ac();if(!inGame||joyId>=0)return;if(e.clientX>innerWidth*0.62)return;joyId=e.pointerId;jx=e.clientX;jy=e.clientY;joy.style.left=jx+'px';joy.style.top=jy+'px';joy.classList.add('on');nub.style.transform='';try{pad.setPointerCapture(joyId)}catch(_){}});
-pad.addEventListener('pointermove',e=>{if(e.pointerId!==joyId)return;let dx=e.clientX-jx,dy=e.clientY-jy;const d=hyp(dx,dy);if(d>joyR){dx*=joyR/d;dy*=joyR/d;if(d>joyR*1.35){jx=e.clientX-dx*1.35;jy=e.clientY-dy*1.35;joy.style.left=jx+'px';joy.style.top=jy+'px'}}nub.style.transform='translate('+dx+'px,'+dy+'px)';IN.x=dx/joyR;IN.y=dy/joyR;if(hyp(IN.x,IN.y)<0.16)IN.x=IN.y=0});
-const joyUp=e=>{if(e&&e.pointerId!==joyId)return;joyId=-1;IN.x=IN.y=0;nub.style.transform='';joy.classList.remove('on');joy.style.left=joy.style.top=''};pad.addEventListener('pointerup',joyUp);pad.addEventListener('pointercancel',joyUp);
+// the stick never moves from its place: the direction is always measured from its middle, however far the thumb slides
+const joyC=()=>{const r=joy.getBoundingClientRect();jx=r.left+r.width/2;jy=r.top+r.height/2};
+function joyTo(x,y){let dx=x-jx,dy=y-jy;const d=hyp(dx,dy);if(d>joyR){dx*=joyR/d;dy*=joyR/d}nub.style.transform='translate('+dx+'px,'+dy+'px)';IN.x=dx/joyR;IN.y=dy/joyR;if(hyp(IN.x,IN.y)<0.16)IN.x=IN.y=0}
+pad.addEventListener('pointerdown',e=>{ac();if(!inGame||joyId>=0)return;joyC();if(hyp(e.clientX-jx,e.clientY-jy)>joyR*3)return;joyId=e.pointerId;joy.classList.add('on');joyTo(e.clientX,e.clientY);try{pad.setPointerCapture(joyId)}catch(_){}});
+pad.addEventListener('pointermove',e=>{if(e.pointerId===joyId)joyTo(e.clientX,e.clientY)});
+const joyUp=e=>{if(e&&e.pointerId!==joyId)return;joyId=-1;IN.x=IN.y=0;nub.style.transform='';joy.classList.remove('on')};pad.addEventListener('pointerup',joyUp);pad.addEventListener('pointercancel',joyUp);addEventListener('resize',()=>{if(joyId>=0)joyC()});
 const btn=(id,dn,up)=>{const b=$(id);b.addEventListener('pointerdown',e=>{e.preventDefault();ac();b.classList.add('dn');try{b.setPointerCapture(e.pointerId)}catch(_){}dn()});const u=()=>{b.classList.remove('dn');up&&up()};b.addEventListener('pointerup',u);b.addEventListener('pointercancel',u)};
 btn('bU',()=>press('u'));btn('bR',()=>{const m=S&&S.pl[me];if(m&&m.role)press('a');else IN.run=1},()=>IN.run=0);btn('bI',()=>{const m=S&&S.pl[me];press(m&&m.role?'b':'a')});
 addEventListener('keydown',e=>{if(e.repeat)return;KEY[e.code]=1;if(!inGame)return;ac();if(e.code==='KeyE'||e.code==='Space'){e.preventDefault();press('u')}else if(e.code==='KeyQ'){const m=S.pl[me];press(m&&m.role?'b':'a')}else if(/^Shift/.test(e.code)){const m=S.pl[me];if(m&&m.role)press('a')}else if(e.code==='KeyM')mapT();else if(/^Digit[1-6]$/.test(e.code))emote(+e.code[5]-1)});
@@ -773,7 +776,7 @@ let camI=0,camT=0,resT=0,acc=0,hudT=0,last=0,slowT=0,fpsN=0,fpsT=0,beatT=0;
 // what the nerves hear: the hunter growls in the dark near you, a tired or frightened runner pants, the siren wails while the lights are on
 let prT=4,brT=0,siT=0;function nerves(dt,m,dg){if(S.ph!==2)return;if((prT-=dt)<0){prT=3.5+Math.random()*4.5;for(const p of S.pl)if(p.role&&!p.dead&&p.al>=0&&!(p.fr>0)){const own=p===m;VOL=1;if(own)sp(any('gr1','gr4'),0.12,0.9);else at(p.rx,p.ry,SFX.prowl,15)}}
  if(!m.role&&!m.dead&&m.hid<0){const t=Math.max(m.tired?0.8:0,(0.45-m.sta)*1.6,dg>0.55?dg*0.7:0);if((brT-=dt)<0&&t>0.12){brT=1.75;SFX.breath(0.2+0.38*Math.min(1,t))}}
- if(S.lit>0){if((siT-=dt)<0){siT=2.05;SFX.siren(m.dead?0.1:0.2)}}else siT=2.4}
+ if(S.lit>0){if((siT-=dt)<0){siT=2.05;SFX.siren(m.dead?0.08:0.15)}}else siT=2.4}
 function frame(ts){requestAnimationFrame(frame);let dt=Math.min(0.1,(ts-last)/1000||0.016);last=ts;if(document.hidden)return;rt+=dt;
  // too slow? draw fewer pixels
  if(inGame&&!paused){fpsN++;fpsT+=dt;if(fpsT>4){const f=fpsN/fpsT;fpsN=fpsT=0;if(f<44&&gql<2&&window.PR_battery&&PR_battery.idle()<4000&&++slowT>1){slowT=0;gql++;resize()}}}

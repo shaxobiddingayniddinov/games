@@ -2093,18 +2093,19 @@ function onOver(){
 const fmtT=s=>Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
 
 // ================= INPUT =================
-// left half: a stick that appears under the thumb. Right half: swipe to look round. Three buttons: JUMP, GRAB (hold / lift / throw), PRANK.
+// left: a stick that never moves from its place. Everywhere else: swipe to look round. Three buttons: JUMP, GRAB (hold / lift / throw), PRANK.
 const KD={},JOY={id:null,x0:0,y0:0,x:0,y:0},LKP={id:null,x:0,y:0};
 const joyR=54;
 function worldDir(){const s=Math.sin(cam.yaw),c=Math.cos(cam.yaw);return[s*IN.z-c*IN.x,c*IN.z+s*IN.x]}
 function keysToStick(){if(JOY.id!==null)return;const x=(KD.KeyD||KD.ArrowRight?1:0)-(KD.KeyA||KD.ArrowLeft?1:0),z=(KD.KeyW||KD.ArrowUp?1:0)-(KD.KeyS||KD.ArrowDown?1:0);if(x||z||IN.kb){const l=Math.hypot(x,z)||1;IN.x=x/l;IN.z=z/l;IN.kb=x||z?1:0;if(IN.kb)cam.touchT=8}}
 const joyEl=$('joy'),joyN=$('joyN');
-function joySet(){const dx=JOY.x-JOY.x0,dy=JOY.y-JOY.y0,l=Math.hypot(dx,dy),k=Math.min(1,l/joyR);if(l>joyR*1.35){JOY.x0=JOY.x-dx/l*joyR*1.35;JOY.y0=JOY.y-dy/l*joyR*1.35;joyEl.style.left=JOY.x0+'px';joyEl.style.top=JOY.y0+'px'}
+const joyC=()=>{const r=joyEl.getBoundingClientRect();JOY.x0=r.left+r.width/2;JOY.y0=r.top+r.height/2};addEventListener('resize',()=>{if(JOY.id!==null)joyC()});
+function joySet(){const dx=JOY.x-JOY.x0,dy=JOY.y-JOY.y0,l=Math.hypot(dx,dy),k=Math.min(1,l/joyR);
  const a=k<0.16?0:clamp((k-0.16)/0.62,0.25,1);IN.x=l?dx/l*a:0;IN.z=l?-dy/l*a:0;joyN.style.transform='translate('+(l?dx/l*k*joyR:0)+'px,'+(l?dy/l*k*joyR:0)+'px)'}
-const joyHome=()=>{joyEl.style.left='';joyEl.style.top='';joyEl.classList.remove('on');joyN.style.transform='';IN.x=IN.z=0};
+const joyHome=()=>{joyEl.classList.remove('on');joyN.style.transform='';IN.x=IN.z=0};
 const PAD=$('pad');
 PAD.addEventListener('pointerdown',e=>{if(!inGame)return;e.preventDefault();ac();cam.touchT=8;try{PAD.setPointerCapture(e.pointerId)}catch(_){}
- if(e.pointerType!=='mouse'&&e.clientX<W*0.5&&JOY.id===null){JOY.id=e.pointerId;JOY.x0=JOY.x=clamp(e.clientX,joyR+6,W);JOY.y0=JOY.y=Math.min(e.clientY,H-joyR*0.8);joyEl.style.left=JOY.x0+'px';joyEl.style.top=JOY.y0+'px';joyEl.classList.add('on');joySet()}
+ if(JOY.id===null)joyC();if(e.pointerType!=='mouse'&&e.clientX<W*0.5&&JOY.id===null&&Math.hypot(e.clientX-JOY.x0,e.clientY-JOY.y0)<joyR*3){JOY.id=e.pointerId;JOY.x=e.clientX;JOY.y=e.clientY;joyEl.classList.add('on');joySet()}
  else if(LKP.id===null){LKP.id=e.pointerId;LKP.x=e.clientX;LKP.y=e.clientY}});
 PAD.addEventListener('pointermove',e=>{if(e.pointerId===JOY.id){JOY.x=e.clientX;JOY.y=e.clientY;cam.touchT=8;joySet()}else if(e.pointerId===LKP.id){const dx=e.clientX-LKP.x,dy=e.clientY-LKP.y;LKP.x=e.clientX;LKP.y=e.clientY;cam.yaw=wrapA(cam.yaw-dx*0.0085);cam.pit=clamp(cam.pit+dy*0.006,-0.15,1.25);cam.idle=0;cam.touchT=8}});
 const padUp=e=>{if(e.pointerId===JOY.id){JOY.id=null;joyHome()}if(e.pointerId===LKP.id)LKP.id=null};
