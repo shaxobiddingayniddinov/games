@@ -10,31 +10,35 @@ const send = (ws, o) => { if (ws && ws.readyState === 1) ws.send(typeof o === 's
 const clean = (s, n) => String(s || '').replace(/[<>&"'\\\u0000-\u001f]/g, '').trim().slice(0, n);
 function newCode() { let s; do { s = ''; for (let i = 0; i < 5; i++) s += CH[Math.random() * CH.length | 0]; } while (rooms.has(s)); return s; }
 const humans = r => r.seats.filter(s => s && !s.bot);
-const pub = s => s ? { name: s.name, av: s.av, bot: s.bot ? 1 : 0, off: s.ws ? 0 : 1 } : null;
+const NH = F.HEROES.length, int = (v, n) => { v = v | 0; return v >= 0 && v < n ? v : 0; };
+const pub = s => s ? { name: s.name, av: s.av, bot: s.bot ? 1 : 0, off: s.ws ? 0 : 1, h: s.h | 0, c: s.c | 0 } : null;   // h hero, c celebration
 function info(r) { // lobby / seat list for everybody in the room
-  r.seats.forEach((s, i) => { if (s && s.ws) send(s.ws, { t: 'room', code: r.code, you: i, host: r.host, state: r.state, mode: r.mode || 'classic', seats: r.seats.map(pub) }); });
+  r.seats.forEach((s, i) => { if (s && s.ws) send(s.ws, { t: 'room', code: r.code, you: i, host: r.host, state: r.state, mode: r.mode || 'classic', ar: r.ar | 0, seats: r.seats.map(pub) }); });
 }
 function bcast(r, o) { const m = JSON.stringify(o); for (const s of r.seats) if (s && s.ws) send(s.ws, m); }
 
 function start(r) {
   if (r.loop) clearInterval(r.loop);
   let b = Math.random() * BOTS.length | 0;
-  for (let i = 0; i < 4; i++) if (!r.seats[i]) { const t = BOTS[b++ % BOTS.length]; r.seats[i] = { name: t[0], av: t[1], bot: true, tok: '' }; }
+  for (let i = 0; i < 4; i++) if (!r.seats[i]) {
+    const t = BOTS[b++ % BOTS.length], used = r.seats.map(s => (s ? s.h : -1)); let h = Math.random() * NH | 0; for (let k = 0; k < NH && used.includes(h); k++) h = (h + 1) % NH;
+    r.seats[i] = { name: t[0], av: t[1], bot: true, tok: '', h, c: 1 + (Math.random() * 6 | 0) };
+  }
   r.state = 'play'; r.mid = (r.mid || 0) + 1; r.t = Date.now();
-  const M = r.M = F.newMatch({ magic: r.mode === 'magic' });
+  const M = r.M = F.newMatch({ magic: r.mode === 'magic', ar: r.ar | 0, heroes: r.seats.map(s => s.h | 0) });
   r.seats.forEach((s, i) => { M.players[i].bot = !!(s.bot || !s.ws); M.players[i].lvl = 1; });
-  bcast(r, { t: 'start', mid: r.mid, seats: r.seats.map(pub) });
+  bcast(r, { t: 'start', mid: r.mid, ar: r.ar | 0, seats: r.seats.map(pub) });
   info(r);
   let n = 0;
   r.loop = setInterval(() => {
     if (!rooms.has(r.code)) { clearInterval(r.loop); return; }
     F.step(M, 1 / 60); F.step(M, 1 / 60); n++;
     const ev = M.ev.splice(0);
-    const sn = F.snap(M); sn.t = 's'; if (ev.length) sn.e = ev.map(e => { const o = Object.assign({}, e); delete o.t; for (const k of ['x', 'y', 's']) if (typeof o[k] === 'number') o[k] = Math.round(o[k] * 100) / 100; return o; });
+    const sn = F.snap(M); sn.t = 's'; if (ev.length) sn.e = ev.map(e => { const o = Object.assign({}, e); delete o.t; for (const k of ['x', 'y', 's', 'z', 'r']) if (typeof o[k] === 'number') o[k] = Math.round(o[k] * 100) / 100; return o; });
     bcast(r, sn);
     if (M.over) {
       clearInterval(r.loop); r.loop = null; r.state = 'done'; r.t = Date.now();
-      bcast(r, { t: 'end', sc: M.score, goals: M.players.map(p => p.goals) });
+      bcast(r, { t: 'end', sc: M.score, goals: M.players.map(p => p.goals), poss: M.poss.map(v => Math.round(v)), ps: M.players.map(p => ({ h: p.hero, g: p.goals, s: p.st2.shots, ps: p.st2.pass, w: p.st2.wins + p.st2.blocks })) });
       // bots that only filled empty seats leave again, so friends can join the next match
       r.seats = r.seats.map(s => (s && s.ws ? s : null));
       if (r.host < 0 || !r.seats[r.host]) r.host = r.seats.findIndex(s => s);
@@ -67,14 +71,14 @@ function attach(ws) {
       case 'in': { // held controls: turn, sprint, stop, shoot charge
         if (!r || !r.M || r.state !== 'play') return;
         const p = r.M.players[seat]; if (!p || p.bot) return;
-        F.input(r.M, seat, { l: m.l ? 1 : 0, r: m.r ? 1 : 0, run: m.run ? 1 : 0, stop: m.stop ? 1 : 0, sh: m.sh ? 1 : 0 }); return;
+        F.input(r.M, seat, { l: m.l ? 1 : 0, r: m.r ? 1 : 0, run: m.run ? 1 : 0, stop: m.stop ? 1 : 0, sh: m.sh ? 1 : 0, j: m.j ? 1 : 0, a: typeof m.a === 'number' ? m.a : null }); return;
       }
       case 'act': { if (r && r.M && r.state === 'play' && !r.M.players[seat].bot) F.press(r.M, seat, m.a); return; }
       case 'host': {
         leave();
         const nr = { code: newCode(), seats: [null, null, null, null], host: 0, state: 'lobby', M: null, loop: null, t: Date.now(), mid: 0 };
         rooms.set(nr.code, nr);
-        nr.seats[0] = { name: clean(m.name, 16) || 'Player', av: clean(m.av, 8) || '😎', tok: clean(m.tok, 40), ws, bot: false };
+        nr.seats[0] = { name: clean(m.name, 16) || 'Player', av: clean(m.av, 8) || '😎', tok: clean(m.tok, 40), ws, bot: false, h: int(m.h, NH), c: int(m.c, 7) };
         room = nr; seat = 0; return info(nr);
       }
       case 'join': {
@@ -87,7 +91,7 @@ function attach(ws) {
         let i = seatFree(j, blue <= red ? 0 : 1); if (i < 0) i = seatFree(j);
         if (i < 0) return send(ws, { t: 'err', e: 'full' });
         leave();
-        j.seats[i] = { name: clean(m.name, 16) || 'Player', av: clean(m.av, 8) || '😎', tok, ws, bot: false };
+        j.seats[i] = { name: clean(m.name, 16) || 'Player', av: clean(m.av, 8) || '😎', tok, ws, bot: false, h: int(m.h, NH), c: int(m.c, 7) };
         room = j; seat = i; j.t = Date.now(); return info(j);
       }
       case 'rejoin': {
@@ -101,6 +105,9 @@ function attach(ws) {
         r.seats[to] = r.seats[seat]; r.seats[seat] = null; if (r.host === seat) r.host = to; seat = to; return info(r);
       }
       case 'mode': if (r && r.host === seat && r.state !== 'play') { r.mode = m.m === 'magic' ? 'magic' : 'classic'; info(r); } return;
+      case 'arena': if (r && r.host === seat && r.state !== 'play') { r.ar = int(m.a, F.ARENAS.length); info(r); } return;
+      case 'hero': { const s = me(); if (s && r.state !== 'play') { s.h = int(m.h, NH); s.c = int(m.c, 7); info(r); } return; }
+      case 'emo': { const s = me(), t = Date.now(); if (s && r.state === 'play' && t - (s.et || 0) > 700) { s.et = t; bcast(r, { t: 'emo', i: seat, e: int(m.e, 6) }); } return; }
       case 'start': if (r && r.host === seat && r.state !== 'play') start(r); return;
       case 'leave': return leave();
     }
@@ -109,7 +116,7 @@ function attach(ws) {
     const s = j.seats[i];
     if (s.ws && s.ws !== ws) { try { s.ws.removeAllListeners('close'); s.ws.close(); } catch (e) {} conns--; }
     s.ws = ws; s.bot = false; room = j; seat = i;
-    if (j.M && j.state === 'play') { j.M.players[i].bot = false; F.input(j.M, i, { l: 0, r: 0, run: 0, stop: 0, sh: 0 }); send(ws, { t: 'start', mid: j.mid, seats: j.seats.map(pub), re: 1 }); }
+    if (j.M && j.state === 'play') { j.M.players[i].bot = false; F.input(j.M, i, { l: 0, r: 0, run: 0, stop: 0, sh: 0 }); send(ws, { t: 'start', mid: j.mid, ar: j.ar | 0, seats: j.seats.map(pub), re: 1 }); }
     if (j.host < 0) j.host = i;
     info(j);
   }
