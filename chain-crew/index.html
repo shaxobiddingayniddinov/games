@@ -153,6 +153,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;paddin
 .mode{display:flex;gap:6px;margin-top:10px;background:rgba(0,0,0,.35);padding:4px;border-radius:14px;border:1px solid rgba(255,255,255,.08)}
 .mode button{flex:1;padding:10px 2px;border-radius:11px;font:900 12px system-ui;color:#c3cfee;white-space:nowrap}
 .mode button.on{background:#ffd23f;color:#2a1600}
+.crew button{display:flex;align-items:center;justify-content:center;gap:7px;font-size:15px;padding:8px 2px}.crew button.on{background:#e9f2ff;color:#14203c}.crew button:disabled{opacity:.28}.crew s{display:flex;align-items:center;text-decoration:none}.crew i{width:12px;height:12px;border-radius:50%;background:var(--c);box-shadow:inset 0 -2px 0 rgba(0,0,0,.28),0 0 0 1.5px rgba(10,16,34,.55)}.crew i+i{margin-left:5px;position:relative}.crew i+i:before{content:"";position:absolute;left:-6px;top:5px;width:7px;height:2.5px;border-radius:2px;background:#9fb0d0}
 .stat{display:flex;justify-content:space-between;padding:9px 4px;border-bottom:1px solid rgba(255,255,255,.08);font:800 14px system-ui}
 .stat span{color:#9fb0d6}
 .res{font:italic 900 44px system-ui;color:#ffd23f;text-shadow:0 4px 0 rgba(0,0,0,.4);margin:4px 0}
@@ -183,10 +184,11 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;paddin
 
 <div id="menu" class="ov">
  <div class="topbar"><div class="chip">🪙 <span data-coins>0</span></div><div class="sp"></div><button class="ib" id="mHow">❔</button><button class="ib" id="mSnd">🔊</button></div>
- <div class="logo"><h1>CHAIN<br><span>CREW</span></h1><p>4 CLIMBERS · 1 CHAIN · 3D CHAOS</p></div>
+ <div class="logo"><h1>CHAIN<br><span>CREW</span></h1><p>2, 3 OR 4 CLIMBERS · 1 CHAIN</p></div>
  <div id="mBtns">
   <div class="mode" id="mMode"><button data-m="2">🗺 LEVELS</button><button data-m="0">🏔 TOWER</button><button data-m="1">💀 HARDCORE</button></div>
-  <button class="big" id="mSolo">▶ CLIMB<small>You + 3 bot climbers</small></button>
+  <div class="mode crew" id="mCrew"></div>
+  <button class="big" id="mSolo">▶ CLIMB<small>You + your crew</small></button>
   <div class="two"><button class="big blue sm" id="mCreate">👥 WITH FRIENDS</button><button class="big blue sm" id="mJoin">🔑 JOIN CODE</button></div>
   <div class="two"><button class="big gray sm" id="mDaily">📅 DAILY</button><button class="big gray sm" id="mHats">🎒 GEAR</button><button class="big gray sm" id="mStats">🏆 BEST</button></div>
   <div style="text-align:center"><button class="lnk hidden" id="mNew">↺ start a new climb from the bottom</button></div>
@@ -210,9 +212,9 @@ function rng(s){return function(){s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15
 // Everybody weighs the same. A standing climber is held only by the friction of their boots (in body weights):
 // standing 1.08 (0.88 once a jerk breaks it), walking 1.15, digging in with GRAB 1.4. A hanging climber is weak alone.
 const FRI=0.88,FRI_S=1.08,FRI_W=1.15,FRI_B=1.4;
-const G=26,R=0.4,RUN=6,ACC_G=52,ACC_A=26,ACC_ICE=11,JUMP=10.4,LINK=5,GRIP=4.5,CLIMB=3.6,SUB=3,FDT=1/60,WAIST=0.35,HEAD=0.8,HR=0.34,CORE=3.6,
+const G=26,R=0.4,RUN=6,ACC_G=52,ACC_A=26,ACC_ICE=11,JUMP=10.4,LINK=5.5,GRIP=4.5,CLIMB=3.6,SUB=3,FDT=1/60,WAIST=0.35,HEAD=0.8,HR=0.34,CORE=3.6,
 // a ladder starts just within reach of a full jump (hands reach 1 m above the middle); a seesaw plank: inertia, highest tilt, the weight that brings its near end down
- LADB=3.24,LADR=1,LADV=2.9,SEEI=13,SEEQ=0.44,SEEB=0.24;
+ LADB=3.24,LADR=1,LADV=2.9,SEEI=13,SEEQ=0.44,SEEB=0.3;
 const wrapA=a=>{while(a>Math.PI)a-=2*Math.PI;while(a<-Math.PI)a+=2*Math.PI;return a};
 
 const SKINS=[{n:'Ember',c:'#ff7a2f',d:'#9c3a12',l:'#ffb47e',f:'#f2c39b'},{n:'Reef',c:'#19c7ae',d:'#0a6b5e',l:'#8ff3e3',f:'#c98f62'},{n:'Ion',c:'#8f6bff',d:'#4a2eae',l:'#cbbaff',f:'#f5d6b8'},{n:'Volt',c:'#ffcf2a',d:'#9e7404',l:'#fff1a6',f:'#9a6442'}];
@@ -398,7 +400,7 @@ function buildLevel(){
   // a block far too tall to jump on. Its ladder ends just within reach: jump, catch the last rung, climb
   tall(){step({hx:1.75,hz:1.75,hy:0.45,k:FL[zc],up:rr(0.4,0.8)});const U=lerp(5.4,7.6,clamp((CFG.lv-1)/45,0,1))+rr(-0.3,0.3),s=step({hx:1.5,hz:1.5,hy:(U+0.9)/2,k:mod==='ice'?'ice':ZK[zc],up:U,gap:rr(0.75,0.95),yaw:0});s.lad={b:topOf(s)-U+LADB};deco('ladder',s,{hz:s.hz,b:s.lad.b-topOf(s)});plain()},
   // a plank on a post: weight on one end lifts the other. The ledge behind it can only be reached from the lifted end
-  see(){const L=2.9,s=step({hx:0.95,hz:L,hy:0.13,k:'see',yaw:0,gap:rr(0.45,0.65),up:1.55,a:{t:'see'}});s.see=1;s.q=SEEQ;s.w=0;SEES.push(s);DECO.push({t:'fulc',x:s.x,y:s.y-s.hy,z:s.z,yaw:s.yaw,zc});step({hx:1.6,hz:1.6,hy:0.8,yaw:0,dir:s.dir,up:rr(3.45,3.65),gap:rr(0.35,0.5),k:mod==='ice'?'snow':ZK[zc]}).upS=1;plain()},
+  see(){const L=2.2,s=step({hx:0.95,hz:L,hy:0.13,k:'see',yaw:0,gap:rr(0.45,0.65),up:1.55,a:{t:'see'}});s.see=1;s.q=SEEQ;s.w=0;SEES.push(s);DECO.push({t:'fulc',x:s.x,y:s.y-s.hy,z:s.z,yaw:s.yaw,zc});step({hx:1.6,hz:1.6,hy:0.8,yaw:0,dir:s.dir,up:rr(3,3.15),gap:rr(0.3,0.42),k:mod==='ice'?'snow':ZK[zc]}).upS=1;plain()},
   arch(){const s=step({hx:0.75,hz:3.6,hy:0.4,k:'marble',up:rr(0.6,1)});deco('arch',s);plain()}
  };
  const SETS=[['steps','posts','beam','high','slide','hammers','crumble','hand','steps','wall'],['steps','beam','boxes','crane','slide','hammers','crumble','wall','high','boxes'],['iceway','posts','crumble','plane','high','steps','slide','iceway','wall','sweep'],['gears','belt','sweep','hammers','slide','clock','wall','gears','high','belt'],['bounce','arch','posts','slide','sweep','hand','crumble','wall','bounce','beam'],
@@ -422,7 +424,7 @@ function buildLevel(){
   PC[k]();last=k;
   if(topOf(cur)>orbY){orbY=GOAL==='gems'?orbY+(TOP-8)/7.2:topOf(cur)+(tower?rr(16,24):rr(11,16)); // a prize on a side ledge, away from the tower
    const a=Math.hypot(cur.x,cur.z),d=[cur.x/a,cur.z/a],s=put({sh:'cyl',hx:0.85,hy:0.5,dir:d,gap:GOAL==='gems'?rr(1,1.5):rr(1.5,2.1),up:rr(0.2,0.6),k:zBig(zc)});s.side=cur.path;
-   const L=CFG.m==='tower'?['boots','feather','chain','coins','grip']:['boots','freeze','chain','heart','coins','freeze'];ORB.push({id:ORB.length,k:GOAL==='gems'?'gem':pick(L),x:s.x,y:topOf(s)+1,z:s.z})}
+   const L=CFG.m==='tower'?['boots','feather','grip','coins','grip']:['boots','freeze','feather','heart','coins','freeze'];ORB.push({id:ORB.length,k:GOAL==='gems'?'gem':pick(L),x:s.x,y:topOf(s)+1,z:s.z})}
  }
  const fin=step({sh:'cyl',hx:3.4,hy:0.6,k:zBig(zc),up:0.8,gap:1.4});SUMMIT=fin;deco('bell',fin);BIG.push(fin);
  if(mod==='gold')for(const p of PATH)if(p.i%2)coin(p.s.x,topOf(p.s)+1,p.s.z);
@@ -439,15 +441,16 @@ const PRK=[null,{k:'shove',n:'SHOVE',e:'👋',cd:1},{k:'pie',n:'PIE',e:'🥧',cd
 function mkPlayer(i,s,x,y,z){return{i,name:s.name||'',skin:s.skin|0,hat:s.hat||'hard',bot:!!s.bot,pid:s.pid||0,x,y,z,vx:0,vy:0,vz:0,yaw:0,gr:0,wasGr:1,gs:null,gn:1,gvx:0,gvy:0,gvz:0,grab:null,gx:0,gy:0,gz:0,st:1,cl:0,co:0,jb:0,regrab:0,emo:-1,emoT:0,inp:{x:0,z:0,j:0,g:0,k:0},jHeld:0,gHeld:0,imp:0,peakY:y,scr:0,sc:null,idx:0,hd:0,burn:0,ten:0,br:0,brF:0,jerkT:0,tj:0,car:-1,cb:-1,carT:0,wrig:0,stun:0,fly:0,kcd:0,pie:0,hatBy:-1,hatT:0,xh:'',air:0,near:[],gl:s.gl||[0,0,0],b:{stuck:0,hold:0,cd:-1,wait:0,see:0,rev:null,mis:0,ox:0,oz:0,rt:0}}}
 const BASEOFF=[[-0.9,-0.9],[0.9,-0.6],[-0.8,0.9],[0.9,1]];
 function newWorld(seats,hard,cpi){
- poseAll(0);const M={t:0,tick:0,hard:!!hard,pl:[],cr:{},got:{},cp:cpi||0,ev:[],win:0,winT:0,peak:0,falls:0,lastClank:0,fx:{},og:{},hp:CFG.m==="rush"&&CFG.lv>10?4:3,over:0,lava:-7,rush:isRush(),rk:[],rkT:4,gems:0,v:LIM?0:CFG.m==='daily'?0.5:(GOAL==='rocks'?0.62:GOAL==='boss'?0.6:1)*rushV(CFG.lv)*(['storm','night','ice'].includes(CFG.mod)?0.88:1),gm:CFG.mod==='moon'?0.62:1,sameT:0,saves:0,throws:0,pranks:0,sl:[0,0,0],rl:[0,0,0],rt:[0,0,0],ry:[0,0,0],pt:[0,0,0],ban:[],bn:0,pies:[],lowT:0,lead:null};
+ poseAll(0);const M={t:0,tick:0,hard:!!hard,pl:[],cr:{},got:{},cp:cpi||0,ev:[],win:0,winT:0,peak:0,falls:0,lastClank:0,fx:{},og:{},hp:CFG.m==="rush"&&CFG.lv>10?4:3,over:0,lava:-7,rush:isRush(),rk:[],rkT:4,gems:0,v:LIM?0:CFG.m==='daily'?0.5:(GOAL==='rocks'?0.62:GOAL==='boss'?0.6:1)*rushV(CFG.lv)*(['storm','night','ice'].includes(CFG.mod)?0.88:1),gm:CFG.mod==='moon'?0.62:1,sameT:0,saves:0,throws:0,pranks:0,rl:[0,0,0],rt:[0,0,0],ry:[0,0,0],pt:[0,0,0],ban:[],bn:0,pies:[],lowT:0,lead:null};
  const c=CPS[M.cp]||CPS[0];
  seats.forEach((s,i)=>{const o=BASEOFF[i],q=onLedge(c.s,c.s.x+o[0],c.s.z+o[1],0.5),p=mkPlayer(i,s,q[0],topOf(c.s)+R+0.02,q[1]);p.idx=c.s.path;M.pl.push(p)});
+ if(M.pl.length<4)M.v*=(M.pl.length<3?0.84:0.92)*(seats.some(s=>s.bot)?1:0.92); // fewer hands on the chain: the lava is a little slower
  M.peak=c.y;return M}
 function respawn(M){const c=CPS[M.cp];for(const p of M.pl){const o=BASEOFF[p.i],q=onLedge(c.s,c.s.x+o[0],c.s.z+o[1],0.5);Object.assign(p,{x:q[0],y:topOf(c.s)+R+0.05,z:q[1],vx:0,vy:0,vz:0,grab:null,sc:null,cl:0,st:1,peakY:c.y,scr:0,idx:c.s.path,ten:0,br:0,brF:0,car:-1,cb:-1,stun:0,fly:0})}M.cr={};M.ban=[];M.rl=[0,0,0];M.rt=[0,0,0];M.lowT=0;M.ev.push({k:'resp'})}
 const isGone=(M,s)=>s.k==='crumble'&&M.cr[s.id]&&M.cr[s.id].g||s.bl&&blOff(s,M.t);
 // a bot does not leap to a light that is about to go out
 const goSoon=(M,s)=>isGone(M,s)||s.bl&&(blOff(s,M.t+0.5)||blOff(s,M.t+1.1)||s.k!=='brick'&&blOff(s,M.t+1.6));
-const fxOn=(M,k)=>(M.fx[k]||0)>M.t||k==='boots'&&CFG.mod==='spring',LK=M=>fxOn(M,'chain')?LINK*1.5:LINK,LNK=(M,k)=>Math.max(1,LK(M)*(1+0.75*clamp((M.sl[k]-M.t)/0.5,0,1))-M.rl[k]);
+const fxOn=(M,k)=>(M.fx[k]||0)>M.t||k==='boots'&&CFG.mod==='spring',LK=M=>LINK,LNK=(M,k)=>Math.max(1,LINK-M.rl[k]); // the chain never gets longer, it can only be pulled in
 const windAt=(t)=>CFG.mod==='storm'?Math.max(0,Math.sin(t*0.5))*5.5:0;
 const drop=(M,p)=>{if(p.car>=0){const q=M.pl[p.car];q.cb=-1;p.car=-1;q.peakY=q.y}if(p.cb>=0){M.pl[p.cb].car=-1;p.cb=-1;p.peakY=p.y}};
 const V3=[0,0,0];
@@ -484,7 +487,8 @@ function scStep(M,p,h){
  if(c.k===3){ladStep(M,p,h);return}
  if(c.hum&&!p.inp.j||c.t>8){p.sc=null;p.cl=0;p.clb=0.25;p.vx=p.vy=p.vz=0;return}
  const e=edgeAt(s,c.dx,c.dz)+R+0.1,ex=s.x+c.dx*e,ez=s.z+c.dz*e,top=topAt(s,ex,ez)+R,sp=CLIMB*(p.bot?1.35:1.1)*(1+0.14*(p.gl[1]|0)),ax=ex-p.x,az=ez-p.z,d=Math.hypot(ax,az),f=Math.min(7,d*12)/(d||1);
- p.vx=ax*f;p.vz=az*f;p.vy=d<0.7||p.y<s.y-s.hy-1.4?sp:0.4;p.x+=p.vx*h;p.y+=p.vy*h;p.z+=p.vz*h;p.cl=1;p.wasGr=0;p.gr=0;
+ let hold=0;for(const n of[M.pl[p.i-1],M.pl[p.i+1]])if(n&&n.cb<0&&n.y<p.y-1&&(n.gr||n.wasGr||n.sc&&!n.sc.hot)&&dist(p,n)>LNK(M,Math.min(p.i,n.i))&&c.t<6)hold=1;
+ p.vx=ax*f;p.vz=az*f;p.vy=hold?0:d<0.7||p.y<s.y-s.hy-1.4?sp:0.4;p.x+=p.vx*h;p.y+=p.vy*h;p.z+=p.vz*h;p.cl=1;p.wasGr=0;p.gr=0;
  if(p.y>=top){const by=c.by;leap(M,p,s,s.x+c.dx*(e-1.05),s.z+c.dz*(e-1.05),c.idx,{q:1});M.ev.push({k:'mantle',i:p.i,by});if(!p.bot||by>=0&&!M.pl[by].bot)M.saves++}}
 // ---- a seesaw: every foot, jump and landing on it is a push at a lever arm (see touch); this turns the plank
 const seeArm=(s,x,z)=>-(x-s.x)*s.r[6]+(z-s.z)*s.r[0];
@@ -501,19 +505,18 @@ function ladStep(M,p,h){const c=p.sc,s=c.s,cy=s.r[0],sy=-s.r[6],top=topOf(s)+R,I
  let v=0;const a=I.x*sy+I.z*cy;
  if(c.hum){if(p.jb>0&&a<-0.35){p.sc=null;p.cl=0;p.jb=0;p.ladT=M.t+0.5;p.vy=JUMP*0.75;p.vx=-sy*4.5;p.vz=-cy*4.5;M.ev.push({k:'jump',i:p.i});return}
   v=a<-0.35?-1.25:a>0.3||I.j&&c.t>0.16?1:0}
- else{v=1.12;for(const q of M.pl)if(q!==p&&q.sc&&q.sc.k===3&&q.sc.s===s&&q.y>p.y&&q.y-p.y<1.25&&(q.sc.u==null||q.sc.u>=1))v=0}
+ else{v=1.12;for(const q of M.pl)if(q!==p&&q.sc&&q.sc.k===3&&q.sc.s===s&&q.y>p.y&&q.y-p.y<1.05&&(q.sc.u==null||q.sc.u>=1))v=0}
+ if(v>0)for(const n of[M.pl[p.i-1],M.pl[p.i+1]])if(n&&n.cb<0&&n.y<p.y&&(n.gr||n.wasGr||n.sc||n.grab)&&dist(p,n)>LNK(M,Math.min(p.i,n.i))-0.12){v=0;c.wt=M.t}
  v*=LADV*(1+0.1*(p.gl[1]|0));const f=Math.min(8,1/h);p.vx=(ex-p.x)*f;p.vz=(ez-p.z)*f;p.vy=v;p.x+=p.vx*h;p.z+=p.vz*h;p.y+=v*h;p.st=Math.min(1,p.st+h*0.1);
  const g=Math.floor(p.y/0.42);if(g!==p.lr){if(p.lr&&v)M.ev.push({k:'rung',i:p.i});p.lr=g}
  if(p.y+LADR<s.lad.b-0.05){p.sc=null;p.cl=0;p.ladT=M.t+0.45;return}
  if(p.y>=top-0.25){leap(M,p,s,s.x-sy*(s.hz-0.75)+cy*((p.i-1.5)*0.45),s.z-cy*(s.hz-0.75)-sy*((p.i-1.5)*0.45),s.path,{q:1});M.ev.push({k:'mantle',i:p.i,by:-1})}}
-// friends hold the chain loose while somebody is on a ladder or up on the ledge behind a seesaw
-function slack(M){for(let k=0;k<M.pl.length-1;k++){const a=M.pl[k],b=M.pl[k+1],hi=a.idx>b.idx?a:b,lo=hi===a?b:a,s=PATH[hi.idx]&&PATH[hi.idx].s;if(a.sc&&a.sc.k===3||b.sc&&b.sc.k===3||s&&(s.see&&hi.idx-lo.idx<2||hi.idx-lo.idx<=2&&(s.lad||s.upS)&&hi.y>lo.y+2))M.sl[k]=M.t+0.75}}
 const crack=(M,s)=>{if(s.k==='crumble'&&!M.cr[s.id]){M.cr[s.id]={s:M.t};M.ev.push({k:'cru',id:s.id,s:1})}};
 // ---- hands: lift a friend, carry them, throw them
 function liftable(M,p){let best=null,bd=1.55;for(const q of M.pl){if(q===p||q.car>=0||q.cb>=0||q.sc&&!q.bot||q.grab||q.sc&&q.sc.hot)continue;const dx=q.x-p.x,dz=q.z-p.z,d=Math.hypot(dx,dz);if(Math.abs(q.y-p.y)>0.9||d>bd)continue;if(d>0.95&&(dx*Math.sin(p.yaw)+dz*Math.cos(p.yaw))/d<0.1)continue;best=q;bd=d}return best}
 function lift(M,p,q){q.sc=null;q.grab=null;q.cl=0;q.stun=0;q.fly=0;p.car=q.i;q.cb=p.i;p.carT=0;q.wrig=0;q.b.rt=1.6+Math.random()*1.4;M.ev.push({k:'lift',i:p.i,o:q.i})}
 // where would a throw land? the ledge ahead that best fits the aim (so throwing a friend up is reliable), else open air
-function aimLedge(M,p,ax,az){let best=null,bs=0.72;const y=p.y;for(let i=Math.max(0,p.idx-2);i<Math.min(PATH.length,p.idx+4);i++){const s=PATH[i].s;if(s===p.gs||isGone(M,s))continue;const q=onLedge(s,p.x+ax*2.5,p.z+az*2.5,0.45),dx=q[0]-p.x,dz=q[1]-p.z,d=Math.hypot(dx,dz),dy=topOf(s)+R-y;if(d<0.7||d>LK(M)*1.3||dy>4.1||dy<-6||Math.hypot(d,dy)>LK(M)*1.35)continue;const c=(dx*ax+dz*az)/d+(i>p.idx?0.12:0);if(c>bs){bs=c;best={s,i,x:q[0],z:q[1]}}}return best}
+function aimLedge(M,p,ax,az){let best=null,bs=0.72;const y=p.y;for(let i=Math.max(0,p.idx-2);i<Math.min(PATH.length,p.idx+4);i++){const s=PATH[i].s;if(s===p.gs||isGone(M,s))continue;const q=onLedge(s,p.x+ax*2.5,p.z+az*2.5,0.45),dx=q[0]-p.x,dz=q[1]-p.z,d=Math.hypot(dx,dz),dy=topOf(s)+R-y;if(d<0.7||dy>4.1||Math.hypot(d,dy)>LK(M)*0.98)continue;const c=(dx*ax+dz*az)/d+(i>p.idx?0.12:0);if(c>bs){bs=c;best={s,i,x:q[0],z:q[1]}}}return best}
 function thr(M,p){
  const q=M.pl[p.car];if(!q){p.car=-1;return}const m=Math.hypot(p.inp.x,p.inp.z),ax=m>0.3?p.inp.x/m:Math.sin(p.yaw),az=m>0.3?p.inp.z/m:Math.cos(p.yaw);p.yaw=Math.atan2(ax,az);
  p.car=-1;q.cb=-1;q.peakY=q.y;M.throws++;q.b.rev={w:p.i,t:2+Math.random()*3};const a=aimLedge(M,p,ax,az);
@@ -547,7 +550,7 @@ function stepWorld(M,dt){
   p.gHeld=I.g;if(I.k){prank(M,p,I.k);I.k=0}
   if(p.emoT>0){p.emoT-=dt;if(p.emoT<=0)p.emo=-1}}
  for(const p of pl)if(p.car>=0){p.carT+=dt;const q=pl[p.car];if(p.stun>0||p.sc||p.grab||q.sc)drop(M,p);else if(q.bot){q.b.rt-=dt;if(p.bot?0:q.b.rt<-1.2){q.b.rt=9;drop(M,q);q.vy=5.5;q.vx=-Math.sin(p.yaw)*3;q.vz=-Math.cos(p.yaw)*3;M.ev.push({k:'wrig',i:q.i})}}}
- gags(M,dt);if(M.assist)regroup(M,dt);slack(M);
+ gags(M,dt);if(M.assist)regroup(M,dt);
  const h=dt/SUB;for(let k=0;k<SUB;k++)substep(M,h);
  after(M,dt)}
 function regroup(M,dt){const lead=M.lead;if(!lead||!lead.gr||!lead.gs||lead.gs.path==null||lead.gs.a)return;
@@ -577,7 +580,7 @@ function substep(M,h){
     if(b){const r=b.r,dx=p.x-b.x,dy=p.y-b.y,dz=p.z-b.z;p.grab=b;p.gx=r[0]*dx+r[3]*dy+r[6]*dz;p.gy=r[1]*dx+r[4]*dy+r[7]*dz;p.gz=r[2]*dx+r[5]*dy+r[8]*dz;p.cl=0;p.st-=0.1;p.yaw=Math.atan2(-p.gnx,-p.gnz);M.ev.push({k:'grab',i:p.i});continue}}
   }
   // climbing the chain: hold JUMP while a neighbour stands above you
-  let cn=null;if(!p.gr&&p.stun<=0&&I.j&&p.jb<=0&&p.clb<=0&&!p.jmp)for(const n of[pl[p.i-1],pl[p.i+1]]){if(!n||n.cb>=0||!(n.gr||n.wasGr||n.grab)||n.y<p.y+0.7)continue;const w=wrap(p,n),L=w.on?w.L:dist(p,n);const ns=n.gs||n.wasGs;if(L>(p.cl?0.9:LNK(M,Math.min(p.i,n.i))*0.86)||(n.bot||n.br)&&ns&&ns.path!=null&&PATH[ns.path].T&&hd(p,n)<3.2){cn=n;break}}
+  let cn=null;if(!p.gr&&p.stun<=0&&I.j&&p.jb<=0&&p.clb<=0&&!p.jmp)for(const n of[pl[p.i-1],pl[p.i+1]]){if(!n||n.cb>=0||!(n.gr||n.wasGr||n.grab)||n.y<p.y+0.7)continue;const w=wrap(p,n),L=w.on?w.L:dist(p,n);const ns=n.gs||n.wasGs;if(L>(p.cl?0.9:LNK(M,Math.min(p.i,n.i))*0.86)||(n.bot||n.br)&&ns&&ns.path!=null&&(PATH[ns.path].T||ns.upS)&&hd(p,n)<3.2){cn=n;break}}
   const lk=cn?Math.min(p.i,cn.i):0,helped=cn&&(p.bot||cn.br||cn.grab||M.rl[lk]>0.35),ns=cn&&(cn.gs||cn.wasGs);
   if(cn&&helped&&ns&&(ns.path!=null||ns.side!=null)&&!isGone(M,ns)){hoist(M,p,ns,cn.idx,cn.i);scStep(M,p,h);continue}
   if(cn){const CL=CLIMB*0.3*(1+0.14*(p.gl[1]|0)),w=wrap(p,cn),tx=(w.on?w.x+w.dx*(R+0.1):cn.x)-p.x,ty=(w.on?w.y+0.4:cn.y)-p.y,tz=(w.on?w.z+w.dz*(R+0.1):cn.z)-p.z,l=Math.hypot(tx,ty,tz)||1;
@@ -603,18 +606,18 @@ function substep(M,h){
  // the chain: links resist only stretching. Impulses are solved for the whole crew together, so a falling weight travels from friend to friend.
  const T=[];
  for(let i=0;i<N-1;i++){const a=pl[i],b=pl[i+1];if(a.cb===b.i||b.cb===a.i)continue;const LN=LNK(M,i),d=dist(a,b);if(d<LN*0.6)continue;
-  if((a.sc||b.sc)&&d<LN*1.7){const q=a.sc?a:b,o=a.sc?b:a;if(!(q.sc.k===1&&!q.sc.hot&&!q.sc.thr&&!o.sc&&!o.gr&&!o.grab&&!o.cl&&o.vy<-5&&d>LN*1.03))continue;q.sc=null;q.co=0}
+  if(a.sc&&b.sc){if(d>LN*1.08&&!a.sc.hot&&!b.sc.hot){const q=a.sc.k===1?a:b.sc.k===1?b:null;if(q){q.sc=null;q.co=0}}if(a.sc&&b.sc)continue}if(a.sc||b.sc){const q=a.sc?a:b,o=a.sc?b:a;if(q.sc.hot||o.cb>=0)continue;if(q.sc.k===1&&!q.sc.thr&&!o.gr&&!o.grab&&!o.cl&&o.vy<-5&&d>LN*1.03){q.sc=null;q.co=0}}
   const w=wrap(a,b);let ux=b.x-a.x,uy=b.y-a.y,uz=b.z-a.z,wx=-ux,wy=-uy,wz=-uz,L=d,cx=(a.x+b.x)/2,cy=(a.y+b.y)/2+WAIST,cz=(a.z+b.z)/2;
   if(w.on){ux=w.x-a.x;uy=w.y-a.y-WAIST;uz=w.z-a.z;wx=w.x-b.x;wy=w.y-b.y-WAIST;wz=w.z-b.z;L=w.L;cx=w.x;cy=w.y;cz=w.z}
   if(L<LN-0.03)continue;const l1=Math.hypot(ux,uy,uz)||1,l2=Math.hypot(wx,wy,wz)||1;ux/=l1;uy/=l1;uz/=l1;wx/=l2;wy/=l2;wz/=l2;
   const A=a.cb>=0?pl[a.cb]:a,B=b.cb>=0?pl[b.cb]:b,wa=A.grab||A.sc?0:1,wb=B.grab||B.sc?0:1;if(!(wa+wb)||A===B)continue;
-  T.push({a:A,b:B,ux,uy,uz,wx,wy,wz,wa,wb,ws:wa+wb,bias:Math.min((L-LN)*20,A.sc||B.sc?1.5:5),mx:A.sc||B.sc?G*h*1.5:1e9,c:L-LN,LN,j:0,cx,cy,cz,hit:-(A.vx*ux+A.vy*uy+A.vz*uz)-(B.vx*wx+B.vy*wy+B.vz*wz)})}
+  T.push({a:A,b:B,ux,uy,uz,wx,wy,wz,wa,wb,ws:wa+wb,bias:Math.min((L-LN)*20,5),mx:1e9,c:L-LN,LN,j:0,cx,cy,cz,hit:-(A.vx*ux+A.vy*uy+A.vz*uz)-(B.vx*wx+B.vy*wy+B.vz*wz)})}
  if(T.length){
   for(const p of pl){p.v0=p.vx;p.v1=p.vy;p.v2=p.vz}
   for(let it=0;it<8;it++)for(const q of T){const a=q.a,b=q.b,rv=-(a.vx*q.ux+a.vy*q.uy+a.vz*q.uz)-(b.vx*q.wx+b.vy*q.wy+b.vz*q.wz)+q.bias,j0=q.j;q.j=clamp(j0+rv/q.ws,0,q.mx);const j=q.j-j0;
    a.vx+=q.ux*j*q.wa;a.vy+=q.uy*j*q.wa;a.vz+=q.uz*j*q.wa;b.vx+=q.wx*j*q.wb;b.vy+=q.wy*j*q.wb;b.vz+=q.wz*j*q.wb}
   for(const q of T){q.a.tj+=q.j;q.b.tj+=q.j;if(q.hit>5.5&&M.t-M.lastClank>0.14){M.lastClank=M.t;M.ev.push({k:'clank',x:q.cx,y:q.cy,z:q.cz,v:Math.min(q.hit,22)})}
-   if(q.c>0.15&&(q.mx>1e8||q.c>LINK)){const c=(q.c-0.15)*0.4/q.ws,a=q.a,b=q.b;a.x+=q.ux*c*q.wa;a.y+=q.uy*c*q.wa;a.z+=q.uz*c*q.wa;b.x+=q.wx*c*q.wb;b.y+=q.wy*c*q.wb;b.z+=q.wz*c*q.wb}}
+   if(q.c>0.15){const c=(q.c-0.15)*(q.c>0.5?0.85:0.4)/q.ws,a=q.a,b=q.b;a.x+=q.ux*c*q.wa;a.y+=q.uy*c*q.wa;a.z+=q.uz*c*q.wa;b.x+=q.wx*c*q.wb;b.y+=q.wy*c*q.wb;b.z+=q.wz*c*q.wb}}
   for(const p of pl)if(p.wasGr&&!p.sc&&p.jerkT<=0){const dv=Math.hypot(p.vx-p.v0,p.vy-p.v1,p.vz-p.v2);if(dv>2.6){p.jerkT=0.5;M.ev.push({k:'jerk',i:p.i,v:Math.min(dv,14)})}}
  }
  // bots mind their feet: nobody strolls off a ledge by accident (a shove or a jerk still sends them over)
@@ -637,7 +640,7 @@ function substep(M,h){
 function touch(M,p,s,h,head){
  p.x+=h.nx*h.pen;p.y+=h.ny*h.pen;p.z+=h.nz*h.pen;const v=ptVel(s,p.x,p.y+(head?HEAD:0),p.z,V3),nx=h.nx,ny=h.ny,nz=h.nz,vn=(p.vx-v[0])*nx+(p.vy-v[1])*ny+(p.vz-v[2])*nz;
  if(vn<0){
-  if(s.k==='bounce'&&ny>0.6&&!head){p.vy=16.4*Math.sqrt(M.gm);p.jmp=0;if(s.path!=null)p.idx=s.path;for(const k of[p.i-1,p.i])if(k>=0&&k<3)M.sl[k]=M.t+1.6;M.ev.push({k:'boing',i:p.i});return}
+  if(s.k==='bounce'&&ny>0.6&&!head){p.vy=16.4*Math.sqrt(M.gm);p.jmp=0;if(s.path!=null)p.idx=s.path;M.ev.push({k:'boing',i:p.i});return}
   if(s.hz2&&s.k!=='pad'){const sp=Math.hypot(v[0],v[1],v[2]);if(sp>1.6&&p.stun<=0.1&&ny<0.75){const K=KNK[s.k]||KNK.bar,b=p.bot?0.35:1,f=K[0]*b,c=Math.min(1,9/(sp*K[0]||1));if(s.k==='press'){let dx=p.x-s.x,dz=p.z-s.z,d=Math.hypot(dx,dz);if(d<0.15){dx=s.r[0];dz=s.r[6];d=1}p.vx=dx/d*6.4*b;p.vz=dz/d*6.4*b}else{p.vx=v[0]*f*c+nx*1.5;p.vz=v[2]*f*c+nz*1.5}if(K[3]>2&&p.bot&&!p.auto){p.vx*=0.3;p.vz*=0.3;p.vy=1.6;p.stun=0.18;p.bT=M.t;M.ev.push({k:'bonk',i:p.i,h:K[3]});return}p.vy=K[1]*(p.bot?0.4:1);p.stun=K[2];p.fly=1;p.gr=0;drop(M,p);M.ev.push({k:'bonk',i:p.i,h:K[3]});p.bT=M.t;return}}
   // a seesaw gives way: the push goes into the plank through its lever arm, the climber keeps the rest
   if(s.see){const a=seeArm(s,p.x,p.z)*ny,hard=s.st*a<0,J=hard?-vn:-vn/(1+a*a/SEEI);if(!hard)s.w-=J*a/SEEI;p.vx+=nx*J;p.vy+=ny*J;p.vz+=nz*J;if(J>p.imp)p.imp=J}
@@ -681,7 +684,7 @@ function lavaStep(M,dt){
   if(!p.bot||M.allBot&&p===M.lead){ // a heart is gone: the whole crew gets one more try from the best ledge so far
    M.hp--;M.ev.push({k:'hurt',i:p.i,hp:M.hp});if(M.hp<=0){M.over=1;M.ev.push({k:'over'});return}
    backUp(M);M.lava=Math.min(M.lava,M.pl[0].y-(CFG.lv<11?9:7));M.lvW=M.t+(CFG.lv<11?4:2.5);return}
-  let k=PATH.findIndex(q=>topOf(q.s)>M.lava+4&&q.s.k!=='bounce'&&!isGone(M,q.s));if(k<0)k=PATH.length-1;leap(M,p,PATH[k].s,p.x,p.z,k,{hot:1})}}
+  const li=M.lead?M.lead.idx:-1,ls=li>=0&&PATH[li].s;let k=ls&&topOf(ls)>M.lava+0.8&&ls.k!=='bounce'&&!isGone(M,ls)?li:PATH.findIndex(q=>topOf(q.s)>M.lava+4&&q.s.k!=='bounce'&&!isGone(M,q.s));if(k<0)k=PATH.length-1;leap(M,p,PATH[k].s,p.x,p.z,k,{hot:1})}}
 // the whole crew goes back to the best ledge so far
 function backUp(M){
    let k=Math.max(0,M.best|0);while(k>0&&(PATH[k].s.k==='bounce'||brief(PATH[k].s)||PATH[k].s.a||PATH[k].s.mch||PATH[k].cap<3))k--;const s=PATH[k].s,y=topOf(s);
@@ -700,6 +703,8 @@ const walk=(p,x,z,st)=>{const dx=x-p.x,dz=z-p.z,d=Math.hypot(dx,dz);if(d>(st||0.
 const NX=[0,0];
 // from ledge i toward ledge j: the point on i to jump from
 function exitPt(i,j,m){const a=PATH[i].s,b=PATH[j].s,q=onLedge(a,b.x,b.z,m);NX[0]=q[0];NX[1]=q[1];return NX}
+// where friend n is, or is about to land, seen from the point x,y,z: is it more than one chain away?
+function farFrom(M,n,x,y,z){let a=n.x,b=n.y,c=n.z;const q=n.sc;if(q&&q.k===1&&q.s&&!q.fr){const r=q.s.r;a=q.s.x+r[0]*q.lx+r[2]*q.lz;c=q.s.z+r[6]*q.lx+r[8]*q.lz;b=topOf(q.s)+R}return Math.hypot(a-x,b-y,c-z)>LINK*0.98}
 function botThink(M,p,dt){
  const I=p.inp,b=p.b;I.x=I.z=I.j=I.g=0;I.k=0;if(p.sc||p.cb>=0||p.stun>0){b.stuck=0;return}
  const pl=M.pl,lead=M.lead,isL=p===lead,ns=[pl[p.i-1],pl[p.i+1]].filter(Boolean);
@@ -728,8 +733,8 @@ function botThink(M,p,dt){
  if(want>my&&PATH[my+1]){let ni=my+1;if((PATH[ni].s.k==='bounce'||PATH[ni].s.k==='brick'&&(isL||want>ni))&&PATH[ni+1])ni++;else if(!isL&&want>ni&&lead.idx>ni&&!PATH[ni+1].T&&!PATH[ni].T&&PATH[ni+1].s.k!=='bounce'&&edgeGap(p,PATH[ni+1].s)<4.6&&pl.filter(q=>q!==p&&q.idx===ni+1).length<PATH[ni+1].cap)ni++;const nx=PATH[ni].s;
   const e=exitPt(my,my+1,0.4),d=walk(p,e[0],e[1],0.25);if(b.cd<0)b.cd=now||brief(cur.s)?0.02:isL?0.12+Math.random()*0.25:0.03+Math.random()*0.12+0.06*k;b.cd-=dt;
   const near=d<0.9||edgeGap(p,nx)<(now||lead.idx>my?3.4:1.7);
-  if(b.cd<=0&&!now&&!brief(cur.s)&&!nx.lad&&!cur.s.see){const q=onLedge(nx,p.x,p.z,0.42),x=q[0],z=q[1],y=topOf(nx)+R;for(const n of ns)if(n.idx<ni&&n.cb<0&&!n.sc&&Math.hypot(n.x-x,n.y-y,n.z-z)>LK(M)*0.98){b.lw=(b.lw||0)+dt;if(b.lw<1.4){b.cd=0.001;return}}}
-  if(b.cd<=0&&near&&!goSoon(M,nx)&&pl.filter(q=>q!==p&&q.idx===ni).length<Math.max(PATH[ni].cap,isL?1:1)){if(PATH[ni].T&&M.pl.filter(q=>q.idx===my&&q.gr).length<2&&!pl.some(q=>q.idx>=ni))return;b.cd=-1;b.lw=0;const a=p.i*1.7;if(nx.lad){if(pl.some(q=>q!==p&&q.sc&&q.sc.k===3&&q.sc.s===nx&&q.y<nx.lad.b+0.9)){b.cd=0.1;return}p.sc={k:3,t:0,s:nx,idx:ni,hum:0,u:0,x0:p.x,yy:p.y,z0:p.z};p.gr=0;p.lr=0;M.ev.push({k:'jump',i:p.i});return}leap(M,p,nx,p.x+Math.sin(a)*0.5,p.z+Math.cos(a)*0.5,ni);if(PATH[ni].T){M.ev.pop();M.ev.push({k:'boost',i:p.i})}}
+  if(b.cd<=0&&!now&&!brief(cur.s)&&!nx.lad&&!cur.s.see){const q=onLedge(nx,p.x,p.z,0.42),x=q[0],z=q[1],y=topOf(nx)+R;for(const n of ns)if(n.cb<0&&farFrom(M,n,x,y,z)){b.lw=(b.lw||0)+dt;if(b.lw<1.4||!n.bot&&b.lw<6){b.cd=0.001;return}}}
+  if(b.cd<=0&&near&&!goSoon(M,nx)&&pl.filter(q=>q!==p&&q.idx===ni).length<Math.max(PATH[ni].cap,isL?1:1)){if(PATH[ni].T&&M.pl.filter(q=>q.idx===my&&q.gr).length<2&&!pl.some(q=>q.idx>=ni))return;b.cd=-1;b.lw=0;const a=p.i*1.7;if(nx.lad){if(pl.some(q=>q!==p&&(q.sc&&q.sc.k===3&&q.sc.s===nx&&q.y<nx.lad.b+0.75||q.bot&&q.idx===my&&Math.abs(q.i-lead.i)<k&&!q.sc&&q.cb<0))){b.cd=0.1;return}p.sc={k:3,t:0,s:nx,idx:ni,hum:0,u:0,x0:p.x,yy:p.y,z0:p.z};p.gr=0;p.lr=0;M.ev.push({k:'jump',i:p.i});return}leap(M,p,nx,p.x+Math.sin(a)*0.5,p.z+Math.cos(a)*0.5,ni);if(PATH[ni].T){M.ev.pop();M.ev.push({k:'boost',i:p.i})}}
   return}
  b.cd=-1;
  if(!isL&&want<my-0&&lead.gr&&lead.idx<my-1){b.wait+=dt;if(b.wait>1.6&&my>0){b.wait=1.1;const s=PATH[my-1].s;if(!isGone(M,s)&&s.k!=='bounce')leap(M,p,s,p.x,p.z,my-1)}return}b.wait=0;
@@ -742,7 +747,7 @@ function botThink(M,p,dt){
  for(const s of p.near)if(s.k==='bar'&&p.gr&&barNear(s,p))I.j=1;if(I.j){p.jHeld=0}}
 // weights on a seesaw: as long as a person is on it or still behind, the bots stand on the near end and hold the far end up
 function seeBot(M,p,dt){const s=p.gs,my=s.path;if(M.allBot)return false;const hs=M.pl.filter(q=>!q.bot&&!q.left&&q.idx<=my&&q.idx>my-3);if(!hs.length)return false;
- p.b.sw=(p.b.sw||0)+dt;let n=0;for(const q of M.pl)if(q.bot&&q.i<p.i&&q.gs===s)n++;const lx=[-0.5,0.5,0][n%3],lz=-s.hz+0.72+(n>1?0.6:0),r=s.r;walk(p,s.x+r[0]*lx-r[6]*lz,s.z+r[6]*lx+r[0]*lz,0.12);p.b.cd=-1;return true}
+ p.b.sw=(p.b.sw||0)+dt;let n=0;for(const q of M.pl)if(q.bot&&q.i<p.i&&q.gs===s)n++;const nb=Math.abs(p.i-M.lead.i)===1||M.pl.length<3,lx=nb?(p.i<M.lead.i?-0.5:0.5):0,lz=nb?-1.3:-1.72,r=s.r;walk(p,s.x+r[0]*lx-r[6]*lz,s.z+r[6]*lx+r[0]*lz,0.12);p.b.cd=-1;return true}
 const edgeGap=(p,s)=>{const q=onLedge(s,p.x,p.z,0);return Math.hypot(q[0]-p.x,q[1]-p.z)};
 function barNear(s,p){const dx=p.x-s.x,dz=p.z-s.z,d=Math.hypot(dx,dz);if(d>s.hx+0.4||d<0.3||Math.abs(p.y-s.y)>0.8)return false;const a=Math.atan2(-dz,dx);let w=wrapA(a-s.yaw);if(s.a.w<0)w=-w;if(w<0)w+=Math.PI;if(w>Math.PI)w-=Math.PI;const t=w/Math.abs(s.a.w);return t<0.3}
 // bots joke back: quick revenge, and now and then a joke of their own when nothing is burning
@@ -769,7 +774,7 @@ function humThink(M,p,dt){const I=p.inp,b=p.b;I.x=I.z=I.g=0;I.k=0;if(p.sc){I.j=p
   for(const s of p.near)if(s.ms===undefined&&s.hz2&&!s.hid&&(s.k==='press'||s.k==='glove'||s.k==='mill'||s.k==='ball')){const l=Math.hypot(s.mx-p.x,s.mz-p.z),r0=s.k==='press'?0.85:0.4,f=(s.mx-p.x)*(nx.s.x-p.x)+(s.mz-p.z)*(nx.s.z-p.z);if(l>r0+0.45&&l<r0+1.5&&f>0&&danger(s,M.t,0.45)&&(b.brv||(b.brv=Math.random()))<0.9)return}
   for(const s of p.near)if(s.k==='jet'&&jetOn(s,M.t+0.15)&&Math.hypot(s.x-p.x,s.z-p.z)<1.6&&Math.random()<0.9)return;
   if(!brief(PATH[p.idx].s)&&(goSoon(M,nx.s)||nx.s.mk==='ball'&&danger(nx.s.ms[0],M.t,0.5))){const e=exitPt(p.idx,ni,0.4);walk(p,e[0],e[1],0.2);return}
-  if(PATH[p.idx].s.see){const s=PATH[p.idx].s,e=exitPt(p.idx,ni,0.3);walk(p,e[0],e[1],0.1);if(topAt(s,p.x,p.z)<topOf(s)+0.62)return}
+  if(PATH[p.idx].s.see){const s=PATH[p.idx].s,e=exitPt(p.idx,ni,0.3);walk(p,e[0],e[1],0.1);if(topAt(s,p.x,p.z)<topOf(s)+0.5)return}
   const e=exitPt(p.idx,ni,0.12+b.mis);const d=walk(p,e[0],e[1],0.05);if(d<0.35||edgeGap(p,nx.s)<0.8){if(isGone(M,nx.s))return;const a=Math.atan2(nx.s.x-p.x,nx.s.z-p.z)+b.ang;I.x=Math.sin(a);I.z=Math.cos(a);if(!I.j){I.j=1;b.rt=0.45+Math.random()*0.1;p.jHeld=0}}}
  else if(b.gm&&p.y>topOf(b.gm)-1.5&&p.ten<1){walk(p,b.gm.x,b.gm.z,0.05);if(b.rt<0)I.j=0}
  else if(nx){const s=p.air>0&&PATH[p.idx].s.y>p.y+3?PATH[p.idx].s:nx.s,q=onLedge(s,p.x,p.z,0.5);if(Math.hypot(q[0]-p.x,q[1]-p.z)>0.12)walk(p,q[0],q[1],0.05);b.ht=(b.ht||0)+dt;if(p.ten>0.3&&b.ht>0.9)I.j=(b.ht%2.2)<1.9&&b.ht>1?1:0;else if(b.rt<0)I.j=0}}
@@ -1519,7 +1524,9 @@ const chainOf=id=>CHAINS.find(c=>c.id===id)||CHAINS[0];
 const GEARS=[{n:'Strong grip',e:'✊',d:l=>'Hold and dig in '+(l*20)+'% longer'},{n:'Fast hands',e:'🧗',d:l=>'Climb the chain '+(l*14)+'% faster, even alone'},{n:'Big arms',e:'💪',d:l=>'Pull friends up '+(l*15)+'% faster'}],GP=[150,350,700,1200,2000];
 const FXI={boots:['🚀','ROCKET BOOTS','Jump higher'],feather:['🪶','FEATHER','Fall softly'],grip:['🧤','IRON GRIP','Your grip never tires'],chain:['⛓️','LONG CHAIN','More slack for everyone'],freeze:['❄️','LAVA FROZEN','Run!'],heart:['❤️','EXTRA HEART',''],coins:['🪙','COINS','+60']};
 
-function seatsSolo(){const sk=save.skin|0,out=[{name:'You',skin:sk,hat:save.hat,gl:save.g}];const names=['Gus','Mira','Toby','Rex','Lumi','Dax'];let k=0;for(let i=0;i<4&&out.length<4;i++){if(i===sk)continue;out.push({name:names[(k+++(save.runs|0))%names.length],skin:i,hat:HATS[(i*3+1)%4].id,bot:1})}
+// how many climbers hang on the chain: 2, 3 or 4
+const crewN=()=>clamp(save.n|0||4,2,4),crewBtns=(n,min)=>[2,3,4].map(k=>'<button data-n="'+k+'" class="'+(k===n?'on':'')+'"'+(k<(min||2)?' disabled':'')+' aria-label="'+k+' climbers"><s>'+SKINS.slice(0,k).map(s=>'<i style="--c:'+s.c+'"></i>').join('')+'</s>'+k+'</button>').join('');
+function seatsSolo(){const sk=save.skin|0,out=[{name:'You',skin:sk,hat:save.hat,gl:save.g}];const names=['Gus','Mira','Toby','Rex','Lumi','Dax'];let k=0;for(let i=0;i<4&&out.length<crewN();i++){if(i===sk)continue;out.push({name:names[(k+++(save.runs|0))%names.length],skin:i,hat:HATS[(i*3+1)%4].id,bot:1})}
  // you climb second in the chain, so you have a friend on each side
  const me0=out.shift();out.splice(1,0,me0);return out}
 function startRun(cfg,cpi){
@@ -1632,7 +1639,7 @@ function hatIcon(id,sk){const S=132,rt2=hatIcon.rt||(hatIcon.rt=new T3.WebGLRend
 
 // ================= CHAIN =================
 // every link of the crew's chain is a small verlet rope that sags, drapes over ledges and snaps straight when tight
-const RS=16,ROPE=[],LKN=108;let ropeOk=false;
+const RLN=Math.round(LINK/0.165),RS=16,ROPE=[],LKN=108;let ropeOk=false;
 for(let i=0;i<3;i++){const a=[];for(let k=0;k<=RS;k++)a.push({x:0,y:0,z:0,ox:0,oy:0,oz:0});ROPE.push(a)}
 const LKM=fx(new T3.MeshStandardMaterial({color:'#dfe6f0',metalness:0.9,roughness:0.24}),{rim:1}),LKS=new T3.InstancedMesh(new T3.TorusGeometry(0.075,0.026,6,12).scale(1.45,1,1),LKM,LKN);LKS.castShadow=true;LKS.frustumCulled=false;SC.add(LKS);
 function initRopes(){ropeOk=false}
@@ -1640,7 +1647,7 @@ const isGoneV=s=>s.k==='crumble'&&VCR[s.id]&&VCR[s.id].s===2||!!s.bl&&blOff(s,vi
 const ropeEnd=(p,o,q)=>{const s=Math.sin(p.yaw||0),c=Math.cos(p.yaw||0),d=p.cb>=0||p.stun>0?0:0.16;let k=1;if(q&&d)k=((q.rx-p.rx)*s+(q.rz-p.rz)*c)>0?1:-1;o[0]=p.rx+s*d*k;o[1]=p.ry+(p.cb>=0?0.2:0.42);o[2]=p.rz+c*d*k;return o};
 const RA=[0,0,0],RB=[0,0,0];
 function ropeStep(dt){
- if(V.length<2)return;const seg=(fxLeft('chain')>0?LINK*1.5:LINK)/RS*0.98;
+ if(V.length<2)return;const seg=LINK/RS*0.98;
  for(let i=0;i<V.length-1&&i<3;i++){const a=V[i],b=V[i+1],P=ROPE[i];ropeEnd(a,RA,b);ropeEnd(b,RB,a);
   if(!ropeOk||Math.hypot(P[0].x-RA[0],P[0].y-RA[1],P[0].z-RA[2])>5)for(let k=0;k<=RS;k++){const t=k/RS,q=P[k];q.x=q.ox=lerp(RA[0],RB[0],t);q.y=q.oy=lerp(RA[1],RB[1],t)-Math.sin(t*3.14)*0.5;q.z=q.oz=lerp(RA[2],RB[2],t)}
   for(let k=1;k<RS;k++){const q=P[k],vx=(q.x-q.ox)*0.97,vy=(q.y-q.oy)*0.97,vz=(q.z-q.oz)*0.97;q.ox=q.x;q.oy=q.y;q.oz=q.z;q.x+=vx;q.y+=vy-15*dt*dt;q.z+=vz}
@@ -1648,7 +1655,7 @@ function ropeStep(dt){
    for(let k=0;k<RS;k++){const p=P[k],q=P[k+1],dx=q.x-p.x,dy=q.y-p.y,dz=q.z-p.z,d=Math.sqrt(dx*dx+dy*dy+dz*dz)||1e-6;if(d<=seg)continue;const wp=k?0.5:0,wq=k+1<RS?0.5:0,f=(d-seg)/d/(wp+wq||1);p.x+=dx*f*wp;p.y+=dy*f*wp;p.z+=dz*f*wp;q.x-=dx*f*wq;q.y-=dy*f*wq;q.z-=dz*f*wq}
    if(it%4===3)for(let k=1;k<RS;k++){const q=P[k],L=BUCK[bkt(q.y)];if(L)for(const s of L){if(s.hz2||Math.abs(q.x-s.bx)>s.rad+0.2||Math.abs(q.z-s.bz)>s.rad+0.2||isGoneV(s))continue;const h=hitS(q.x,q.y,q.z,0.06,s);if(h){q.x+=h.nx*h.pen;q.y+=h.ny*h.pen;q.z+=h.nz*h.pen}}}}}
  ropeOk=true;let n=0;const D=V1,X=V2.set(1,0,0);
- for(let i=0;i<V.length-1&&i<3;i++){const P=ROPE[i];let L=0;for(let k=0;k<RS;k++)L+=Math.hypot(P[k+1].x-P[k].x,P[k+1].y-P[k].y,P[k+1].z-P[k].z);const m=Math.min(36,Math.max(6,Math.round(L/0.165))),st=L/m;let k=0,acc=0,sl=0;
+ for(let i=0;i<V.length-1&&i<3;i++){const P=ROPE[i];let L=0;for(let k=0;k<RS;k++)L+=Math.hypot(P[k+1].x-P[k].x,P[k+1].y-P[k].y,P[k+1].z-P[k].z);const m=RLN,st=L/m;let k=0,acc=0,sl=0;
   for(let j=0;j<m;j++){const t=(j+0.5)*st;for(;k<RS;k++){sl=Math.hypot(P[k+1].x-P[k].x,P[k+1].y-P[k].y,P[k+1].z-P[k].z);if(acc+sl>=t||k===RS-1)break;acc+=sl}const f=sl?clamp((t-acc)/sl,0,1):0,a=P[k],b=P[k+1];D.set(b.x-a.x,b.y-a.y,b.z-a.z).normalize();Q4.setFromUnitVectors(X.set(1,0,0),D);if(j&1)Q4.multiply(QT);M4.compose(VP.set(lerp(a.x,b.x,f),lerp(a.y,b.y,f),lerp(a.z,b.z,f)),Q4,VS);LKS.setMatrixAt(n++,M4)}}
  LKS.count=n;LKS.instanceMatrix.needsUpdate=true}
 const QT=new T3.Quaternion().setFromAxisAngle(new T3.Vector3(1,0,0),Math.PI/2),VP=new T3.Vector3(),VS=new T3.Vector3(1,1,1),VZ=new T3.Vector3();
@@ -1975,17 +1982,19 @@ function pauseMenu(){
 }
 
 // ================= MENU =================
-function demoWorld(){if(mode!=='menu')return;const rl=save.gm===2;setCfg(rl?rushCfg(save.lvl):towerCfg());const s=[0,1,2,3].map(i=>({name:'',skin:i,hat:HATS[[0,2,3,5][i]].id,bot:1}));M=newWorld(s,0,rl?0:1+((Math.random()*(CPS.length-2))|0));M.rush=false;V=M.pl;for(const p of V)mix3(p,1);initRopes();buildWorld();const c=CPS[M.cp];cam.x=c.x;cam.y=c.y;cam.z=c.z;cam.d=6.4;cam.yaw=Math.atan2(c.x,c.z)+2.4;accT=0}
+function demoWorld(){if(mode!=='menu')return;const rl=save.gm===2;setCfg(rl?rushCfg(save.lvl):towerCfg());const s=[0,1,2,3].slice(0,crewN()).map(i=>({name:'',skin:i,hat:HATS[[0,2,3,5][i]].id,bot:1}));M=newWorld(s,0,rl?0:1+((Math.random()*(CPS.length-2))|0));M.rush=false;V=M.pl;for(const p of V)mix3(p,1);initRopes();buildWorld();const c=CPS[M.cp];cam.x=c.x;cam.y=c.y;cam.z=c.z;cam.d=6.4;cam.yaw=Math.atan2(c.x,c.z)+2.4;accT=0}
 function renderMenu(){
+ const cn=crewN(),bt=cn===2?'1 bot':(cn-1)+' bots';$('mCrew').innerHTML=crewBtns(cn);
  P.updateBars&&P.updateBars();
  $('mMode').querySelectorAll('button').forEach(b=>b.classList.toggle('on',+b.dataset.m===(save.gm|0)));
  const rush=save.gm===2,cont=!rush&&!save.hard&&(save.cp3|0)>0&&TCP[save.cp3],lc=rushCfg(save.lvl),li=lvInfo(save.lvl);
- $('mSolo').innerHTML=rush?'▶ LEVEL '+save.lvl+'<small>'+gE(li)+' '+GOALS[li.goal].n+' · '+wName(save.lvl)+(lc.mod?' '+MODS[lc.mod].e:'')+'</small>':cont?'▶ CONTINUE<small>From the flag at '+Math.round(TCP[save.cp3])+' m · you + 3 bots</small>':'▶ CLIMB<small>'+(save.hard?'No checkpoints. Fall = start over':Math.round(TOPT)+' m tower · you + 3 bot climbers')+'</small>';
+ $('mSolo').innerHTML=rush?'▶ LEVEL '+save.lvl+'<small>'+gE(li)+' '+GOALS[li.goal].n+' · '+wName(save.lvl)+(lc.mod?' '+MODS[lc.mod].e:'')+'</small>':cont?'▶ CONTINUE<small>From the flag at '+Math.round(TCP[save.cp3])+' m · you + '+bt+'</small>':'▶ CLIMB<small>'+(save.hard?'No checkpoints. Fall = start over':Math.round(TOPT)+' m tower · you + '+bt)+'</small>';
  $('mNew').classList.toggle('hidden',!(cont||rush&&save.lvl>1));$('mNew').textContent=rush?'🗺 all levels':'↺ start a new climb from the bottom';$('mSnd').textContent=save.snd?'🔊':'🔇';
  $('mDaily').innerHTML='📅 DAILY<small>'+(save.daily===dayKey()?'✅ done':'🪙 250')+'</small>';
  let st=0;for(const k in save.stars)st+=save.stars[k];$('mStats').innerHTML='🏆 BEST<small>⭐ '+st+'</small>';$('mHats').innerHTML='🎒 GEAR<small>look · upgrades</small>';
 }
 $('mMode').onclick=e=>{const b=e.target.closest('button');if(!b)return;SFX.click();save.gm=+b.dataset.m;save.hard=save.gm===1?1:0;sv();renderMenu();if((save.gm===2)!==isRush())demoWorld()};
+$('mCrew').onclick=e=>{const b=e.target.closest('button');if(!b||+b.dataset.n===crewN())return;SFX.click();save.n=+b.dataset.n;sv();renderMenu();demoWorld()};
 $('mSolo').onclick=()=>{SFX.click();startSolo(true)};
 $('mNew').onclick=()=>{SFX.click();if(save.gm===2){levelsPanel();return}save.cp3=0;sv();startSolo(false)};
 $('mDaily').onclick=()=>{SFX.click();const c=dailyCfg(),m=MODS[c.mod];
@@ -2031,7 +2040,7 @@ function howPanel(back){
 
 // ================= ONLINE =================
 // Uses the hub's room relay: the room creator's phone runs the physics and sends snapshots;
-// friends send their buttons. Up to 4 climbers; empty seats are bots.
+// friends send their buttons. 2-4 climbers: the crew is as big as the room, the host can add bots.
 const WS_URL='wss://playrush-rooms.shaxobiddingayniddinov1234.workers.dev/gota',BOT_LINK='https://t.me/PlayRushGames_bot?start=cc_';
 const net={ws:null,st:'idle',code:'',you:0,host:0,seats:[],snaps:[],off:null,evq:[],hb:0,emo:0,emoV:0,rs:0,pk:0,pkV:1,lastIn:'',lastInT:0,inMap:{},gone:{},lastT:0,
  isHost(){return net.st==='play'&&net.you===net.host},
@@ -2045,12 +2054,14 @@ const net={ws:null,st:'idle',code:'',you:0,host:0,seats:[],snaps:[],off:null,evq
   ws.onerror=()=>{};
   clearInterval(net.hb);net.hb=setInterval(()=>{if(net.ws&&net.ws.readyState===1&&net.st!=='play')net.send({t:'ping'})},15000)},
  order(){return net.seats.slice().sort((a,b)=>a.pid-b.pid)},
+ // the crew is as big as the room; the host may add bots up to 4
+ crew(){return clamp(Math.max(net.seats.length,net.n|0),2,4)},
  skinOf(s,i){const k=HIDS.indexOf(s.hid);return k>=0?k:i%4},
  msg(m){
   if(m.t==='room'){net.code=m.code;net.you=m.you;net.host=m.host;net.seats=m.seats||[];if(net.st==='connect'||net.st==='lobby'){net.st='lobby';netUI('lobby')}}
-  else if(m.t==='start'){net.st='play';net.seats=m.seats||net.seats;net.you=m.you;net.host=m.host;startOnline()}
-  else if(m.t==='s'){if(net.isHost()||mode!=='online')return;if(m.v!==6){net.close();toMenu();netUI('fail','Your friend has an old version of the game. Both of you: close the game and open it again.');return}m.ts=m.T/1000;
-   if(m.T<net.lastT-1500){net.lastT=m.T;startOnline()} // the host started the next climb
+  else if(m.t==='start'){net.st='play';net.lastC='';net.seats=m.seats||net.seats;net.you=m.you;net.host=m.host;startOnline()}
+  else if(m.t==='s'){if(net.isHost()||mode!=='online')return;if(m.v!==7){net.close();toMenu();netUI('fail','Your friend has an old version of the game. Both of you: close the game and open it again.');return}m.ts=m.T/1000;
+   if(m.T<net.lastT-1500||net.lastC&&net.lastC!==String(m.c.slice(0,3))){net.lastT=m.T;net.lastC='';startOnline()}net.lastC=String(m.c.slice(0,3)); // the host started the next climb
    net.lastT=Math.max(net.lastT,m.T);if(!inGame&&winShown)return;const o=performance.now()/1000-m.ts;net.off=net.off==null?o:Math.min(o,net.off+0.002);net.snaps.push(m);if(net.snaps.length>30)net.snaps.shift()}
   else if(m.t==='cmd'){if(!net.isHost()||!M)return;const p=M.pl.find(q=>q.pid===m.from&&!q.left);if(!p||!Array.isArray(m.c))return;const c=m.c;
    p.inp.x=clamp(+c[0]||0,-50,50)/50;p.inp.z=clamp(+c[1]||0,-50,50)/50;p.inp.j=c[2]?1:0;p.inp.g=c[3]?1:0;
@@ -2065,7 +2076,7 @@ const net={ws:null,st:'idle',code:'',you:0,host:0,seats:[],snaps:[],off:null,evq
  },
  snap(){if(!M)return;const F=v=>Math.round(v*100),p=M.pl.map(q=>[F(q.x),F(q.y),F(q.z),Math.round(q.vx*10),Math.round(q.vy*10),Math.round(q.vz*10),(q.gr?1:0)|(q.grab?2:0)|(q.cl?4:0)|(q.stun>0?8:0)|(q.fly?16:0)|(q.burn>0.9?32:0)|(q.br||q.brF>0?64:0)|(q.pie>0?128:0)|(q.hatBy>=0?256:0),Math.round(q.st*99),q.emoT>0?q.emo:-1,Math.round(q.yaw*100),q.skin,hatIdx(q.hat),Math.round(Math.min(6,q.ten)*10),q.car,q.cb,q.idx,q.xh?hatIdx(q.xh)+1:0]);
   const cr=[];for(const id in M.cr)cr.push([+id,M.cr[id].g?2:1]);
-  const o={t:'s',v:6,k:M.tick,T:Math.round(M.t*1000),p,cr,cp:M.cp,g:Object.keys(M.got).map(Number),h:M.hard?1:0,c:[CFG.m,CFG.seed,CFG.lv,CFG.mod,CFG.h,save.chain]};if(SEES.length)o.w=SEES.map(s=>Math.round(s.q*1000));if(M.ban.length)o.b=M.ban.map(b=>nanaPos(b,V3).map(F));if(M.rush){o.l=Math.round(M.lava*100);o.hp=M.hp}const og=Object.keys(M.og);if(og.length)o.og=og.map(Number);const fx={};let nf=0;for(const k in M.fx)if(M.fx[k]>M.t){fx[k]=Math.round((M.fx[k]-M.t)*10);nf=1}if(nf)o.f=fx;if(net.evq.length){o.e=net.evq.filter(e=>e.k!=='cru');net.evq=[]}
+  const o={t:'s',v:7,k:M.tick,T:Math.round(M.t*1000),p,cr,cp:M.cp,g:Object.keys(M.got).map(Number),h:M.hard?1:0,c:[CFG.m,CFG.seed,CFG.lv,CFG.mod,CFG.h,save.chain]};if(SEES.length)o.w=SEES.map(s=>Math.round(s.q*1000));if(M.ban.length)o.b=M.ban.map(b=>nanaPos(b,V3).map(F));if(M.rush){o.l=Math.round(M.lava*100);o.hp=M.hp}const og=Object.keys(M.og);if(og.length)o.og=og.map(Number);const fx={};let nf=0;for(const k in M.fx)if(M.fx[k]>M.t){fx[k]=Math.round((M.fx[k]-M.t)*10);nf=1}if(nf)o.f=fx;if(net.evq.length){o.e=net.evq.filter(e=>e.k!=='cru');net.evq=[]}
   net.send(JSON.stringify(o))},
  sendIn(force){const w=worldDir(),c=[Math.round(w[0]*50),Math.round(w[1]*50),IN.j,IN.g,net.pk,net.emo,net.rs,net.emoV,hatIdx(save.hat),(save.g[0]|0)+(save.g[1]|0)*6+(save.g[2]|0)*36,net.pkV],k=c.join(','),kb=c.slice(2).join(',');const now=performance.now();if(!force&&(k===net.lastIn&&now-net.lastInT<250||kb===net.lastB&&now-net.lastInT<50))return;net.lastB=kb;net.lastIn=k;net.lastInT=now;net.send({t:'cmd',c})},
  render(){
@@ -2092,7 +2103,7 @@ function myName(){try{const u=TG.initDataUnsafe.user;return String(u.first_name|
 function startOnline(){
  ac();mode='online';$('panel').classList.add('hidden');const seats=net.order();me=seats.findIndex(s=>s.pid===net.you);if(me<0||me>3)me=-1;
  for(const k in VGOT)delete VGOT[k];netCp=0;netHard=0;winShown=false;
- if(net.isHost()){const list=[];setCfg(save.gm===2?rushCfg(save.lvl):towerCfg());for(let i=0;i<4;i++){const s=seats[i]&&!net.gone[seats[i].pid]?seats[i]:null;list.push(s?{gl:s.pid===net.you?save.g:null,name:s.name,skin:net.skinOf(s,i),hat:s.pid===net.you?save.hat:'hard',pid:s.pid}:{name:'Bot',skin:i,hat:HATS[(i*3+1)%4].id,bot:1})}
+ if(net.isHost()){const list=[];setCfg(save.gm===2?rushCfg(save.lvl):towerCfg());for(let i=0,cn=net.crew();i<cn;i++){const s=seats[i]&&!net.gone[seats[i].pid]?seats[i]:null;list.push(s?{gl:s.pid===net.you?save.g:null,name:s.name,skin:net.skinOf(s,i),hat:s.pid===net.you?save.hat:'hard',pid:s.pid}:{name:'Bot',skin:i,hat:HATS[(i*3+1)%4].id,bot:1})}
   // every climber gets a different color, even when two picked the same one
   const used=new Set();for(const s of list){if(used.has(s.skin))s.skin=[0,1,2,3].find(k=>!used.has(k));used.add(s.skin)}
   M=newWorld(list,!isRush()&&save.gm===1,0);V=M.pl;net.evq=[];net.inMap={}}
@@ -2104,18 +2115,18 @@ function netUI(st,msg){
  if(st==='connect'){b.innerHTML='<h2>CONNECTING…</h2><div class="spin"></div><div class="sub">Opening the base camp</div><button class="big gray sm" id="nb0">CANCEL</button>';$('nb0').onclick=()=>{net.close();p.classList.add('hidden')};return}
  if(st==='fail'){b.innerHTML='<h2>OOPS</h2><div class="sub">'+esc(msg||'Could not reach the server. Check your internet and try again.')+'</div><button class="big blue" id="nb1">↩ BACK</button>';$('nb1').onclick=()=>{net.close();p.classList.add('hidden')};return}
  if(st==='lobby'){
-  const seats=net.order(),host=net.host===net.you;
+  const seats=net.order(),host=net.host===net.you,cn=net.crew(),nb=cn-seats.length;
   const seat=i=>{const s=seats[i];if(!s)return'<div class="seat e"><i style="--c:#555"></i><span>🤖 Bot</span></div>';const sk=net.skinOf(s,i);return'<div class="seat'+(s.pid===net.you?' me':'')+'"><i style="--c:'+SKINS[sk].c+'"></i><span>'+esc(s.name)+(s.pid===net.host?' 👑':'')+'</span></div>'};
   const mine=seats.find(s=>s.pid===net.you),mySk=mine?net.skinOf(mine,0):0;
-  b.innerHTML='<h2>BASE CAMP</h2><div class="code">'+esc(net.code)+'</div><div class="sub">Send the code to friends · up to 4 climbers</div>'+
+  b.innerHTML='<h2>BASE CAMP</h2><div class="code">'+esc(net.code)+'</div><div class="sub">Send the code to friends · 2, 3 or 4 players</div>'+
    '<div class="two" style="margin-top:6px"><button class="big blue sm" id="inv">📨 INVITE</button><button class="big gray sm" id="cpy">📋 COPY</button></div>'+
-   '<div class="seats">'+seat(0)+seat(1)+seat(2)+seat(3)+'</div>'+(seats.length>4?'<div class="sub">+'+(seats.length-4)+' watching</div>':'')+'<div class="sub">Your color</div><div class="cols" id="nCol">'+SKINS.map((s,i)=>'<button style="--c:'+s.c+'" data-s="'+i+'" class="'+(i===mySk?'on':'')+'"></button>').join('')+'</div>'+
-   (host?'<div class="mode" id="nMode">'+[[2,'🌋 LAVA '+save.lvl],[0,'🏔 TOWER'],[1,'💀 HARD']].map(q=>'<button data-m="'+q[0]+'" class="'+(save.gm===q[0]?'on':'')+'">'+q[1]+'</button>').join('')+'</div><button class="big" id="nGo">▶ START CLIMB'+(seats.length<4?'<small>Bots take the '+(4-seats.length)+' empty spot'+(seats.length===3?'':'s')+'</small>':'')+'</button>':'<div class="sub" style="margin-top:14px">⏳ Waiting for the host to start…</div>')+
+   '<div class="seats">'+Array.from({length:host?cn:Math.max(2,seats.length)},(_,i)=>host||seats[i]?seat(i):'<div class="seat e"><i style="--c:#555"></i><span>…</span></div>').join('')+'</div>'+(seats.length>4?'<div class="sub">+'+(seats.length-4)+' watching</div>':'')+'<div class="sub">Your color</div><div class="cols" id="nCol">'+SKINS.map((s,i)=>'<button style="--c:'+s.c+'" data-s="'+i+'" class="'+(i===mySk?'on':'')+'"></button>').join('')+'</div>'+
+   (host?'<div class="mode crew" id="nCrew">'+crewBtns(cn,seats.length)+'</div><div class="mode" id="nMode">'+[[2,'🌋 LAVA '+save.lvl],[0,'🏔 TOWER'],[1,'💀 HARD']].map(q=>'<button data-m="'+q[0]+'" class="'+(save.gm===q[0]?'on':'')+'">'+q[1]+'</button>').join('')+'</div><button class="big" id="nGo">▶ START CLIMB'+'<small>'+(nb>0?seats.length+(seats.length>1?' players':' player')+' + '+nb+(nb>1?' bots':' bot'):'Just the '+cn+' of you, no bots')+'</small>'+'</button>':'<div class="sub" style="margin-top:14px">⏳ Waiting for the host to start…</div>')+
    '<button class="big gray sm" id="nLeave">LEAVE</button>';
-  $('inv').onclick=()=>{const text='🧗 Chain Crew: 4 climbers, 1 chain. Climb with me! Room '+net.code,u='https://t.me/share/url?url='+encodeURIComponent(BOT_LINK+net.code)+'&text='+encodeURIComponent(text);try{if(TG&&TG.openTelegramLink)TG.openTelegramLink(u);else window.open(u,'_blank')}catch(e){}};
+  $('inv').onclick=()=>{const text='🧗 Chain Crew: we are on one chain. Climb with me! Room '+net.code,u='https://t.me/share/url?url='+encodeURIComponent(BOT_LINK+net.code)+'&text='+encodeURIComponent(text);try{if(TG&&TG.openTelegramLink)TG.openTelegramLink(u);else window.open(u,'_blank')}catch(e){}};
   $('cpy').onclick=()=>{try{navigator.clipboard.writeText(net.code).then(()=>P.toast('📋 Copied','Code: '+esc(net.code)),()=>P.toast('📋 Code',esc(net.code)))}catch(e){P.toast('📋 Code',esc(net.code))}};
   $('nCol').onclick=e=>{const bt=e.target.closest('button');if(!bt)return;SFX.click();save.skin=+bt.dataset.s;sv();net.send({t:'pick',team:0,hid:HIDS[save.skin]})};
-  if(host){$('nGo').onclick=()=>{SFX.click();net.send({t:'start'})};$('nMode').onclick=e=>{const bt=e.target.closest('button');if(!bt)return;save.gm=+bt.dataset.m;save.hard=save.gm===1?1:0;sv();netUI('lobby')}}
+  if(host){$('nCrew').onclick=e=>{const bt=e.target.closest('button');if(!bt||bt.disabled)return;SFX.click();net.n=+bt.dataset.n;netUI('lobby')};$('nGo').onclick=()=>{SFX.click();net.send({t:'start'})};$('nMode').onclick=e=>{const bt=e.target.closest('button');if(!bt)return;save.gm=+bt.dataset.m;save.hard=save.gm===1?1:0;sv();netUI('lobby')}}
   $('nLeave').onclick=()=>{SFX.click();net.close();p.classList.add('hidden')};
  }
 }
