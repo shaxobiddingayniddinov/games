@@ -19,3 +19,10 @@ Built "Riftbow: Dungeon Hunter" (original 3D dungeon archer roguelike: move to d
 Sources: Sensor Tower / PocketGamer.biz Nov 2026 (Free Fire #1 downloads 5th month, Block Blast #2, Roblox, PUBG Mobile #4 and fastest growth, Bus Fever Party #5; Fortnite best mobile month ever, 8.7M installs), App Store US Dec 8 (Tidy Room, Tidy House, Block Out; puzzle = 32 of top 100), Rotate Rings 14M Play installs. Brawl Stars about 4.6 on App Store.
 Shortlist: 1) top-down battle royale shooter (Free Fire / PUBG / Fortnite / Brawl Stars) 2) bus/car jam colour puzzle (Bus Fever) 3) tidy/sort room puzzle 4) ring-rotate puzzle 5) block puzzle (already in hub).
 Hub has puzzles, bus sand puzzle and block puzzle, but no battle royale -> chosen. Building "Storm Drop" (original 16-player top-down holo-arena battle royale: plane drop, loot 5 guns x 4 rarities, shrinking storm, 4 heroes with supers, trophies and 7 ranks).
+
+## 2026-12-24 (owner's idea)
+"Dark Deck": hide-and-hunt on a dark cartoon space ship for friends (2-10 online).
+Core fantasy: run through a dark labyrinth while everybody knows who hunts you. Hook: it's like tag in the dark, AND ALSO the hunter can switch the whole ship's light on.
+Aesthetics: Fellowship, Sensation (tension). Pillars: 1) light is the weapon 2) both sides always have a goal (breaker / switch, consoles) 3) a caught player still has something to watch or do. Anti-pillars: no meetings and voting, no gore, not childish.
+Loops: 30 s = hide, repair, escape -> round 2-3 min -> crowns in the room, XP ranks, suits and hats.
+Bot sim (8 players): classic 75-88 % the crew saves at least one, about 5 of 7 caught; infection 60-90 % at a shorter clock.

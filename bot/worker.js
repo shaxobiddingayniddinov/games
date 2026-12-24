@@ -12,15 +12,16 @@ const APP = 'https://shaxobiddingayniddinov.github.io/games/';
 const WELCOME_IMG = APP + 'img/welcome.jpg';
 
 const FEATURED = [
-  ['⛓', 'Chain Crew', 'chain-crew/'], ['⚽', 'Rebound FC', 'rebound-fc/'],
+  ['🔦', 'Dark Deck', 'dark-deck/'], ['⛓', 'Chain Crew', 'chain-crew/'],
+  ['⚽', 'Rebound FC', 'rebound-fc/'], ['🏹', 'Stick Archer', 'stick-archer/'],
   ['👑', 'Warcrown', 'gota/'], ['🧸', 'Toy Siege', 'toy-siege/'],
   ['🎹', 'Melody Tap', 'melody-tap/'], ['🗺', 'Turf Rush', 'turf-rush/'],
   ['⚡', 'Neon Pulse', 'neon-pulse/'], ['🧱', 'Maze Clash', 'maze-clash/'],
   ['🐦', 'Feather Dash', 'feather-dash/'], ['🧠', 'Mind Flip', 'mind-flip/'],
   ['🏃', 'Obby Rush', 'obby-rush/'], ['🐍', 'Coil Clash', 'snake-arena/'],
-  ['🧟', 'Zombie Lane', 'zombie-lane/'], ['🏹', 'Stick Archer', 'stick-archer/']
+  ['🧟', 'Zombie Lane', 'zombie-lane/']
 ];
-const ALL = ['arena-blitz','army-clash','block-burst','bounce-brawl','combo-climb','feather-dash','hexa-pop','gobble-hole','horde-hero','jelly-brigade','mafia','maze-clash','melody-tap','merge-pets','mind-flip','neon-pulse','chain-crew','dune-drop','gota','sand-shuttle','toy-siege','obby-rush','penguin-plunge','pocket-tycoon','raccoon-rise','rebound-fc','riftbow','snake-arena','stick-archer','stick-swing', 'storm-drop','terra-conquest','timber-blocks','tower-stack','turf-rush','wobble-royale','zombie-lane'];
+const ALL = ['arena-blitz','army-clash','block-burst','bounce-brawl','combo-climb','feather-dash','hexa-pop','gobble-hole','horde-hero','jelly-brigade','mafia','maze-clash','melody-tap','merge-pets','mind-flip','neon-pulse','chain-crew','dark-deck','dune-drop','gota','sand-shuttle','toy-siege','obby-rush','penguin-plunge','pocket-tycoon','raccoon-rise','rebound-fc','riftbow','snake-arena','stick-archer','stick-swing', 'storm-drop','terra-conquest','timber-blocks','tower-stack','turf-rush','wobble-royale','zombie-lane'];
 
 // ---------------- texts ----------------
 const L = {
@@ -154,7 +155,7 @@ async function secretFor(env) {
   const d = await crypto.subtle.digest('SHA-256', new TextEncoder().encode('playrush:' + env.BOT_TOKEN));
   return [...new Uint8Array(d)].slice(0, 20).map(b => b.toString(16).padStart(2, '0')).join('');
 }
-const APP_V = '20261223'; // bump to make phones load a fresh copy of the hub (Telegram caches the page)
+const APP_V = '20261224'; // bump to make phones load a fresh copy of the hub (Telegram caches the page)
 function appUrl(path, params) {
   const q = new URLSearchParams(Object.assign({}, params || {}, path ? {} : { v: APP_V })).toString();
   return APP + (path || '') + (q ? '?' + q : '');
@@ -273,7 +274,7 @@ function mainKeyboard(t, env, params) {
   const share = `https://t.me/share/url?url=${encodeURIComponent('https://t.me/' + BOT + '?start=ref_' + params.uid)}&text=${encodeURIComponent(t.shareMsg)}`;
   const kb = [
     [{ text: t.play, web_app: { url: appUrl('', params.q) } }],
-    [{ text: `⛓ Chain Crew · ${t.newTag}`, web_app: { url: appUrl('chain-crew/', params.q) } }, { text: `⚽ Rebound FC · ${t.newTag}`, web_app: { url: appUrl('rebound-fc/', params.q) } }],
+    [{ text: `🔦 Dark Deck · ${t.newTag}`, web_app: { url: appUrl('dark-deck/', params.q) } }, { text: `⛓ Chain Crew · ${t.newTag}`, web_app: { url: appUrl('chain-crew/', params.q) } }],
     [{ text: t.random, web_app: { url: appUrl(rnd, params.q) } }, { text: t.games, callback_data: 'games' }],
     [{ text: t.invite, url: share }]
   ];
@@ -351,6 +352,12 @@ async function onMessage(env, m) {
       await track(env, m.from, 'cc_invite');
       const code = cc[1].toUpperCase();
       return api(env, 'sendMessage', { chat_id: m.chat.id, text: `🧗 <b>CHAIN CREW</b>\n\nRoom / Xona: <code>${code}</code> 👇`, parse_mode: 'HTML', reply_markup: { inline_keyboard: [[{ text: t.play, web_app: { url: APP + 'chain-crew/?room=' + code } }]] } });
+    }
+    const dd = /^dd_([A-Za-z0-9]{5})$/.exec(p);
+    if (dd) { // friend invite to a Dark Deck room
+      await track(env, m.from, 'dd_invite');
+      const code = dd[1].toUpperCase();
+      return api(env, 'sendMessage', { chat_id: m.chat.id, text: `🔦 <b>DARK DECK</b>\n\nRoom / Xona: <code>${code}</code> 👇`, parse_mode: 'HTML', reply_markup: { inline_keyboard: [[{ text: t.play, web_app: { url: APP + 'dark-deck/?room=' + code } }]] } });
     }
     const vm = /^vip_([A-Za-z0-9]{6,12})$/.exec(p);
     if (vm) return vipRedeem(env, m, vm[1]);
