@@ -32,14 +32,14 @@ export class Rooms {
     if (this.ready) return;
     patchTimers();
     const Sim = require('../sim.js');
-    this.M = { maze: require('../maze.js'), mafia: require('../mafia.js'), gota: require('../gota.js'), futsal: require('../futsal.js') };
+    this.M = { maze: require('../maze.js'), mafia: require('../mafia.js'), gota: require('../gota.js'), futsal: require('../futsal.js'), zarb: require('../zarb.js') };
     this.coil = require('./coil.js')(Sim);
     this.ready = true;
   }
   async fetch(req) {
     this.init();
     const url = new URL(req.url), p = url.pathname;
-    const key = p.startsWith('/mafia') ? 'mafia' : p.startsWith('/gota') ? 'gota' : p.startsWith('/maze') ? 'maze' : p.startsWith('/futsal') ? 'futsal' : 'coil';
+    const key = p.startsWith('/mafia') ? 'mafia' : p.startsWith('/gota') ? 'gota' : p.startsWith('/maze') ? 'maze' : p.startsWith('/futsal') ? 'futsal' : p.startsWith('/zarb') ? 'zarb' : 'coil';
     if (req.headers.get('Upgrade') !== 'websocket') {
       if (key === 'coil') return new Response('coil-clash ok ' + this.coil.count() + ' players', { headers: { 'Content-Type': 'text/plain', ...CORS } });
       return json(this.M[key].stats());

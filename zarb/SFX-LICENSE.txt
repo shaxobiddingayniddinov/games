@@ -1,0 +1,18 @@
+Sounds, music and lettering of ZARB!
+
+music.mp3: both loops are our own compositions, made with our own code for this game.
+sfx.mp3 is one mixed file (sounds cut, mixed and changed for this game). All parts are free to use:
+1. Card sounds, bells and most of the big moments: made with our own code.
+2. Sounds of "SFX Kit by Wyzowl" (https://github.com/wyzowl/sfx-kit), taken from the npm package @fastmotion/sfx 0.7.0, CC0 1.0 Universal (public domain).
+3. Sounds from freesound.org published by their authors under Creative Commons 0 (thank you!):
+
+   326848  Sword_Clash (40).wav  -  JohnBuhr  (https://freesound.org/s/326848/)
+   326853  Sword_Clash (45).wav  -  JohnBuhr  (https://freesound.org/s/326853/)
+   711881  Street Sign Gong - 03  -  robin.kaf  (https://freesound.org/s/711881/)
+   744723  Thunder 08  -  Emulius  (https://freesound.org/s/744723/)
+   802456  Stick - Whoosh 14 (disappear)  -  Sadiquecat  (https://freesound.org/s/802456/)
+   802462  Stick - Whoosh 4 (typical stick swing)  -  Sadiquecat  (https://freesound.org/s/802462/)
+   831970  Metal Stand Gong Hit Percussion #003 via Low Frequency Geo Microphone  -  bassimat  (https://freesound.org/s/831970/)
+
+Lettering: a subset of the typeface Tektur, Copyright 2023 The Tektur Project Authors (https://github.com/hyvyys/Tektur),
+licensed under the SIL Open Font License, Version 1.1 (https://openfontlicense.org).
