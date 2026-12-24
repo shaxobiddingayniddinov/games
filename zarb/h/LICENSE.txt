@@ -1,0 +1,4 @@
+ZARB! heroes (this folder)
+Bodies, hair, clothes, skin and eye pictures: MakeHuman community data, CC0 1.0 (public domain),
+changed by our own tools (faces, colours, make-up, beards, hats, sizes). Hats, crowns, horns,
+swords and all other extras are our own work.
