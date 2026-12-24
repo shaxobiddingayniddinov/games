@@ -38,3 +38,4 @@ Sounds from freesound.org published by their authors under Creative Commons 0 (t
 
 Light pictures (env/*.jpg) come from the CC0 HDRIs in the npm package @pmndrs/assets 1.7.0 (CC0-1.0).
 Ground and leaf textures (tex/*.webp), cars, tracks and all code-drawn art were made by us for this game.
+The neon signs (tex/neon.webp) are our own picture; the letters were drawn with Dela Gothic One and Noto Sans JP (SIL Open Font License 1.1).
