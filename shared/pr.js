@@ -78,6 +78,7 @@
     { id: 'cc_throw', game: 'chain', ev: 'throw', goal: 5, text: 'Throw 5 friends in Chain Crew', reward: 100 },
     { id: 'cc_prank', game: 'chain', ev: 'prank', goal: 6, text: 'Pull 6 pranks in Chain Crew', reward: 100 },
     { id: 'cc_gem', game: 'chain', ev: 'gem', goal: 8, text: 'Grab 8 gems in Chain Crew', reward: 100 },
+    { id: 'cc_mach', game: 'chain', ev: 'mach', goal: 6, text: 'Pass 6 machines cleanly in Chain Crew', reward: 120 },
     { id: 'cc_boss', game: 'chain', ev: 'boss', goal: 1, text: 'Beat a giant in Chain Crew', reward: 200 },
     { id: 'cc_top', game: 'chain', ev: 'top', goal: 1, text: 'Ring the summit bell in Chain Crew', reward: 250 },
   ];
