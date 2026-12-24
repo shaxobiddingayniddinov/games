@@ -72,6 +72,12 @@
     { id: 'tj_win', game: 'toj', ev: 'win', goal: 1, text: 'Win a match in Warcrown', reward: 150 },
     { id: 'tj_kills', game: 'toj', ev: 'kill', goal: 8, text: 'Defeat 8 heroes in Warcrown', reward: 120 },
     { id: 'tj_towers', game: 'toj', ev: 'tower', goal: 4, text: 'Destroy 4 towers in Warcrown', reward: 100 },
+    { id: 'fk_round', game: 'fakers', ev: 'round', goal: 3, text: 'Play 3 rounds of Fakers', reward: 100 },
+    { id: 'fk_win', game: 'fakers', ev: 'win', goal: 2, text: 'Win 2 rounds in Fakers', reward: 150 },
+    { id: 'fk_form', game: 'fakers', ev: 'form', goal: 8, text: 'Turn into 8 objects in Fakers', reward: 100 },
+    { id: 'fk_taunt', game: 'fakers', ev: 'taunt', goal: 10, text: 'Make 10 sounds in Fakers', reward: 100 },
+    { id: 'fk_prank', game: 'fakers', ev: 'prank', goal: 2, text: 'Prank a hunter 2 times in Fakers', reward: 150 },
+    { id: 'fk_catch', game: 'fakers', ev: 'catch', goal: 4, text: 'Catch 4 fakers in Fakers', reward: 120 },
     { id: 'dd_play', game: 'deck', ev: 'play', goal: 3, text: 'Play 3 rounds of Dark Deck', reward: 100 },
     { id: 'dd_win', game: 'deck', ev: 'win', goal: 1, text: 'Win a round in Dark Deck', reward: 150 },
     { id: 'dd_fix', game: 'deck', ev: 'fix', goal: 3, text: 'Repair 3 consoles in Dark Deck', reward: 120 },
@@ -232,10 +238,12 @@
     save();
     setTimeout(function () { location.href = '../'; }, 60);
   }
+  // a game can set window.PR_back = function (key) { return true } to use the button itself (close a window, pause)
+  function back(key) { try { if (window.PR_back && window.PR_back(key)) return; } catch (e) {} exit(); }
   window.PR.exit = exit;
   if (inGame) {
-    addEventListener('keydown', function (e) { if (e.key === 'Escape' || e.code === 'Escape') { e.preventDefault(); e.stopImmediatePropagation(); exit(); } }, true);
-    try { if (T && T.BackButton) { T.BackButton.show(); T.BackButton.onClick(exit); } } catch (e) {}
+    addEventListener('keydown', function (e) { if (e.key === 'Escape' || e.code === 'Escape') { e.preventDefault(); e.stopImmediatePropagation(); if (!e.repeat) back(true); } }, true);
+    try { if (T && T.BackButton) { T.BackButton.show(); T.BackButton.onClick(function () { back(false); }); } } catch (e) {}
   } else {
     try { if (T && T.BackButton) T.BackButton.hide(); } catch (e) {}
     // hub: tap the coin counter to open the shop; pick up coins from purchases that finished while the app was closed

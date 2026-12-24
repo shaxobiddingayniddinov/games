@@ -26,3 +26,14 @@ Core fantasy: run through a dark labyrinth while everybody knows who hunts you. 
 Aesthetics: Fellowship, Sensation (tension). Pillars: 1) light is the weapon 2) both sides always have a goal (breaker / switch, consoles) 3) a caught player still has something to watch or do. Anti-pillars: no meetings and voting, no gore, not childish.
 Loops: 30 s = hide, repair, escape -> round 2-3 min -> crowns in the room, XP ranks, suits and hats.
 Bot sim (8 players): classic 75-88 % the crew saves at least one, about 5 of 7 caught; infection 60-90 % at a shorter clock.
+
+## Plan from the owner (2026-12-24), in this order
+1. Hide-and-hunt with objects ("prop hunt" genre) + a chameleon mode where you paint yourself like the wall. In work, folder `fakers/`.
+2. Card game in the UNO genre (own name and card art, UNO is a trademark), with friends online + bots.
+3. Kozel and Bura (classic 36-card games), with friends online + bots. Ask the owner which house rules they play before building.
+
+## 2026-12-24 (owner's idea) — "FAKERS"
+Core fantasy: be a melon and get away with it. Hook: it's like hide-and-seek, AND ALSO you are the furniture, AND ALSO you can prank the hunter from behind.
+Aesthetics: Fellowship (laughing with friends), Expression (what to be, how to paint, which sound). Pillars: 1) looking at an ordinary object must feel suspicious 2) risk pays: taunts, pranks and hiding in plain sight give points 3) a caught player still plays (poltergeist rattles real props). Anti-pillars: no gore, not childish, no one-trick hiding.
+Modes: PROPS (turn into any object) and CHAMELEON (white body, take colours from the walls, paint yourself, choose a pose). Hunter tools: blaster with heat (wrong shots cost), scanner, bounce bomb. 4 maps, about 80 kinds of objects, new random layout every round.
+Loops: 30 s = choose, hide, tease -> round about 3 min -> everybody hunts once -> podium, coins, ranks, skins.
