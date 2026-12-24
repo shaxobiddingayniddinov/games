@@ -1,0 +1,54 @@
+Sounds, music, people and pictures of PODIUM
+
+music.mp3: three loops (menu, races, aiming sports), our own compositions, made with our own code for this game.
+The loop of the aiming sports also uses this Creative Commons 0 loop from freesound.org (thank you!):
+
+   413255  A#minor_Bass&DrumGroove_98bpm  -  GRD-music-  (https://freesound.org/s/413255/)
+
+sfx.mp3 is one mixed file (sounds cut, mixed and changed for this game). All parts are free to use:
+1. Beeps, knocks, boost, pins, cup and bits of other sounds: made with our own code.
+2. Sounds of "SFX Kit by Wyzowl" (https://github.com/wyzowl/sfx-kit), taken from the npm package @fastmotion/sfx 0.7.0, CC0 1.0 Universal (public domain).
+3. Sounds from freesound.org published by their authors under Creative Commons 0 (thank you!):
+
+   57918  metal pole.wav  -  denalwa  (https://freesound.org/s/57918/)
+   75544  swish Bamboo pole w insect net 12.wav  -  ra_gun  (https://freesound.org/s/75544/)
+   128969  Bowling Ball.wav  -  driftworks  (https://freesound.org/s/128969/)
+   131304  air_nailer_single_shot_1.wav  -  reg7783  (https://freesound.org/s/131304/)
+   162866  Bat Hit 5 FF099.aif  -  martinimeniscus  (https://freesound.org/s/162866/)
+   167080  JM_IMPACT_01c - Snow on cement.wav  -  Julien_Matthey  (https://freesound.org/s/167080/)
+   221567  cheering and clapping crowd 2  -  AlaskaRobotics  (https://freesound.org/s/221567/)
+   267249  BerlinGameScene.com Crowd Cheer 1  -  BerlinGameScene  (https://freesound.org/s/267249/)
+   319785  Basketball 3  -  zmobie  (https://freesound.org/s/319785/)
+   336009  Sharp Explosion Weird_Natural_reverb  -  Rudmer_Rotteveel  (https://freesound.org/s/336009/)
+   379329  Skating.wav  -  13FPanska_Marval_Lukas  (https://freesound.org/s/379329/)
+   384424  Footstep in the snow_04 [RAW]  -  cabled_mess  (https://freesound.org/s/384424/)
+   384911  Arrow Impact 4  -  Ali_6868  (https://freesound.org/s/384911/)
+   384916  Bow Release (Bow and Arrow) 2  -  Ali_6868  (https://freesound.org/s/384916/)
+   398032  Splash  -  swordofkings128  (https://freesound.org/s/398032/)
+   406487  hit - metallic - basketball hoop supports 02.wav  -  Anthousai  (https://freesound.org/s/406487/)
+   457039  Hit a ball  -  Breviceps  (https://freesound.org/s/457039/)
+   494789  Jacket/Cloth Rustle 3  -  brandondelehoy  (https://freesound.org/s/494789/)
+   514385  Bowling Strike  -  SieuAmThanh  (https://freesound.org/s/514385/)
+   536736  Chop.ogg  -  egomassive  (https://freesound.org/s/536736/)
+   555042  Soccer Ball Kick  -  bittermelonheart  (https://freesound.org/s/555042/)
+   581334  Air Horn Hype.wav  -  zar.265  (https://freesound.org/s/581334/)
+   591664  Ambiance_Wind_Strong_Warehouse_Loop.wav  -  Nox_Sound  (https://freesound.org/s/591664/)
+   593623  Skates on Ice.wav  -  Rehanjo  (https://freesound.org/s/593623/)
+   612662  Snowboard_Slide_Loop_Mono_04.wav  -  Nox_Sound  (https://freesound.org/s/612662/)
+   619007  crowd `oh - - disappointed.mp3  -  mrrap4food  (https://freesound.org/s/619007/)
+   685204  BodyHit1.wav  -  Shakedown_M  (https://freesound.org/s/685204/)
+   691975  Crowd and field noise before and during homerun hit at MLB baseball stadium  -  bmadore  (https://freesound.org/s/691975/)
+   707022  Golf shot.wav  -  MioMeg  (https://freesound.org/s/707022/)
+   743678  Soft impact  -  DasWaff  (https://freesound.org/s/743678/)
+   813410  Soccer net  -  Luisa_Sanchez  (https://freesound.org/s/813410/)
+   816983  basketball net  -  Luisa_Sanchez  (https://freesound.org/s/816983/)
+   816984  catching a baseball glove  -  Luisa_Sanchez  (https://freesound.org/s/816984/)
+   870650  Group Ooh 1  -  CHallSmith  (https://freesound.org/s/870650/)
+   879268  Heavy Slam Impact  -  Qvantor  (https://freesound.org/s/879268/)
+
+People (p/*.bin, p/*.webp, tex/crowd_*.webp): made with data of the MakeHuman project (http://www.makehumancommunity.org), released under CC0 1.0.
+The athletes are not real persons. Sportswear, shoes and outfits were drawn by our own code.
+Movements (p/moves.bin): partly drawn by us, partly from motion capture. The data used in this project was obtained from mocap.cs.cmu.edu.
+The database was created with funding from NSF EIA-0196217.
+Light pictures (env/*.jpg) come from the CC0 HDRIs in the npm package @pmndrs/assets 1.7.0 (CC0-1.0).
+Ground and leaf textures (tex/*.webp), places and all code-drawn art were made by us for this game.
