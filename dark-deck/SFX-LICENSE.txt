@@ -1,2 +1,11 @@
-sfx.mp3 is made from sounds of "SFX Kit by Wyzowl" (https://github.com/wyzowl/sfx-kit), taken from the npm package @fastmotion/sfx 0.7.0.
-Licence: CC0 1.0 Universal (public domain): free for any use, no credit needed.
+sfx.mp3 is one mixed file made for this game. It holds short, cut and processed parts of:
+
+1. "SFX Kit by Wyzowl" (https://github.com/wyzowl/sfx-kit), from the npm package @fastmotion/sfx 0.7.0.
+   Licence: CC0 1.0 Universal (public domain): free for any use, no credit needed.
+
+2. Sounds from Pixabay (https://pixabay.com/sound-effects/), chosen by the owner of the game.
+   Licence: Pixabay Content License (https://pixabay.com/service/license-summary/): free to use inside a game,
+   no credit needed; the sounds may not be sold or handed out on their own.
+   audiopapkin 295849, daviddumaisaudio 194039, dragon-studio 401724 472378 386156 376892 382706,
+   freesound_community 103347 44538 39172 43604 103774, koiroylers 355748, olenchic 155027, placidplace 21420,
+   ribhavagrawal 230553, soundreality 137135, universfield 352695 567238, vadim_makes_sound 546619
