@@ -1,0 +1,40 @@
+Sounds, music, pictures and textures of Silk Drift
+
+sfx.mp3 is one mixed file and music.mp3 holds the music loops (cut, mixed and changed for this game).
+All parts are CC0 1.0 Universal (public domain): free for any use, no credit needed.
+Sounds from freesound.org published by their authors under Creative Commons 0 (thank you!):
+
+   46525  raincarinterior.mp3  -  stomachache  (https://freesound.org/s/46525/)
+   71738  Chrysler LHS tire squeal 03 (04-25-2009).wav  -  audible-edge  (https://freesound.org/s/71738/)
+   71740  Nissan Maxima burnout (04-25-2009).wav  -  audible-edge  (https://freesound.org/s/71740/)
+   76804  AE0090 Volvo 740 GLE handbrake turn 01.flac  -  audible-edge  (https://freesound.org/s/76804/)
+   105351  BACKFIRE.ogg  -  CeebFrack  (https://freesound.org/s/105351/)
+   127980  Big Block V8 Rev.mp3  -  Henaway  (https://freesound.org/s/127980/)
+   130568  RoaringCrowd.wav  -  benfree  (https://freesound.org/s/130568/)
+   221528  Glass Break  -  unfa  (https://freesound.org/s/221528/)
+   237375  Car Crash  -  squareal  (https://freesound.org/s/237375/)
+   251662  Tires on Gravel Road 2  -  OBXJohn  (https://freesound.org/s/251662/)
+   269771  car idle  -  seth-m  (https://freesound.org/s/269771/)
+   321482  Metal Hit 2   -  dslrguide  (https://freesound.org/s/321482/)
+   325808  Motor Loop.wav  -  soundjoao  (https://freesound.org/s/325808/)
+   325809  Motor Loop 3.wav  -  soundjoao  (https://freesound.org/s/325809/)
+   325810  Motor Loop 2.wav  -  soundjoao  (https://freesound.org/s/325810/)
+   328526  Fork scraping metal 2  -  humanoide9000  (https://freesound.org/s/328526/)
+   351445  The Return {Hip-Hop Loop}  -  PaynesBeats  (https://freesound.org/s/351445/)
+   385935  S012_Engine_Backfire_Mono.wav  -  Pól  (https://freesound.org/s/385935/)
+   398640  Cyber Race.mp3  -  jammerboy70  (https://freesound.org/s/398640/)
+   404452  Synthwave Loop.wav  -  furbyguy  (https://freesound.org/s/404452/)
+   426701  Racing game menu music - while buying fancy cars we will never have!  -  fmceretta  (https://freesound.org/s/426701/)
+   471190  metal crash.wav  -  AuDRoger  (https://freesound.org/s/471190/)
+   471192  metal crash 2.wav  -  AuDRoger  (https://freesound.org/s/471192/)
+   505321  S63 AMG V8 Engine Revs  -  marcelweiss  (https://freesound.org/s/505321/)
+   591664  Ambiance_Wind_Strong_Warehouse_Loop.wav  -  Nox_Sound  (https://freesound.org/s/591664/)
+   592388  Car Crash (with Glass)  -  magnuswaker  (https://freesound.org/s/592388/)
+   629324  gear select.wav  -  greatsoundstube  (https://freesound.org/s/629324/)
+   669623  Car Engine Contact Recording-Mini Cooper S 2019_Gear Shift.wav  -  TheLittleCrow  (https://freesound.org/s/669623/)
+   744723  Thunder 08  -  Emulius  (https://freesound.org/s/744723/)
+   807976  bass rumble - deepwhoosh 1  -  Logicogonist  (https://freesound.org/s/807976/)
+   839969  Gritty Gated Vapor-Trap Beat  -  CVLTIV8R  (https://freesound.org/s/839969/)
+
+Light pictures (env/*.jpg) come from the CC0 HDRIs in the npm package @pmndrs/assets 1.7.0 (CC0-1.0).
+Ground and leaf textures (tex/*.webp), cars, tracks and all code-drawn art were made by us for this game.

@@ -12,7 +12,7 @@ const APP = 'https://shaxobiddingayniddinov.github.io/games/';
 const WELCOME_IMG = APP + 'img/welcome.jpg';
 
 const FEATURED = [
-  ['🎭', 'Fakers', 'fakers/'], ['🔦', 'Dark Deck', 'dark-deck/'], ['⛓', 'Chain Crew', 'chain-crew/'],
+  ['🏎', 'Silk Drift', 'silk-drift/'], ['🎭', 'Fakers', 'fakers/'], ['🔦', 'Dark Deck', 'dark-deck/'], ['⛓', 'Chain Crew', 'chain-crew/'],
   ['⚽', 'Rebound FC', 'rebound-fc/'], ['🏹', 'Stick Archer', 'stick-archer/'],
   ['👑', 'Warcrown', 'gota/'], ['🧸', 'Toy Siege', 'toy-siege/'],
   ['🎹', 'Melody Tap', 'melody-tap/'], ['🗺', 'Turf Rush', 'turf-rush/'],
@@ -21,7 +21,7 @@ const FEATURED = [
   ['🏃', 'Obby Rush', 'obby-rush/'], ['🐍', 'Coil Clash', 'snake-arena/'],
   ['🧟', 'Zombie Lane', 'zombie-lane/']
 ];
-const ALL = ['arena-blitz','army-clash','block-burst','bounce-brawl','combo-climb','feather-dash','hexa-pop','gobble-hole','horde-hero','jelly-brigade','mafia','maze-clash','melody-tap','merge-pets','mind-flip','neon-pulse','chain-crew','dark-deck','fakers','dune-drop','gota','sand-shuttle','toy-siege','obby-rush','penguin-plunge','pocket-tycoon','raccoon-rise','rebound-fc','riftbow','snake-arena','stick-archer','stick-swing', 'storm-drop','terra-conquest','timber-blocks','tower-stack','turf-rush','wobble-royale','zombie-lane'];
+const ALL = ['arena-blitz','army-clash','block-burst','bounce-brawl','combo-climb','feather-dash','hexa-pop','gobble-hole','horde-hero','jelly-brigade','mafia','maze-clash','melody-tap','merge-pets','mind-flip','neon-pulse','chain-crew','dark-deck','fakers','silk-drift','dune-drop','gota','sand-shuttle','toy-siege','obby-rush','penguin-plunge','pocket-tycoon','raccoon-rise','rebound-fc','riftbow','snake-arena','stick-archer','stick-swing', 'storm-drop','terra-conquest','timber-blocks','tower-stack','turf-rush','wobble-royale','zombie-lane'];
 
 // ---------------- texts ----------------
 const L = {
@@ -155,7 +155,7 @@ async function secretFor(env) {
   const d = await crypto.subtle.digest('SHA-256', new TextEncoder().encode('playrush:' + env.BOT_TOKEN));
   return [...new Uint8Array(d)].slice(0, 20).map(b => b.toString(16).padStart(2, '0')).join('');
 }
-const APP_V = '20261225'; // bump to make phones load a fresh copy of the hub (Telegram caches the page)
+const APP_V = '20261226'; // bump to make phones load a fresh copy of the hub (Telegram caches the page)
 function appUrl(path, params) {
   const q = new URLSearchParams(Object.assign({}, params || {}, path ? {} : { v: APP_V })).toString();
   return APP + (path || '') + (q ? '?' + q : '');
@@ -274,7 +274,7 @@ function mainKeyboard(t, env, params) {
   const share = `https://t.me/share/url?url=${encodeURIComponent('https://t.me/' + BOT + '?start=ref_' + params.uid)}&text=${encodeURIComponent(t.shareMsg)}`;
   const kb = [
     [{ text: t.play, web_app: { url: appUrl('', params.q) } }],
-    [{ text: `🎭 Fakers · ${t.newTag}`, web_app: { url: appUrl('fakers/', params.q) } }, { text: `🔦 Dark Deck · ${t.newTag}`, web_app: { url: appUrl('dark-deck/', params.q) } }],
+    [{ text: `🏎 Silk Drift · ${t.newTag}`, web_app: { url: appUrl('silk-drift/', params.q) } }, { text: `🎭 Fakers · ${t.newTag}`, web_app: { url: appUrl('fakers/', params.q) } }],
     [{ text: t.random, web_app: { url: appUrl(rnd, params.q) } }, { text: t.games, callback_data: 'games' }],
     [{ text: t.invite, url: share }]
   ];
@@ -364,6 +364,12 @@ async function onMessage(env, m) {
       await track(env, m.from, 'fk_invite');
       const code = fk[1].toUpperCase();
       return api(env, 'sendMessage', { chat_id: m.chat.id, text: `🎭 <b>FAKERS</b>\n\nRoom / Xona: <code>${code}</code> 👇`, parse_mode: 'HTML', reply_markup: { inline_keyboard: [[{ text: t.play, web_app: { url: APP + 'fakers/?room=' + code } }]] } });
+    }
+    const sd = /^sd_([A-Za-z0-9]{5})$/.exec(p);
+    if (sd) { // friend invite to a Silk Drift room
+      await track(env, m.from, 'sd_invite');
+      const code = sd[1].toUpperCase();
+      return api(env, 'sendMessage', { chat_id: m.chat.id, text: `🏎 <b>SILK DRIFT</b>\n\nRoom / Xona: <code>${code}</code> 👇`, parse_mode: 'HTML', reply_markup: { inline_keyboard: [[{ text: t.play, web_app: { url: APP + 'silk-drift/?room=' + code } }]] } });
     }
     const vm = /^vip_([A-Za-z0-9]{6,12})$/.exec(p);
     if (vm) return vipRedeem(env, m, vm[1]);

@@ -37,3 +37,10 @@ Core fantasy: be a melon and get away with it. Hook: it's like hide-and-seek, AN
 Aesthetics: Fellowship (laughing with friends), Expression (what to be, how to paint, which sound). Pillars: 1) looking at an ordinary object must feel suspicious 2) risk pays: taunts, pranks and hiding in plain sight give points 3) a caught player still plays (poltergeist rattles real props). Anti-pillars: no gore, not childish, no one-trick hiding.
 Modes: PROPS (turn into any object) and CHAMELEON (white body, take colours from the walls, paint yourself, choose a pose). Hunter tools: blaster with heat (wrong shots cost), scanner, bounce bomb. 4 maps, about 80 kinds of objects, new random layout every round.
 Loops: 30 s = choose, hide, tease -> round about 3 min -> everybody hunts once -> podium, coins, ranks, skins.
+
+## 2026-12-24 (owner's idea) — "SILK DRIFT"
+Asked: a very strong browser game to drift and race with friends through the bot (reference: a realistic 3D browser racing reel).
+Core fantasy: slide a heavy car through rain, dust and snow with your friends next to you. Hook: it's like a phone racing game, AND ALSO it looks like a film and opens from a chat link.
+Aesthetics: Sensation, Fellowship. Pillars: 1) a slide must feel good after 10 seconds (one DRIFT button, helper holds the angle) 2) every road has its own weather, light and trick 3) friends race side by side, every phone drives its own car. Anti-pillars: no real brands, no pay-to-win cars online (row EQUAL CARS), no gore.
+Loops: 30 s = corner, slide, nitro -> 1.5-4 min event with 3 stars -> coins, upgrades, rival's car, daily drive.
+Studio review: all 30 events played from start to result by the stand-in (starter car: chapters 1-3 mostly 3 stars, the last ones need a better car), 3 players online with one leaving, host leaving, free ride, 0 page errors. Fixed in review: cars stuck behind a rail, wall scrape that never ended, menu layouts. Not measured here: frame rate on a real phone (quality drops by itself when it is slow).
