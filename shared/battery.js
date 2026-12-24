@@ -49,5 +49,50 @@
     return id;
   };
   window.cancelAnimationFrame = function (id) { if (live[id] != null) { rawCancel(live[id]); delete live[id]; } };
+  // Sound off while the player is somewhere else: page hidden, Mini App minimised, or (on a computer) another
+  // window in front, which the browser does not report as hidden. The sound is turned down at the very end of the
+  // chain instead of stopping the clock, so nothing piles up and plays all at once on the way back.
+  var ctxs = [], blurred = false, asleep = false, quiet = false;
+  var pc = !!(window.matchMedia && matchMedia('(hover: hover) and (pointer: fine)').matches);
+  function hush() {
+    var q = document.hidden || blurred || asleep;
+    if (q === quiet) return;
+    quiet = q;
+    ctxs.forEach(function (c) { try { c.out.gain.setTargetAtTime(q ? 0 : 1, c.ctx.currentTime, q ? 0.04 : 0.12); } catch (e) {} });
+  }
+  function wrap(Native) {
+    return class extends Native {
+      constructor(o) {
+        super(o);
+        try {
+          var real = this.destination, out = this.createGain();
+          out.gain.value = quiet ? 0 : 1;
+          out.connect(real);
+          Object.defineProperty(this, 'destination', { configurable: true, get: function () { return out; } });
+          ctxs.push({ ctx: this, out: out });
+        } catch (e) {}
+      }
+    };
+  }
+  try {
+    var A = window.AudioContext, W = window.webkitAudioContext;
+    if (A) window.AudioContext = wrap(A);
+    if (W) window.webkitAudioContext = W === A ? window.AudioContext : wrap(W);
+  } catch (e) {}
+  function back() { if (blurred || asleep) { blurred = asleep = false; hush(); } }
+  document.addEventListener('visibilitychange', hush);
+  addEventListener('blur', function () { if (pc) { blurred = true; hush(); } });
+  addEventListener('focus', function () { blurred = false; hush(); });
+  addEventListener('pointerdown', back, opt);
+  addEventListener('keydown', back, opt);
+  function tg() {
+    var w = window.Telegram && window.Telegram.WebApp;
+    if (!w || !w.onEvent) return;
+    try {
+      w.onEvent('deactivated', function () { asleep = true; hush(); });
+      w.onEvent('activated', function () { asleep = false; hush(); });
+    } catch (e) {}
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', tg); else tg();
   window.PR_battery = { idle: function () { return now() - lastIn; }, gap: gap };
 })();
