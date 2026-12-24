@@ -39,7 +39,10 @@ const RULE = {
   ancient: { hp: 4250, armor: 15 },
   // how much of a blow a building takes by who strikes it: fortified walls shrug off arrows, siege engines break them
   bldMul: { hero: .5, melee: .7, ranged: .35, siege: 1.5, other: .7 },
+  // walls wear out, so that an even match still comes to an end: from this minute on every blow to a building does more
+  wearFrom: 18, wearUp: .12, wearMax: 5,
 };
+const wallWear = () => clamp(1 + (gameT / 60 - RULE.wearFrom) * RULE.wearUp, 1, RULE.wearMax);
 const xpNeed = l => l >= RULE.maxLevel ? 1e9 : RULE.xpTotal[l - 1] - (RULE.xpTotal[l - 2] || 0);
 // experience for killing a hero of level L, shared by the heroes near it
 const heroKillXp = L => L <= 5 ? [100, 120, 160, 220, 300][L - 1] : 300 + (L - 5) * 100;

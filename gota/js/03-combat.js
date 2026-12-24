@@ -149,7 +149,7 @@ function dealDamage(src, tgt, amt, type = 'phys', silent) {
   if (type === 'phys') { const a = tgt.curArmor(); amt *= 1 - (a * .06) / (1 + Math.abs(a) * .06); }
   else if (type === 'magic') { amt *= tgt.kind === 'hero' ? .82 : 1; if (src && src.amp) amt *= src.amp; }
   if (tgt.isBld && src) {
-    if (!Modes.on) { const M = RULE.bldMul; amt *= src.siege ? M.siege : src.kind === 'hero' ? M.hero : src.kind === 'creep' ? (src.range > 4 ? M.ranged : M.melee) : M.other; }
+    if (!Modes.on) { const M = RULE.bldMul; amt *= src.siege ? M.siege : src.kind === 'hero' ? M.hero : src.kind === 'creep' ? (src.range > 4 ? M.ranged : M.melee) : M.other; amt *= wallWear(); }
     else if (src.siege) amt *= 2.6; else if (src.kind === 'hero') amt *= .9; else if (src.kind === 'creep') amt *= .8;
   }
   if (tgt.kind === 'hero' && src && src.kind === 'tower') amt *= 1 + (tgt.towerHits = (tgt.towerHits || 0) + 1) * .0;
@@ -335,7 +335,7 @@ const ABIL = {
     (h, L) => { h.spinUntil = gameT + 3.5; h.spinL = L; h.spinTick = 0; spinFx(h); Snd.play('whoosh', h); },
   ],
   yelqanot: [
-    (h, L, dx, dz) => { const base = Math.atan2(dz, dx); for (let i = -2; i <= 2; i++) { const a = base + i * .17; linear(h, Math.cos(a), Math.sin(a), { speed: 48, max: 18, w: .8, col: 0xfff1b0, size: .2, stretch: 5, onHit: (u) => dealDamage(h, u, 65 + 38 * L, 'phys') }); } Snd.play('shoot', h); },
+    (h, L, dx, dz) => { const base = Math.atan2(dz, dx), had = new Set(); for (let i = -2; i <= 2; i++) { const a = base + i * .17; linear(h, Math.cos(a), Math.sin(a), { speed: 48, max: 18, w: .8, col: 0xfff1b0, size: .2, stretch: 5, onHit: (u) => { dealDamage(h, u, (65 + 38 * L) * (had.has(u) ? .3 : 1), 'phys'); had.add(u); } }); } Snd.play('shoot', h); },   // the first arrow in a body bites, the rest graze
     (h, L, dx, dz, dd) => { const len = Math.min(10, Math.max(5, dd)); blinkTo(h, h.x + dx * len, h.z + dz * len); h.speedBuff = .4; h.speedBuffUntil = gameT + 2; ringFx(h.x, h.z, 3, 0xbfffe0, .4); Snd.play('whoosh', h); },
     (h, L, dx, dz) => { linear(h, dx, dz, { speed: 40, max: 20, w: 1, col: 0x9dff9d, size: .3, stretch: 4, onHit: (u) => { dealDamage(h, u, 60 + 32 * L, 'magic'); root(u, 1.5); ringFx(u.x, u.z, 2.5, 0x9dff9d, 1.5); } }); Snd.play('shoot', h); },
     (h, L, dx, dz) => { linear(h, dx, dz, { speed: 58, max: 62, w: 2, pierce: true, col: 0xc8f7ff, size: .6, stretch: 6, onHit: (u) => { dealDamage(h, u, 240 + 120 * L, 'magic'); sparks(u.x, 2, u.z, 0xc8f7ff, 12); } }); Snd.play('magic', h); shake = Math.max(shake, h.isPlayer ? .25 : 0); },

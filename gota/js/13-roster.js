@@ -46,9 +46,9 @@ Object.assign(ICONS, {
 // ---------- classes: base stats, the bots' shopping list and a menu filter ----------
 const CLS = {
   tank: { hp: 700, hpL: 98, mana: 240, manaL: 22, dmg: 54, dmgL: 4.2, range: 2.6, cd: 1.2, speed: 9.3, armor: 4.5, armorL: .5, regen: 2.8, mregen: 1.2 },
-  fighter: { hp: 630, hpL: 92, mana: 230, manaL: 21, dmg: 58, dmgL: 4.7, range: 2.7, cd: 1.1, speed: 9.6, armor: 3.5, armorL: .45, regen: 2.6, mregen: 1.1 },
-  assassin: { hp: 540, hpL: 76, mana: 250, manaL: 22, dmg: 58, dmgL: 5, range: 2.6, cd: 1.0, speed: 10.4, armor: 2.6, armorL: .4, regen: 1.8, mregen: 1.2 },
-  marksman: { hp: 500, hpL: 70, mana: 280, manaL: 25, dmg: 50, dmgL: 4.7, range: 13, cd: 1.0, speed: 10, armor: 2.4, armorL: .4, regen: 1.6, mregen: 1.4 },
+  fighter: { hp: 690, hpL: 101, mana: 230, manaL: 21, dmg: 58, dmgL: 4.9, range: 2.7, cd: 1.1, speed: 10, armor: 4.2, armorL: .52, regen: 3, mregen: 1.1 },
+  assassin: { hp: 570, hpL: 82, mana: 250, manaL: 22, dmg: 58, dmgL: 5, range: 2.6, cd: 1.0, speed: 10.4, armor: 2.6, armorL: .4, regen: 1.8, mregen: 1.2 },
+  marksman: { hp: 500, hpL: 70, mana: 280, manaL: 25, dmg: 50, dmgL: 4.4, range: 13, cd: 1.0, speed: 9.8, armor: 2.4, armorL: .4, regen: 1.6, mregen: 1.4 },
   mage: { hp: 470, hpL: 66, mana: 380, manaL: 34, dmg: 44, dmgL: 3.8, range: 12, cd: 1.1, speed: 9.8, armor: 1.5, armorL: .35, regen: 1.4, mregen: 1.9 },
   support: { hp: 500, hpL: 72, mana: 360, manaL: 32, dmg: 42, dmgL: 3.6, range: 11, cd: 1.15, speed: 9.9, armor: 2, armorL: .4, regen: 1.6, mregen: 1.8 },
 };
@@ -407,7 +407,7 @@ ABIL.qorakoz = [
 ];
 
 // ======================= 16. Pahlavon — the wrestler =======================
-addHero('pahlavon', 'tank', 1, { melee: true, hp: 720, dmg: 57 }, [
+addHero('pahlavon', 'tank', 1, { melee: true, hp: 760, dmg: 61, speed: 9.7 }, [
   ['flip', 'point', 4, 10, 70, 'engage', 'foe'], ['shield', 'self', 0, 18, 60, 'buff'], ['dash', 'dir', 11, 12, 70, 'engage'], ['quake', 'point', 5, 50, 150, 'ult', 'foe']], {
   uz: ['Pahlavon', "Ko'pkari va kurash maydonlarining yengilmas pahlavoni. Dushmanni bir qo'lda ko'tarib otadi.", [
     ['Ushlab otish', "Dushmanni ushlab, orqasiga uloqtiradi: tushgan joyida karaxt bo'ladi."], ["Temir mushak", "6 soniya zirh va jon tiklanishi oladi, sekinlashtirish ta'sir qilmaydi."],
@@ -560,7 +560,7 @@ ABIL.suyakchi = [
 ];
 
 // ======================= 23. Usta — the tinkerer =======================
-addHero('usta', 'marksman', 0, { proj: 0xffb060, range: 12 }, [
+addHero('usta', 'marksman', 0, { proj: 0xffb060, range: 13, hp: 540 }, [
   ['rocket', 'dir', 16, 7, 60, 'dmg'], ['tower', 'point', 9, 18, 90, 'summon'], ['trap', 'point', 12, 12, 60, 'engage'], ['rocket', 'point', 16, 55, 170, 'ult']], {
   uz: ['Usta', "Ustaxonasida o'zi yasagan mexanizmlar bilan jang qiluvchi hunarmand.", [
     ['Raketa', "Tekkan joyida portlaydigan kichik raketa otadi."], ['Minora', "Tanlangan joyga 18 soniya otib turadigan kichik minora quradi."],
@@ -640,7 +640,7 @@ ABIL.pari = [
 ];
 
 // ======================= 27. Bog'bon — the gardener druid =======================
-addHero('bogbon', 'support', 2, { proj: 0x9ad860, hp: 540 }, [
+addHero('bogbon', 'support', 2, { proj: 0x9ad860, hp: 570, dmg: 46 }, [
   ['vine', 'dir', 15, 8, 60, 'engage'], ['flower', 'point', 12, 16, 90, 'heal'], ['tree', 'point', 8, 26, 100, 'summon'], ['vine', 'self', 9, 60, 170, 'ult']], {
   uz: ["Bog'bon", "Qadimiy bog'larni qo'riqlovchi keksa bog'bon. Daraxtlar uning so'zini tinglaydi.", [
     ['Chirmovuq', "Chirmovuq otadi: birinchi tekkan dushmanni yerga bog'lab qo'yadi."], ["Shifo bog'i", "Tanlangan joyda 6 soniya gul bog'i o'sadi: ittifoqchilar tuzaladi."],

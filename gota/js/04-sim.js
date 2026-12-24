@@ -59,15 +59,24 @@ function resolveCollisions(u) {
   u.x = clamp(u.x, -EDGE, EDGE); u.z = clamp(u.z, -EDGE, EDGE);
 }
 function separate(dt) {
-  const mv = units.filter(u => u.alive && !u.isBld && u.kind !== 'fount');
+  // ordered from left to right, so each unit is only compared with those close to it along x
+  const mv = units.filter(u => u.alive && !u.isBld && u.kind !== 'fount').sort((a, b) => a.x - b.x);
+  let big = 0; for (const u of mv) if (u.r > big) big = u.r;
   for (let i = 0; i < mv.length; i++) for (let j = i + 1; j < mv.length; j++) {
-    const a = mv[i], b = mv[j]; const dx = b.x - a.x, dz = b.z - a.z, rr = (a.r + b.r) * .75, dd = dx * dx + dz * dz;
+    const a = mv[i], b = mv[j]; const dx = b.x - a.x; if (dx > (a.r + big) * .75 + 1) break;
+    const dz = b.z - a.z, rr = (a.r + b.r) * .75, dd = dx * dx + dz * dz;
     if (dd < rr * rr && dd > 1e-6) { const d = Math.sqrt(dd), push = (rr - d) * .5 * Math.min(1, dt * 12); const nx = dx / d, nz = dz / d; const wa = a.kind === 'hero' ? .3 : 1, wb = b.kind === 'hero' ? .3 : 1; a.x -= nx * push * wa; a.z -= nz * push * wa; b.x += nx * push * wb; b.z += nz * push * wb; }
   }
 }
 function nearestEnemy(u, r, filter) {
   let best = null, bd = r * r;
-  for (const t of units) { if (!t.alive || t.team === u.team || t.kind === 'fount' || (t.team === 2 && u.kind !== 'hero')) continue; if (filter && !filter(t)) continue; if ((t.isBld && t.invuln()) || stealthed(t, u.team) || !fowSees(u.team, t)) continue; const dd = d2(u, t) - t.r * t.r; if (dd < bd) { bd = dd; best = t; } }
+  for (const t of units) {
+    if (!t.alive || t.team === u.team) continue;
+    // the distance first: it is the cheapest test and turns nearly everyone away
+    const dx = u.x - t.x, dz = u.z - t.z, dd = dx * dx + dz * dz - t.r * t.r; if (dd >= bd) continue;
+    if (t.kind === 'fount' || (t.team === 2 && u.kind !== 'hero') || (filter && !filter(t)) || (t.isBld && t.invuln()) || stealthed(t, u.team) || !fowSees(u.team, t)) continue;
+    bd = dd; best = t;
+  }
   return best;
 }
 
@@ -202,16 +211,21 @@ function creepUpdate(u, dt) {
   stepMove(u, dt);
   u.s += dir * u.curSpeed() * dt * .9;
 }
+let heroList = [], heroListT = -1, heroListN = -1;
+function heroesNow() { if (heroListT !== gameT || heroListN !== units.length) { heroList = units.filter(u => u.kind === 'hero'); heroListT = gameT; heroListN = units.length; } return heroList; }
 function towerUpdate(u, dt) {
   if (u.rax) return; // barracks do not shoot
-  if (u.kind === 'fount') { const e = nearestEnemy(u, u.range, t => t.team !== 2); if (e) doAttack(u, e); return; }
+  // with nobody to shoot at it looks round ten times a second, not on every frame
+  const look = gameT >= (u.lookT || 0) || u.lookT > gameT + 1;
+  if (u.kind === 'fount') { if (!u.target && !look) return; const e = u.target = nearestEnemy(u, u.range, t => t.team !== 2); if (e) doAttack(u, e); else u.lookT = gameT + .1; return; }
   let t = u.target;
   // aggro: enemy hero hitting allied hero inside range
-  for (const h of units) if (h.kind === 'hero' && h.alive && h.team === u.team && h.lastHeroHitT && gameT - h.lastHeroHitT < 1 && h.lastHitBy && h.lastHitBy.kind === 'hero' && h.lastHitBy.alive && inRange(u, h.lastHitBy)) { t = h.lastHitBy; break; }
+  for (const h of heroesNow()) if (h.alive && h.team === u.team && h.lastHeroHitT && gameT - h.lastHeroHitT < 1 && h.lastHitBy && h.lastHitBy.kind === 'hero' && h.lastHitBy.alive && inRange(u, h.lastHitBy)) { t = h.lastHitBy; break; }
   if (!validTarget(u, t) || !inRange(u, t) || t.team === 2) {
+    if (!look) { u.target = null; return; }
     t = nearestEnemy(u, u.range + 2, x => x.kind !== 'hero' && x.team !== 2 && inRange(u, x)) || nearestEnemy(u, u.range + 2, x => x.team !== 2 && inRange(u, x));
   }
-  u.target = t; if (t) doAttack(u, t);
+  u.target = t; if (t) doAttack(u, t); else u.lookT = gameT + .1;
 }
 function neutralUpdate(u, dt) {
   const home = u.home;
@@ -222,97 +236,7 @@ function neutralUpdate(u, dt) {
   else { u.target = null; if (d2(u, home) > 1) { u.path = [{ x: home.x, z: home.z }]; stepMove(u, dt); u.hp = Math.min(u.maxHp, u.hp + u.maxHp * .2 * dt); } }
 }
 
-// ---------- hero bot AI ----------
-function towerS(t, l) { return t._s ?? (t._s = laneProj(l, t.x, t.z).s); }
-function botThink(h) {
-  const tm = h.team, l = LANES[h.lane], dir = tm ? -1 : 1, hpP = h.hp / h.maxHp, f = FOUNT[tm];
-  const foes = units.filter(u => u.kind === 'hero' && u.alive && u.team !== tm && !stealthed(u, tm) && fowSees(tm, u) && d2(u, h) < 20 * 20);
-  const pals = units.filter(u => u.kind === 'hero' && u.alive && u.team === tm && u !== h && d2(u, h) < 20 * 20);
-  const nextItem = ITEM[(BOT_BUILD[h.hid] || [])[h.buildIdx]];
-  botItems(h, foes, pals);
-  if (h.botState === 'lane') {
-    const foeHp = foes.reduce((a, u) => a + u.hp, 0);
-    if (hpP < .27 || (hpP < .45 && foes.length > pals.length && foeHp > h.hp * 1.3) || (h.mana < h.maxMana * .12 && hpP < .6)) h.botState = 'retreat';
-    else if (nextItem && h.items.length < INV_MAX && h.gold >= buyPlan(h, nextItem).cost + 350 && !foes.length && hpP < .85) h.botState = 'retreat';
-  }
-  if (h.botState === 'retreat' || h.botState === 'heal') {
-    h.target = null;
-    if (foes.some(u => d2(u, h) < 10 * 10)) {
-      const ab = abOf(h); ab.forEach((a, i) => { if (a.use === 'escape') castAbility(h, i, f.x, f.z); });
-      if (h.hid === 'temirqal') { const close = foes.find(u => d2(u, h) < 7 * 7); if (close) castAbility(h, 1, h.x, h.z); }
-    }
-    if (d2(h, f) < 10 * 10) { h.botState = 'heal'; botShop(h); stopMove(h); if (hpP > .93 && h.mana > h.maxMana * .75) h.botState = 'lane'; }
-    else setGoal(h, f.x, f.z);
-    return;
-  }
-  // a rune close by that no enemy hero is nearer to
-  const rn = !foes.length && botRune(h); if (rn) { h.target = null; setGoal(h, rn.x, rn.z); return; }
-  // lane front
-  let fs = null;
-  for (const u of units) if (u.kind === 'creep' && u.alive && u.team === tm && u.lane === h.lane && u.s != null) if (fs === null || dir * u.s > dir * fs) fs = u.s;
-  const own = towersOf[tm].filter(t => t.alive && t.lane === h.lane && !t.rax); let safe = tm ? l.L - 6 : 6; for (const t of own) { const s = towerS(t, l); if (dir * s > dir * safe) safe = s; }
-  if (fs === null || dir * fs < dir * safe) fs = safe + dir * 3;
-  let want = fs - dir * (h.melee ? 2 : 7);
-  const et = towersOf[1 - tm].filter(t => t.alive && t.lane === h.lane && !t.rax).sort((a, b) => dir * (towerS(a, l) - towerS(b, l)))[0];
-  let underTowerRisk = null;
-  if (et) {
-    const es = towerS(et, l); const tanking = units.some(u => u.kind === 'creep' && u.alive && u.team === tm && d2(u, et) < 15 * 15);
-    if (!tanking && dir * want > dir * (es - dir * 21)) want = es - dir * 21;
-    underTowerRisk = et;
-  }
-  // after lane is pushed (no enemy towers in lane) push to base
-  const atkRange = h.range + h.r + 2;
-  const unsafe = t => underTowerRisk && d2(t, underTowerRisk) < 19 * 19 && !(units.some(u => u.kind === 'creep' && u.alive && u.team === tm && d2(u, underTowerRisk) < 15 * 15));
-  let tgt = null;
-  const weakFoe = foes.filter(u => !unsafe(u) || u.hp < u.maxHp * .2).sort((a, b) => a.hp - b.hp)[0];
-  if (weakFoe && d2(weakFoe, h) < (atkRange + 6) ** 2 && (hpP > .45 || weakFoe.hp < h.hp)) tgt = weakFoe;
-  if (!tgt) {
-    let best = null, bv = 1e9;
-    for (const u of units) {
-      if (!u.alive || u.team === tm || u.kind !== 'creep' || d2(u, h) > (atkRange + 7) ** 2 || unsafe(u)) continue;
-      const lh = u.hp <= h.curDmg() * 1.25 ? -1000 : 0; const v = lh + u.hp * .2 + Math.sqrt(d2(u, h));
-      if (v < bv) { bv = v; best = u; }
-    }
-    tgt = best;
-  }
-  if (!tgt) {
-    const bld = units.filter(u => u.alive && u.isBld && u.kind !== 'fount' && u.team !== tm && !u.invuln() && d2(u, h) < 26 * 26).sort((a, b) => d2(a, h) - d2(b, h))[0];
-    if (bld && (units.some(u => u.kind === 'creep' && u.alive && u.team === tm && d2(u, bld) < 14 * 14) || bld.target !== h && (bld.kind !== 'tower' || bld.rax) || hpP > .8 && bld.hp < bld.maxHp * .2)) tgt = bld;
-  }
-  if (!tgt && !foes.length) tgt = bossTargetFor(h, pals, hpP);
-  botCast(h, foes);
-  if (tgt) { h.target = tgt; }
-  else {
-    h.target = null;
-    const lane = LANES[h.lane]; const atEnd = tm ? want <= 2 : want >= lane.L - 2;
-    const p = atEnd ? BASE[1 - tm] : laneAt(lane, want);
-    const off = (h.id % 3 - 1) * 2;
-    setGoal(h, p.x + off, p.z + off);
-  }
-}
-function botCast(h, foes) {
-  const castP = h.team === 1 ? diff.cast : .7; if (Math.random() > castP) return;
-  const ab = abOf(h);
-  for (const i of [3, 0, 2, 1]) {
-    const a = ab[i]; if (abLevel(h, i) <= 0 || h.cds[i] > 0 || h.mana < a.mana || a.use === 'escape') continue;
-    // a healing or protecting spell goes to the most hurt allied hero in reach, the bot itself included
-    if (a.use === 'heal') { const r = (a.range || 30) * .9, al = allyHeroesIn(h.team, h.x, h.z, r).filter(u => u.hp < u.maxHp * .6).sort((x, y) => x.hp / x.maxHp - y.hp / y.maxHp)[0]; if (al && castAbility(h, i, al.x, al.z)) return; continue; }
-    const reach = a.range ? (a.aim === 'self' ? a.range * .85 : a.range * .9) : h.range + 4;
-    const tg = foes.filter(u => d2(u, h) < reach * reach).sort((x, y) => x.hp / x.maxHp - y.hp / y.maxHp)[0];
-    if (tg) {
-      if (i === 3 && !(tg.hp < tg.maxHp * .7 || foes.length >= 2)) continue;
-      if (a.use === 'engage' && h.hid === 'temirqal' && h.hp < h.maxHp * .45) continue;
-      const lead = tg.path && tg.path.length ? .35 : 0; const px = tg.path ? tg.path[0] : tg;
-      const tx = tg.x + (px.x - tg.x) * lead * .3, tz = tg.z + (px.z - tg.z) * lead * .3;
-      if (castAbility(h, i, tx, tz)) return;
-    }
-    if (a.use === 'dmg' && i !== 3 && h.mana > h.maxMana * .55) {
-      const cr = units.filter(u => u.alive && u.kind === 'creep' && u.team !== h.team && d2(u, h) < reach * reach);
-      for (const c of cr) { if (cr.filter(o => d2(o, c) < 25).length >= 3) { if (castAbility(h, i, c.x, c.z)) return; break; } }
-    }
-  }
-}
-function botShop(h) { itemBotShop(h); }
+// the bots' heads are in 22-bots
 // the player at the shop: true, or why not ('gold' / 'full'); online guests send it to the host instead (09-net)
 function buyItem(id) { const r = buyFor(player, id); if (r === true) Snd.play('buy'); return r; }
 function sellItem(idx) { if (sellFor(player, idx)) Snd.play('gold'); }

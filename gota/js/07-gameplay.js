@@ -14,7 +14,6 @@ const RAIN_TICKS = 8, RAIN_GAP = .25, RAIN_RADIUS = 6;
 const BOSS_SLAM_EVERY = 7, BOSS_SLAM_WINDUP = 1.1, BOSS_SLAM_RADIUS = 7;
 const BOSS_BUFF_TIME = 90;
 const MULTI_KILL_WINDOW = 18; // kills this close together count as one multi-kill (as on the classic map)
-const SHUTDOWN_GOLD_PER_KILL = 60;
 const MULTI_MAX = 5, STREAK_MAX = 7;
 
 // ---------- shared helpers ----------
@@ -203,7 +202,8 @@ function bossTargetFor(h, pals, hpP) {
 // ---------- kill streaks ----------
 function onHeroKill(victim, killer) {
   if (victim.streak >= 3 && killer) {
-    if (Modes.on && Modes.rules) giveGold(killer, SHUTDOWN_GOLD_PER_KILL * victim.streak, victim.x, victim.z); // the main mode pays it in kill()
+    // the main mode pays for ending a run of kills in kill(); a small mode sets the price in its own coin
+    if (Modes.on && Modes.rules && Modes.rules.shutdown) giveGold(killer, Modes.rules.shutdown(victim.streak), victim.x, victim.z);
     announce(tr('shutdown', { killer: killer.name, victim: victim.name }), TEAM_CSS[killer.team]);
   }
   victim.streak = 0; victim.multi = 0; victim.leap = null; victim.y = 0;

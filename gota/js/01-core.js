@@ -46,7 +46,7 @@ const HEROES = {
   yelqanot: {
     name: 'Yelqanot', role: 'Kamonchi · uzoqdan', lane: 2, melee: false, proj: 0xfff1b0,
     desc: "Shamol qanotli kamonchi. Uzoqdan otadi, tez qochadi, nayzasi butun yo'lakni teshib o'tadi.",
-    hp: 500, hpL: 70, mana: 290, manaL: 26, dmg: 50, dmgL: 4.6, range: 14, cd: 1.0, speed: 10.2, armor: 2.5, armorL: .4, regen: 1.6, mregen: 1.4,
+    hp: 500, hpL: 70, mana: 290, manaL: 26, dmg: 48, dmgL: 4.2, range: 13.5, cd: 1.0, speed: 10, armor: 2.5, armorL: .4, regen: 1.6, mregen: 1.4,
     ab: [
       { k: 'Q', name: "Besh o'q", d: "Yelpig'ich shaklida 5 ta o'q otadi.", cd: 7, mana: 55, range: 18, aim: 'dir', use: 'dmg', icon: 'fan' },
       { k: 'W', name: 'Shamol qadami', d: "10 qadam sakraydi va 2 soniya tezlashadi.", cd: 11, mana: 50, range: 10, aim: 'blink', use: 'escape', icon: 'wind' },
@@ -159,9 +159,9 @@ const CLS_BUILD = {
 };
 const BOT_BUILD = { temirqal: CLS_BUILD.tank, boron: CLS_BUILD.fighter, yelqanot: CLS_BUILD.marksman, alanga: CLS_BUILD.mage, soya: CLS_BUILD.assassin };
 const DIFF = {
-  oson: { name: 'Oson', think: .55, cast: .35, gold: .8, dmg: .9 },
-  orta: { name: "O'rta", think: .32, cast: .65, gold: 1, dmg: 1 },
-  qiyin: { name: 'Qiyin', think: .18, cast: .95, gold: 1.25, dmg: 1.1 },
+  oson: { name: 'Oson', think: .55, cast: .35, gold: .8, dmg: .9, iq: .3 },
+  orta: { name: "O'rta", think: .32, cast: .65, gold: 1, dmg: 1, iq: .75 },
+  qiyin: { name: 'Qiyin', think: .18, cast: .95, gold: 1.25, dmg: 1.1, iq: 1 },
 };
 
 const GLB_URL = {knight:'c386912e4ee770f42e0ff6dfe62b0da2',mage:'a398df5829cdab33f1697aeef433cdbe',ranger:'150814844415e24fa402db6089eb4c72',barbarian:'cead9137823a5e3bf3d322c2179bacd6',rogue:'53cd88a75260b8426ad4a205c62840a9',skwarrior:'eb7fa5c0ea095b5a00d50c61d3f1b3a1',skrogue:'db160a6e9805d7bf24c81b9abad3724e',skminion:'28f3011cc23ceeda306e7bb794d3f570',skmage:'585d6792c5ab38d78ad23ca5c0fbcc62',props:'6838f7f37437af0d0133393c4c137359'};

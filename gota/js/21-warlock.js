@@ -9,7 +9,7 @@ const WU = 1 / 37;
 const WL = {
   hp: 100, speed: 210 * WU, regen: .5, lava: 9, fric: 1.36, kb: 100 * WU,
   tile: 128 * WU, rings: 8, minRings: 2, shrink: 9,
-  goal: 4, gold0: 12, goldRound: 4, goldWin: 3, goldKill: 2, shopT0: 16, shopT: 14,
+  goal: 4, gold0: 12, goldRound: 4, goldWin: 3, goldKill: 2, goldBehind: 2,  shopT0: 16, shopT: 14,
   rockHp: 40,
 };
 // what each spell does at level L (1..5)
@@ -359,6 +359,7 @@ RULES.fire = {
   spawn(h, k) { const n = Modes.def.n, a = (h.team ? 0 : Math.PI) + (k - (n - 1) / 2) * .45, r = WL.rings * WL.tile * .55; return { x: Math.cos(a) * r, z: Math.sin(a) * r }; },
   died(u) { if (u.kind === 'hero') { u.deadUntil = 1e9; burst(u.x, 1, u.z, WLA.th.hot, 30, 6, .8); } },
   bounty() { return WL.goldKill; },
+  shutdown: s => Math.min(3, s - 2),
   bound(u) {
     const d = Math.hypot(u.x, u.z); if (d > 60) { u.x *= 60 / d; u.z *= 60 / d; }
     for (const r of WLA.rocks) {
@@ -438,6 +439,8 @@ RULES.fire = {
     for (const h of mHeroes()) h.gold += WL.goldRound;
     if (a0 || a1) { const w = a0 ? 0 : 1; this.score[w]++; for (const h of mHeroes(w)) h.gold += WL.goldWin; announce(t('mi_round_win', { team: TEAM_NAME[w] }), TEAM_CSS[w]); }
     else announce(t('mi_draw'), '#ddd');
+    // the side that is behind gets a little more for each round it is short of, so one lost round does not decide the match
+    const back = this.score[0] < this.score[1] ? 0 : 1, short = Math.abs(this.score[0] - this.score[1]); if (short) for (const h of mHeroes(back)) h.gold += WL.goldBehind * short;
     this.phase = 'end'; this.until = gameT + 3; WLA.warn = false;
   },
   frame(dt) {

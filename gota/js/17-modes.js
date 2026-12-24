@@ -857,6 +857,7 @@ const RULES = {
       u.x = s * clamp(Math.abs(u.x), HK.rw + .5, X1);
     },
     bounty(u) { return 40 + 8 * (u.level - 1); },
+    shutdown: s => 20 * Math.min(5, s - 2),
     tick(dt) {
       for (const h of mHeroes()) {
         h.gold += 1.5 * dt;
