@@ -1,0 +1,2 @@
+const S=require('/home/user/games/server/sector-sim.js');const G=S.geo('bank'),M=S.MAPS.bank;
+require('fs').writeFileSync('out/map.json',JSON.stringify({w:M.w,h:M.h,rooms:M.rooms,PK:S.PK,fuse:M.fuse,starts:M.starts,sites:M.sites,walls:G.wall.map(b=>[b.x0,b.y0,b.x1,b.y1,b.e||0]),ops:G.op.map(o=>({k:o.k,v:o.v?1:0,x:o.x,y:o.y,w:o.w,t:o.t,e:o.e||0,rm:o.rm,dbl:!!o.dbl,bx:[o.bx.x0,o.bx.y0,o.bx.x1,o.bx.y1]})),props:M.props}));console.log(G.wall.length,G.op.length,M.props.length)
