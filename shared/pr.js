@@ -265,8 +265,12 @@
     try { if (T && T.BackButton) T.BackButton.hide(); } catch (e) {}
     // hub: tap the coin counter to open the shop; pick up coins from purchases that finished while the app was closed
     document.addEventListener('click', function (e) { if (e.target.closest && e.target.closest('.pr-coin')) shop(); });
-    try { if (initData() && (!sessionStorage.getItem('pr_claimed') || /[?&]claim=1/.test(location.search))) { sessionStorage.setItem('pr_claimed', '1'); setTimeout(function () { claim(0); }, 1500); } } catch (e) {}
   }
+  // pick up waiting coins: once a session in the hub; a gift button of the bot (?claim=1) also inside a game, asked again for a few seconds
+  try {
+    var gift = /[?&]claim=1/.test(location.search);
+    if (initData() && (gift || (!inGame && !sessionStorage.getItem('pr_claimed')))) { sessionStorage.setItem('pr_claimed', '1'); setTimeout(function () { claim(gift ? 6 : 0); }, 1500); }
+  } catch (e) {}
 })();
 // Phone held sideways. Games made for an upright phone ask to turn it (and stay upright once they were);
 // in all other games a menu that is taller than the screen gets smaller, so every button can be reached.

@@ -166,12 +166,17 @@ function appUrl(path, params) {
 // Keys: u:<id> user · d:<YYYY-MM-DD> day summary (new users, sources, languages, latest names)
 //       act:<day>:<id> active today (expires) · b:<id> blocked the bot · c:users / c:stars totals · cfg:notify
 const dayKey = ms => new Date((ms || Date.now()) + 5 * 3600e3).toISOString().slice(0, 10); // Tashkent date
+// records made before names were kept, or a changed @username: put the name of today into the record
+function freshName(value, user) {
+  try { const r = JSON.parse(value), n = String(user.first_name || '').slice(0, 40), u = String(user.username || '').slice(0, 40); if (!n || (r.n === n && (r.u || '') === u)) return value; r.n = n; r.u = u; return JSON.stringify(r); } catch (e) { return value; }
+}
 async function track(env, user, src, refId) {
   if (!env.STATS) return;
   try {
     const key = 'u:' + user.id;
     await markActive(env, user.id);
-    if (await env.STATS.get(key)) return;
+    const had = await env.STATS.getWithMetadata(key);
+    if (had && had.value) { const v = freshName(had.value, user); if (v !== had.value) await env.STATS.put(key, v, { metadata: Object.assign({}, had.metadata, { n: String(user.first_name || '').slice(0, 20) }) }); return; }
     const name = String(user.first_name || '').slice(0, 40), uname = String(user.username || '').slice(0, 40), lc = String(user.language_code || '??').slice(0, 2).toLowerCase(), s = src || 'direct';
     const rec = JSON.stringify({ t: Date.now(), l: lc, s, n: name, u: uname });
     if (await env.STATS.get('b:' + user.id)) { // came back after blocking the bot — not a new user
@@ -215,7 +220,8 @@ async function markPlay(env, req, u, game) {
     if (cf.asOrganization) m.as = String(cf.asOrganization).slice(0, 24);
     const g = String(game || '').replace(/[^a-z0-9-]/g, '').slice(0, 20);
     if (g) { m.g = (m.g || []).filter(x => x !== g); m.g.unshift(g); m.g = m.g.slice(0, 4); }
-    await env.STATS.put(key, r.value, { metadata: m });
+    if (u.first_name) m.n = String(u.first_name).slice(0, 20);
+    await env.STATS.put(key, freshName(r.value, u), { metadata: m });
   } catch (e) { console.log('play', e.message); }
 }
 async function listUsers(env) {
@@ -461,21 +467,28 @@ const GIFT_TXT = {
   ru: n => `🎁 <b>Вам подарок: +${n} 🪙 монет!</b>\n\nОткройте игру, монеты добавятся сами. Работают в Silk Drift и во всех играх.`,
   en: n => `🎁 <b>A gift for you: +${n} 🪙 coins!</b>\n\nOpen the game and the coins are added by themselves. They work in Silk Drift and every other game.`,
 };
-// /tanga <@username | id | name> <sum | cheksiz>; or an answer to a forwarded message: /tanga <sum>
+// /tanga <@username | id | name> <sum | cheksiz>; an answer to a forwarded message: /tanga <sum>; without a person: /tanga <sum> = the owner's own wallet
+const GIFT_ME = /^(men|menga|o['‘’ʻʼ`]?zim|o['‘’ʻʼ`]?zimga|me|я|мне|себе)$/i;
+const giftKeys = l => ({ inline_keyboard: [[{ text: '🏎️ Silk Drift', web_app: { url: APP + 'silk-drift/?claim=1' } }], [{ text: L[lang(l)].play, web_app: { url: APP + '?claim=1' } }]] });
 async function giveAdmin(env, m, text) {
   const chat = m.chat.id, say = (t, kb) => api(env, 'sendMessage', { chat_id: chat, parse_mode: 'HTML', text: t, ...(kb ? { reply_markup: { inline_keyboard: kb } } : {}) });
   const a = text.split(/\s+/).slice(1), fo = m.reply_to_message && m.reply_to_message.forward_origin, from = fo && fo.type === 'user' && fo.sender_user;
   let sum = 0, cut = a.length;
-  for (let k = Math.max(0, a.length - 3); k < a.length; k++) { if ((k === 0 && !from) || !a.slice(k + 1).every(x => /^(\d{3}|k|ming|m|mln|million)$/i.test(x))) continue; const v = coinAmount(a.slice(k).join('')); if (v) { sum = v; cut = k; break; } }
+  for (let k = Math.max(0, a.length - 3); k < a.length; k++) { if ((/^\d{3}$/.test(a[k + 1] || '') && !/^\d{1,3}$/.test(a[k])) || !a.slice(k + 1).every(x => /^(\d{3}|k|ming|m|mln|million)$/i.test(x))) continue; const v = coinAmount(a.slice(k).join('')); if (v) { sum = v; cut = k; break; } }
   const who = a.slice(0, cut).join(' ');
-  if (!sum || (!who && !from)) return say('🪙 <b>Tanga berish</b>\n\n<code>/tanga @username 50000</code>\n<code>/tanga 123456789 50000</code> (id)\n<code>/tanga Ali 50000</code> (ism)\n<code>/tanga @username cheksiz</code> = ' + fmtN(GIFT_MAX) + ' 🪙\n\nYoki uning sizga kelgan xabariga javob qilib: <code>/tanga 50000</code>\n\nBotda yo\'q odamga havola: <code>/vip 50000</code>');
+  const mine = !from && (!who || GIFT_ME.test(who) || who.replace(/^@/, '').toLowerCase() === String(m.from.username || '-').toLowerCase() || who === String(m.from.id));
+  if (sum && mine) {
+    await env.STATS.put('cr:' + m.from.id + ':vip' + Date.now().toString(36), String(sum));
+    return api(env, 'sendMessage', { chat_id: chat, parse_mode: 'HTML', text: `✅ O'zingizga <b>+${fmtN(sum)} 🪙</b> berildi.\n\nPastdagi tugma bilan o'yinni oching, tanga o'zi tushadi.`, reply_markup: giftKeys(m.from.language_code) });
+  }
+  if (!sum) return say('🪙 <b>Tanga berish</b>\n\n<code>/tanga 50000</code> (o\'zimga)\n<code>/tanga @username 50000</code>\n<code>/tanga 123456789 50000</code> (id)\n<code>/tanga Ali 50000</code> (ism)\n<code>/tanga @username cheksiz</code> = ' + fmtN(GIFT_MAX) + ' 🪙\n\nYoki uning sizga kelgan xabariga javob qilib: <code>/tanga 50000</code>\n\nBotda yo\'q odamga havola: <code>/vip 50000</code>');
   const l = who ? await findUsers(env, who) : (await findUsers(env, String(from.id))).concat({ id: String(from.id), n: from.first_name, u: from.username, l: from.language_code }).slice(0, 1);
   if (!l.length) return say(`😕 <b>${esc(who)}</b> botda topilmadi. U avval botni ochishi kerak.\n\nYoki unga havola yuboring: <code>/vip ${sum}</code>`);
   if (l.length > 1) return say('👥 Bir nechta odam topildi. Keraklisini bosib nusxa oling:\n\n' + l.slice(0, 10).map(u => `${esc(u.n || '—')}${u.u ? ' @' + esc(u.u) : ''}\n<code>/tanga ${u.id} ${sum}</code>`).join('\n\n'));
   const u = l[0], tag = Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
   await env.STATS.put('cr:' + u.id + ':vip' + tag, String(sum));
   const lc = GIFT_TXT[String(u.l || '').slice(0, 2)] ? String(u.l).slice(0, 2) : 'en';
-  const r = await api(env, 'sendMessage', { chat_id: +u.id, parse_mode: 'HTML', text: GIFT_TXT[lc](fmtN(sum)), reply_markup: { inline_keyboard: [[{ text: '🏎️ Silk Drift', web_app: { url: APP + 'silk-drift/?claim=1' } }], [{ text: L[lang(u.l)].play, web_app: { url: APP + '?claim=1' } }]] } });
+  const r = await api(env, 'sendMessage', { chat_id: +u.id, parse_mode: 'HTML', text: GIFT_TXT[lc](fmtN(sum)), reply_markup: giftKeys(u.l) });
   return say(`✅ <b>${esc(u.n || '—')}</b>${u.u ? ' (@' + esc(u.u) + ')' : ''} ga <b>+${fmtN(sum)} 🪙</b> berildi.\n${r && r.ok ? 'Unga xabar ham bordi. O\'yinni ochsa, tanga tushadi.' : '⚠️ Xabar bormadi (botni yopgan bo\'lishi mumkin). O\'yinni ochsa, tanga baribir tushadi.'}`);
 }
 async function vipAdmin(env, m, c, text) {
@@ -499,7 +512,7 @@ async function vipAdmin(env, m, c, text) {
   const share = `https://t.me/share/url?url=${encodeURIComponent(link)}&text=${encodeURIComponent(`🎁 Senga Play Rush'da VIP sovg'a: +${fmtN(coins)} coin! Ochish uchun bos 👇`)}`;
   return api(env, 'sendMessage', { chat_id: chat, parse_mode: 'HTML', link_preview_options: { is_disabled: true },
     text: `🎁 <b>Bir martalik VIP havola</b>\n💰 ${fmtN(coins)} coin\n\n<code>${link}</code>\n\nFaqat birinchi ochgan odam ${fmtN(coins)} coin oladi. Keyin havola ishlamaydi, boshqalarga yuborilsa ham hech narsa bermaydi.\nYana havola: /vip ${coins} · O'chirish: /vipoff ${code} · Ro'yxat: /viplist`,
-    reply_markup: { inline_keyboard: [[{ text: '📤 Yuborish', url: share }]] } });
+    reply_markup: { inline_keyboard: [[{ text: '📤 Yuborish', url: share }], [{ text: '🎁 O\'zimga olish', callback_data: 'vipme:' + code }]] } });
 }
 async function vipRedeem(env, m, code) {
   const uid = m.from.id, chat = m.chat.id;
@@ -525,6 +538,8 @@ async function onCallback(env, cq) {
   await markActive(env, cq.from.id);
   const t = L[lang(cq.from.language_code)];
   await api(env, 'answerCallbackQuery', { callback_query_id: cq.id });
+  const me = /^vipme:([A-Za-z0-9]{6,12})$/.exec(cq.data || '');
+  if (me && cq.message && isAdmin(env, cq.from.id)) return vipRedeem(env, { from: cq.from, chat: cq.message.chat }, me[1]);
   if (cq.data === 'games' && cq.message) await api(env, 'sendMessage', { chat_id: cq.message.chat.id, text: t.gamesTitle, parse_mode: 'HTML', reply_markup: gamesKeyboard(t, {}) });
 }
 
