@@ -1,0 +1,4 @@
+const c=await p.context().newCDPSession(p);const T={};const send=t=>c.send('Input.dispatchTouchEvent',{type:t,touchPoints:Object.entries(T).map(([id,q])=>({x:q[0],y:q[1],id:+id}))}).then(()=>p.waitForTimeout(90));
+await p.evaluate(()=>{window.EL=[];for(const k of['pointerdown','pointermove','pointerup','pointercancel','touchcancel','blur'])addEventListener(k,e=>EL.push(k+':'+(e.pointerId)+'@'+Math.round(e.clientX)+','+Math.round(e.clientY)+(e.target&&e.target.id||'')+DBG.ev('mode+JL.id')),true)});
+await p.evaluate(async()=>{DBG.save.lv=0;DBG_MAN=1;await DBG.play();DBG.run(.6)});await p.waitForTimeout(700);const J=await p.evaluate(()=>[DBG.JL.x,DBG.JL.y]);
+T[1]=[J[0],J[1]];await send('touchStart');T[1]=[J[0]+50,J[1]];await send('touchMove');console.log(J+'',await p.evaluate(()=>EL.join('\n')+DBG.ev('JSON.stringify([JL,w,h])')));

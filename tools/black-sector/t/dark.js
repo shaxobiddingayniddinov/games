@@ -1,0 +1,3 @@
+await p.evaluate(async()=>{DBG.save.lv=0;DBG_MAN=1;DBG.save.side=0;await DBG.play();DBG.run(20.3);const S=DBG.S;S.p.forEach((f,i)=>{if(i){f.hum=1;f.in.mx=f.in.my=0;f.in.fire=0;f.x=i<5?26+i:33;f.y=i<5?24:21+i*.5-3}});window.HF=()=>{const q=DBG.S.p[0];q.hp=100;S.p.forEach((f,i)=>{if(i){f.hp=100;f.in.mx=f.in.my=0;f.in.fire=0;f.in.act=0}})}});await p.waitForTimeout(1300);
+const at=async(x,y,a,s,n,c)=>{await p.evaluate(([x,y,a,s,c])=>{DBG.run(s,1/30,()=>{HF();const q=DBG.S.p[0];q.x=x;q.y=y;DBG.IN.a=q.in.a=a;if(c)DBG.IN.act=1;else DBG.IN.act=0})},[x,y,a,s,c]);await shot(n)};
+await at(28,25,0,.6,'_1');await at(39.4,9,3.14,.6,'_2');await at(39.4,9,3.14,.7,'_3',1);await at(39.4,9,3.14,.9,'_4',1);await at(28,25,0,.8,'_5');await at(28,25,.6,.4,'_6');

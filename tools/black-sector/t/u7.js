@@ -1,0 +1,6 @@
+const c=await p.context().newCDPSession(p);const T={};const send=t=>c.send('Input.dispatchTouchEvent',{type:t,touchPoints:Object.entries(T).map(([id,q])=>({x:q[0],y:q[1],id:+id}))});
+const dn=async(id,x,y)=>{T[id]=[x,y];await send('touchStart')},mv=async(id,x,y)=>{T[id]=[x,y];await send('touchMove')},up=async id=>{delete T[id];await send('touchEnd')};
+await p.evaluate(()=>{window.EL=[];for(const k of['pointerdown','pointermove','pointerup','pointercancel','touchcancel'])addEventListener(k,e=>EL.push(k[7]+k.slice(7,10)+':'+(e.pointerId)+'@'+Math.round(e.clientX)+','+Math.round(e.clientY)+(e.target&&e.target.id||'')),true)});
+await p.evaluate(async()=>{DBG.save.lv=0;DBG_MAN=1;await DBG.play();DBG.run(21)});const J=await p.evaluate(()=>[DBG.JL.x,DBG.JL.y,DBG.JR.x,DBG.JR.y]);console.log(J+'');
+const s=async n=>console.log(n,JSON.stringify(await p.evaluate(()=>{DBG.run(.1);const q=DBG.S.p[0];return{x:q.x,mag:q.mag,cd:q.cd,fire:q.fire,f:DBG.ev('[IN.fire,JL.id,JR.id,JR.dx,PCM,inPlay(),mode,paused]'),e:EL.splice(0).join(' ')}})));
+await dn(2,J[2],J[3]);await s('dn');await mv(2,J[2]+60,J[3]+4);await s('mv');await s('');await up(2);await s('up');await dn(1,J[0],J[1]);await s('L');await mv(1,J[0]+50,J[1]);await s('Lm');await dn(2,J[2],J[3]);await s('R');await mv(2,J[2]+60,J[3]+4);await s('Rm');await s('');

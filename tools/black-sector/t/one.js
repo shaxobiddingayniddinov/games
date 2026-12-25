@@ -1,0 +1,4 @@
+const B=require('/home/user/games/server/sector-sim.js');let t0=Date.now();const G=B.geo('bank');console.log('build',Date.now()-t0,'ms; boxes',G.bx.length,'ops',G.op.length);
+const seed=+process.argv[2]||1;t0=Date.now();const S=B.create({seed,lv:1});let n=0;const L=process.argv[3]==='v';
+while(S.rd<2&&n<30*160){B.step(S);n++;for(const e of S.ev){if(L&&['kill','door','breach','charge','bar','barbr','found','defused','end','flash','dfs','dfx','smoke','boom','go','vault','gate'].includes(e.k))console.log(e.t.toFixed(1),e.k,JSON.stringify(e).slice(0,140))}S.ev.length=0;if(L&&n%150===0)console.log(S.ph,S.pt.toFixed(0),S.T[0].gr.map(g=>g.st+':'+g.por+':'+g.s+':'+g.m).join(' | '),S.p.map(p=>p.al?p.i+'('+p.x.toFixed(1)+','+p.y.toFixed(1)+')'+(p.b.ord?p.b.ord.k:''):'x').join(' '))}
+console.log('win',S.sc,'ticks',n,'ms/tick',((Date.now()-t0)/n).toFixed(3));

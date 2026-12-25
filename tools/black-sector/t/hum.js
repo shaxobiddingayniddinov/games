@@ -1,0 +1,4 @@
+// a person who only stands (idle) or a bot of skill lvP in the person's place: how often does the team win the match
+const B=require('/home/user/games/server/sector-sim.js'),lv=+process.argv[2],mode=process.argv[3],n=+process.argv[4]||24;let w=0,rw=0,rn=0,al=0,k=0,d=0;
+for(let i=0;i<n;i++){const S=B.create({seed:i*7717+5,lvA:+(process.argv[5]||lv),lvB:+(process.argv[6]||lv),hum:mode==='idle'?[{i:0,nm:'x',h:[0,5],g:['rifle','rifle']}]:[],first:i%2,ease:[.5,.72,.95][lv]});let e=null,t=0;while(!e&&t++<30*60*20){B.step(S);for(const q of S.ev){if(q.k==='over')e=q;if(q.k==='end')rn++;if(q.k==='kill'&&q.by===0)k++}S.ev.length=0}if(!e){console.log('no end',Object.keys(S));break}if(e.w===S.p[0].tm)w++;rw+=S.sc[S.p[0].tm]}
+console.log('lv',lv,mode,'match',(w/n*100).toFixed(0)+'%','rounds',(rw/rn*100).toFixed(0)+'%',rn);

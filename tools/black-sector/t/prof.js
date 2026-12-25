@@ -1,0 +1,4 @@
+await loadTeam();startMatch({seed:5,lv:1});const dt=1/60,T={};const wrapF=(n,f)=>function(...a){const t=performance.now(),r=f.apply(this,a);T[n]=(T[n]||0)+performance.now()-t;return r};
+const S=VW.S;for(let i=0;i<60*24;i++){rt+=dt;simUpdate(dt);if(i>60*21)drawAll(dt)}
+const N=240;const F=Fighter.prototype,st=F.step;F.step=wrapF('people',st);let v=wrapF('vision',vision3D),q=0;const t0=performance.now();for(let i=0;i<N;i++){rt+=dt;const a=performance.now();simUpdate(dt);T.sim=(T.sim||0)+performance.now()-a;const b=performance.now();drawAll(dt);T.draw=(T.draw||0)+performance.now()-b;const c=performance.now();VS.n=0;vision3D(S,dt);T.vis=(T.vis||0)+performance.now()-c;const d=performance.now();dynStep(S,0,1);T.dyn=(T.dyn||0)+performance.now()-d}
+for(const k in T)T[k]=+(T[k]/N).toFixed(2);T.vn=VS.n;return T

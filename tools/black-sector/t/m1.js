@@ -1,0 +1,5 @@
+// a match of bots, a picture every few seconds. window.SD seed, T0 time to start, N pictures
+await loadTeam();CM.D=window.DD||19;startMatch({seed:window.SD||5,lv:1});const S0=VW.S;const dt=1/30;const C=window.CC||2,N=window.N||6,T0=window.T0||30,ST=window.ST||4;const cv=document.createElement('canvas');const W=window.innerWidth,H=window.innerHeight,cw=W/C|0,ch=H/Math.ceil(N/C)|0;cv.width=W;cv.height=H;cv.style.cssText='position:fixed;left:0;top:0;z-index:99';document.body.append(cv);const x=cv.getContext('2d');CAM.aspect=cw/ch;CAM.updateProjectionMatrix();RD.setPixelRatio(1);RD.setSize(cw,ch,false);postFree();postSize();const nor=renderFrame;let t=0;window.LOGE=[];
+const oe=S0.ev;const run=(T)=>{while(t<T){t+=dt;rt+=dt;simUpdate(dt);drawAll(dt)}};
+run(T0-.01);const tm=[];for(let k=0;k<N;k++){if(k)run(T0+k*ST);if(window.CAMP!=null)VW.cam=CAMP;const a=performance.now();renderFrame(dt);tm.push([RD.info.render.calls,RD.info.render.triangles]);x.drawImage(CNV,(k%C)*cw,(k/C|0)*ch,cw,ch);x.fillStyle='#fff';x.font='14px sans-serif';x.fillText(S0.ph+' '+S0.t.toFixed(1)+' r'+S0.rd+' '+S0.sc,(k%C)*cw+6,(k/C|0)*ch+16)}
+return tm

@@ -1,0 +1,1 @@
+const J=MAP.J;console.log(J.inst.filter(q=>/vdoor|leaf|slat|shield|elbox|steelb|planks/.test(J.use[q[0]])).map(q=>J.use[q[0]]+' '+q.slice(1).join(',')).join('\n'));console.log(JSON.stringify(J.lamps.slice(0,4)),J.lamps.length);console.log(JSON.stringify(BSIM.geo('bank').op.filter(o=>o.k!='door').map(o=>[o.i,o.k,o.bx])),JSON.stringify(BSIM.MAPS.bank.sites));return 1
