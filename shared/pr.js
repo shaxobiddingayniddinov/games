@@ -276,8 +276,8 @@
   var m = /\/([a-z0-9-]+)\/(?:index\.html)?$/.exec(location.pathname), slug = m ? m[1] : '';
   if (!slug || slug === 'games') return;
   // these have their own layout for a phone held sideways
-  var OWN = { 'fakers': 1, 'podium': 1, 'zarb': 1, 'gota': 1, 'silk-drift': 1, 'dark-deck': 1, 'rebound-fc': 1 }[slug], css = null;
-  var UP = { 'block-burst': 1, 'hexa-pop': 1, 'timber-blocks': 1, 'dune-drop': 1, 'sand-shuttle': 1, 'melody-tap': 1, 'merge-pets': 1, 'maze-clash': 1, 'jelly-brigade': 1, 'toy-siege': 1, 'riftbow': 1, 'mafia': 1 }[slug];
+  var OWN = { 'fakers': 1, 'podium': 1, 'zarb': 1, 'gota': 1, 'silk-drift': 1, 'dark-deck': 1, 'rebound-fc': 1, 'riftbow': 1 }[slug], css = null;
+  var UP = { 'block-burst': 1, 'hexa-pop': 1, 'timber-blocks': 1, 'dune-drop': 1, 'sand-shuttle': 1, 'melody-tap': 1, 'merge-pets': 1, 'maze-clash': 1, 'jelly-brigade': 1, 'toy-siege': 1, 'mafia': 1 }[slug];
   var touch = 'ontouchstart' in window || navigator.maxTouchPoints > 0, box = null, skip = false, last = '';
   function side() { return touch && innerWidth > innerHeight && innerHeight < 500; }
   function lock() {

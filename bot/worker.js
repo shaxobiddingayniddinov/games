@@ -378,6 +378,12 @@ async function onMessage(env, m) {
       const code = pd[1].toUpperCase();
       return api(env, 'sendMessage', { chat_id: m.chat.id, text: `🏅 <b>PODIUM</b>\n\nRoom / Xona: <code>${code}</code> 👇`, parse_mode: 'HTML', reply_markup: { inline_keyboard: [[{ text: t.play, web_app: { url: APP + 'podium/?room=' + code } }]] } });
     }
+    const rf = /^rf_([A-Za-z0-9]{5})$/.exec(p);
+    if (rf) { // friend invite to a Riftbow room
+      await track(env, m.from, 'rf_invite');
+      const code = rf[1].toUpperCase();
+      return api(env, 'sendMessage', { chat_id: m.chat.id, text: `🏹 <b>RIFTBOW</b>\n\nRoom / Xona: <code>${code}</code> 👇`, parse_mode: 'HTML', reply_markup: { inline_keyboard: [[{ text: t.play, web_app: { url: APP + 'riftbow/?room=' + code } }]] } });
+    }
     const zb = /^zb_([A-Za-z0-9]{5})$/.exec(p);
     if (zb) { // friend invite to a ZARB! table
       await track(env, m.from, 'zb_invite');
