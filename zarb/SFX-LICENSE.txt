@@ -16,3 +16,7 @@ sfx.mp3 is one mixed file (sounds cut, mixed and changed for this game). All par
 
 Lettering: a subset of the typeface Tektur, Copyright 2023 The Tektur Project Authors (https://github.com/hyvyys/Tektur),
 licensed under the SIL Open Font License, Version 1.1 (https://openfontlicense.org).
+
+Card numbers (inside index.html): a part of the font Rubik 800 (only the digits, + and Z).
+Copyright 2015 The Rubik Project Authors (https://github.com/googlefonts/rubik)
+Licensed under the SIL Open Font License, Version 1.1: https://openfontlicense.org
