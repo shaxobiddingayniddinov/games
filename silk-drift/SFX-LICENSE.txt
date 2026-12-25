@@ -11,6 +11,7 @@ Sounds from freesound.org published by their authors under Creative Commons 0 (t
    105351  BACKFIRE.ogg  -  CeebFrack  (https://freesound.org/s/105351/)
    127980  Big Block V8 Rev.mp3  -  Henaway  (https://freesound.org/s/127980/)
    130568  RoaringCrowd.wav  -  benfree  (https://freesound.org/s/130568/)
+   142011  windscreen wiper.WAV  -  inchadney  (https://freesound.org/s/142011/)
    221528  Glass Break  -  unfa  (https://freesound.org/s/221528/)
    237375  Car Crash  -  squareal  (https://freesound.org/s/237375/)
    251662  Tires on Gravel Road 2  -  OBXJohn  (https://freesound.org/s/251662/)
@@ -25,9 +26,13 @@ Sounds from freesound.org published by their authors under Creative Commons 0 (t
    398640  Cyber Race.mp3  -  jammerboy70  (https://freesound.org/s/398640/)
    404452  Synthwave Loop.wav  -  furbyguy  (https://freesound.org/s/404452/)
    426701  Racing game menu music - while buying fancy cars we will never have!  -  fmceretta  (https://freesound.org/s/426701/)
+   442773  Big Water Splash  -  qubodup  (https://freesound.org/s/442773/)
    471190  metal crash.wav  -  AuDRoger  (https://freesound.org/s/471190/)
    471192  metal crash 2.wav  -  AuDRoger  (https://freesound.org/s/471192/)
    505321  S63 AMG V8 Engine Revs  -  marcelweiss  (https://freesound.org/s/505321/)
+   506526  JumpIntoPuddle.wav  -  wildtofurkey  (https://freesound.org/s/506526/)
+   521950  Water Impact  -  Kastenfrosch  (https://freesound.org/s/521950/)
+   535869  Ambiance_Rain_Inside_Car_Roof_Loop_Stereo.wav  -  Nox_Sound  (https://freesound.org/s/535869/)
    591664  Ambiance_Wind_Strong_Warehouse_Loop.wav  -  Nox_Sound  (https://freesound.org/s/591664/)
    592388  Car Crash (with Glass)  -  magnuswaker  (https://freesound.org/s/592388/)
    629324  gear select.wav  -  greatsoundstube  (https://freesound.org/s/629324/)
@@ -39,3 +44,8 @@ Sounds from freesound.org published by their authors under Creative Commons 0 (t
 Light pictures (env/*.jpg) come from the CC0 HDRIs in the npm package @pmndrs/assets 1.7.0 (CC0-1.0).
 Ground and leaf textures (tex/*.webp), cars, tracks and all code-drawn art were made by us for this game.
 The neon signs (tex/neon.webp) are our own picture; the letters were drawn with Dela Gothic One and Noto Sans JP (SIL Open Font License 1.1).
+Tree trunks (tex/bark_*.webp) and some leaf shapes in tex/tree.webp were made from the pictures of the npm package @dgreenheck/ez-tree 1.1.0:
+   MIT License, Copyright (c) 2024 Daniel Greenheck. Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files,
+   to deal in the software without restriction, including the rights to use, copy, modify, merge, publish, distribute, sublicense and/or sell copies; the software is provided "as is", without warranty of any kind.
+   The barks there come from Poly Haven and texturecan.com (CC0).
+The driver's arms and hands (tex/arm.bin, tex/hand.webp) come from the MakeHuman base mesh (CC0). The town leaves (tex/city.webp), splashes, water spray and the rider (tex/horse.bin) are our own work.
