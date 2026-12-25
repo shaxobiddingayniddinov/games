@@ -81,6 +81,7 @@
     { id: 'pd_win', game: 'podium', ev: 'win', goal: 3, text: 'Win 3 sports in Podium', reward: 150 },
     { id: 'pd_strike', game: 'podium', ev: 'strike', goal: 2, text: 'Bowl 2 strikes in Podium', reward: 120 },
     { id: 'pd_cup', game: 'podium', ev: 'cup', goal: 1, text: 'Finish a cup in Podium', reward: 150 },
+    { id: 'pd_ring', game: 'podium', ev: 'ring', goal: 20, text: 'Fly through 20 rings in Podium', reward: 120 },
     { id: 'pd_online', game: 'podium', ev: 'online', goal: 1, text: 'Play Podium with a friend', reward: 150 },
     { id: 'zb_play', game: 'zarb', ev: 'play', goal: 3, text: 'Play 3 games of ZARB!', reward: 100 },
     { id: 'zb_win', game: 'zarb', ev: 'win', goal: 2, text: 'Win 2 games of ZARB!', reward: 150 },
