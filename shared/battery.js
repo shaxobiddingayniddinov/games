@@ -78,6 +78,7 @@
   var api = window.PR_battery = {
     free: false, heavy: false, phone: phone,
     busy: false, // a game may set this while a race or a match is running: on a computer it then stays at 60 fps without input
+    poke: poke, // a game steered without touches (by tilting the phone) calls this while the phone is being turned
     idle: function () { return now() - lastIn; }, gap: gap,
     // for a game's own quality check: is `fps` really slow, or is it only this saver holding frames back?
     slow: function (fps, lim) { return fps < (now() - capT < 4000 ? (gap() > 50 ? 0 : Math.min(lim, 830 / capG)) : lim); },
