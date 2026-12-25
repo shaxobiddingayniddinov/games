@@ -1,0 +1,99 @@
+Sounds, music, people, things and letters of BLACK SECTOR
+
+music.mp3: three loops cut from pieces published under Creative Commons 0 on freesound.org (thank you!):
+
+   155139  Action music loop with dark ambient drones  -  burning-mir  (https://freesound.org/s/155139/)
+   623061  Dark Synth Drone Action Mood Atmo Cinematic Film Music.wav  -  szegvari  (https://freesound.org/s/623061/)
+   727059  Tension Synth Loop  -  MarkAllentheProducer  (https://freesound.org/s/727059/)
+
+sfx.mp3 is one mixed file (sounds cut, mixed and changed for this game). All parts are free to use:
+1. Beeps, bells, engine, power sounds and bits of other sounds: made with our own code.
+2. Sounds from freesound.org published by their authors under Creative Commons 0 (thank you!):
+
+   66779  Crate Break 3.wav  -  kevinkace  (https://freesound.org/s/66779/)
+   98867  Iron Clang.wav  -  Unstableuranium  (https://freesound.org/s/98867/)
+   108793  shell load.ogg  -  CeebFrack  (https://freesound.org/s/108793/)
+   138481  Bullet Blood 4  -  JustInvoke  (https://freesound.org/s/138481/)
+   160213  Kicking/Forcing/Breaking Wooden Door  -  qubodup  (https://freesound.org/s/160213/)
+   183453  Wood Crack 1  -  utsuru  (https://freesound.org/s/183453/)
+   189222  Crowbar Drop 2 Front.wav  -  Starvolt  (https://freesound.org/s/189222/)
+   201667  MP5 Submachine gun in doorway.aif  -  Franki-01234  (https://freesound.org/s/201667/)
+   203304  Room Tone Office 12  -  mzui  (https://freesound.org/s/203304/)
+   223375  Duct Tape 1  -  _natiKatz  (https://freesound.org/s/223375/)
+   233319  Pistol Cock.mp3  -  ngphil22  (https://freesound.org/s/233319/)
+   242622  grunt2.wav  -  Reitanna  (https://freesound.org/s/242622/)
+   242623  grunt.wav  -  Reitanna  (https://freesound.org/s/242623/)
+   245198  duct tape tear rip  -  AlaskaRobotics  (https://freesound.org/s/245198/)
+   258198  Thompson SMG Shot  -  wadaltmon  (https://freesound.org/s/258198/)
+   259553  small metal object fall   -  nicktermer  (https://freesound.org/s/259553/)
+   321905  Walkie Talkie - Transmission Start  -  bruce965  (https://freesound.org/s/321905/)
+   321906  Walkie Talkie - Roger Beep  -  bruce965  (https://freesound.org/s/321906/)
+   325269  Body fall 2.wav  -  deleted_user_2104797  (https://freesound.org/s/325269/)
+   337234  bullet shells - linearly 02.wav  -  Anthousai  (https://freesound.org/s/337234/)
+   344355  Opening Door Handle  -  amholma  (https://freesound.org/s/344355/)
+   347604  Shell Casing 5.wav  -  NicJonesAudio  (https://freesound.org/s/347604/)
+   370805  Bullet Shell Thrown On Table.wav  -  LilMati  (https://freesound.org/s/370805/)
+   381594  snd_ImpactSmallWood03.wav  -  dorian.mastin  (https://freesound.org/s/381594/)
+   381617  snd_ImpactSmallWood01.wav  -  dorian.mastin  (https://freesound.org/s/381617/)
+   388190  Garage Door Opening.wav  -  ANARKYA  (https://freesound.org/s/388190/)
+   392483  Footsteps boots.wav  -  gpag1  (https://freesound.org/s/392483/)
+   392975  Ricochet 2.wav  -  morganpurkis  (https://freesound.org/s/392975/)
+   395359  Hit 3  -  ihitokage  (https://freesound.org/s/395359/)
+   415912  Heathers Gunshot Effect2.wav  -  okieactor  (https://freesound.org/s/415912/)
+   417994  Body fall.wav  -  DylanTheFish  (https://freesound.org/s/417994/)
+   418435  shotgun with clink.mp3  -  CraftyIndividual  (https://freesound.org/s/418435/)
+   427596  AR15 rifle shot  -  michorvath  (https://freesound.org/s/427596/)
+   432139  PistolReloadSound.wav  -  MaximBomba  (https://freesound.org/s/432139/)
+   435414  explosion11.wav  -  V-ktor  (https://freesound.org/s/435414/)
+   435415  explosion10.wav  -  V-ktor  (https://freesound.org/s/435415/)
+   447922  Thud / Falling on wooden floor / Snapping, breaking neck  -  Breviceps  (https://freesound.org/s/447922/)
+   449613  SXP_SHOTGUN_RACK_02  -  dasBUTCHER84  (https://freesound.org/s/449613/)
+   449614  SXP_SHOTGUN_RACK_01  -  dasBUTCHER84  (https://freesound.org/s/449614/)
+   452596  door wood impact hit kick open sudden explode.wav  -  kyles  (https://freesound.org/s/452596/)
+   457455  Karabiner_Click_03.wav  -  Rudmer_Rotteveel  (https://freesound.org/s/457455/)
+   509534  FootstepsCarpet.wav  -  MindlessTrails  (https://freesound.org/s/509534/)
+   521590  Hiking Boot Footsteps on Stone  -  Fission9  (https://freesound.org/s/521590/)
+   522091  Pound of Flesh 1  -  magnuswaker  (https://freesound.org/s/522091/)
+   523403  22 caliber with ricochet.wav  -  C-V  (https://freesound.org/s/523403/)
+   536777  Smash.ogg  -  egomassive  (https://freesound.org/s/536777/)
+   547203  Voice_AdultMale_PainGrunts_01.wav  -  MrFossy  (https://freesound.org/s/547203/)
+   547205  Voice_AdultMale_PainGrunts_07.wav  -  MrFossy  (https://freesound.org/s/547205/)
+   551429  Gas Grenade.wav  -  Themiwa100  (https://freesound.org/s/551429/)
+   572365  180521 Police siren distant good reflections roof fireworks ms.flac  -  TRP  (https://freesound.org/s/572365/)
+   581590  Saw metal bounce 3  -  SamsterBirdies  (https://freesound.org/s/581590/)
+   609587  Grenade Explosion SFX (medium-sized, meaty, realistic)  -  unfa  (https://freesound.org/s/609587/)
+   648825  Door closing, modern apartment, springy #13  -  JapanYoshiTheGamer  (https://freesound.org/s/648825/)
+   658531  Reload / Switch sound  -  baal125_3  (https://freesound.org/s/658531/)
+   677160  Uzi submachine gun being reloaded while empty. Full sequence  -  serøutōnin--deprivəd  (https://freesound.org/s/677160/)
+   682869  Cloth_Noise.wav  -  drewsimko  (https://freesound.org/s/682869/)
+   682870  Cloth_Noise_2.wav  -  drewsimko  (https://freesound.org/s/682870/)
+   707864  Hammer on Wood  -  L.i.Z.e.L.l.E_+  (https://freesound.org/s/707864/)
+   723974  Wooden Door breaks  -  Saladsounds  (https://freesound.org/s/723974/)
+   737326  Flashbang  -  modusmogulus  (https://freesound.org/s/737326/)
+   746474  Riser Hit sfx 069  -  AudioPapkin  (https://freesound.org/s/746474/)
+   759592  Riser Hit sfx 113  -  AudioPapkin  (https://freesound.org/s/759592/)
+   759911  Riser Hit sfx 114  -  AudioPapkin  (https://freesound.org/s/759911/)
+   777956  Small_Bullet_Medium_Hit_Metallic_01  -  BlondPanda  (https://freesound.org/s/777956/)
+   778011  Small_Bullet_Soft_Hit_11  -  BlondPanda  (https://freesound.org/s/778011/)
+   789388  Bullet impact ground (subsonic) SFX  -  modusmogulus  (https://freesound.org/s/789388/)
+   815879  Assault Rifle Reload  -  qubodup  (https://freesound.org/s/815879/)
+   816019  FPS Footsteps Loop  -  qubodup  (https://freesound.org/s/816019/)
+   828786  Glock 19X  -  areniporgen  (https://freesound.org/s/828786/)
+   848289  Glass Break 8  -  ElevatorFan2020  (https://freesound.org/s/848289/)
+   848290  Glass Break 9  -  ElevatorFan2020  (https://freesound.org/s/848290/)
+   861043  Hard Glass Break 2  -  ElevatorFan2020  (https://freesound.org/s/861043/)
+   876004  Gun_Shot_85  -  SignatureSoundsOrg  (https://freesound.org/s/876004/)
+   881271  Empty Weapon Dry Fire  -  Qvantor  (https://freesound.org/s/881271/)
+   507466  Clean fast Swoosh.aiff  -  Danjocross  (https://freesound.org/s/507466/)
+   855844  Whoosh - Long Bamboo stick - OS ST 13  -  Sadiquecat  (https://freesound.org/s/855844/)
+
+People (p/*.bin, p/*.webp): made with data of the MakeHuman project (http://www.makehumancommunity.org), released under CC0 1.0.
+The heroes are not real persons. Uniforms, helmets, guns and gear were drawn by our own code. Both teams and all signs are made up.
+Movements (p/moves.bin): partly drawn by us, partly from motion capture. The data used in this project was obtained from mocap.cs.cmu.edu.
+The database was created with funding from NSF EIA-0196217.
+
+Furniture and floor pictures (m/*): our own shapes together with models and textures of Poly Haven (https://polyhaven.com), CC0 1.0 (thank you!),
+made smaller and painted over for this game:
+   CashRegister_01, SchoolChair_01, SchoolDesk_01, Television_01, WetFloorSign_01, bar_chair_round_01, book_encyclopedia_set_01, brass_vase_01, calathea_orbifolia_01, cardboard_box_01, ceramic_vase_01, classic_laptop, clipboard, concrete_road_barrier_02, covered_car, desk_lamp_arm_01, dining_table, drawer_cabinet, electric_stove, exterior_aircon_unit, fire_hydrant, hanging_picture_frame_01, hanging_picture_frame_02, industrial_storage_cart, korean_fire_extinguisher_01, marble_bust_01, medical_box, metal_office_desk, metal_tool_chest, metal_toolbox, metal_trash_can, mid_century_lounge_chair, modern_arm_chair_01, modern_coffee_table_01, modern_wooden_cabinet, modular_airduct_circular_01, office_notepads, old_tyre, pachira_aquatica_01, painted_wooden_bench, planter_box_02, plastic_crate_02, plastic_monobloc_chair_01, portable_generator, potted_plant_02, potted_plant_04, power_box_01, rollershutter_door, security_camera_01, sofa_02, sofa_03, stationery_supplies, steel_frame_shelves_01, steel_frame_shelves_03, tool_cart, trashbag, utility_box_02, vintage_microwave, wall_clock, water_manhole_cover, wooden_bookshelf_worn, wooden_crate_02, worn_metal_rack
+
+Letters (fnt/*.woff2): Sofia Sans (Extra Condensed), (c) The Sofia Sans Project Authors, SIL Open Font License 1.1.
