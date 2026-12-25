@@ -1,0 +1,4 @@
+// computer: keys and mouse, settings page without the Shooting row
+await p.waitForTimeout(900);await p.evaluate(async()=>{DBG_MAN=1;DBG.save.side=1;DBG.save.lv=0;DBG.save.hint={};await DBG.play();DBG.run(1,1/60)});await p.waitForTimeout(700);
+const st=n=>p.evaluate(()=>{const q=DBG.S.p[0];return JSON.stringify({v:+q.spd.toFixed(2),a:+q.a.toFixed(2),aim:q.in.aim,fire:DBG.IN.fire,mag:q.mag[0]})}).then(s=>console.log(n,s));const run=s=>p.evaluate(s=>DBG.run(s,1/60),s);
+await p.mouse.move(400,300);await run(.4);await st('mouse left');await p.mouse.move(1000,300);await run(.5);await st('mouse right');await p.keyboard.down('KeyA');await run(.6);await st('A');await p.keyboard.up('KeyA');await run(.4);await st('stop');await p.mouse.down();await run(.4);await st('click');await p.mouse.up();await run(.3);await st('up');await shot('_play');await p.evaluate(()=>{DBG.pause();DBG.settings(()=>DBG.pause())});await p.waitForTimeout(300);await shot('_set');

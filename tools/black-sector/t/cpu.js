@@ -1,0 +1,4 @@
+// how much work one frame is for the processor, without the drawing itself
+await p.waitForTimeout(1500);const r=await p.evaluate(async()=>{DBG_MAN=1;DBG.save.lv=1;await DBG.play();window.NOR=true;const o=[],W=[];const tk=DBG.tick,E=DBG.ev;const F={};
+const fr=DBG.ev("(dt)=>{const a=performance.now();rt+=dt;readIn(dt);simUpdate(dt);const b=performance.now();drawAll(dt);const c=performance.now();hudUpd(dt);return[b-a,c-b,performance.now()-c]}");for(let i=0;i<60*70&&DBG.S.ph!=='end';i++){const q=fr(1/60);if(i>60)o.push([q[0]+q[1]+q[2],...q,DBG.S.ph])}
+const s=k=>o.map(x=>x[k]).sort((a,b)=>a-b),q=(k,p)=>s(k)[Math.floor(o.length*p)].toFixed(2);o.sort((a,b)=>b[0]-a[0]);window.NOR=false;return{all:[q(0,.5),q(0,.95),q(0,.99)],sim:[q(1,.5),q(1,.99)],draw:[q(2,.5),q(2,.99)],hud:[q(3,.5),q(3,.99)],top:o.slice(0,10).map(x=>x.slice(0,4).map(v=>v.toFixed(1)).join('/')+' '+x[4])}});console.log(JSON.stringify(r));

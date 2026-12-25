@@ -1,0 +1,3 @@
+// how long does one step of the match take, and what makes the longest ones
+const B=require('/home/user/games/server/sector-sim.js');const T=[];for(let r=0;r<3;r++){const S=B.create({seed:r*991+3,lv:1,need:99});for(let i=0;i<30*300;i++){const n=S.ev.length,t=process.hrtime.bigint();B.step(S);const d=Number(process.hrtime.bigint()-t)/1e6;if(r)T.push([d,S.tk,S.ph,S.ev.map(e=>e.k).join(',').slice(0,60)]);S.ev.length=0}}
+T.sort((a,b)=>b[0]-a[0]);const q=p=>T[Math.floor(T.length*p)][0].toFixed(2);console.log('p50',q(.5),'p90',q(.1),'p99',q(.01),'p99.9',q(.001),'max',T[0][0].toFixed(1));console.log(T.slice(0,16).map(t=>t[0].toFixed(1)+' '+t[2]+' '+t[3]).join('\n'));

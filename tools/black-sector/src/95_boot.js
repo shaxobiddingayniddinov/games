@@ -2,9 +2,19 @@
 const myName=()=>{let n='';try{n=TG.initDataUnsafe.user.first_name}catch(e){}return String(n||L('Player')).slice(0,14)};
 function tick(dt){if(mode==='menu'){menuTick(dt);renderFrame(dt);return}if(mode==='over'){drawAll(dt);renderFrame(dt);return}if(mode!=='play'||!VW.S)return;if(!paused&&!window.HOLD&&!tall()){readIn(dt);simUpdate(dt);if(mode!=='play'&&mode!=='over')return;amb(dt)}drawAll(paused?0:dt);if(mode==='play')hudUpd(paused?0:dt);renderFrame(dt)}
 const tall=()=>h>w*1.05&&w<=820;
-let last=0,fps=60,fN=0,fS=0,gfx30=false,batLow=false,slow2=0;
-function frame(now){requestAnimationFrame(frame);const n=now/1000;let dt=n-last;if(gfx30&&dt<.0303)return;last=n;if(dt<=0)return;const real=dt;dt=Math.min(dt,.05);if(glOff||window.DBG_MAN)return;rt+=dt;tick(dt);if(real<.5&&mode==='play'&&!paused){fS+=real;fN++;if(fS>2.4){fps=fN/fS;fS=0;fN=0;const lim=gfx30?0:38,B2=window.PR_battery,sl=B2&&B2.slow?B2.slow(fps,lim):fps<lim;if(sl&&(save.gq|0)===0&&QUAL<3){if(++slow2>=2){slow2=0;save.qa=QUAL+1;sv();setQ(QUAL+1)}}else slow2=0}}}
-function gfxMode(){const g=save.gq|0,B2=window.PR_battery;if(B2){B2.free=g===1;B2.heavy=g===0}const s=g===2||(g===0&&batLow),ph=/Mobi|Android|iPhone|iPad/i.test(navigator.userAgent),weak=(navigator.hardwareConcurrency||8)<=4||(navigator.deviceMemory||8)<=3;gfx30=s;setQ(QS.has('q')?+QS.get('q'):s?3:g===1?0:save.qa!=null?save.qa:ph?(weak&&!/iPhone|iPad/.test(navigator.userAgent)?2:1):0);CM.D=ph?17.5:19}
+// ---- an even picture. In a match every phone draws 60 frames a second. One that cannot do it gets first a little less
+// sharpness, then simpler light; if even that is too slow, an even half (30 of 60, 45 of 90): better than a number that jumps
+const PHN=/Mobi|Android|iPhone|iPad/i.test(navigator.userAgent),STEPS=PHN?[[1,1],[1,.88],[1,.78],[2,.94],[2,.80]]:[[0,1],[0,.8],[1,1],[1,.8],[2,.9],[3,1]],FP={i:0,s:0,n:0,bad:0,w:0,h:[],cap:0,on:0,pk:0,li:0,l30:0},DAY=()=>Date.now()/864e5|0;
+let last=0,fps=60,gfx30=false,batLow=false;for(const e of['pointerdown','pointermove','keydown'])addEventListener(e,()=>FP.li=rt,{capture:true,passive:true});
+function pace(on){FP.on=on;const B2=window.PR_battery,g=save.gq|0;if(!B2)return;B2.heavy=!!on&&g===0&&!!FP.l30;B2.free=g===1||(!!on&&g===0&&!FP.l30)}
+function stepTo(i){FP.i=i;setQ(...STEPS[i])}
+function fpsWatch(real){if(real>.12)return;FP.s+=real;FP.n++;if(FP.s<2)return;const f=fps=FP.n/FP.s;FP.s=FP.n=0;if(save.gq|0||gfx30||FP.l30||FP.cap||QS.has('q'))return;if(FP.w>0){FP.w--;return}if(window.PR_battery&&PR_battery.gap()>0)return;if(f>=52){FP.bad=0;return}if(++FP.bad<2)return;FP.bad=0;FP.h.push(f);
+ // twice simpler and still exactly 30: the phone itself holds the frames back (low power mode), so the best picture comes back
+ if(FP.h.length>2&&FP.h.every(q=>q>27&&q<31.5)){FP.cap=1;stepTo(FP.i0);return}if(FP.h.length===1)FP.i0=FP.i;
+ if(FP.i<STEPS.length-1){stepTo(FP.i+1);save.fs=FP.i;save.fsd=DAY();FP.w=1}else if(PHN){FP.l30=1;save.l30=DAY();stepTo(1);pace(FP.on)}sv()}
+function frame(now){requestAnimationFrame(frame);const n=now/1000;let dt=n-last;if(gfx30&&dt<.0303)return;last=n;if(dt<=0)return;const real=dt;dt=Math.min(dt,.05);if(glOff||window.DBG_MAN)return;rt+=dt;if(FP.on){if(JL.id!==null||JR.id!==null)FP.li=rt;if(rt>FP.pk&&rt-FP.li<40){FP.pk=rt+1;const B2=window.PR_battery;B2&&B2.poke&&B2.poke()}}tick(dt);if(FP.on)fpsWatch(real)}
+function gfxMode(){const g=save.gq|0,s=g===2||(g===0&&batLow),weak=PHN&&((navigator.hardwareConcurrency||8)<=4||(navigator.deviceMemory||8)<=3)&&!/iPhone|iPad/.test(navigator.userAgent);gfx30=s;FP.l30=g===0&&save.l30&&DAY()-save.l30<3?1:0;FP.h=[];FP.bad=0;FP.cap=0;if(save.fs!=null&&DAY()-(save.fsd||0)>6)save.fs=null;
+ if(QS.has('q'))setQ(+QS.get('q'));else if(s)setQ(PHN?2:3,PHN?.86:1);else if(g===1)setQ(0);else stepTo(clamp(save.fs!=null?save.fs:weak?3:0,0,STEPS.length-1));CM.D=PHN?17.5:19;pace(FP.on)}
 if(navigator.getBattery)navigator.getBattery().then(b=>{const f=()=>{const l=!b.charging&&b.level<=.2;if(l!==batLow){batLow=l;gfxMode()}};f();b.onlevelchange=b.onchargingchange=f}).catch(()=>{});
 let rsz=0;const onSize=()=>{clearTimeout(rsz);rsz=setTimeout(()=>{layout();if(mode==='play')hudLayout();else ovSize()},60)};addEventListener('resize',onSize);addEventListener('orientationchange',onSize);
 document.addEventListener('visibilitychange',()=>{if(document.hidden){if(mode==='play'&&!paused)pause()}else last=0});

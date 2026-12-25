@@ -23,7 +23,7 @@ const gunMat=()=>wmat(Object.assign({map:GN.t,u:{uRim:{value:new T3.Vector3(.55,
 // ---------- shadows: people laid flat on the floor, drawn into a small picture that the floor reads ----------
 const SHS=new T3.Scene(),SHU={uSd:{value:new T3.Vector2()}};SHS.matrixWorldAutoUpdate=false;let SHT=null;
 const shMat=(sk,gun)=>new T3.ShaderMaterial({uniforms:gun||{},vertexShader:(sk?SKN.vp:'')+(gun?'attribute float pt;uniform vec4 uMg;uniform float uSl;':'')+'uniform vec2 uSd;\n#include <common>\nvoid main(){vec3 p=position,n=normal;'+(sk?SKN.v:'')+(gun?'if(pt>.5&&pt<1.5)p=p*uMg.w+uMg.xyz;if(pt>1.5)p.z-=uSl;':'')+'vec4 w=modelMatrix*vec4(p,1.);w.xz-=uSd*max(0.,w.y);w.y=.015;gl_Position=projectionMatrix*viewMatrix*w;}',fragmentShader:'uniform float uSk;void main(){gl_FragColor=vec4(uSk,uSk,uSk,1.);}',depthTest:false,depthWrite:false,side:2,toneMapped:false,blending:T3.CustomBlending,blendEquation:T3.MaxEquation,blendSrc:T3.OneFactor,blendDst:T3.OneFactor});
-function shadowPass(){const s=RD.getDrawingBufferSize(V2A),w=Math.max(64,s.x>>1),h=Math.max(64,s.y>>1);if(!SHT||SHT.width!==w||SHT.height!==h){if(SHT)SHT.dispose();SHT=new T3.WebGLRenderTarget(w,h,{depthBuffer:false,generateMipmaps:false});WU.uSh.value=SHT.texture}WU.uShR.value.set(1/(FXR.w||s.x),1/(FXR.h||s.y));RD.setRenderTarget(SHT);RD.setClearColor(0,1);const ac=RD.autoClear;RD.autoClear=true;RD.render(SHS,CAM);RD.autoClear=ac;RD.setRenderTarget(null)}
+function shadowPass(){const s=RD.getDrawingBufferSize(V2A);if(FXR.w)s.set(FXR.w,FXR.h);const w=Math.max(64,s.x>>1),h=Math.max(64,s.y>>1);if(!SHT||SHT.width!==w||SHT.height!==h){if(SHT)SHT.dispose();SHT=new T3.WebGLRenderTarget(w,h,{depthBuffer:false,generateMipmaps:false});WU.uSh.value=SHT.texture}WU.uShR.value.set(1/(FXR.w||s.x),1/(FXR.h||s.y));RD.setRenderTarget(SHT);RD.setClearColor(0,1);const ac=RD.autoClear;RD.autoClear=true;RD.render(SHS,CAM);RD.autoClear=ac;RD.setRenderTarget(null)}
 const V2A=new T3.Vector2(),FXR={w:0,h:0};
 // ---------- one fighter ----------
 const K3=(T,t)=>{// place between key points [t,x,y,z]
@@ -55,11 +55,11 @@ class Fighter{
  step(dt){dt=Math.min(dt,.05);const s=this.s,R=this.rig,W=this.W,P=P1,q=P.q;this.tm+=dt;R.tick(dt);
   if(!s.al){this.fall(dt);return}
   const yaw=PI/2-s.a,gun=s.gun,gp=GP[gun],long=gun!=='pist';this.g.position.set(s.x,0,s.y);this.g.rotation.y=yaw;
-  const busy=s.act&&s.act!=='vault'?1:0,vlt=s.act==='vault'?s.ak:-1,mvT=s.v>.3?1:0;this.mv=damp(this.mv,mvT,mvT?14:11,dt);const kneel=s.act==='defuse'||s.act==='charge'?1:0;this.c=damp(this.c,Math.max(ease(s.h),kneel*.96),kneel?8:22,dt);this.w=damp(this.w,busy,12,dt);
-  const lowT=s.v>3.55&&s.shot>.6&&s.rl<=0?1:s.fl>.35?.85:0;this.rn=damp(this.rn,lowT,lowT?7:16,dt);
+  const busy=s.act&&s.act!=='vault'?1:0,vlt=s.act==='vault'?s.ak:-1,mvT=s.v>.3?1:0;this.mv=damp(this.mv,mvT,mvT?9:8,dt);const kneel=s.act==='defuse'||s.act==='charge'?1:0;this.c=damp(this.c,Math.max(ease(s.h),kneel*.96),kneel?7:15,dt);this.w=damp(this.w,busy,9,dt);
+  const lowT=s.v>2.6&&!s.aim&&s.shot>.6&&s.rl<=0?1:s.fl>.35?.85:0;this.rn=damp(this.rn,lowT,lowT?4.5:s.shot<.2?18:9,dt);
   // ---- legs: walk and run mixed, turned to where the body goes
-  let rel=wrap(s.a-s.ma);if(this.bk?Math.abs(rel)<1.35:Math.abs(rel)>1.85)this.bk^=1;let ly=mvT?(this.bk?wrap(rel+PI):rel):this.ly*.5;{const d=wrap(ly-this.ly);this.ly+=Math.abs(this.ly+d)>PI?0:clamp(d,-dt*11,dt*11)}ly=this.ly;
-  const v=s.v/W,kr=sst(1.7,3.7,v),stride=lerp(CLIP.walk.v*CLIP.walk.dur*sst(-.6,1.4,v)*1.08,CLIP.run.v*CLIP.run.dur*.93,kr)*(this.c>.5?.86:1);this.ph+=dt*v/stride*(this.bk?-1:1);this.ph-=Math.floor(this.ph);const fr=x=>x-Math.floor(x);
+  let rel=wrap(s.a-s.ma);if(this.bk?Math.abs(rel)<1.35:Math.abs(rel)>1.85)this.bk^=1;let ly=mvT?(this.bk?wrap(rel+PI):rel):this.ly*.5;{const d=wrap(ly-this.ly);this.ly+=Math.abs(this.ly+d)>PI?0:clamp(d*Math.min(1,dt*12),-dt*8,dt*8)}ly=this.ly;
+  const v=s.v/W,kr=sst(1.75,3.25,v),stride=lerp(CLIP.walk.v*CLIP.walk.dur*sst(-.6,1.4,v)*1.08,CLIP.run.v*CLIP.run.dur*.90,kr)*(this.c>.5?.86:1);this.ph+=dt*v/stride*(this.bk?-1:1);this.ph-=Math.floor(this.ph);{const k=this.ph*2|0;if(k!==this.k2){this.k2=k;if(this.mv>.5&&v>.5&&this.onS)this.onS(s.v)}}const fr=x=>x-Math.floor(x);
   sample(CLIP.walk,fr(this.ph+CLIP.walk.o),P1);if(kr>.01){sample(CLIP.run,fr(this.ph+CLIP.run.o),P2);for(let i=0;i<NB;i++)P1.q[i].slerp(P2.q[i],kr);P1.p.lerp(P2.p,kr)}
   const mv=this.mv,c=this.c,py=clamp(ly*.55,-.75,.75)*mv,bx=P.p.x*this.lm*mv,by=P.p.y*this.lm+this.am;let H0=lerp(this.lm+this.am-.055*W,by,mv);
   q[0].premultiply(AQ[0].setFromAxisAngle(QY,py));AV[0].set(bx,by,P.p.z*this.lm*mv);this.hip(P,AV[0].x,AV[0].y,AV[0].z);
