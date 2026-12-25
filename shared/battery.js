@@ -4,6 +4,7 @@
 // keep the same speed; only the number of frames per second drops.
 //   touching / holding a button / pressing keys -> full rate, but never more than 60 fps: a 90/120/144 Hz screen
 //                                                would otherwise draw up to twice the frames for the same game
+//   a held key counts until it is let go; PR_battery.busy = true (a race is on) keeps a computer at 60 fps
 //   no input for 2-8 s -> ~30 fps   (menus, results, watching a battle; 2 s on phones in 3D games, 4 s in 2D games)
 //   no input for 120 s -> ~10 fps   (phone left on the table)
 // COOL PHONE (2026-12-24, the owner's phone got hot): the heavy 3D games set PR_battery.heavy = true for their AUTO
@@ -16,7 +17,7 @@
   if (window.__prBattery || !window.requestAnimationFrame) return;
   window.__prBattery = true;
   var now = function () { return performance.now(); };
-  var lastIn = now(), held = 0, keys = 0;
+  var lastIn = now(), held = 0, down = {};
   function poke() { lastIn = now(); }
   var opt = { capture: true, passive: true };
   addEventListener('pointerdown', function () { held++; poke(); }, opt);
@@ -26,9 +27,12 @@
   addEventListener('touchstart', poke, opt);
   addEventListener('touchmove', poke, opt);
   addEventListener('wheel', poke, opt);
-  addEventListener('keydown', function () { keys = 1; poke(); }, opt);
-  addEventListener('keyup', function () { keys = 0; poke(); }, opt);
-  addEventListener('blur', function () { held = 0; keys = 0; });
+  // Every held key counts by itself: a computer stops repeating a held W as soon as another key is pressed, so
+  // letting go of R must not look like "nobody is playing" (the game fell to 30 fps while the player still drove).
+  addEventListener('keydown', function (e) { down[e.code || e.key] = 1; poke(); }, opt);
+  addEventListener('keyup', function (e) { if (/^(Meta|OS)/.test(e.code || e.key)) down = {}; else delete down[e.code || e.key]; poke(); }, opt);
+  addEventListener('blur', function () { held = 0; down = {}; });
+  function keysOn(idle) { if (idle < 90000) for (var k in down) return true; return false; }
   document.addEventListener('visibilitychange', poke);
   var phone = false, slug = (location.pathname.match(/([\w-]+)\/(?:index\.html)?$/) || [])[1] || 'hub';
   try { phone = matchMedia('(pointer: coarse)').matches && Math.min(screen.width, screen.height) < 900; } catch (e) {}
@@ -54,7 +58,7 @@
   var capT = -1e9, capG = 33; // when the frames were held back last
   function gap() {
     if (window.PR_FULL_FPS) return 0;
-    var idle = now() - lastIn, on = held > 0 || keys;
+    var idle = now() - lastIn, on = held > 0 || keysOn(idle) || (!phone && api.busy && idle < 90000);
     if (!on && idle > 120000) return 100;
     if (locked() || (!on && idle > (!phone || BEAT ? 8000 : gl ? 2000 : 4000))) return 33;
     return phone && api.heavy && !api.free ? STEPC[hz] : 0;
@@ -73,6 +77,7 @@
   }
   var api = window.PR_battery = {
     free: false, heavy: false, phone: phone,
+    busy: false, // a game may set this while a race or a match is running: on a computer it then stays at 60 fps without input
     idle: function () { return now() - lastIn; }, gap: gap,
     // for a game's own quality check: is `fps` really slow, or is it only this saver holding frames back?
     slow: function (fps, lim) { return fps < (now() - capT < 4000 ? (gap() > 50 ? 0 : Math.min(lim, 830 / capG)) : lim); },

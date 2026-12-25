@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Silk Drift</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
-<script src="../shared/battery.js?v=2"></script>
+<script src="../shared/battery.js?v=3"></script>
 <script src="../shared/pr.js"></script>
 <script src="../shared/three.min.js"></script>
 <style>
@@ -1006,7 +1006,8 @@ function mkTrack(def){const P0=def.rev?def.p.slice().reverse():def.p,n=P0.length
  // nearest sample when we know where we were (h); y picks the right level on stacked roads
  T.near=(x,z,h)=>{let b=h,bd=1e9;for(let k=-10;k<=10;k++){const i=w(h+k),d=(T.X[i]-x)**2+(T.Z[i]-z)**2;if(d<bd){bd=d;b=i}}if(bd>900){const q=T.find(x,z,3);if(q>=0)b=q}return b};
  T.lat=(x,z,i)=>(x-T.X[i])*T.fz[i]-(z-T.Z[i])*T.fx[i];T.lon=(x,z,i)=>(x-T.X[i])*T.fx[i]+(z-T.Z[i])*T.fz[i];
- T.ry=(x,z,i)=>{const o=T.lon(x,z,i)/T.ds,l=T.lat(x,z,i),j=w(i+(o>0?1:-1)),t=Math.min(1,abs(o));return lerp(T.Y[i],T.Y[j],t)+l*lerp(T.B[i],T.B[j],t)};
+ // between two samples the height is shared by the distance to both, so the road has no small steps in bends on a slope
+ T.ry=(x,z,i)=>{const s=T.lon(x,z,i)>0?1:-1;let j=w(i+s),b=-s*T.lon(x,z,j);for(let k=0;k<3&&b<0;k++){i=j;j=w(i+s);b=-s*T.lon(x,z,j)}const a=abs(T.lon(x,z,i)),t=b>0?a/(a+b):0,l=lerp(T.lat(x,z,i),T.lat(x,z,j),t);return lerp(T.Y[i],T.Y[j],t)+l*lerp(T.B[i],T.B[j],t)};
  T.pos=(i,l,o)=>{i=w(i);return[T.X[i]+T.fz[i]*l,T.Y[i]+T.B[i]*l,T.Z[i]-T.fx[i]*l]};
  (def.flat?parkGround:ground2)(T,def);return T}
 // ground around the road: a grid of heights
@@ -1417,7 +1418,7 @@ function stepCar(c,q,dt,T,o){o=o||{};const wet=o.wet||0,as=o.ast==null?1:o.ast,s
  c.vx=nu*sn+nv*cs;c.vz=nu*cs-nv*sn;c.u=nu;c.v=nv;c.h=wrap(c.h+c.w*dt);const px0=c.x,pz0=c.z;c.x+=c.vx*dt;c.z+=c.vz*dt;c.i=T.near(c.x,c.z,c.i);
  // height: four wheels on the ground, or in the air
  const s2=Math.sin(c.h),c2=Math.cos(c.h),wh=(f,l)=>T.gh(c.x+s2*f+c2*l,c.z+c2*f-s2*l,c.i),a1=wh(1.3,.75),a2=wh(1.3,-.75),a3=wh(-1.3,.75),a4=wh(-1.3,-.75),gy=(a1+a2+a3+a4)/4,gp=(a1+a2-a3-a4)/5.2,grl=(a1+a3-a2-a4)/3;let ramp=0;if(T.ramps)for(const R of T.ramps){const l=R.at(c.x,c.z);if(l!=null)ramp=Math.max(ramp,l)}
- const G2=gy+ramp,gv=c.gy==null?0:(G2-c.gy)/dt;c.gy=G2;c.vy-=15.5*dt;let ny=c.y+c.vy*dt;if(ny<=G2+.004){const im=clamp(gv,-14,14)-c.vy;if(c.at>.22&&im>1.5){c.ev.push('land');c.land=im;if(c.at>.45)c.jmp=c.at}ny=G2;c.vy=clamp(gv,-14,14);c.air=0;c.at=0}else{c.at+=dt;c.air=ny-G2>.14?1:0}c.y=ny;const kp=c.air?1.5:14;c.gp=damp(c.gp,c.air?-.05:gp,kp,dt);c.grl=damp(c.grl,c.air?0:grl,kp,dt);
+ const G2=gy+ramp,gv=c.gv=c.gy==null?0:damp(c.gv||0,clamp((G2-c.gy)/dt,-20,20),40,dt);c.gy=G2;c.vy-=15.5*dt;let ny=c.y+c.vy*dt;if(ny<=G2+.004){const im=clamp(gv,-14,14)-c.vy;if(c.at>.22&&im>1.5){c.ev.push('land');c.land=im;if(c.at>.45)c.jmp=c.at}ny=G2;c.vy=clamp(gv,-14,14);c.air=0;c.at=0}else{c.at+=dt;c.air=ny-G2>.14?1:0}c.y=ny;const kp=c.air?1.5:14;c.gp=damp(c.gp,c.air?-.05:gp,kp,dt);c.grl=damp(c.grl,c.air?0:grl,kp,dt);
  // what others want to know
  c.rpm=damp(c.rpm,clamp(.18+.82*(c.sh>0?rr*.8:rr)+(th&&sp<9&&!ev?.18:0)+c.dr*th*(ev?.05:.12),.16,1.04),c.sh>0?14:10,dt);c.th=th;c.br=br&&u>0?1:0;c.rv=rev?1:0;c.hb=q.hb?1:0;const slR=abs(nv-CS.b*c.w);c.skR=g?clamp((slR-1.8)/5+(q.hb&&sp>4?.5:0)+(over>.4&&sp<8&&th?.5:0),0,1):0;c.skF=g?clamp((abs(af)-.2)*2.4*sst(4,10,sp)+(br&&sp>5?.35:0),0,1):0;c.wa+=nu*dt/.33;c.sp=sp;if(c.hitT>0)c.hitT-=dt;return c}
 // ---- touching walls, trees, posts
@@ -1440,7 +1441,7 @@ function botDrive(c,T,q,dt,o){const B=c.b,sp=c.sp||0,la=5+sp*.44,k=T.w(c.i+Math.
  if(c.nit>.25&&sp>12&&abs(T.C[T.w(c.i+20)])<.006&&abs(T.C[T.w(c.i+5)])<.006&&!drift&&(B.sk>.86))B.nt=1;if(B.nt){q.n=c.nit>0&&V>sp+4?1:0;if(!q.n)B.nt=0}
  // stuck: back up, then get put on the road
  if(sp<2&&!o.hold&&!c.fin){B.st=(B.st||0)+dt;if(B.st>1.2){q.g=0;q.b=1;q.s=-q.s}if(B.st>3.4){putBack(c,T);B.st=0}}else B.st=Math.max(0,(B.st||0)-dt*2);if(T.lat(c.x,c.z,c.i)>T.W[c.i]+26||T.lat(c.x,c.z,c.i)<-T.W[c.i]-26)putBack(c,T)}
-function putBack(c,T,i){i=i==null?c.i:i;let j=i;const p=T.pos(j,clamp(T.lat(c.x,c.z,j),-T.W[j]*.5,T.W[j]*.5));c.x=p[0];c.z=p[2];c.y=p[1]+.5;c.h=T.H[T.w(j)];c.vx=Math.sin(c.h)*7;c.vz=Math.cos(c.h)*7;c.vy=0;c.w=0;c.dr=0;c.i=T.w(j);c.gy=null;c.air=0;c.at=0;c.s=0;c.back=1}
+function putBack(c,T,i){i=i==null?c.i:i;let j=i;const p=T.pos(j,clamp(T.lat(c.x,c.z,j),-T.W[j]*.5,T.W[j]*.5));c.x=p[0];c.z=p[2];c.y=p[1]+.02;c.h=T.H[T.w(j)];c.vx=Math.sin(c.h)*7;c.vz=Math.cos(c.h)*7;c.vy=0;c.w=0;c.dr=0;c.i=T.w(j);c.gy=null;c.gv=0;c.air=0;c.at=0;c.s=0;c.back=1}
 // ---- a race. mode 0 race, 1 drift battle, 2 free ride, 3 time attack
 function newRace(T,o){const G={T,o,t:-3.6,cars:[],mode:o.mode,laps:o.laps,done:0,ord:[],left:o.mode===1?o.dt||120:0};return G}
 function addCar(G,c,slot){const T=G.T,row=slot>>1,sd=slot%2?1:-1;c.id=G.cars.length;const free=G.mode===2,i=T.w(free?-4-slot*5:-5-row*4-(slot%2)*2),p=T.pos(i,free?0:sd*Math.min(2.6,T.W[i]*.42));c.x=p[0];c.y=p[1];c.z=p[2];c.h=T.H[i];c.i=i;c.pr=i-T.N;c.lap=0;c.best=0;c.lt=0;c.fin=0;c.D={sc:0,ch:0,m:1,t:0,g:0,tot:0,best:0,mt:0};c.nit=G.mode===1?1:.35;if(G.mode===4)dragPut(G,c,slot);if(c.b){const s=speedPlan(T,c,G.o);c.b.V=s}G.cars.push(c);return c}
@@ -1530,7 +1531,7 @@ class CarV{
  hit(c,e){const s=Math.sin(c.h),k=Math.cos(c.h),dx=e.x-c.x,dz=e.z-c.z,lx=dx*k-dz*s,lz=dx*s+dz*k,nx=e.nx*k-e.nz*s,nz=e.nx*s+e.nz*k;if(e.f<2.2)return;this.dent(clamp(lx,-.95,.95),.45+rnd()*.3,clamp(lz,-2.1,2.1),nx,nz,Math.min(e.f,15));if(this.hp&&nz<-.45&&lz>.6){if(e.f>7&&this.hs===0){this.hs=1;this.eng.visible=true}else if(e.f>6.5&&this.hs===1){this.hs=2;this.hp.visible=false;return'hood'}}}
  upd(c,dt,f){const sp=this.sp;this.t+=dt;this.root.position.set(c.vxp==null?c.x:c.rx,c.ry==null?c.y:c.ry,c.vxp==null?c.z:c.rz);const h=c.rh==null?c.h:c.rh;E3.set(-Math.atan(c.gp||0),h,Math.atan(c.grl||0),'YXZ');this.root.quaternion.setFromEuler(E3);
   // the body leans, dives and bounces on its springs
-  const ax=clamp(c.ax||0,-14,12),ay=clamp(c.ay||0,-16,16),soft=SOFT[this.ci];let q=clamp(dt,0,.04);if(c.land){this.hvv-=c.land*.42;c.land=0}const bump=(c.sp||0)*(c.sf===0?.0022:.007)*(noise(this.t*9+this.ci*7,3)+noise(this.t*17,this.ci*3));for(let e=0;e<2;e++){const d=q/2;this.pv+=((-ax*.0048*soft-this.p)*170-this.pv*13)*d;this.p+=this.pv*d;this.rv+=((ay*.0062*soft-this.r)*150-this.rv*11)*d;this.r+=this.rv*d;this.hvv+=((bump-this.hv)*210-this.hvv*13)*d;this.hv+=this.hvv*d}this.hv=clamp(this.hv,-.13,.10);
+  const ax=clamp(c.ax||0,-14,12),ay=clamp(c.ay||0,-16,16),soft=SOFT[this.ci];let q=clamp(dt,0,.04);if(c.land){this.hvv-=c.land*.42;c.land=0}const bump=Math.min(c.sp||0,28)*(c.sf===0?.0014:.0032)*(noise(this.t*9+this.ci*7,3)+noise(this.t*17,this.ci*3));for(let e=0;e<2;e++){const d=q/2;this.pv+=((-ax*.0048*soft-this.p)*170-this.pv*13)*d;this.p+=this.pv*d;this.rv+=((ay*.0062*soft-this.r)*150-this.rv*11)*d;this.r+=this.rv*d;this.hvv+=((bump-this.hv)*210-this.hvv*13)*d;this.hv+=this.hvv*d}if(this.hv<-.13||this.hv>.10){this.hv=clamp(this.hv,-.13,.10);this.hvv=0}
   this.bod.position.y=this.hv;this.bod.rotation.set(this.p,0,this.r);
   const st=c.dl||0;for(let i=0;i<4;i++){const s=i%2?-1:1,fr=i<2?1:0,zw=sp.ax[fr?0:1],up=clamp(-this.hv*.0+(c.air?-.07:0),-.09,.07);V1.set(s*sp.tw,sp.R+up,zw);E3.set((s>0?1:-1)*((c.wa||0)*(fr||!c.lk?1:0)+(fr&&!c.awd?0:c.wb||0))*.33/sp.R,(s<0?PI:0)+(fr?st:0),0,'YXZ');Q4.setFromEuler(E3);M4.compose(V1,Q4,V2.set(1,1,1));this.wh.setMatrixAt(i,M4)}this.wh.instanceMatrix.needsUpdate=true;
   if(this.hp&&this.hs===1){const w=clamp((c.sp||0)/28,0,1);this.ha=damp(this.ha,-.10-w*.35-Math.max(0,noise(this.t*11,4))*w*.5,9,dt);this.hp.rotation.x=this.ha;this.hp.rotation.z=noise(this.t*13,9)*.05*w}
@@ -3468,7 +3469,7 @@ $('bH').onclick=()=>{ac();const f=$('fan');if(f.className===''){f.className='hid
 $('fan').onclick=e=>{const b=e.target.closest('[data-q]');if(!b)return;const q=+b.dataset.q;$('fan').className='hidden';if(q===0)horn();else{const c=G.cars[me];c.emo=EMO[q-1];c.emoT=rt+3;SFX.sel();float(EMO[q-1],'');if(online)net.act(['q',q])}};
 // ================= START =================
 let last=0,fps=60,fN=0,fS=0,gfx30=false,batLow=false,slow2=0;
-function frame(now){requestAnimationFrame(frame);const n=now/1000;let dt=n-last;if(gfx30&&dt<.0303)return;last=n;if(dt<=0)return;const real=dt;dt=Math.min(dt,.05);if(glOff||window.DBG_MAN)return;const sk=tick(dt);if(!sk&&!window.DBG_NR)renderFrame(dt);if(real<.5&&mode==='race'&&!paused&&G&&G.t>-3){fS+=real;fN++;if(fS>2.4){fps=fN/fS;fS=0;fN=0;const lim=gfx30?0:38;if(PR_battery.slow(fps,lim)&&save.gq===0&&QUAL<3){if(++slow2>=2){slow2=0;save.qa=QUAL+1;sv();setQ(QUAL+1)}}else slow2=0}}}
+function frame(now){requestAnimationFrame(frame);const n=now/1000;let dt=n-last;if(gfx30&&dt<.0303)return;last=n;if(dt<=0)return;const real=dt;dt=Math.min(dt,.05);PR_battery.busy=mode==='race'&&!paused;if(glOff||window.DBG_MAN)return;const sk=tick(dt);if(!sk&&!window.DBG_NR)renderFrame(dt);if(real<.5&&mode==='race'&&!paused&&G&&G.t>-3){fS+=real;fN++;if(fS>2.4){fps=fN/fS;fS=0;fN=0;const lim=gfx30?0:38;if(PR_battery.slow(fps,lim)&&save.gq===0&&QUAL<3){if(++slow2>=2){slow2=0;save.qa=QUAL+1;sv();setQ(QUAL+1)}}else slow2=0}}}
 function gfxMode(){const g=save.gq|0;if(save.qv!==2){save.qv=2;save.qa=null}PR_battery.free=g===1;PR_battery.heavy=g===0;const s=g===2||(g===0&&batLow),ph=/Mobi|Android|iPhone|iPad/i.test(navigator.userAgent),weak=(navigator.hardwareConcurrency||8)<=4||(navigator.deviceMemory||8)<=3;gfx30=s;setQ(s?3:g===1?0:save.qa!=null?save.qa:ph?(weak&&!/iPhone|iPad/.test(navigator.userAgent)?2:1):0)}
 if(navigator.getBattery)navigator.getBattery().then(b=>{const f=()=>{const l=!b.charging&&b.level<=.2;if(l!==batLow){batLow=l;gfxMode()}};f();b.onlevelchange=b.onchargingchange=f}).catch(()=>{});
 const myName=()=>{let n='';try{n=TG.initDataUnsafe.user.first_name}catch(e){}return String(n||L('Player')).slice(0,14)};
