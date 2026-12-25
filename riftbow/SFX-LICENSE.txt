@@ -1,0 +1,98 @@
+Sounds, music, people, letters and pictures of RIFTBOW
+
+music.mp3: three loops cut from pieces published under Creative Commons 0 on freesound.org (thank you!):
+
+   506983  Exploration Scene, Final Boss Battle  -  LilMati  (https://freesound.org/s/506983/)
+   594067  Harp and Pad Fm Complicated Loop  -  f-r-a-g-i-l-e  (https://freesound.org/s/594067/)
+   683261  Battle Music (Village)  -  Migfus20  (https://freesound.org/s/683261/)
+
+sfx.mp3 is one mixed file (sounds cut, mixed and changed for this game). All parts are free to use:
+1. Bells, coins, knocks, steps, heart and bits of other sounds: made with our own code.
+2. Click sound of "SFX Kit by Wyzowl" (https://github.com/wyzowl/sfx-kit), taken from the npm package @fastmotion/sfx 0.7.0, CC0 1.0 Universal (public domain).
+3. Sounds from freesound.org published by their authors under Creative Commons 0 (thank you!):
+
+   59995  swosh-08.flac - "stick cutting air"  -  qubodup  (https://freesound.org/s/59995/)
+   105016  JM_FX_Fireball 01.wav  -  Julien_Matthey  (https://freesound.org/s/105016/)
+   105278  Stein Aufschlag mit langem Decay 01.wav  -  mbezzola  (https://freesound.org/s/105278/)
+   108906  depths-of-hell.flac  -  ElanHickler  (https://freesound.org/s/108906/)
+   161098  arrow_damage.wav  -  braqoon  (https://freesound.org/s/161098/)
+   163453  Crossbow Shot  -  LeMudCrab  (https://freesound.org/s/163453/)
+   171100  Metal iron magic spell cast.flac  -  qubodup  (https://freesound.org/s/171100/)
+   181679  Knife throw.mp3  -  Gingie  (https://freesound.org/s/181679/)
+   249813  Goblin Death.wav  -  spookymodem  (https://freesound.org/s/249813/)
+   315774  dragon growl short idle 2.aiff  -  bevibeldesign  (https://freesound.org/s/315774/)
+   315775  dragon growl short idle 1.aiff  -  bevibeldesign  (https://freesound.org/s/315775/)
+   352852  Game - Style Laser Beam  -  Jofae  (https://freesound.org/s/352852/)
+   354182  Creature Roar  -  Jofae  (https://freesound.org/s/354182/)
+   367182  swing.mp3  -  GaussTheWizard  (https://freesound.org/s/367182/)
+   384906  Crossbow Fire 1  -  Ali_6868  (https://freesound.org/s/384906/)
+   384914  Arrow Impact 1  -  Ali_6868  (https://freesound.org/s/384914/)
+   384915  Bow Release (Bow and Arrow)  -  Ali_6868  (https://freesound.org/s/384915/)
+   384916  Bow Release (Bow and Arrow) 2  -  Ali_6868  (https://freesound.org/s/384916/)
+   384918  Bow Release (Bow and Arrow) 3  -  Ali_6868  (https://freesound.org/s/384918/)
+   395359  Hit 3  -  ihitokage  (https://freesound.org/s/395359/)
+   403645  Wood_Bones_Break_Quick_Dry - 01.wav  -  LamaMakesMusic  (https://freesound.org/s/403645/)
+   422514  Menu FX 03 (normal).wav  -  Nightflame  (https://freesound.org/s/422514/)
+   422633  Break something (ice/glass/...)  -  Aurelon  (https://freesound.org/s/422633/)
+   422720  A_Dungeon_Ambience_Loop.wav  -  Grubzyy  (https://freesound.org/s/422720/)
+   431174  Fireball Explosion.wav  -  Blankened  (https://freesound.org/s/431174/)
+   435149  Beast deep groan  -  vykroft  (https://freesound.org/s/435149/)
+   442825  Dark Magic Loop  -  qubodup  (https://freesound.org/s/442825/)
+   442872  Fire Magic  -  qubodup  (https://freesound.org/s/442872/)
+   442957  Monster Attack  -  qubodup  (https://freesound.org/s/442957/)
+   442964  Dragon Roar  -  qubodup  (https://freesound.org/s/442964/)
+   445109  Mud Splat  -  Breviceps  (https://freesound.org/s/445109/)
+   445117  Cartoon Splat  -  Breviceps  (https://freesound.org/s/445117/)
+   474851  Lava Loop 3  -  Fission9  (https://freesound.org/s/474851/)
+   475094  thunder3.ogg  -  Josh74000MC  (https://freesound.org/s/475094/)
+   490556  Bow Drawn  -  Paveroux  (https://freesound.org/s/490556/)
+   495453  Magic Spell 05.wav  -  LilMati  (https://freesound.org/s/495453/)
+   507466  Clean fast Swoosh.aiff  -  Danjocross  (https://freesound.org/s/507466/)
+   512471  Electric zap.wav  -  michael_grinnell  (https://freesound.org/s/512471/)
+   513694  impact-stone-heavy.wav  -  kasparsj  (https://freesound.org/s/513694/)
+   522091  Pound of Flesh 1  -  magnuswaker  (https://freesound.org/s/522091/)
+   523204  Magic Spell 09.wav  -  LilMati  (https://freesound.org/s/523204/)
+   539972  Fire Burst Flash  -  Za-Games  (https://freesound.org/s/539972/)
+   541029  Very low frequency impact.wav  -  AudioPapkin  (https://freesound.org/s/541029/)
+   547203  Voice_AdultMale_PainGrunts_01.wav  -  MrFossy  (https://freesound.org/s/547203/)
+   547344  Ouch !  -  Legnalegna55  (https://freesound.org/s/547344/)
+   555421  Zombie Pain 4.wav  -  tonsil5  (https://freesound.org/s/555421/)
+   555425  Zombie Pain 6.wav  -  tonsil5  (https://freesound.org/s/555425/)
+   558254  Heavy Stone Push  -  msavioti  (https://freesound.org/s/558254/)
+   559621  monster_sound_medium_death.wav  -  Leadstarson  (https://freesound.org/s/559621/)
+   562292  Heal - Rpg  -  colorsCrimsonTears  (https://freesound.org/s/562292/)
+   575583  Pouch ofGold Coins Place Down on Wood.wav  -  The_Frisbee_of_Peace  (https://freesound.org/s/575583/)
+   578874  BoneSnaping.mp3  -  samueleunimancer  (https://freesound.org/s/578874/)
+   583310  Tile Breaking  -  Fission9  (https://freesound.org/s/583310/)
+   616492  clank.wav  -  Empiremonkey  (https://freesound.org/s/616492/)
+   648534  Transition Hit SFX -001.wav  -  AudioPapkin  (https://freesound.org/s/648534/)
+   659762  Magic Spell 05 Remastered.wav  -  LilMati  (https://freesound.org/s/659762/)
+   679941  blizzard looped.aif  -  m0ments  (https://freesound.org/s/679941/)
+   697217  Looping Gentle Wind Ambience on an Open Desert Plain.wav  -  dhallcomposer  (https://freesound.org/s/697217/)
+   719973  ICEBrk_Break04_InMotionAudio_FREESampleSunday  -  InMotionAudio  (https://freesound.org/s/719973/)
+   755054  Sound Design Elements Impact SFX PS 017  -  AudioPapkin  (https://freesound.org/s/755054/)
+   758583  Rubble Trouble (wet reverb)  -  magnuswaker  (https://freesound.org/s/758583/)
+   761564  magic riser  -  stuniverso  (https://freesound.org/s/761564/)
+   771164  Treasure Chest Open  -  steprock  (https://freesound.org/s/771164/)
+   828802  Paper Page Flip  -  OnlyOz  (https://freesound.org/s/828802/)
+   855844  Whoosh - Long Bamboo stick - OS ST 13  -  Sadiquecat  (https://freesound.org/s/855844/)
+   876169  Healing Spell Chime (Fantasy RPG)  -  Assetsmith  (https://freesound.org/s/876169/)
+   877968  Wind Arctic Cold, Synthesized  -  Qvantor  (https://freesound.org/s/877968/)
+   878598  Level Up Magic Harp  -  Qvantor  (https://freesound.org/s/878598/)
+   878599  Power Up Charge  -  Qvantor  (https://freesound.org/s/878599/)
+   878609  Ta-Da Fanfare  -  Qvantor  (https://freesound.org/s/878609/)
+   878614  Gem Sparkle  -  Qvantor  (https://freesound.org/s/878614/)
+   880760  Ice Spell Freeze  -  Qvantor  (https://freesound.org/s/880760/)
+   880768  Twinkle Star Sparkle  -  Qvantor  (https://freesound.org/s/880768/)
+   880771  Sparkle Burst  -  Qvantor  (https://freesound.org/s/880771/)
+   881279  Lightning Gun Shot  -  Qvantor  (https://freesound.org/s/881279/)
+   883846  Deep Space Ship Ambience  -  Qvantor  (https://freesound.org/s/883846/)
+
+People (p/*.bin, p/*.webp): made with data of the MakeHuman project (http://www.makehumancommunity.org), released under CC0 1.0.
+The heroes are not real persons. Clothes, armour, weapons, monsters, bosses, places, stone textures and icons were made by our own code for this game.
+Movements (p/moves.bin): partly drawn by us, partly from motion capture. The data used in this project was obtained from mocap.cs.cmu.edu.
+The database was created with funding from NSF EIA-0196217.
+
+Letters (fnt/*.woff2): Philosopher Bold, a part of the font (only the letters we need).
+Copyright 2011 The Philosopher Project Authors (https://github.com/alexeiva/philosopher)
+Licensed under the SIL Open Font License, Version 1.1: https://openfontlicense.org
