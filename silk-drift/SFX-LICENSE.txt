@@ -42,10 +42,25 @@ Sounds from freesound.org published by their authors under Creative Commons 0 (t
    839969  Gritty Gated Vapor-Trap Beat  -  CVLTIV8R  (https://freesound.org/s/839969/)
 
 Light pictures (env/*.jpg) come from the CC0 HDRIs in the npm package @pmndrs/assets 1.7.0 (CC0-1.0).
-Ground and leaf textures (tex/*.webp), cars, tracks and all code-drawn art were made by us for this game.
+Ground and leaf textures (tex/*.webp), the sports cars, tracks and all code-drawn art were made by us for this game.
 The neon signs (tex/neon.webp) are our own picture; the letters were drawn with Dela Gothic One and Noto Sans JP (SIL Open Font License 1.1).
 Tree trunks (tex/bark_*.webp) and some leaf shapes in tex/tree.webp were made from the pictures of the npm package @dgreenheck/ez-tree 1.1.0:
    MIT License, Copyright (c) 2024 Daniel Greenheck. Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files,
    to deal in the software without restriction, including the rights to use, copy, modify, merge, publish, distribute, sublicense and/or sell copies; the software is provided "as is", without warranty of any kind.
    The barks there come from Poly Haven and texturecan.com (CC0).
 The driver's arms and hands (tex/arm.bin, tex/hand.webp) come from the MakeHuman base mesh (CC0). The town leaves (tex/city.webp), splashes, water spray and the rider (tex/horse.bin) are our own work.
+
+Everyday car bodies (tex/van.bin, tex/c_*.bin, tex/l_*.bin) were made from these models from sketchfab.com.
+They are licensed under Creative Commons Attribution 4.0 (https://creativecommons.org/licenses/by/4.0/). Thank you!
+Changed by us: made much lighter, pulled to other sizes, openings closed, colours, lamps, grilles and signs replaced by our own.
+The car names in the game are our own; the models' authors have nothing to do with this game.
+   "Chevrolet Damas" by own.guest  (https://sketchfab.com/3d-models/chevrolet-damas-70f8556e4b3840e7b975f0e000b54757)  -  KAPALAK, YUKCHI
+   "Daewoo Matiz turbo" by dikijivan8  (https://sketchfab.com/3d-models/daewoo-matiz-turbo-b7aafdf572914452a6e4c1858c3f4e9c)  -  MITTI
+   "Daewoo - Nexia\Cielo" by sMoKi  (https://sketchfab.com/3d-models/daewoo-nexiacielo-90006f59fd594d2b95f1469f651491f1)  -  NASIM
+   "Kiri '10 - Low poly model" by Daniel Zhabotinsky  (https://sketchfab.com/3d-models/kiri-10-low-poly-model-7fd6e15785fa4aa9bfd6e31eb7c97ba6)  -  KUMUSH, OQQUSH
+   "Ace '11 - Low Poly model" by Daniel Zhabotinsky  (https://sketchfab.com/3d-models/ace-11-low-poly-model-055ff8a21b8d4d279debca089e2fafcd)  -  UCHQUN
+   "Urban '10 - Low poly model" by Daniel Zhabotinsky  (https://sketchfab.com/3d-models/urban-10-low-poly-model-2866efdfa943484391ef8313768e074d)  -  TOYCHOQ
+   "low-poly Daewoo Lanos" by D_U  (https://sketchfab.com/3d-models/low-poly-daewoo-lanos-537cf27c1f354cd79c4d990759d2da4c)  -  SARDOR
+   "Generic Electric sedan vector" by Antonis_zks  (https://sketchfab.com/3d-models/generic-electric-sedan-vector-95f32d0d23bf4db48b1b28843385685f)  -  DENGIZ, MALIKA
+   "MMC Generic Small SUV Car" by MMC Works  (https://sketchfab.com/3d-models/mmc-generic-small-suv-car-5db696c6ed5d4bdc87905c1040fa072a)  -  TO'LQIN
+   "Volvo EX30 - Free Low poly" by LagzDesign  (https://sketchfab.com/3d-models/volvo-ex30-free-low-poly-5e87758ab84646629ada4f7516f70b95)  -  MARJON
