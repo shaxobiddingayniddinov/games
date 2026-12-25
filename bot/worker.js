@@ -423,6 +423,7 @@ async function onMessage(env, m) {
   }
   if (c === '/help') return api(env, 'sendMessage', { chat_id: m.chat.id, text: t.help, parse_mode: 'HTML', reply_markup: { inline_keyboard: [[{ text: t.play, web_app: { url: appUrl('') } }]] } });
   if ((c === '/vip' || c === '/vipoff' || c === '/viplist') && isAdmin(env, uid) && env.STATS) return vipAdmin(env, m, c, text);
+  if ((c === '/tanga' || c === '/give') && isAdmin(env, uid) && env.STATS) return giveAdmin(env, m, text);
   if (c === '/stats' && isAdmin(env, uid)) return api(env, 'sendMessage', { chat_id: m.chat.id, text: await stats(env), parse_mode: 'HTML' });
   if (c === '/notify' && isAdmin(env, uid) && env.STATS) { // new-subscriber alerts on/off
     const off = /off|o'chir|ochir/i.test(payload);
@@ -434,6 +435,49 @@ async function onMessage(env, m) {
 // ---------------- VIP gift links (admin) ----------------
 // /vip [coins] -> one-time link t.me/<bot>?start=vip_<code>; only the first person who opens it gets the coins (collected in the Mini App)
 const fmtN = n => Number(n).toLocaleString('en-US');
+// a sum written by the admin: 50000, 50 000, 50k, 2m / 2mln, cheksiz (= the largest gift)
+const GIFT_MAX = 10000000;
+function coinAmount(x) {
+  const q = String(x || '').toLowerCase().replace(/[\s,._']/g, '');
+  if (/^(cheksiz|max|unlimited|безлимит|∞)$/.test(q)) return GIFT_MAX;
+  const r = q.match(/^(\d+)(k|ming|m|mln|million)?$/);
+  return r ? Math.max(1, Math.min(GIFT_MAX, r[1] * (!r[2] ? 1 : r[2] === 'k' || r[2] === 'ming' ? 1000 : 1000000))) : 0;
+}
+// everybody who fits: numeric id, @username or a part of the name
+async function findUsers(env, q) {
+  if (/^\d{4,}$/.test(q)) { const v = await env.STATS.get('u:' + q); return v ? [{ id: q, ...JSON.parse(v) }] : []; }
+  const at = q.startsWith('@'), w = q.replace(/^@/, '').toLowerCase(), all = await listUsers(env), out = [];
+  if (!w) return out;
+  for (let i = 0; i < all.length && out.length < 12; i += 40) {
+    const part = at ? all.slice(i, i + 40) : all.slice(i, i + 40).filter(u => String(u[1].n || '').toLowerCase().includes(w.slice(0, 20)));
+    const recs = await Promise.all(part.map(u => env.STATS.get('u:' + u[0])));
+    recs.forEach((v, k) => { if (!v) return; let r; try { r = JSON.parse(v); } catch (e) { return; } if (at ? String(r.u || '').toLowerCase() === w : true) out.push({ id: part[k][0], ...r }); });
+    if (at && out.length) break;
+  }
+  return out;
+}
+const GIFT_TXT = {
+  uz: n => `🎁 <b>Sizga sovg'a: +${n} 🪙 tanga!</b>\n\nO'yinni oching, tangalar o'zi qo'shiladi. Silk Drift va hamma o'yinlarda ishlaydi.`,
+  ru: n => `🎁 <b>Вам подарок: +${n} 🪙 монет!</b>\n\nОткройте игру, монеты добавятся сами. Работают в Silk Drift и во всех играх.`,
+  en: n => `🎁 <b>A gift for you: +${n} 🪙 coins!</b>\n\nOpen the game and the coins are added by themselves. They work in Silk Drift and every other game.`,
+};
+// /tanga <@username | id | name> <sum | cheksiz>; or an answer to a forwarded message: /tanga <sum>
+async function giveAdmin(env, m, text) {
+  const chat = m.chat.id, say = (t, kb) => api(env, 'sendMessage', { chat_id: chat, parse_mode: 'HTML', text: t, ...(kb ? { reply_markup: { inline_keyboard: kb } } : {}) });
+  const a = text.split(/\s+/).slice(1), fo = m.reply_to_message && m.reply_to_message.forward_origin, from = fo && fo.type === 'user' && fo.sender_user;
+  let sum = 0, cut = a.length;
+  for (let k = Math.max(0, a.length - 3); k < a.length; k++) { if ((k === 0 && !from) || !a.slice(k + 1).every(x => /^(\d{3}|k|ming|m|mln|million)$/i.test(x))) continue; const v = coinAmount(a.slice(k).join('')); if (v) { sum = v; cut = k; break; } }
+  const who = a.slice(0, cut).join(' ');
+  if (!sum || (!who && !from)) return say('🪙 <b>Tanga berish</b>\n\n<code>/tanga @username 50000</code>\n<code>/tanga 123456789 50000</code> (id)\n<code>/tanga Ali 50000</code> (ism)\n<code>/tanga @username cheksiz</code> = ' + fmtN(GIFT_MAX) + ' 🪙\n\nYoki uning sizga kelgan xabariga javob qilib: <code>/tanga 50000</code>\n\nBotda yo\'q odamga havola: <code>/vip 50000</code>');
+  const l = who ? await findUsers(env, who) : (await findUsers(env, String(from.id))).concat({ id: String(from.id), n: from.first_name, u: from.username, l: from.language_code }).slice(0, 1);
+  if (!l.length) return say(`😕 <b>${esc(who)}</b> botda topilmadi. U avval botni ochishi kerak.\n\nYoki unga havola yuboring: <code>/vip ${sum}</code>`);
+  if (l.length > 1) return say('👥 Bir nechta odam topildi. Keraklisini bosib nusxa oling:\n\n' + l.slice(0, 10).map(u => `${esc(u.n || '—')}${u.u ? ' @' + esc(u.u) : ''}\n<code>/tanga ${u.id} ${sum}</code>`).join('\n\n'));
+  const u = l[0], tag = Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+  await env.STATS.put('cr:' + u.id + ':vip' + tag, String(sum));
+  const lc = GIFT_TXT[String(u.l || '').slice(0, 2)] ? String(u.l).slice(0, 2) : 'en';
+  const r = await api(env, 'sendMessage', { chat_id: +u.id, parse_mode: 'HTML', text: GIFT_TXT[lc](fmtN(sum)), reply_markup: { inline_keyboard: [[{ text: '🏎️ Silk Drift', web_app: { url: APP + 'silk-drift/?claim=1' } }], [{ text: L[lang(u.l)].play, web_app: { url: APP + '?claim=1' } }]] } });
+  return say(`✅ <b>${esc(u.n || '—')}</b>${u.u ? ' (@' + esc(u.u) + ')' : ''} ga <b>+${fmtN(sum)} 🪙</b> berildi.\n${r && r.ok ? 'Unga xabar ham bordi. O\'yinni ochsa, tanga tushadi.' : '⚠️ Xabar bormadi (botni yopgan bo\'lishi mumkin). O\'yinni ochsa, tanga baribir tushadi.'}`);
+}
 async function vipAdmin(env, m, c, text) {
   const a = text.split(/\s+/).slice(1), chat = m.chat.id;
   if (c === '/vipoff') {
@@ -447,7 +491,7 @@ async function vipAdmin(env, m, c, text) {
     for (const k of list.keys.slice(-20)) { const v = JSON.parse(await env.STATS.get(k.name) || 'null'); if (v) rows.push(`${v.off ? '🚫' : v.used >= v.max ? '✅' : '🎁'} <code>${k.name.slice(4)}</code> · ${fmtN(v.c)} 🪙 · ${v.off ? 'o\'chirilgan' : v.used >= v.max ? 'ishlatilgan' : 'kutmoqda'}`); }
     return api(env, 'sendMessage', { chat_id: chat, parse_mode: 'HTML', text: rows.length ? '🎁 <b>VIP havolalar</b>\n\n' + rows.join('\n') + '\n\nO\'chirish: /vipoff KOD' : 'Hali VIP havola yo\'q. Yaratish: /vip 1000' });
   }
-  const coins = Math.max(1, Math.min(100000, parseInt(a[0], 10) || 1000)), max = 1;
+  const coins = coinAmount(a.join('')) || 1000, max = 1;
   const abc = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789', rb = crypto.getRandomValues(new Uint8Array(8));
   const code = [...rb].map(b => abc[b % abc.length]).join('');
   await env.STATS.put('vip:' + code, JSON.stringify({ c: coins, max, used: 0, t: Date.now() }));
