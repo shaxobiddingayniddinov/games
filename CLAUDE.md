@@ -44,6 +44,10 @@ Telegram Mini App game hub.
 - `window.PR_back = key => true/false` (2026-12-24, optional, `shared/pr.js`): a game can handle Esc (key = true) and Telegram's Back button (false) itself: close a window, pause; return false = leave to the hub. Games without it leave at once, as before.
 - Maze Clash has two modes (menu switch, `save.race`): CLASSIC (9x9, players on opposite sides) and RACE (11x11, everyone starts on the bottom row and runs to the top, 7 walls each; start columns 2p [3,7], 4p [1,3,7,9] chosen by AI simulations). Rules engine: `server/maze-engine.js` (any board size, `S.N`, `S.race`); the page loads it as `../server/maze-engine.js?v=...` — bump `v` when the engine changes.
 
+## Web portals (CrazyGames, 2026-12-25, owner's wish)
+- `portal/`: `python3 portal/build.py riftbow <out>` makes the CrazyGames ZIP from the live page (see `portal/README.md`). Riftbow is the first game; the owner uploads it at developer.crazygames.com, account and payout data are never given to Claude. After a change of `riftbow/index.html` build again; the build stops when a changed piece is not found.
+- Rules there: English first (owner: always starts in English), no links, no Telegram, no other ads than the portal's SDK, no ads in Uzbekistan, no friends mode in the first version. Next candidates: ZARB!, Podium, Dark Deck, Fakers. Silk Drift not yet (cars look like real ones, CC-BY models need their credits).
+
 ## Bot backend (Cloudflare Worker `playrush-bot`)
 - Code: `bot/worker.js`. URL: https://playrush-bot.shaxobiddingayniddinov1234.workers.dev
 - Bindings: `BOT_TOKEN` (secret), `ANNOUNCE_KEY` (secret), `ADMIN_ID` (owner's Telegram id), KV `STATS` (namespace `playrush-stats`). Daily report cron (`0 4 * * *`, 09:00 Tashkent) was **removed on 2026-12-14 at the owner's request**; do not add it back unless asked (admin `/stats` still works on demand).
