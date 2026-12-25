@@ -56,7 +56,7 @@ Telegram Mini App game hub.
 - The channel (`CHANNEL` var) is **paused for now**: new-game posts go from the bot to its users.
 
 ## Announcements
-New file `announce/<slug>.json` → `.github/workflows/announce.yml` → worker `/announce` → the bot messages every user once. The format is in `announce/README.md`. Repo secrets: `ANNOUNCE_URL`, `ANNOUNCE_KEY`.
+New file `announce/<slug>.json` → `.github/workflows/announce.yml` → worker `/announce` → the bot messages every user once. The format is in `announce/README.md`. News about several games in one post (texts in Uzbek / Russian / English by the user's language, one button per game): `announce/news-2026-12-25.json`. Announce only after the owner says yes. Repo secrets: `ANNOUNCE_URL`, `ANNOUNCE_KEY`.
 
 ## Daily automatic game
 **STOPPED by the owner on 2026-12-11** (the scheduled task is disabled; do not turn it back on unless the owner asks). It was a scheduled task ("Play Rush: daily new game (this session)") that ran every day at **10:01 Tashkent** in the owner's main session (which has push access). It picked the genre from the App Store / Google Play top charts (top-downloaded, rated 4.5+, viral), builds one original game, tests it, adds the hub card, cover, missions and announce file, then pushes to `main`. Its notes are in `research/trends.md`.

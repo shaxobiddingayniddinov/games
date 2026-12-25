@@ -155,7 +155,7 @@ async function secretFor(env) {
   const d = await crypto.subtle.digest('SHA-256', new TextEncoder().encode('playrush:' + env.BOT_TOKEN));
   return [...new Uint8Array(d)].slice(0, 20).map(b => b.toString(16).padStart(2, '0')).join('');
 }
-const APP_V = '20261228'; // bump to make phones load a fresh copy of the hub (Telegram caches the page)
+const APP_V = '20261229'; // bump to make phones load a fresh copy of the hub (Telegram caches the page)
 function appUrl(path, params) {
   const q = new URLSearchParams(Object.assign({}, params || {}, path ? {} : { v: APP_V })).toString();
   return APP + (path || '') + (q ? '?' + q : '');
@@ -578,10 +578,14 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
 async function announce(env, a, cursor) {
   const slug = String(a.slug || '');
   if (!/^[a-z0-9-]{2,40}$/.test(slug)) return { ok: false, error: 'bad slug' };
-  const title = esc(String(a.title || slug).slice(0, 60)), emoji = String(a.emoji || '🎮').slice(0, 4);
-  const feats = (Array.isArray(a.features) ? a.features : []).slice(0, 5).map(f => '• ' + esc(String(f).slice(0, 90))).join('\n');
   const tags = ['#newgame'].concat((Array.isArray(a.tags) ? a.tags : []).slice(0, 3).map(x => '#' + String(x).replace(/[^\w]/g, '').slice(0, 20))).join(' ');
-  const body = `${emoji} <b>NEW GAME: ${title}</b>\n\n${esc(String(a.tagline || '').slice(0, 200))}\n\n${feats}${feats ? '\n\n' : ''}▶️ Free, right inside Telegram — no download!`;
+  // `head` = own headline (news about several games), `games` = [{slug, text}] one button each, `tr` = {uz: {...}, ru: {...}} the same texts in other languages
+  const text = lc => {
+    const t = Object.assign({}, a, (a.tr || {})[lc]), title = esc(String(t.title || slug).slice(0, 60)), emoji = String(a.emoji || '🎮').slice(0, 4);
+    const feats = (Array.isArray(t.features) ? t.features : []).slice(0, 5).map(f => (a.head ? '' : '• ') + esc(String(f).slice(0, 90))).join('\n');
+    return `${emoji} <b>${a.head ? esc(String(t.head).slice(0, 80)) : 'NEW GAME: ' + title}</b>\n\n${esc(String(t.tagline || '').slice(0, 200))}\n\n${feats}${feats ? '\n\n' : ''}▶️ ${esc(String(t.foot || 'Free, right inside Telegram — no download!').slice(0, 90))}`;
+  };
+  const body = text('en');
   let photo = APP + 'img/' + slug + '.jpg?v=' + (a.v || slug.length);
   const out = { ok: true, sent: 0, gone: 0, failed: 0, next: '' };
   const send = async (chat_id, caption, kb) => {
@@ -602,10 +606,11 @@ async function announce(env, a, cursor) {
   if (!env.STATS) { out.users = 'KV binding STATS is not set up'; return out; }
   if (!cursor && !a.force && await env.STATS.get('a:' + slug)) { out.users = 'already sent'; return out; }
   const list = await env.STATS.list({ prefix: 'u:', limit: BATCH, cursor: cursor || undefined });
-  const kb = { inline_keyboard: [[{ text: '▶️ PLAY NOW', web_app: { url: appUrl(slug + '/', { src: 'news' }) } }], [{ text: '🕹 All games', web_app: { url: appUrl('', { src: 'news' }) } }]] };
+  const games = (Array.isArray(a.games) ? a.games : []).filter(g => g && /^[a-z0-9-]{2,40}$/.test(g.slug)).slice(0, 4);
+  const kb = { inline_keyboard: (games.length ? games.map(g => [{ text: String(g.text || g.slug).slice(0, 40), web_app: { url: appUrl(g.slug + '/', { src: 'news' }) } }]) : [[{ text: '▶️ PLAY NOW', web_app: { url: appUrl(slug + '/', { src: 'news' }) } }]]).concat([[{ text: '🕹 All games', web_app: { url: appUrl('', { src: 'news' }) } }]]) };
   for (const k of list.keys) {
     const id = k.name.slice(2);
-    const r = await send(id, body, kb);
+    const r = await send(id, a.tr ? text(lang((k.metadata || {}).l)) : body, kb);
     if (r.ok) out.sent++;
     else if (r.error_code === 403 || /chat not found|deactivated/i.test(r.description || '')) { // blocked the bot — stop messaging them
       await env.STATS.delete(k.name); await env.STATS.put('b:' + id, '1'); out.gone++;

@@ -1,0 +1,51 @@
+{
+ "slug": "news-2026-12-25",
+ "emoji": "🔥",
+ "head": "BIG UPDATE: 3 games",
+ "tagline": "One new 3D game and two big updates. Play alone or with friends!",
+ "features": [
+  "🏎 Silk Drift: 22 cars, 7 roads, rain, drag racing, view from inside the car",
+  "🃏 ZARB! (new): 3D card game with power cards, 2-10 players",
+  "🏹 Riftbow: now full 3D, 6 worlds, 6 heroes, bosses, 2-4 friends together",
+  "👥 With friends: just share the room code"
+ ],
+ "foot": "Free, right inside Telegram, no download!",
+ "games": [
+  {
+   "slug": "silk-drift",
+   "text": "🏎 Silk Drift"
+  },
+  {
+   "slug": "zarb",
+   "text": "🃏 ZARB!"
+  },
+  {
+   "slug": "riftbow",
+   "text": "🏹 Riftbow"
+  }
+ ],
+ "tr": {
+  "uz": {
+   "head": "KATTA YANGILANISH: 3 ta o'yin",
+   "tagline": "Bitta yangi 3D o'yin va ikkita katta yangilanish. Yolg'iz yoki do'stlar bilan o'ynang!",
+   "features": [
+    "🏎 Silk Drift: 22 mashina, 7 yo'l, yomg'ir, drag poygasi, salon ichidan ko'rinish",
+    "🃏 ZARB! (yangi): kuchli kartali 3D karta o'yini, 2-10 kishi",
+    "🏹 Riftbow: endi to'liq 3D, 6 dunyo, 6 qahramon, bosslar, 2-4 do'st birga",
+    "👥 Do'stlar bilan: xona kodini yuboring, bo'ldi"
+   ],
+   "foot": "Bepul, Telegram ichida, yuklab olish shart emas!"
+  },
+  "ru": {
+   "head": "БОЛЬШОЕ ОБНОВЛЕНИЕ: 3 игры",
+   "tagline": "Одна новая 3D-игра и два больших обновления. Играйте одни или с друзьями!",
+   "features": [
+    "🏎 Silk Drift: 22 машины, 7 трасс, дождь, драг-рейсинг, вид из салона",
+    "🃏 ZARB! (новая): 3D-игра в карты с особыми картами, 2-10 игроков",
+    "🏹 Riftbow: теперь полностью 3D, 6 миров, 6 героев, боссы, 2-4 друга вместе",
+    "👥 С друзьями: просто отправьте код комнаты"
+   ],
+   "foot": "Бесплатно, прямо в Telegram, без скачивания!"
+  }
+ }
+}
