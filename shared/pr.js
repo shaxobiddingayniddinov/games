@@ -353,3 +353,110 @@
   function go() { fit(); setInterval(fit, 400); addEventListener('resize', function () { setTimeout(fit, 60); }); }
   if (document.body) go(); else addEventListener('DOMContentLoaded', go);
 })();
+
+// Telegram on a computer: the game opens in full screen by itself, one button makes the window small again (and big: also F11).
+// Who made it small keeps it small until the game hub is opened anew. In full screen Telegram draws its own buttons over the two
+// upper corners, so whatever a page has there moves down a little. window.PR_full = {pc, ok, on, go(), small()}, event 'prfull'.
+(function () {
+  var T = null; try { T = window.Telegram && Telegram.WebApp; } catch (e) {}
+  var ua = navigator.userAgent, F = window.PR_full = { pc: false, ok: false, on: false, top: 0, go: function () {}, small: function () {} };
+  if (!T || !/^(tdesktop|macos|web|weba|webk|unigram)$/.test(T.platform || '') || /Mobi|Android|iPhone|iPad/i.test(ua)) return;
+  F.pc = true; if (!T.requestFullscreen || !T.isVersionAtLeast || !T.isVersionAtLeast('8.0')) return;
+  F.ok = true;
+  var lang = 'en', want = null, asked = false, btn = null, tm = 0, moved = [], by = 6;
+  try { lang = (T.initDataUnsafe && T.initDataUnsafe.user && T.initDataUnsafe.user.language_code || navigator.language || 'en').slice(0, 2); } catch (e) {}
+  var W = { uz: ['Kichraytirish (F11)', 'To‘liq ekran (F11)'], ru: ['Свернуть в окно (F11)', 'На весь экран (F11)'] }[lang] || ['Smaller window (F11)', 'Full screen (F11)'];
+  function mem(v) { try { if (v === undefined) return sessionStorage.getItem('pr_fs'); sessionStorage.setItem('pr_fs', v); } catch (e) {} return null; }
+  function icon(on) { return '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="display:block">' + (on ? '<path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/>' : '<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>') + '</svg>'; }
+  function paint() {
+    if (!F.ok) { if (btn) { btn.remove(); btn = null; } return; }
+    if (!document.body) return;
+    if (!btn) {
+      btn = document.createElement('button'); btn.type = 'button'; btn.tabIndex = -1; btn.id = 'prFull';
+      btn.style.cssText = 'all:initial;position:fixed;z-index:2147483100;width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:rgba(14,18,24,.62);color:#fff;cursor:pointer;opacity:.75;transition:opacity .15s ease,background .15s ease;box-shadow:0 0 0 1px rgba(255,255,255,.16)';
+      btn.onmouseenter = function () { btn.style.opacity = 1; btn.style.background = 'rgba(14,18,24,.88)'; };
+      btn.onmouseleave = function () { btn.style.opacity = .75; btn.style.background = 'rgba(14,18,24,.62)'; };
+      ['pointerdown', 'mousedown', 'pointerup', 'mouseup', 'touchstart', 'touchend'].forEach(function (k) { btn.addEventListener(k, function (e) { e.stopPropagation(); if (k === 'mousedown') e.preventDefault(); }); });
+      btn.addEventListener('click', function (e) { e.stopPropagation(); if (F.on) F.small(); else F.go(); });
+      document.body.appendChild(btn);
+    }
+    btn.innerHTML = icon(F.on); btn.title = W[F.on ? 0 : 1]; btn.style.top = (F.on ? 6 : by) + 'px'; btn.style.right = F.on ? '112px' : '6px';
+  }
+  // ---- the corners: [from, to] on the x axis, F.top = how high
+  function zones() { var w = innerWidth; return F.on ? [[0, 62], [w - 152, w]] : []; }
+  function inZone(r, Z, h) { return r.top < h - 1 && r.bottom > 2 && Z.some(function (z) { return r.left < z[1] - 1 && r.right > z[0] + 1; }); }
+  // a piece of a text line cannot be moved unless it is a block
+  function put(el, dy, inl) { if (inl && dy) { el.style.display = 'inline-block'; el._prI = 1; } else if (!dy && el._prI) { el.style.display = ''; el._prI = 0; } el.style.translate = dy ? '0 ' + dy + 'px' : ''; }
+  function clear() {
+    if (document.hidden) return;
+    if (!F.on) { moved.forEach(function (m) { put(m.el, 0); }); moved = []; }
+    var h = F.top, W_ = innerWidth, H_ = innerHeight, Z = zones(), U = [], i, j, n, a, b, ch;
+    function dyOf(el) { for (var i = 0; i < moved.length; i++) if (moved[i].el === el) return moved[i].dy; return 0; }
+    function shown(st) { return (st.backgroundImage !== 'none' || !/^rgba\(.*, 0\)$|^transparent$/.test(st.backgroundColor)) || parseFloat(st.borderBottomWidth) > 0; }
+    function walk(el, d, off) {
+      var fl = null;
+      for (var c = el.firstElementChild; c; c = c.nextElementSibling) {
+        if (c === btn || /^(SCRIPT|STYLE|LINK|TEMPLATE)$/.test(c.tagName) || /translate/.test(c.style.transform)) continue;
+        var r = c.getBoundingClientRect(), dy = dyOf(c), o = off + dy, st = getComputedStyle(c);
+        if (st.visibility === 'hidden' || +st.opacity < .02 || r.top - o > H_) continue;
+        if (r.width < 1 || r.height < 1 || st.display === 'contents') { if (c.childElementCount && d < 7) walk(c, d + 1, o); continue; }
+        if (/^(CANVAS|svg|IMG|VIDEO)$/.test(c.tagName) && (r.height > H_ * .5 || r.width > W_ * .45)) continue;
+        // a whole page or a see-through strip: look at what is inside it
+        if (r.height > H_ * .5 || (r.width > W_ * .45 && c.childElementCount && !shown(st))) { if (d < 7 && !(c.scrollTop > 2)) walk(c, d + 1, o); continue; }
+        if (fl === null) { fl = getComputedStyle(el); fl = /flex/.test(fl.display) && !/column/.test(fl.flexDirection); }
+        U.push({ el: c, p: el, fl: fl && !/absolute|fixed/.test(st.position), l: r.left, r: r.right, t: r.top - o, b: r.bottom - o, dy: 0, was: dy, own: !dy && st.translate !== 'none', inl: st.display === 'inline' });
+      }
+    }
+    walk(document.body, 0, 0);
+    for (i = 0; i < U.length; i++) { a = U[i]; if (inZone({ top: a.t, bottom: a.b, left: a.l, right: a.r }, Z, h)) a.dy = Math.ceil(h - a.t); }
+    if (!F.on) place(U);
+    // neighbours in one row go together, what stands right below makes room
+    for (n = 0, ch = true; n < 9 && ch; n++) for (ch = false, i = 0; i < U.length; i++) if (U[i].dy > 0) for (j = 0; j < U.length; j++) {
+      a = U[i]; b = U[j]; if (i === j || b.dy >= a.dy) continue;
+      var over = Math.min(a.b, b.b) - Math.max(a.t, b.t), row = over > .5 * Math.min(a.b - a.t, b.b - b.t), gap = Math.max(b.l - a.r, a.l - b.r), want = 0;
+      if (row && gap > -4 && (gap < 16 || (a.p === b.p && a.fl && b.fl)) && b.b < h + 60) want = a.dy;
+      else if (!row && b.t > a.t && gap < -1 && a.b < b.t + 16) want = Math.ceil(a.b + a.dy - b.t + Math.min(4, Math.max(0, b.t - a.b)));
+      if (want > b.dy + 1) { b.dy = want; ch = true; }
+    }
+    moved = moved.filter(function (m) {
+      if (!m.el.isConnected) return false;
+      if (U.some(function (u) { return u.dy && u.el !== m.el && u.el.contains(m.el); })) { put(m.el, 0); return false; }
+      return true;
+    });
+    U.forEach(function (u) {
+      if (u.own) return;
+      if (u.was && u.dy && Math.abs(u.dy - u.was) < 9) u.dy = u.was;            // things that swing a little do not shake it
+      if (u.dy !== u.was) { put(u.el, u.dy, u.inl); moved = moved.filter(function (m) { return m.el !== u.el; }); if (u.dy) moved.push({ el: u.el, dy: u.dy }); }
+    });
+  }
+  // the small window: nothing is moved, the button looks for a free place at the right edge, from the top down
+  function place(U) {
+    if (!btn) return;
+    var w = innerWidth, y, k, best, bk;
+    function score(y) {
+      var n = 0; U.forEach(function (u) { if (u.r > w - 44 && u.t < y + 37 && u.b > y - 5) n = Math.max(n, u.b - u.t < 70 ? 2 : 1); });
+      [[w - 34, y + 2], [w - 12, y + 16], [w - 34, y + 30]].some(function (q) { var e = document.elementFromPoint(q[0], q[1]); if (e && (e.closest('button,a,input') || getComputedStyle(e).cursor === 'pointer')) { n += 4; return true; } return false; });
+      return n;
+    }
+    btn.style.pointerEvents = 'none'; bk = score(by); best = by;
+    for (y = 6; bk && y < innerHeight * .7; y += 8) if ((k = score(y)) < bk) { bk = k; best = y; }
+    btn.style.pointerEvents = 'auto';
+    if (best !== by) { by = best; btn.style.top = by + 'px'; }
+  }
+  function inset() { var a = 0; try { a = (T.contentSafeAreaInset && T.contentSafeAreaInset.top || 0) + (T.safeAreaInset && T.safeAreaInset.top || 0); } catch (e) {} F.top = F.on ? Math.max(44, Math.min(90, a)) : 0; document.documentElement.style.setProperty('--pr-top', F.top + 'px'); }
+  function set(on) {
+    F.on = on; inset(); paint(); document.documentElement.classList.toggle('pr-full', on);
+    clearInterval(tm); if (!window.PR_TOP) { tm = setInterval(clear, 450); setTimeout(clear, 60); }
+    try { window.dispatchEvent(new Event('prfull')); } catch (e) {}
+  }
+  F.go = function () { want = true; mem('1'); try { T.requestFullscreen(); } catch (e) {} };
+  F.small = function () { want = false; mem('0'); try { T.exitFullscreen(); } catch (e) {} };
+  try {
+    T.onEvent('fullscreenChanged', function () { var on = !!T.isFullscreen; if (!on && want !== false) mem('0'); want = null; set(on); });
+    T.onEvent('fullscreenFailed', function (e) { if (e && e.error === 'ALREADY_FULLSCREEN') { set(true); return; } if (e && e.error === 'UNSUPPORTED') { if (/^web/.test(T.platform) && !asked) { asked = true; addEventListener('pointerup', function () { if (!F.on && want) F.go(); }, { once: true, capture: true }); return; } F.ok = false; F.top = 0; clearInterval(tm); } paint(); try { window.dispatchEvent(new Event('prfull')); } catch (x) {} });
+    T.onEvent('contentSafeAreaChanged', inset); T.onEvent('safeAreaChanged', inset);
+  } catch (e) {}
+  window.addEventListener('keydown', function (e) { if (e.key === 'F11' && F.ok) { e.preventDefault(); if (e.repeat) return; if (F.on) F.small(); else F.go(); } }, true);
+  function start() { set(!!T.isFullscreen); if (!F.on && mem() !== '0') F.go(); }
+  if (document.body) start(); else document.addEventListener('DOMContentLoaded', start);
+})();
