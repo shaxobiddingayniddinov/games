@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Wobble Royale</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
-<script src="../shared/battery.js?v=5"></script>
+<script src="../shared/battery.js?v=6"></script>
 <script src="../shared/pr.js"></script>
 <script src="../shared/three.min.js"></script>
 <style>
@@ -986,6 +986,7 @@ function newShow(){chars.forEach(removeChar);chars=[];var names=BOTN.slice().sor
  player=mkChar(myName,COLORS[SKIN.c],SKIN.h,true);chars.push(player);
  for(var i=0;i<15;i++){var c=mkChar(names[i],cols[i%cols.length],pick(hatsB),false);c.skill=rr(.55,.95);c.spd=rr(.9,.99);c.off=rr(-1,1);chars.push(c)}
  round=0;elimRound=-1;SHOW=[];startRound()}
+function warm3D(){if(window.PR_prep)PR_prep({scene:scene,draw:function(){RD.render(scene,cam)},RD:RD,name:'Wobble Royale',color:'#ff7eb6'})}
 function startRound(){ROUND=SHOW[round]=pickRound(round);clearLevel();ROUND.build();var alive=chars.filter(function(c){return c.alive});
  chars.forEach(function(c){c.safe=0;c.score=0;c.team=null;c.bal=0;c.imm=0;c.react=null;c.wv=null;c.mcyc=null;c.st=null;c.ptI=null;c.prey=null;c.spdM=1;if(c.balM)c.balM.visible=false;if(c.teamM)c.teamM.visible=false});
  alive.forEach(function(c){c.qual=0;c.spdM=1;c.stuckT=0;c.bestP=0;c.hamS=-1;c.vx=c.vy=c.vz=0;c.stun=0;c.dive=0;c.res=0;c.gnd=null;c.onG=false;c.wpi=0;c.cp=0;c.padX=null;c.tgt=null;c.think=0;c.w.root.visible=true;c.w.blob.visible=true;c.inX=c.inZ=0;c.tumble=0});
@@ -1001,7 +1002,7 @@ function startRound(){ROUND=SHOW[round]=pickRound(round);clearLevel();ROUND.buil
  $('iTip').textContent='Tip: '+ROUND.tip;$('iTip').style.visibility=ROUL.length>1?'hidden':'';
  var st=document.querySelectorAll('#intro .steps i');for(var i=0;i<NR;i++)st[i].className=i<round?'done':i===round?'on':'';
  show('intro');SFX.whoosh();introT=3.3;updHud();
- var p=player;camX=p.x;camY=p.y+8;camZ=p.z+12;music(true,.35)}
+ var p=player;camX=p.x;camY=p.y+8;camZ=p.z+12;music(true,.35);warm3D()}
 var introT=0;
 function beginCount(){hide('intro');phase='count';cdN=3;cdT=.85;cdShow(3);SFX.tick();hudEl.classList.remove('off');ctlEl.classList.remove('off');joyHome()}
 function goPlay(){phase='play';cdShow('GO!');SFX.go();PR.hap('medium');ROUND.start();music(true,.6);

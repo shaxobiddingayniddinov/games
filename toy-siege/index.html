@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Toy Siege</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
-<script src="../shared/battery.js?v=5"></script>
+<script src="../shared/battery.js?v=6"></script>
 <script src="../shared/pr.js"></script>
 <script src="../shared/three.min.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -1358,9 +1358,10 @@ function tutTick(dt){if(!TUT||!B||B.ph!=='fight')return;TUT.t+=dt;
  else if(TUT.s===3&&TUT.t>5){TUT.s=4;tutClear();TUT=null}}
 // ---------- battle flow ----------
 var BEND=null;
+function warm3D(){if(window.PR_prep)PR_prep({scene:scene,draw:function(){RD.render(scene,cam)},RD:RD,name:'Toy Siege',color:'#ffd23f',mats:[new THREE.MeshBasicMaterial({transparent:true,depthWrite:false}),new THREE.MeshBasicMaterial({transparent:true,depthWrite:false,map:ringTex}),new THREE.MeshBasicMaterial({transparent:true,depthWrite:false,map:discTex}),new THREE.MeshBasicMaterial({transparent:true,depthWrite:false,blending:THREE.AdditiveBlending})]})}
 function enterBattle(o){menuTowers(false);newBattle(o);handSig='';B.sel=-1;buildArena(o.arena);CAMV.mode='battle';hide('lobby');hide('deckV');hide('roadV');hide('nav');show('bh');hide('emoP');
  $('eName').innerHTML=esc(o.eName)+'<small><span class="trop"></span>'+o.eTro+'</small>';hudCrowns(false);resize();buildHand();updHUD();
- B.ph='intro';B.introT=0;music(true,1,124);banner('⚔️ BATTLE!',o.tut?'Training match':ARENAS[o.arena].n,0);SFX.wake()}
+ warm3D();B.ph='intro';B.introT=0;music(true,1,124);banner('⚔️ BATTLE!',o.tut?'Training match':ARENAS[o.arena].n,0);SFX.wake()}
 function endBattle(w){if(!B||B.ph==='end')return;B.ph='end';B.res=w;B.endT=0;B.sel=-1;GH.g.visible=false;GH.zone.visible=false;tutClear();TUT=null;hide('emoP');
  music(false);if(w===0){banner('VICTORY!','',0);SFX.win();PR.notify('success')}else if(w===1){banner('DEFEAT','',1);SFX.lose();PR.notify('error')}else{banner('DRAW','',0);SFX.lose()}
  if(B.ai&&Math.random()<.7)setTimeout(function(){if(B)emote(1,w===1?pick(['😂','🤩','👍']):pick(['😭','😡','👍']))},700)}

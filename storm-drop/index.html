@@ -3,7 +3,7 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Storm Drop: Battle Royale</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
-<script src="../shared/battery.js?v=5"></script>
+<script src="../shared/battery.js?v=6"></script>
 <script src="../shared/pr.js"></script>
 <script src="../shared/three.min.js"></script>
 <style>
@@ -710,6 +710,7 @@ function updPlayer(p,dt){
 /* ============ match flow ============ */
 function cleanupMatch(){P.forEach(function(p){scene.remove(p.m.g);p.m.suit.dispose()});P=[];ME=null;BUL=[];clearSupers();clearParts();clearShells();clearScorch();FEED=[];DN=[];DMGDIR=[];
  if(GS&&GS.drop&&!GS.drop.done){scene.remove(GS.drop.g);scene.remove(GS.drop.mk)}LOOT.forEach(freeLootG);CHESTS.forEach(function(c){LOOTG.remove(c.g);c.gl.material.dispose()});LOOT=[];CHESTS=[];nextRing.visible=false}
+function warm3D(){if(window.PR_prep)PR_prep({scene:scene,draw:function(){RD.render(scene,cam)},RD:RD,name:'Storm Drop',color:'#4fc3ff',mats:[new THREE.MeshBasicMaterial({transparent:true,depthWrite:false}),new THREE.MeshBasicMaterial({transparent:true,depthWrite:false,map:scorchTex}),new THREE.MeshBasicMaterial({transparent:true,depthWrite:false,blending:THREE.AdditiveBlending}),new THREE.MeshBasicMaterial({transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,side:THREE.DoubleSide})]})}
 function startMatch(){
  closeModal();cleanupMatch();PED.visible=false;if(SHOW){scene.remove(SHOW.g);SHOW=null}
  var seed=(Math.random()*1e9)|0;buildMap(seed);spawnLoot();
@@ -720,7 +721,7 @@ function startMatch(){
  PLANE.visible=true;PLANE.rotation.y=Math.atan2(dx,dz);
  SCR='game';menuLook(false);$('menu').classList.add('hidden');$('pauseB').classList.remove('hidden');$('ctl').classList.remove('hidden');$('jumpB').classList.remove('hidden');
  updSlots();updHeal();updSuper();CAMD=58;CAMT.x=GS.pl.ax;CAMT.z=GS.pl.az;snd('plane');setMusic(true,0);
- banner('DROP ZONE',GS.tut?'Tap JUMP to dive!':'16 players · 1 winner','#ffd23d',2.2);if(GS.tut)hint('Tap JUMP to leave the plane',4);stormInit();GS.sm.t+=GS.pl.dur*.6}
+ banner('DROP ZONE',GS.tut?'Tap JUMP to dive!':'16 players · 1 winner','#ffd23d',2.2);if(GS.tut)hint('Tap JUMP to leave the plane',4);stormInit();GS.sm.t+=GS.pl.dur*.6;warm3D()}
 function winMatch(){if(GS.over)return;GS.state='win';GS.winT=0;ME.place=1;snd('win');notify('success');hap('heavy');banner('STORM CHAMPION!','Last one standing','#ffd23d',3);FLASH=.6;
  for(var i=0;i<60;i++)part(ME.x+frnd(-1,1),1.5,ME.z+frnd(-1,1),pick([0xffd23d,0xff7a1a,0x36e6ff,0xff3d9a,0xa6ff3d]),frnd(-5,5),frnd(6,12),frnd(-5,5),frnd(1.2,2),.35,.2,-9,.3)}
 function pauseGame(){if(!playing())return;GS.prev=GS.state;GS.state='pause';JS.on=false;

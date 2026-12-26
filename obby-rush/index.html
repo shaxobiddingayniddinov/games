@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Obby Rush</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
-<script src="../shared/battery.js?v=5"></script>
+<script src="../shared/battery.js?v=6"></script>
 <script src="../shared/pr.js"></script>
 <script src="../shared/three.min.js"></script>
 <style>
@@ -241,6 +241,7 @@ var SEG={
 function segPool(s){if(s===0)return['hops'];if(s===1)return['stairs'];if(s===2)return['kill'];if(s===3)return['beam'];if(s===5)return['pend'];if(s===9)return['boulder'];
   var a=['hops','stairs','beam','kill'];if(s>=4)a.push('move','tramp');if(s>=6)a.push('pend');if(s>=7)a.push('fall','spin');if(s>=10)a.push('boulder');if(s>=12)a.push('blink');var w=Math.floor(s/10);if(w===2)a.push('pill','pill','kill','boulder');if(w===3)a.push('blink','move','spin','pend');return a}
 var lavaZ=[];
+function warm3D(){if(window.PR_prep)PR_prep({scene:scene,draw:function(){R.render(scene,cam)},RD:R,name:'Obby Rush',color:'#ffd23f'})}
 function buildLevel(){O={x:0,z:0};F=[0,1];RT=[-F[1],F[0]];var Y=0,lastSeg='',lat=0;
   for(var s=0;s<STAGES;s++){curStage=s;var w=Math.floor(s/10),pal=WORLDS[w].pal,d=s/(STAGES-1);makeCP(s,Y,pal[s%4]);
     var segs=s<10?1:2,u=4,v=0;
@@ -536,7 +537,7 @@ function showUI(){var play=st==='play';$('hud').classList.toggle('hidden',!play)
   $('start').classList.toggle('hidden',st!=='menu');$('shop').classList.toggle('hidden',st!=='shop');if(st!=='won')$('win').classList.add('hidden');updHUD();if(play)updList();
   if(play&&(!moved||!jumped)){$('hint').innerHTML=TOUCH?'🕹️ Left side — <b>move</b> · ⤒ — <b>jump</b><br>👆 Swipe right side — <b>look</b> · pinch — <b>zoom</b>':'<b>WASD</b> — move · <b>SPACE</b> — jump · <b>E</b> — dance<br><b>Drag mouse</b> — look · <b>wheel</b> — zoom';$('hint').classList.remove('hidden')}else $('hint').classList.add('hidden')}
 function menuTxt(){$('go').textContent=SV.cp>0?'CONTINUE · STAGE '+(SV.cp+1):'PLAY';$('resetB').classList.toggle('hidden',SV.cp===0);$('prog').textContent=SV.wins?'🏆 Beaten '+SV.wins+'× · best stage '+(SV.best+1):'40 stages · 4 worlds · best stage '+(SV.best+1);$('onN').textContent=MAXBOTS+1}
-$('go').onclick=function(){st='play';won=0;spawnAt(SV.cp);showUI();P.snd(523,.12,'triangle',.07,784);chatSys(meName+' joined the server')};
+$('go').onclick=function(){st='play';won=0;spawnAt(SV.cp);showUI();if(!warm3D.on){warm3D.on=1;warm3D()}P.snd(523,.12,'triangle',.07,784);chatSys(meName+' joined the server')};
 $('resetB').onclick=function(){resetRun();spawnAt(0);menuTxt();P.toast('Back to Stage 1','Good luck!')};
 $('homeB').onclick=function(){save();location.href='../'};
 $('menuBtn').onclick=function(){st='menu';AV.A.emote='';save();menuTxt();showUI()};

@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>PODIUM</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
-<script src="../shared/battery.js?v=5"></script>
+<script src="../shared/battery.js?v=6"></script>
 <script src="../shared/pr.js"></script>
 <script src="../shared/three.min.js"></script>
 <style>
@@ -1742,13 +1742,13 @@ function endEV(){if(!EV)return;const e=EV;EV=null;if(e.V)e.V.dispose();if(e.E)e.
 async function startEvent(k){if(online)net.evBegin();const id=++loadN,D=SPORTS[k],t0=performance.now();mode='load';paused=false;clearIn();show('hud',0);show('ctl',0);show('top',0);show('res',0);closeP();ldCard(k);SFX.whoosh();muSet(D.race?'ride':'aim');await new Promise(r=>setTimeout(r,60));if(id!==loadN)return;POD.clear();POD.on=0;endEV();BITS.a.length&&BITS.a.splice(0).forEach(b=>SC.remove(b.m));
  const P2=v=>{$('ldB').style.transform=`scaleX(${v})`},seed=(G.seed||1)*13+G.i*101,S=G.seats.map(s=>({nm:s.nm,id:s.id,kit:s.kit,num:s.num,col:s.col,me:s.me,bot:s.bot,sk:s.sk,rem:online&&!s.me&&(s.pid||D.race&&!net.isHost())?1:0,pid:s.pid||0,i:s.i}));FXV.grey=0;FXV.zoom=0;FXV.ca=0;for(const p of PF.a)p.l=0;for(const p of SK.a)p.l=0;
  const e={k,race:D.race?1:0,D,S,it:2.3,t:0,ui:0,fin:0,fw:[],pc:9};
- try{if(D.race){shadowBox(D.wing?22:24);const r=rng(seed);r();const lk=D.looks[r()*D.looks.length|0],H=D.wing?await buildCanyon(lk,v=>P2(v*.6)):await buildHill(k,lk,v=>P2(v*.6));if(id!==loadN)return;const R=new(D.wing?Flight:Race)(H,S,{wait:online?999:24,mean:G.kind==='tour'?.5+G.lv*.8:1});e.R=R;e.V=new(D.wing?FlyView:RideView)(R);await e.V.load(v=>P2(.6+v*.36));e.me=R.R.find(c=>c.me)||R.R[0];e.H=H;CONF.p=[];CONF.init();WG.add(CONF.m)}
- else{const E=new D.C(k,S,{seed,n:G.short&&D.sn||undefined,lv:G.lv==null?.5:G.lv});await E.load(v=>P2(v*.96));e.E=E;e.me=E.me||E.S[0];CONF.p=[];CONF.init();WG.add(CONF.m)}}
+ try{if(D.race){shadowBox(D.wing?22:24);const r=rng(seed);r();const lk=D.looks[r()*D.looks.length|0],H=D.wing?await buildCanyon(lk,v=>P2(v*.5)):await buildHill(k,lk,v=>P2(v*.5));if(id!==loadN)return;const R=new(D.wing?Flight:Race)(H,S,{wait:online?999:24,mean:G.kind==='tour'?.5+G.lv*.8:1});e.R=R;e.V=new(D.wing?FlyView:RideView)(R);await e.V.load(v=>P2(.5+v*.3));e.me=R.R.find(c=>c.me)||R.R[0];e.H=H;CONF.p=[];CONF.init();WG.add(CONF.m)}
+ else{const E=new D.C(k,S,{seed,n:G.short&&D.sn||undefined,lv:G.lv==null?.5:G.lv});await E.load(v=>P2(v*.8));e.E=E;e.me=E.me||E.S[0];CONF.p=[];CONF.init();WG.add(CONF.m)}}
  catch(x){if(DEBUG)console.error(x);if(id===loadN){P.toast('📡 '+L('Something went wrong.'),'');quit()}return}
  if(id!==loadN){if(e.V)e.V.dispose();if(e.E)e.E.dispose();return}
  // draw once behind the card, so that nothing stops later
- EV=e;P2(1);warm();const wait=DEBUG&&window.FAST?0:1500-(performance.now()-t0);if(wait>0)await new Promise(r=>setTimeout(r,wait));if(id!==loadN)return;mode='play';hudFor(e);if(online)net.loaded();else go()}
-function warm(){try{camEv(EV,.016);CAM.updateMatrixWorld();cellUpd(1);if(EV.H)hillUpd(EV.H);drawEv(EV,.016);PR_warm(SC,()=>renderFrame(.016),[POST&&POST.s],null,RD)}catch(x){if(DEBUG)console.error(x)}}
+ EV=e;P2(.8);await warm(v=>P2(.8+.2*v));if(id!==loadN)return;const wait=DEBUG&&window.FAST?0:1500-(performance.now()-t0);if(wait>0)await new Promise(r=>setTimeout(r,wait));if(id!==loadN)return;mode='play';hudFor(e);if(online)net.loaded();else go()}
+async function warm(on){try{camEv(EV,.016);CAM.updateMatrixWorld();cellUpd(1);if(EV.H)hillUpd(EV.H);drawEv(EV,.016);await PR_prep({scene:SC,draw:()=>renderFrame(.016),small:()=>[POST&&POST.s],RD,on,lang:LG,name:'Podium',color:'#ffd21f',q:QUAL,setQ})}catch(x){if(DEBUG)console.error(x)}}
 function go(){const e=EV;if(!e)return;e.on=1;e.it=2.3;$('load').classList.add('out');setTimeout(()=>{$('load').className='hidden'},420);show('hud',1);show('top',1);show('ctl',e.race);third(e)}
 // the card while the next sport is loading
 function ldCard(k){const D=SPORTS[k];$('load').className='';$('load').innerHTML=`<div class="lc"><div class="lp">${pic(k)}</div><div class="lt"><small>${G.L.length>1?L('EVENT')+' '+(G.i+1)+'/'+G.L.length:esc(G.title||'')}${G.mul>1?` <i class="x2">${L('FINAL')} ×2</i>`:''}</small><h1>${L(D.nm)}</h1><p>${L(D.hint)}</p></div><div class="lb"><i id="ldB"></i></div>${G.L.length>1?`<div class="ls">${G.L.map((q,i)=>`<span class="${i<G.i?'ok':i===G.i?'on':''}">${pic(q)}</span>`).join('')}</div>`:''}</div>`}
@@ -1878,7 +1878,7 @@ function bindEv(m,f){m.addEventListener('click',e=>{if(togSport(e)){f&&f();retur
 function cupPage(){page(`<div class="card nar"><div class="hd"><button class="ib bk" id="c0">‹</button><h2>${L('CUP')}</h2></div>${evN()}${spToggle()}${setOne()}<button class="big shine" id="c1">▶ ${L('START')}</button></div>`);const m=$('page').firstChild;bindOne(m);bindEv(m);$('c0').onclick=()=>{SFX.click();closeP()};$('c1').onclick=()=>{SFX.click();startQuick()}}
 // ---- settings
 const setRowsS=()=>`<div class="rw"><span>${L('Language')}</span>${chips('gL',['EN','UZ','RU'],LG)}</div><div class="rw"><span>${L('Sound')}</span>${chips('gS',['🔊','🔉','🔇'],save.snd?save.nm?1:0:2)}</div><div class="rw"><span>${L('Graphics')}</span>${chips('gG',[L('AUTO'),L('BEAUTY'),L('SAVER')],save.gq|0)}</div>`;
-function bindSet(f){$('page').onclick=e=>{const b=e.target.closest('.chips [data-v]');if(!b)return;const v=+b.dataset.v,g=b.parentNode.id;if(g==='gL'){save.lang=v;langInit();texts()}else if(g==='gS'){save.snd=v<2?1:0;save.nm=v===1?1:0;ac();if(MG)MG.gain.setTargetAtTime(save.snd,AC.currentTime,.03);muSet()}else if(g==='gG'){save.gq=v;save.qa=null;gfxMode()}else return;sv();SFX.sel();f()}}
+function bindSet(f){$('page').onclick=e=>{const b=e.target.closest('.chips [data-v]');if(!b)return;const v=+b.dataset.v,g=b.parentNode.id;if(g==='gL'){save.lang=v;langInit();texts()}else if(g==='gS'){save.snd=v<2?1:0;save.nm=v===1?1:0;ac();if(MG)MG.gain.setTargetAtTime(save.snd,AC.currentTime,.03);muSet()}else if(g==='gG'){save.gq=v;save.qa=null;gfxMode();if(mode==='play'&&EV)warm()}else return;sv();SFX.sel();f()}}
 function setPage(){page(`<div class="card nar"><div class="hd"><button class="ib bk" id="c0">‹</button><h2>${L('SETTINGS')}</h2></div>${setRowsS()}<p class="sm">${L('Turn the phone any way you like')}</p></div>`);$('c0').onclick=()=>{SFX.click();closeP();menu(mPage)};bindSet(setPage)}
 function texts(){txt($('bJ').firstChild,L('JUMP'));txt($('bS').firstChild,L('SHOVE'));txt($('bB').firstChild,L('BOOST'));txt($('spd').lastChild,L('km/h'))}
 // ---- locker room
@@ -1978,7 +1978,7 @@ function tick(dt){rt+=dt;GU.uT.value=rt;CRU.uCh.value=damp(CRU.uCh.value,0,.7,dt
  else return 1;
  CAM.updateMatrixWorld();cellUpd();PF.upd(dt);SK.upd(dt);MK.upd();WX.upd(dt);FL.beg();if(LK&&LK.night||mode==='menu'||mode==='pod')for(const f of FLS)FL.put(f[0],f[1],f[2],f[3],f[4],f[5],f[6]);FL.end();FXV.flash=damp(FXV.flash,0,5,dt)}
 let last=0,fps=60,fN=0,fS=0,gfx30=false,batLow=false,slow2=0;
-function frame(now){requestAnimationFrame(frame);const n=now/1000;let dt=n-last;PR_battery.busy=mode==='play'&&!paused;last=n;if(dt<=0)return;const real=dt;dt=Math.min(dt,.05);if(glOff||window.DBG_MAN)return;const sk=tick(dt);if(!sk&&!window.DBG_NR)renderFrame(dt);if(real<.5&&mode==='play'&&!paused&&EV&&EV.it<=0){fS+=real;fN++;if(fS>2.4){fps=fN/fS;fS=0;fN=0;const lim=gfx30?0:38;if(PR_battery.slow(fps,lim)&&save.gq===0&&QUAL<(PR_battery.cool()?3:2)){if(++slow2>=2){slow2=0;save.qa=QUAL+1;sv();setQ(QUAL+1)}}else slow2=0}}}
+function frame(now){requestAnimationFrame(frame);const n=now/1000;let dt=n-last;PR_battery.busy=mode==='play'&&!paused;last=n;if(dt<=0)return;const real=dt;dt=Math.min(dt,.05);if(glOff||window.DBG_MAN)return;const sk=tick(dt);if(!sk&&!window.DBG_NR)renderFrame(dt);if(real<.5&&mode==='play'&&!paused&&EV&&EV.it<=0){fS+=real;fN++;if(fS>2.4){fps=fN/fS;fS=0;fN=0;const lim=gfx30?0:38;if(PR_battery.slow(fps,lim)&&save.gq===0&&QUAL<PR_battery.top){if(++slow2>=2){slow2=0;save.qa=QUAL+1;sv();setQ(QUAL+1)}}else slow2=0}}}
 function gfxMode(){const g=save.gq|0;if(save.qv!==2){save.qv=2;save.qa=null}PR_battery.free=g===1;PR_battery.heavy=g===0;const s=g===2||(g===0&&batLow);PR_battery.half=s;PR_battery.onslow=()=>{if(!save.gq&&!gfx30&&QUAL>1){save.qa=QUAL-1;sv();setQ(QUAL-1)}slow2=0};const ph=/Mobi|Android|iPhone|iPad/i.test(navigator.userAgent),weak=(navigator.hardwareConcurrency||8)<=4||(navigator.deviceMemory||8)<=3;gfx30=s;setQ(s?3:g===1?0:save.qa!=null?save.qa:ph?(weak&&!/iPhone|iPad/.test(navigator.userAgent)?2:1):0)}
 if(navigator.getBattery)navigator.getBattery().then(b=>{const f=()=>{const l=!b.charging&&b.level<=.2;if(l!==batLow){batLow=l;gfxMode()}};f();b.onlevelchange=b.onchargingchange=f}).catch(()=>{});
 const myName=()=>{let n='';try{n=TG.initDataUnsafe.user.first_name}catch(e){}return String(n||L('Player')).slice(0,14)};

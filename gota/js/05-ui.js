@@ -408,7 +408,7 @@ function frame(now) {
   }
   const drawIt = () => { if (composer) composer.render(); else renderer.render(scene, camera); };
   // the first picture of a battle: everything hidden is drawn once too, so that the first blow or spell does not stop the game
-  if (started && !warmed && window.PR_warm) { warmed = true; PR_warm(scene, drawIt, null, null, renderer); }
+  if (started && !warmed && window.PR_prep) { warmed = true; PR_prep({ scene, draw: drawIt, RD: renderer, name: 'Gota', color: '#ffb347', lang: { en: 0, uz: 1, ru: 2 }[LANG] }); return; }
   drawIt();
   if (started) { if (Modes.td) Modes.frame(dt); else { fowFrame(dt); drawOverlay(dt); drawMinimap(); updateHud(dt); if (!Modes.on) runesDraw(); Ctl.tick(dt); Sel.tick(dt); Keys.tick(); patrolTick(dt); followTick(dt); Console.frame(dt); gameplayTick(dt); if (Modes.on) Modes.frame(dt); } }
 }

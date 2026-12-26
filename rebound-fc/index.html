@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Rebound FC</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
-<script src="../shared/battery.js?v=5"></script>
+<script src="../shared/battery.js?v=6"></script>
 <script src="../shared/pr.js"></script>
 <script src="../shared/three.min.js"></script>
 <script src="../server/futsal-sim.js?v=3"></script>
@@ -638,9 +638,9 @@ function startLocal(c){cfg=c;mode='local';me=0;camSide=1;M=F.newMatch({magic:c.m
  heroes=c.heroes.slice();names=heroes.map((h,i)=>i?HERO[h].n:'');if(c.boss)names[1]='👑 '+BOSSN[c.w];cels=[save.cel,1+rnd()*6|0,rnd()*7|0,1+rnd()*6|0];magicOn=c.magic;fromM();enterGame(c.ar);save.games++;sv();P.track('any','play',1)}
 function enterGame(ar){for(const i of['menu','page','heroP','top','rpl'])$(i).classList.add('hidden');for(const i of['hud','ctl','chips','emoB'])$(i).classList.remove('hidden');$('goals2').classList.toggle('hidden',!(cfg&&cfg.t==='tour'&&mode==='local'));if(ARENA!==ar||!FLT)setEnv(ar);setBall(save.ball);LEDTXT='GOAL!';
  ST={g:0,perf:0,reb:0,vol:0,orb:0};replayUI(false);goalAt=null;celOn=false;goalT=0;rpDone=0;LS={};kc=-1;ended=0;hitS=slowT=0;greyT=0;RP=null;REC.length=0;recT=0;trail.length=0;hint='';hintT=2;lastIn='';inRel();setCtl();paused=false;inGame=true;cam.x=Math.sin(2.4)*19;cam.y=7.5;cam.z=Math.cos(2.4)*17*camSide;cam.tx=cam.tz=0;cam.fov=58;
- $('nA').textContent=me%2?names[0]||Tx('BLUE'):Tx('You');$('nB').textContent=me%2?Tx('You'):names[1]||Tx('RED');$('tA').style.setProperty('--c','#1f6bf0');$('tB').style.setProperty('--c','#e8283c');bScore=['',''];$('bUi').textContent=SUI[heroes[me]][1];vsShow();duck(.2,.6);muSet('mat');SFX.swish();warm3D()}
+ $('nA').textContent=me%2?names[0]||Tx('BLUE'):Tx('You');$('nB').textContent=me%2?Tx('You'):names[1]||Tx('RED');$('tA').style.setProperty('--c','#1f6bf0');$('tB').style.setProperty('--c','#e8283c');bScore=['',''];$('bUi').textContent=SUI[heroes[me]][1];vsShow();muSet('mat');warm3D().then(()=>{if(inGame){duck(.2,.6);SFX.swish()}})}
 // everything is drawn once behind the start card, so that nothing stops in the match
-function warm3D(){if(!window.PR_warm)return;const q=PL[0].mesh,m=new T3.SkinnedMesh(q.geometry,MGH);m.bind(q.skeleton,q.bindMatrix);SC.add(m);PR_warm(SC,()=>renderFrame(),[POST&&POST.s],null,RD);SC.remove(m)}
+function warm3D(){if(!window.PR_prep)return Promise.resolve();PL.forEach((p,i)=>p.set(heroes[i],kits[i&1],[7,9,10,11][i]));KP.forEach((k,t)=>k.set(-1,kits[t],'1'));const q=PL[0].mesh,m=new T3.SkinnedMesh(q.geometry,MGH);m.bind(q.skeleton,q.bindMatrix);SC.add(m);return PR_prep({scene:SC,draw:()=>renderFrame(),small:()=>[POST&&POST.s],RD,lang:save.lang|0,name:'Rebound FC',color:'#ffd23f',q:QUAL,setQ,done:()=>SC.remove(m)})}
 let LEDTXT='',bScore=['',''];
 function vsShow(){const v=$('vs'),l=mode==='local'&&cfg;let a='';if(l&&cfg.t==='tour')a=Tx(TYP[cfg.k][0])+' · '+(cfg.k===0?Tx(ARN[cfg.w].n):cfg.k===1?Tx('Supers charge 3x faster'):cfg.k===2?Tx('Orbs with powers drop on the pitch'):cfg.k===3?Tx('First to {0}',3):BOSSN[cfg.w]);else a=Tx(ARN[ARENA].n);v.innerHTML='<small>'+esc(a)+'</small>'+esc(HERO[heroes[me&1]].n)+' + '+esc(HERO[heroes[(me&1)+2]].n)+'<small>VS</small>'+esc(HERO[heroes[1-(me&1)]].n)+' + '+esc(HERO[heroes[3-(me&1)]].n);v.classList.remove('hidden')}
 // ================= BIG WORDS =================
@@ -756,7 +756,7 @@ function tick(dt,blind){let vdt=dt;
  if(inGame&&!paused){cdT=Math.max(0,cdT-dt);cutT=Math.max(0,cutT-dt);sendIn();if(mode==='local'){vdt=simStep(dt);fromM()}else net.render();if(V.ph==='play'||(goalAt&&goalT<.42&&!RP))recStep(vdt);goalStep(dt);hudStep();hintStep(dt)}
  else if(paused&&mode==='local'){return}
  rt+=dt;const near=V.o>=0?1-Math.min(Math.abs((V.o&1?L-V.b.y:V.b.y))/9,1):0;bedStep(dt,mode==='menu'?.18:V.ph==='goal'?.95:.38+near*.45);if(blind){rt+=0;partStep(dt);txtStep(dt);camUpdate(dt);if(RP){RP.t+=dt*.5;if(RP.t>=RP.t1){RP=null;replayUI(false)}}return}draw(RP?dt:vdt||.0001);
- const now=performance.now();if(now-lastTouch<6000&&document.visibilityState==='visible'){fps=lerp(fps,1/dt,.04);if(!save.gq&&inGame&&QUAL<(PR_battery.cool()?3:2)){if(PR_battery.slow(fps,46))badT+=dt;else badT=Math.max(0,badT-dt*.5);if(badT>2.6){badT=0;fps=60;setQ(QUAL+1);save.qa=QUAL;sv()}}}}
+ const now=performance.now();if(now-lastTouch<6000&&document.visibilityState==='visible'){fps=lerp(fps,1/dt,.04);if(!save.gq&&inGame&&QUAL<PR_battery.top){if(PR_battery.slow(fps,46))badT+=dt;else badT=Math.max(0,badT-dt*.5);if(badT>2.6){badT=0;fps=60;setQ(QUAL+1);save.qa=QUAL;sv()}}}}
 let gfx30=false,batLow=false;
 function gfxMode(){const g=save.gq|0;if(save.qv!==2){save.qv=2;save.qa=null}PR_battery.free=g===1;PR_battery.heavy=g===0;const sv_=g===2||(g===0&&batLow),ph=/Mobi|Android|iPhone|iPad/i.test(navigator.userAgent);gfx30=sv_;PR_battery.half=sv_;PR_battery.onslow=()=>{if(!save.gq&&!gfx30&&QUAL>1){save.qa=QUAL-1;sv();setQ(QUAL-1)}badT=0;fps=60};setQ(sv_?3:g===1?0:save.qa!=null?save.qa:ph?1:0)}
 if(navigator.getBattery)navigator.getBattery().then(b=>{const f=()=>{const l=!b.charging&&b.level<=.2;if(l!==batLow){batLow=l;if(!save.gq)gfxMode()}};b.addEventListener('levelchange',f);b.addEventListener('chargingchange',f);f()}).catch(()=>{});
@@ -813,7 +813,7 @@ const heroPop=()=>{const c=HERO[menuH].g;ring(0,.05,0,c,2.4,.5);burst(0,.8,0,20,
 // ---- pause and settings
 const setRow=(id,n,v)=>`<button class="setb" id="${id}"><span>${n}</span><b>${esc(v)}</b></button>`;
 const setRows=()=>setRow('sC','🎮 '+esc(Tx('CONTROLS')),Tx(save.ctl?'ARROWS':'JOYSTICK'))+setRow('sS','🔊 '+esc(Tx('SOUND')),Tx(save.snd?save.nm?'Sound: no music':'Sound: all':'Sound: off').replace(/^[^:]+: /,''))+setRow('sG','🖥 '+esc(Tx('GRAPHICS')),Tx(['AUTO','BEAUTY','SAVER'][save.gq|0]))+setRow('sL','🌐 '+esc(Tx('LANGUAGE')),['English','O‘zbek','Русский'][save.lang]);
-function bindSet(re){btn('sC',()=>{save.ctl=save.ctl?0:1;save.ctlOk=1;sv();setCtl();re()});btn('sS',()=>{sndMode();re()});btn('sG',()=>{save.gq=((save.gq|0)+1)%3;delete save.qa;sv();gfxMode();re()});btn('sL',()=>{save.lang=(save.lang+1)%3;sv();langAll();bScore=['',''];g2Key=chipKey='';re()})}
+function bindSet(re){btn('sC',()=>{save.ctl=save.ctl?0:1;save.ctlOk=1;sv();setCtl();re()});btn('sS',()=>{sndMode();re()});btn('sG',()=>{save.gq=((save.gq|0)+1)%3;delete save.qa;sv();gfxMode();re();if(inGame)warm3D()});btn('sL',()=>{save.lang=(save.lang+1)%3;sv();langAll();bScore=['',''];g2Key=chipKey='';re()})}
 function settingsUI(){page(`<div class="card" style="margin:auto"><h2>⚙️</h2>${setRows()}<button class="big gray" id="sB_">↩ ${esc(Tx('BACK'))}</button></div>`);bindSet(settingsUI);btn('sB_',()=>toMenu())}
 function pause(){if(!inGame||paused)return;if(RP){skipReplay();return}paused=true;inRel();page(`<div class="card" style="margin:auto"><h2>${esc(Tx('PAUSED'))}</h2><button class="big" id="pR">▶ ${esc(Tx('RESUME'))}</button>${setRows()}<button class="big gray sm" id="pQ">🚪 ${esc(Tx('QUIT MATCH'))}</button></div>`,'',1);bindSet(()=>{paused=false;pause()});btn('pR',resume);btn('pQ',()=>{if(mode==='online')net.close();toMenu()})}
 function resume(){if(!paused)return;show('page',false);paused=false;last=performance.now();setCtl()}
