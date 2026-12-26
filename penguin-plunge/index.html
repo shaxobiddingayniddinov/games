@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Penguin Plunge</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
-<script src="../shared/battery.js?v=5"></script>
+<script src="../shared/battery.js?v=6"></script>
 <script src="../shared/pr.js"></script>
 <script src="../shared/three.min.js"></script>
 <style>
@@ -292,10 +292,11 @@ function updMenu(){$('mCoins').textContent=PR.coins;$('mBest').textContent=S.bes
 
 /* ===== flow ===== */
 function toMenu(){S.mode='menu';resetWorld();hide('over');hide('pause');$('hud').classList.add('off');$('shield').classList.remove('on');hint();show('menu');buildSkins();updMenu();setWind(0,300)}
+function warm3D(){if(window.PR_prep)PR_prep({scene:scene,draw:function(){R.render(scene,cam)},RD:R,name:'Penguin Plunge',color:'#5fd0ff'})}
 function startRun(){ac();startWind();hide('menu');hide('over');hide('pause');resetWorld();S.mode='play';S.t=0;S.speed=15;S.runs++;$('hud').classList.remove('off');$('bestB').textContent='BEST '+S.best;$('fishV').textContent=0;$('distV').textContent=0;
  PR.track('plunge','play',1);SFX.whoosh();hap('medium');banner('GO!');
  if(S.first){hint('👆 Drag to steer · Tap to jump',5000)}
- S.hopQ=0}
+ S.hopQ=0;warm3D()}
 function crash(){if(S.mode!=='play')return;S.mode='crash';pen.visible=true;S.crashT=0;S.shake=1;SFX.crash();hap('heavy');PR.notify('error');flash('#fff',.6);hint();$('shield').classList.remove('on');bubble.visible=false;
  puff(S.x,.8,S.z-.5,28,0xffffff,5,5);S.cvx=rnd(-3,3);S.cvy=9;S.cvz=-S.speed*.5;S.cx=S.x;S.cy=S.y+.5;S.cz=S.z;sled.visible=true;S.sledV=[rnd(-5,5),7,-S.speed*.4]}
 function endRun(){S.mode='over';var m=Math.floor(-S.z);S.meters=m;var coins=S.fish+Math.floor(m/25);S.coins=coins;var nb=m>S.best;if(nb){S.best=m;PR.set('pp_best',m)}

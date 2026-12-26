@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Chain Crew</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
-<script src="../shared/battery.js?v=5"></script>
+<script src="../shared/battery.js?v=6"></script>
 <script src="../shared/pr.js"></script>
 <script src="../shared/three.min.js"></script>
 <style>
@@ -1666,8 +1666,9 @@ function enterGame(){
  $('hud').classList.remove('hidden');$('ctl').classList.toggle('hidden',!TOUCH);$('keys').classList.toggle('hidden',TOUCH);$('prog').classList.remove('hidden');
  modeUI();raceReset();buildProg();showZone(segAt(c.y));if(CFG.mod&&!CFG.fr)setTimeout(()=>{if(inGame&&CFG.mod)showBanner(MODS[CFG.mod].e+' '+MODS[CFG.mod].n,MODS[CFG.mod].d)},2700);
  // everything is drawn once now, so that nothing stops while people jump
- if(window.PR_warm)PR_warm(SC,()=>renderFrame(),[POST&&POST.s],null,RD);
+ warm3D();
  }
+function warm3D(){if(window.PR_prep)PR_prep({scene:SC,draw:()=>renderFrame(),small:()=>[POST&&POST.s],RD,name:'Chain Crew',color:'#ffb52e',q:QUAL,setQ})}
 function toMenu(){
  if(inGame)endRun(false);inGame=false;paused=false;mode='menu';M=null;V=[];net.close();
  ['hud','ctl','keys','prog','emoP','panel','netP'].forEach(id=>$(id).classList.add('hidden'));$('resp').classList.remove('on');$('fxr').innerHTML='';showHint(null);
@@ -1927,7 +1928,7 @@ function applyIn(p){const w=worldDir();p.inp.x=w[0];p.inp.z=w[1];p.inp.j=IN.j;p.
 // ---- power: AUTO, BEAUTY and SAVER ----
 let stillN=0,capF=0,batLow=false,nextF=0;const PHONE=TOUCH&&Math.min(screen.width,screen.height)<900;
 function gfxMode(){const m=save.gq|0;PR_battery.free=m===1;PR_battery.heavy=m===0;const sv2=m===2||m===0&&batLow;capF=sv2?33.3:0;PR_battery.half=sv2;PR_battery.onslow=()=>{if(!save.gq&&!capF&&QUAL>1)setQ(QUAL-1);slowT=slowN=0};setQ(m===1?0:sv2?3:PHONE?1:0);slowT=slowN=0;cam.touchT=8}
-function gfxNext(){save.gq=((save.gq|0)+1)%3;sv();gfxMode();return gfxName()}
+function gfxNext(){save.gq=((save.gq|0)+1)%3;sv();gfxMode();if(inGame)warm3D();return gfxName()}
 const gfxName=()=>['AUTO','BEAUTY','SAVER'][save.gq|0];
 if(navigator.getBattery)navigator.getBattery().then(b=>{const f=()=>{const l=!b.charging&&b.level<=0.2;if(l!==batLow){batLow=l;if(!(save.gq|0))gfxMode()}};b.addEventListener('levelchange',f);b.addEventListener('chargingchange',f);f()}).catch(()=>{});
 function frame(ts){
@@ -1941,7 +1942,7 @@ function frame(ts){
   // a still picture behind a panel is drawn once, then the phone rests
   if(paused){if(++stillN<4||stillN%30===0)draw(0.0001,al)}else{stillN=0;draw(dt,al)}
   // a phone that cannot keep up gets a softer picture step by step
-  if(inGame&&!paused&&!document.hidden&&cam.touchT>0&&QUAL<(PR_battery.cool()?4:2)&&save.gq!==1){cam.touchT-=dt;slowT+=rd;if(++slowN===90){if(PR_battery.slow(slowN/slowT,capF>20?24:46))setQ(QUAL+1);slowT=slowN=0}}
+  if(inGame&&!paused&&!document.hidden&&cam.touchT>0&&QUAL<PR_battery.top&&save.gq!==1){cam.touchT-=dt;slowT+=rd;if(++slowN===90){if(PR_battery.slow(slowN/slowT,capF>20?24:46))setQ(QUAL+1);slowT=slowN=0}}
  }catch(e){if(DEBUG)console.error(e);else throw e}}
 function flushEv(){if(!M)return;const ev=M.ev;M.ev=[];if(mode==='online'&&net.isHost())net.evq.push(...ev);for(const e of ev){if(mode==='menu'&&e.k!=='cru')continue;onEv(e)}}
 // ================= EVENTS (sounds, particles, coins) =================

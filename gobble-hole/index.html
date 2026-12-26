@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Gobble Hole</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
-<script src="../shared/battery.js?v=5"></script>
+<script src="../shared/battery.js?v=6"></script>
 <script src="../shared/pr.js"></script>
 <script src="../shared/three.min.js"></script>
 <style>
@@ -512,8 +512,9 @@ function spawnTxt(t,big){if(!player)return;tV.set(player.x+(Math.random()-.5)*pl
 function scBump(){scEl.classList.add('bump');clearTimeout(scBump.t);scBump.t=setTimeout(function(){scEl.classList.remove('bump')},110);var c=$('combo');if(combo>=5){c.classList.add('on');$('comboV').textContent='×'+combo;clearTimeout(c.t);c.t=setTimeout(function(){c.classList.remove('on')},700)}}
 
 // ---------- flow ----------
+function warm3D(){if(window.PR_prep)PR_prep({scene:scene,draw:function(){RD.render(scene,cam)},RD:RD,name:'Gobble Hole',color:'#b06bff'})}
 function startGame(){hide('menu');hide('over');hide('pause');hide('dead');ac();setupRound(false);roundT=120+UPS.t*10;timeLeft=roundT;lastTick=11;combo=0;maxCombo=0;paused=false;slow=1;
- camX=player.x;camZ=player.z;camD=10+player.dr*3.4;state='count';cdN=3;cdT=.8;cdShow(3);SFX.count();updHud();hudEl.classList.add('off')}
+ camX=player.x;camZ=player.z;camD=10+player.dr*3.4;state='count';cdN=3;cdT=.8;cdShow(3);SFX.count();updHud();hudEl.classList.add('off');warm3D()}
 function showOver(){if(state==='over')return;state='over';var rl=rankList(),rank=rl.indexOf(player)+1,score=Math.round(player.mass*10);
  var coins=[60,40,30,22,15,10][rank-1]+Math.round(player.mass/35);PR.add(coins);earned=coins;
  var nb=score>best;if(nb){best=score;PR.set('gh_best',best)}
