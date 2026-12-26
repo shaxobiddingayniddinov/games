@@ -384,6 +384,12 @@ async function onMessage(env, m) {
       const code = pd[1].toUpperCase();
       return api(env, 'sendMessage', { chat_id: m.chat.id, text: `🏅 <b>PODIUM</b>\n\nRoom / Xona: <code>${code}</code> 👇`, parse_mode: 'HTML', reply_markup: { inline_keyboard: [[{ text: t.play, web_app: { url: APP + 'podium/?room=' + code } }]] } });
     }
+    const bs = /^bs_([A-Za-z0-9]{5})$/.exec(p);
+    if (bs) { // friend invite to a Black Sector room
+      await track(env, m.from, 'bs_invite');
+      const code = bs[1].toUpperCase();
+      return api(env, 'sendMessage', { chat_id: m.chat.id, text: `🎯 <b>BLACK SECTOR</b>\n\nRoom / Xona: <code>${code}</code> 👇`, parse_mode: 'HTML', reply_markup: { inline_keyboard: [[{ text: t.play, web_app: { url: APP + 'black-sector/?room=' + code } }]] } });
+    }
     const rf = /^rf_([A-Za-z0-9]{5})$/.exec(p);
     if (rf) { // friend invite to a Riftbow room
       await track(env, m.from, 'rf_invite');
