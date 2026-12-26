@@ -935,7 +935,7 @@ function matchOver(e){const S=VW.S,p=S.p[VW.me],on=NET.on;if(!p){toMenu();return
 // ================= ONLINE 2: THE ROOM. Friends meet by a code or a link, two teams of five, bots sit on the empty chairs =================
 const WSU=(DEBUG&&QS.get('ws'))||'wss://playrush-sector.shaxobiddingayniddinov1234.workers.dev/sector',PGU='https://shaxobiddingayniddinov.github.io/games/black-sector/?room=';
 // when the bot knows bs_<CODE> (bot/worker.js), set this to 1: then the link opens the game inside Telegram
-const BOTL=0,BOT_LINK='https://t.me/PlayRushGames_bot?start=bs_';
+const BOTL=1,BOT_LINK='https://t.me/PlayRushGames_bot?start=bs_';
 const RM={ws:null,room:null,code:'',make:0,tok:'',st:'',tr:0,t0:0,rx:0,ping:0,msg:'',pg:{},id:0,tm:0,joined:0,want:null};
 const SGN=['Cover me','Go, go!','Enemy here','Wait','Help me','Quiet','Well done','Thank you'],SGI=['shield','open','fire','pause','defuse','crouch','bar','snd'];
 const cap=c=>(c||'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,5),setPg=()=>[0,1].map(k=>save.hs[k]||BSIM.TEAM[k][0]),setGn=()=>setPg().map((q,k)=>save.gs[k]||BSIM.HERO[q].g);
