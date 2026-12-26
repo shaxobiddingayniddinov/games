@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>PODIUM</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
-<script src="../shared/battery.js?v=4"></script>
+<script src="../shared/battery.js?v=5"></script>
 <script src="../shared/pr.js"></script>
 <script src="../shared/three.min.js"></script>
 <style>
@@ -1748,7 +1748,7 @@ async function startEvent(k){if(online)net.evBegin();const id=++loadN,D=SPORTS[k
  if(id!==loadN){if(e.V)e.V.dispose();if(e.E)e.E.dispose();return}
  // draw once behind the card, so that nothing stops later
  EV=e;P2(1);warm();const wait=DEBUG&&window.FAST?0:1500-(performance.now()-t0);if(wait>0)await new Promise(r=>setTimeout(r,wait));if(id!==loadN)return;mode='play';hudFor(e);if(online)net.loaded();else go()}
-function warm(){try{camEv(EV,.016);CAM.updateMatrixWorld();cellUpd(1);if(EV.H)hillUpd(EV.H);RD.compile(SC,CAM);drawEv(EV,.016);renderFrame(.016)}catch(x){if(DEBUG)console.error(x)}}
+function warm(){try{camEv(EV,.016);CAM.updateMatrixWorld();cellUpd(1);if(EV.H)hillUpd(EV.H);drawEv(EV,.016);PR_warm(SC,()=>renderFrame(.016),[POST&&POST.s],null,RD)}catch(x){if(DEBUG)console.error(x)}}
 function go(){const e=EV;if(!e)return;e.on=1;e.it=2.3;$('load').classList.add('out');setTimeout(()=>{$('load').className='hidden'},420);show('hud',1);show('top',1);show('ctl',e.race);third(e)}
 // the card while the next sport is loading
 function ldCard(k){const D=SPORTS[k];$('load').className='';$('load').innerHTML=`<div class="lc"><div class="lp">${pic(k)}</div><div class="lt"><small>${G.L.length>1?L('EVENT')+' '+(G.i+1)+'/'+G.L.length:esc(G.title||'')}${G.mul>1?` <i class="x2">${L('FINAL')} ×2</i>`:''}</small><h1>${L(D.nm)}</h1><p>${L(D.hint)}</p></div><div class="lb"><i id="ldB"></i></div>${G.L.length>1?`<div class="ls">${G.L.map((q,i)=>`<span class="${i<G.i?'ok':i===G.i?'on':''}">${pic(q)}</span>`).join('')}</div>`:''}</div>`}
@@ -1978,8 +1978,8 @@ function tick(dt){rt+=dt;GU.uT.value=rt;CRU.uCh.value=damp(CRU.uCh.value,0,.7,dt
  else return 1;
  CAM.updateMatrixWorld();cellUpd();PF.upd(dt);SK.upd(dt);MK.upd();WX.upd(dt);FL.beg();if(LK&&LK.night||mode==='menu'||mode==='pod')for(const f of FLS)FL.put(f[0],f[1],f[2],f[3],f[4],f[5],f[6]);FL.end();FXV.flash=damp(FXV.flash,0,5,dt)}
 let last=0,fps=60,fN=0,fS=0,gfx30=false,batLow=false,slow2=0;
-function frame(now){requestAnimationFrame(frame);const n=now/1000;let dt=n-last;if(gfx30&&dt<.0303)return;last=n;if(dt<=0)return;const real=dt;dt=Math.min(dt,.05);if(glOff||window.DBG_MAN)return;const sk=tick(dt);if(!sk&&!window.DBG_NR)renderFrame(dt);if(real<.5&&mode==='play'&&!paused&&EV&&EV.it<=0){fS+=real;fN++;if(fS>2.4){fps=fN/fS;fS=0;fN=0;const lim=gfx30?0:38;if(PR_battery.slow(fps,lim)&&save.gq===0&&QUAL<3){if(++slow2>=2){slow2=0;save.qa=QUAL+1;sv();setQ(QUAL+1)}}else slow2=0}}}
-function gfxMode(){const g=save.gq|0;if(save.qv!==2){save.qv=2;save.qa=null}PR_battery.free=g===1;PR_battery.heavy=g===0;const s=g===2||(g===0&&batLow),ph=/Mobi|Android|iPhone|iPad/i.test(navigator.userAgent),weak=(navigator.hardwareConcurrency||8)<=4||(navigator.deviceMemory||8)<=3;gfx30=s;setQ(s?3:g===1?0:save.qa!=null?save.qa:ph?(weak&&!/iPhone|iPad/.test(navigator.userAgent)?2:1):0)}
+function frame(now){requestAnimationFrame(frame);const n=now/1000;let dt=n-last;PR_battery.busy=mode==='play'&&!paused;last=n;if(dt<=0)return;const real=dt;dt=Math.min(dt,.05);if(glOff||window.DBG_MAN)return;const sk=tick(dt);if(!sk&&!window.DBG_NR)renderFrame(dt);if(real<.5&&mode==='play'&&!paused&&EV&&EV.it<=0){fS+=real;fN++;if(fS>2.4){fps=fN/fS;fS=0;fN=0;const lim=gfx30?0:38;if(PR_battery.slow(fps,lim)&&save.gq===0&&QUAL<(PR_battery.cool()?3:2)){if(++slow2>=2){slow2=0;save.qa=QUAL+1;sv();setQ(QUAL+1)}}else slow2=0}}}
+function gfxMode(){const g=save.gq|0;if(save.qv!==2){save.qv=2;save.qa=null}PR_battery.free=g===1;PR_battery.heavy=g===0;const s=g===2||(g===0&&batLow);PR_battery.half=s;PR_battery.onslow=()=>{if(!save.gq&&!gfx30&&QUAL>1){save.qa=QUAL-1;sv();setQ(QUAL-1)}slow2=0};const ph=/Mobi|Android|iPhone|iPad/i.test(navigator.userAgent),weak=(navigator.hardwareConcurrency||8)<=4||(navigator.deviceMemory||8)<=3;gfx30=s;setQ(s?3:g===1?0:save.qa!=null?save.qa:ph?(weak&&!/iPhone|iPad/.test(navigator.userAgent)?2:1):0)}
 if(navigator.getBattery)navigator.getBattery().then(b=>{const f=()=>{const l=!b.charging&&b.level<=.2;if(l!==batLow){batLow=l;gfxMode()}};f();b.onlevelchange=b.onchargingchange=f}).catch(()=>{});
 const myName=()=>{let n='';try{n=TG.initDataUnsafe.user.first_name}catch(e){}return String(n||L('Player')).slice(0,14)};
 let rsz=0;const onSize=()=>{clearTimeout(rsz);rsz=setTimeout(()=>{layout();if(EV){EV.tw=0;EV.mh=0;if(EV.on&&mode==='play'){const t=$('tip').className;hudRows()}}},60)};addEventListener('resize',onSize);addEventListener('orientationchange',onSize);
