@@ -11,12 +11,12 @@ function sockOpen(url){if(RM.ws){const o=RM.ws;RM.ws=null;try{o.close()}catch(e)
 const urlOf=()=>WSU+(RM.make&&!RM.code?'?new=1':'?room='+RM.code);
 function netJoin(code,make){RM.code=make?'':cap(code);RM.make=make?1:0;RM.msg='';RM.joined=0;RM.tr=0;RM.room=null;const r=save.rm;RM.tok=!make&&r&&r.c===RM.code&&Date.now()-r.t<36e5?r.k:'';RM.st='in';waitPage(L('Connecting...'));sockOpen(urlOf())}
 // the line is gone: try again and again for a minute, the seat is kept
-function sockGone(){if(!RM.st)return;NET.lost=1;if(!RM.joined&&RM.tr>=3){netEnd(L('No connection. Check your internet.'),1);return}if(RM.tr>=16){netEnd(L('The connection is lost'),1);return}const d=[.3,.8,1.5,2.5][RM.tr]||4;RM.tr++;if(NET.on&&mode==='play')line(L('Connection lost, coming back...'),6,'r');else if(RM.joined&&mode==='room'&&!$('sG'))lobby();clearTimeout(RM.tm);RM.tm=setTimeout(()=>{if(RM.st&&!RM.ws)sockOpen(urlOf())},d*1000)}
+function sockGone(){if(!RM.st)return;NET.lost=1;if(!RM.joined&&RM.tr>=3){netEnd(L('No connection. Check your internet.'),1);return}if(RM.tr>=16){netEnd(L('The connection is lost'),1);return}const d=[.3,.8,1.5,2.5][RM.tr]||4;RM.tr++;if(NET.on&&mode==='play'){RM.ln=1;line(L('Connection lost, coming back...'),6,'r')}else if(RM.joined&&mode==='room'&&!$('sG'))lobby();clearTimeout(RM.tm);RM.tm=setTimeout(()=>{if(RM.st&&!RM.ws)sockOpen(urlOf())},d*1000)}
 function netEnd(msg,keep){const was=RM.st;RM.st='';clearTimeout(RM.tm);const q=RM.ws;RM.ws=null;if(q)try{q.close()}catch(e){}RM.room=null;RM.joined=0;NET.on=0;NET.S=null;NET.lost=0;NET.idle=0;if(!keep){save.rm=null;sv()}if(was){toMenu();if(msg){RM.msg=msg;friends()}}}
 function netLeave(){NET.send({t:'bye'});netEnd('')}
 function netMsg(m){switch(m.t){
  case'room':{const was=RM.room;RM.room=m;RM.code=m.code;RM.tok=m.tok;RM.st='on';RM.tr=0;RM.joined=1;NET.lost=0;save.rm={c:m.code,k:m.tok,t:Date.now()};sv();if(m.st==='lobby'&&!(NET.on&&mode==='play')&&mode!=='over'){const n=m.seats.filter(q=>q&&q.on).length;if(was&&n>was.seats.filter(q=>q&&q.on).length){sfx('ui');hap()}if(mode==='room'){if(!$('sG'))lobby()}else toRoom()}else if(mode==='over')overBtns();if(NET.on&&NET.S&&m.st==='play'){m.seats.forEach((q,i)=>{const p=NET.S.p[i];p.nm=q?q.n:'';p.hum=i===NET.me||(q&&!q.b)?1:0});if(mode==='play')teamList()}break}
- case'f':{RM.note='';const r=netFull(m),S=NET.S;NET.on=1;NET.lost=0;netShow(S,r,m);break}
+ case'f':{RM.note='';const r=netFull(m),S=NET.S;NET.on=1;NET.lost=0;netShow(S,r,m);if(RM.ln){RM.ln=0;if(!r&&mode==='play')line(L('You are in the match'),1.2)}break}
  case's':netSnap(m);break;
  case'sg':{const S=VW.S,p=S&&S.p[m.i];if(!p||!NET.on)break;signShow(m);break}
  case'pong':RM.ping=performance.now()-(RM.pg[m.id]||performance.now());delete RM.pg[m.id];break;
