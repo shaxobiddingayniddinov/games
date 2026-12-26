@@ -1,0 +1,2 @@
+// a slow, shaky line between the page and the room server: node t/slow.js port target delay jitter
+const net=require('net');const[,,p,to,D,J]=process.argv.map(Number);net.createServer(c=>{const s=net.connect(to);const pipe=(a,b)=>{let last=0;a.on('data',d=>{const t=Math.max(last+.1,Date.now()+D+Math.random()*J*(Math.random()<.08?4:1));last=t;setTimeout(()=>b.writable&&b.write(d),t-Date.now())});a.on('close',()=>setTimeout(()=>b.destroy(),D));a.on('error',()=>{})};c.setNoDelay(true);s.setNoDelay(true);pipe(c,s);pipe(s,c)}).listen(p);

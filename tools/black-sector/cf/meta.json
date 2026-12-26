@@ -1,0 +1,1 @@
+{"main_module":"sector.mjs","compatibility_date":"2026-12-01","bindings":[{"type":"durable_object_namespace","name":"SECTOR","class_name":"Sector"}],"migrations":{"new_tag":"v1","new_sqlite_classes":["Sector"]},"observability":{"enabled":false}}

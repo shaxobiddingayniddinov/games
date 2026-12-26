@@ -1,0 +1,3 @@
+// test server where the person on seat 0 (and seat 5 later) is put in front of a rival with 1 life left
+const B=require('/home/user/games/server/sector-sim.js');B.TIME.prep=5;B.TIME.act=40;process.env.PORT=8894;require('/home/user/games/server/server.js');
+const R=require('/home/user/games/server/sector.js').rooms;let ta=0;setInterval(()=>{for(const r of R.values()){const S=r.S;if(!S||S.ph!=='act'){ta=0;continue}ta+=.15;for(const[i,t]of[[0,5],[5,16]]){const p=S.p[i];if(ta>t&&p.al){const e=S.p.find(q=>q.al&&q.sd!==p.sd&&!q.hum);if(!e)continue;p.hp=1;p.ar=0;p.x=e.x+Math.cos(e.a)*1.4;p.y=e.y+Math.sin(e.a)*1.4;p.z=e.z||0}}}},150);

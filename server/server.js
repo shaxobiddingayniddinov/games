@@ -8,6 +8,7 @@ const Futsal = require('./futsal.js');
 const Mafia = require('./mafia.js');
 const Gota = require('./gota.js');
 const Zarb = require('./zarb.js');
+const Sector = require('./sector.js');
 const PORT = process.env.PORT || 8080, TICK = 1 / 30, MAX = 80, VIEW = 1400, LINGER = 75;
 const sim = new Sim({ minSnakes: 20, trackFood: true });
 sim.fa.length = 0;
@@ -18,6 +19,7 @@ const server = http.createServer((req, res) => {
   if ((req.url || '').startsWith('/gota')) { res.writeHead(200, { 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': '*', 'Cache-Control': 'no-store' }); res.end(JSON.stringify(Gota.stats())); return; }
   if ((req.url || '').startsWith('/futsal')) { res.writeHead(200, { 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': '*', 'Cache-Control': 'no-store' }); res.end(JSON.stringify(Futsal.stats())); return; }
   if ((req.url || '').startsWith('/zarb')) { res.writeHead(200, { 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': '*', 'Cache-Control': 'no-store' }); res.end(JSON.stringify(Zarb.stats())); return; }
+  if ((req.url || '').startsWith('/sector')) { res.writeHead(200, { 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': '*', 'Cache-Control': 'no-store' }); res.end(JSON.stringify(Sector.stats())); return; }
   if ((req.url || '').startsWith('/maze')) { res.writeHead(200, { 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': '*', 'Cache-Control': 'no-store' }); res.end(JSON.stringify(Maze.stats())); return; }
   res.writeHead(200, { 'Content-Type': 'text/plain', 'Access-Control-Allow-Origin': '*' }); res.end('coil-clash ok ' + clients.size + ' players'); });
 const wss = new WebSocketServer({ noServer: true, maxPayload: 2048, perMessageDeflate: false });
@@ -34,6 +36,7 @@ wss.on('connection', (ws, req) => {
   if ((req.url || '').startsWith('/futsal')) return Futsal.attach(ws);
   if ((req.url || '').startsWith('/maze')) return Maze.attach(ws);
   if ((req.url || '').startsWith('/zarb')) return Zarb.attach(ws);
+  if ((req.url || '').startsWith('/sector')) return Sector.attach(ws, req.url);
   if (clients.size >= MAX) { ws.close(1013, 'full'); return; }
   const c = { ws, snake: null, seen: new Set(), cx: 0, cy: 0, active: -1, full: true };
   clients.add(c);

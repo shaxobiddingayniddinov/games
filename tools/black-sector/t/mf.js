@@ -1,0 +1,2 @@
+// the Worker bundle in Cloudflare's own runtime on this machine: node t/mf.js port
+const{Miniflare}=require('/tmp/claude-0/s/174674653635/scratchpad/cfb/node_modules/miniflare');new Miniflare({port:+process.argv[2]||8893,host:'127.0.0.1',modules:[{type:'ESModule',path:'cf/sector.mjs'}],modulesRoot:'.',compatibilityDate:'2026-06-01',durableObjects:{SECTOR:{className:'Sector',useSQLite:true}}}).ready.then(u=>console.log('ready',String(u)),e=>{console.log('ERR',e.message);process.exit(1)});
