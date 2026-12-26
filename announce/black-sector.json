@@ -1,0 +1,33 @@
+{
+ "slug": "black-sector",
+ "emoji": "🎯",
+ "v": 2,
+ "head": "BLACK SECTOR: new game!",
+ "tagline": "A special forces team enters the bank. 5 against 5: break the doors, cut the lights, find the device.",
+ "features": [
+  "👥 Online with friends or with bots",
+  "📱 On the phone and 💻 on the computer"
+ ],
+ "foot": "Free, right inside Telegram, no download!",
+ "games": [{ "slug": "black-sector", "text": "🎯 Black Sector" }],
+ "tr": {
+  "uz": {
+   "head": "BLACK SECTOR: yangi o'yin!",
+   "tagline": "Maxsus otryad bankka kiradi. 5 ga 5 jang: eshikni buz, chiroqni o'chir, qurilmani top.",
+   "features": [
+    "👥 Do'stlar bilan onlayn yoki botlar bilan",
+    "📱 Telefonda ham, 💻 kompyuterda ham"
+   ],
+   "foot": "Bepul, Telegram ichida, yuklab olish shart emas!"
+  },
+  "ru": {
+   "head": "BLACK SECTOR: новая игра!",
+   "tagline": "Спецназ входит в банк. Бой 5 на 5: ломай двери, гаси свет, найди устройство.",
+   "features": [
+    "👥 Онлайн с друзьями или с ботами",
+    "📱 На телефоне и 💻 на компьютере"
+   ],
+   "foot": "Бесплатно, прямо в Telegram, без скачивания!"
+  }
+ }
+}
