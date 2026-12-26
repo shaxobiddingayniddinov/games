@@ -1,11 +1,12 @@
 // ================= 3D: RENDERER, QUALITY STEPS, LAST PASSES =================
 const T3=THREE,CNV=$('c');
 T3.ShaderChunk.tonemapping_pars_fragment=T3.ShaderChunk.tonemapping_pars_fragment.replace('vec3 CustomToneMapping( vec3 color ) { return color; }','vec3 CustomToneMapping(vec3 c){c*=toneMappingExposure;float p=max(c.r,max(c.g,c.b));c=mix(c,vec3(p),smoothstep(1.6,9.,p)*.55);return clamp((c*(2.51*c+.03))/(c*(2.43*c+.59)+.14),0.,1.);}');
-const RD=new T3.WebGLRenderer({canvas:CNV,antialias:true,powerPreference:'high-performance',alpha:false});
+// a phone smooths the edges in its own picture (ms); a second time on the screen itself would only cost power
+const PHN=/Mobi|Android|iPhone|iPad/i.test(navigator.userAgent),RD=new T3.WebGLRenderer({canvas:CNV,antialias:!PHN||save.gq===2,stencil:false,powerPreference:'high-performance',alpha:false});
 RD.outputColorSpace=T3.SRGBColorSpace;RD.toneMapping=T3.CustomToneMapping;RD.toneMappingExposure=1.02;RD.info.autoReset=false;
 let w=0,h=0,QUAL=0,POST=null,rt=0;
 // 0 best .. 3 simplest: d = sharpness of the screen, r = sharpness of the 3D picture before it is sharpened up to d, ms = smooth edges, sh = shadow map, sv = a new shadow every n frames, pl = small lights
-const TIER=[{d:2,r:1.75,post:1,ms:4,pl:4},{d:2,r:1.3,post:1,ms:2,pl:3},{d:1.6,r:1.1,post:1,ms:0,pl:2},{d:1,r:1,post:0,ms:0,pl:1}];
+const TIER=[{d:2,r:1.75,post:1,ms:4,pl:4},{d:2,r:1.3,post:1,ms:2,pl:3},{d:1.6,r:1.1,post:1,ms:0,pl:PHN?3:2},{d:1,r:1,post:0,ms:0,pl:1}];
 let RS=1;// 1 .. .7: less sharpness on a phone that is a little too slow (see pace in the last file)
 const SC=new T3.Scene(),CAM=new T3.PerspectiveCamera(30,1,1,120);SC.add(CAM);
 const col=c=>new T3.Color(c),V1=new T3.Vector3(),V2=new T3.Vector3(),VV3=new T3.Vector3(),VP=new T3.Vector3(),M4=new T3.Matrix4(),M5=new T3.Matrix4(),QT4=new T3.Quaternion(),E3=new T3.Euler(),C1=new T3.Color(),C2=new T3.Color(),UP=new T3.Vector3(0,1,0);

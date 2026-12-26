@@ -381,8 +381,10 @@ function animateUnits(dt) {
     }
   }
 }
+let warmed = false;
 function frame(now) {
   requestAnimationFrame(frame);
+  if (window.PR_battery) PR_battery.busy = started && (!paused || NET.on);
   const dt = Math.min(.05, Math.max(0, (now - lastT) / 1000) || .016); lastT = now; tickMood(dt, !started);
   // an online match never stops for one phone; a window that changed size without telling (Telegram desktop) is caught here too
   if (innerWidth !== lastW || innerHeight !== lastH) resize();
@@ -404,7 +406,10 @@ function frame(now) {
     menuAng += dt * .05; const R = 120 * MAP_K; camera.position.set(Math.cos(menuAng) * R, 70, Math.sin(menuAng) * R); camera.lookAt(0, 0, 0);
     sun.position.set(-30, 90, 40); sun.target.position.set(0, 0, 0);
   }
-  if (composer) composer.render(); else renderer.render(scene, camera);
+  const drawIt = () => { if (composer) composer.render(); else renderer.render(scene, camera); };
+  // the first picture of a battle: everything hidden is drawn once too, so that the first blow or spell does not stop the game
+  if (started && !warmed && window.PR_warm) { warmed = true; PR_warm(scene, drawIt, null, null, renderer); }
+  drawIt();
   if (started) { if (Modes.td) Modes.frame(dt); else { fowFrame(dt); drawOverlay(dt); drawMinimap(); updateHud(dt); if (!Modes.on) runesDraw(); Ctl.tick(dt); Sel.tick(dt); Keys.tick(); patrolTick(dt); followTick(dt); Console.frame(dt); gameplayTick(dt); if (Modes.on) Modes.frame(dt); } }
 }
 function boot() {

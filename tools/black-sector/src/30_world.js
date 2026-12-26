@@ -13,7 +13,7 @@ return c;}
 uniform float uSn;
 vec3 seen(vec3 c,vec2 p){float v=mix(1.,max(uSn,texture2D(uVis,p/uMap).r),uVk),l=dot(c,vec3(.3,.59,.11));l=l/(1.+l*1.6);vec3 h=mix(vec3(l),c,.22)*vec3(.40,.45,.55)+vec3(.004,.006,.010);vec2 o=max(vec2(0.),max(-p,p-uMap));return mix(h,c*1.05,v)*clamp(1.-max(o.x,o.y)*.16,0.,1.);}
 `;
-const WMQ=[],WDEF=()=>TIER[QUAL].post&&!window.NOPOST?{NPL:TIER[QUAL].pl}:{NPL:TIER[QUAL].pl,DIRECT:1};function matQ(){for(const m of WMQ){m.defines=WDEF();m.needsUpdate=true}}// materials that depend on the number of small lights
+const WMQ=[],WDEF=()=>TIER[QUAL].post&&!window.NOPOST?{NPL:TIER[QUAL].pl}:{NPL:TIER[QUAL].pl,DIRECT:1};function matQ(){for(const m of WMQ){const d=WDEF();if(m.defines&&m.defines.NPL===d.NPL&&m.defines.DIRECT===d.DIRECT)continue;m.defines=d;m.needsUpdate=true}}// materials that depend on the number of small lights
 // one material for all things. o.st = light kept in the corners, else light from the air of the map; o.inst; o.cut = leaves
 function wmat(o){o=o||{};const m=new T3.ShaderMaterial({uniforms:Object.assign({uA:{value:o.map||null},uM:{value:o.mr||null},uTint:{value:new T3.Vector4(1,1,1,0)},uOp:{value:1}},WU,o.u||{}),defines:WDEF(),transparent:!!o.tr,depthWrite:!o.tr,side:o.ds?2:0,toneMapped:false,
  vertexShader:`varying vec2 vU;varying vec3 vN,vW;${o.st?'attribute vec4 lS,lL;varying vec3 vS,vA;varying float vG;':''}${o.vp||''}

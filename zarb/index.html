@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>ZARB!</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
-<script src="../shared/battery.js?v=4"></script>
+<script src="../shared/battery.js?v=5"></script>
 <script src="../shared/pr.js"></script>
 <script src="../shared/three.min.js"></script>
 <script src="../server/zarb-engine.js?v=1"></script>
@@ -125,7 +125,7 @@ const HEMI=new T3.HemisphereLight('#cfe2ff','#3a4560',0.7),SUN=new T3.Directiona
 SC.add(HEMI,SUN,SUN.target);
 let SHD=1,GCAM=null;function layout(){w=innerWidth;h=innerHeight;const q=TIER[QUAL];RD.setPixelRatio(Math.min(q.d,window.devicePixelRatio||1));RD.setSize(w,h,false);CAM.aspect=w/h;CAM.updateProjectionMatrix();if(q.post)postSize();else postFree();
  if(SUN.shadow.mapSize.x!==q.sh){SUN.shadow.mapSize.set(q.sh,q.sh);if(SUN.shadow.map){SUN.shadow.map.dispose();SUN.shadow.map=null}}SHD=1}
-function cool_(){PR_battery.free=save.gq===1;PR_battery.heavy=!save.gq}
+function cool_(){PR_battery.free=save.gq===1;PR_battery.heavy=!save.gq;PR_battery.half=save.gq===2;PR_battery.onslow=()=>{if(!save.gq&&QUAL>1)setQ_(QUAL-1)}}
 function setQ_(q){QUAL=clamp(q,0,3);layout()}
 function cvTex(ww,hh,draw,o){const c=document.createElement('canvas');c.width=ww;c.height=hh;draw(c.getContext('2d'),ww,hh,rng(ww*31+hh+draw.toString().length));const t=new T3.CanvasTexture(c);t.colorSpace=T3.SRGBColorSpace;t.anisotropy=8;if(o&&o.rep)t.wrapS=t.wrapT=T3.RepeatWrapping;return t}
 // ---- last pass: bloom and grading
@@ -647,7 +647,10 @@ function clearTable(){for(const p of G.P)if(p.man)p.man.kill();CARDS=[];FX.lengt
 function openTable(v,o){clearTable();G.v=v;G.me=v.me;G.n=v.n;G.on=true;G.net=!!o.net;G.cfg=o;G.paused=false;G.full=v.o.turn;G.dir=v.dir;G.suit=v.suit;G.ph=v.ph;setPlace(o.place,o.cloth);layoutTable(G.n);const B=G.me<0?0:G.me;
  v.P.forEach((p,i)=>{const d=dsp(i),q={i,nm:p.nm,h:p.h,b:bkCell(p.b),man:null,n:p.n,out:p.out};if(d>0){const s=SEATS[d-1];q.man=new Person(HERO[p.h]?p.h:'robo');q.man.g.position.copy(s.p);q.man.g.quaternion.copy(s.q);q.man.g.scale.setScalar(s.s);q.s=s.s}G.P[i]=q;G.hands[i]=[];
   if(d>0){const e=document.createElement('div');e.className='pl';e.innerHTML=`<i class="rg"></i><b></b><u>0</u><s></s><em></em>`;e.onclick=()=>tapMan(i);U.plates.appendChild(e);q.el=e;q.cn=e.querySelector('u');q.sb=e.querySelector('em');q.rg=e.querySelector('.rg')}namePl(i)});
- G.myBack=G.P[B].b;syncAll(v);U.hud.classList.add('on');U.plates.className=G.n>7?'many':'';$('chip').textContent=o.title||'';hudFit();SHD=2}
+ G.myBack=G.P[B].b;syncAll(v);U.hud.classList.add('on');U.plates.className=G.n>7?'many':'';$('chip').textContent=o.title||'';hudFit();SHD=2;
+ // the cards wait (3 s at most) until everybody sits at the table, then everything is drawn once: nothing stops later
+ const k=G.ldk=(G.ldk||0)+1,ok=()=>{if(G.ldk!==k||!G.ld)return;G.ld=0;if(G.on)warm3D()};G.ld=1;setTimeout(ok,3000);Promise.all(G.P.map(q=>q.man&&q.man.wait)).then(()=>setTimeout(ok,60))}
+function warm3D(){if(!window.PR_warm)return;const m=new T3.Mesh(new T3.BoxGeometry(.01,.01,.01),iceM);SC.add(m);SHD=2;PR_warm(SC,()=>renderFrame(),[POST&&POST.s],null,RD);SC.remove(m);SHD=2}
 function namePl(i){const q=G.P[i];if(!q||!q.el)return;const p=G.v.P[i];q.el.querySelector('b').textContent=q.nm;q.el.classList.toggle('bot',!!p.bot);q.el.querySelector('s').textContent=G.v.o.rounds>1&&p.won?'★'.repeat(Math.min(3,p.won)):''}
 function swapHero(i,m){const q=G.P[i];if(!q)return;q.nm=m.name;q.h=m.hero;q.b=bkCell(m.back);if(q.man){const o=q.man,n=new Person(HERO[m.hero]?m.hero:'robo');n.g.position.copy(o.g.position);n.g.quaternion.copy(o.g.quaternion);n.g.scale.copy(o.g.scale);o.kill();q.man=n;n.do('wave');for(const c of G.hands[i])c.b=q.b}namePl(i);SHD=2}
 // ---- where cards lie
@@ -817,10 +820,10 @@ function duelEnd(e){const D=G.duel;G.duel=null;CK.ft=0;const f=v=>v==null?'—':
 let last=0,shN=0,fpsA=16,fpsN=0,slowN=0;
 function localStep(dt){const T=G.T;if(!T||G.paused||document.hidden)return;if(G.Q.length>7)return;G.clock+=dt*1000;E.tick(T,G.clock);drain()}
 function menLook(){const c=G.turn>=0&&G.ph==='play'?G.turn:-1;for(const q of G.P){const m=q.man;if(!m)continue;let t;if(G.duel&&(G.duel.a===q.i||G.duel.b===q.i))t=headOf(G.duel.a===q.i?G.duel.b:G.duel.a,HP);else if(c===q.i)t=HP.set(PILE.x,.25,PILE.z);else if(c>=0)t=headOf(c,HP);else t=HP.set(0,.9,2.6);if(isMe(c)&&c!==q.i)t=HP.set(0,1.1,TB+1.6);m.g.worldToLocal(t);m.look.copy(t)}}
-function frame(ts){requestAnimationFrame(frame);if(DEBUG&&window.HOLD)return;if(!(ts>0))ts=performance.now();if(!last)last=ts;let dt=Math.min(.25,(ts-last)/1000);last=ts;if(dt<=0)return;const n=Math.ceil(dt/.05);for(let i=0;i<n;i++){rt+=dt/n;step(dt/n)}renderFrame();
+function frame(ts){requestAnimationFrame(frame);if(DEBUG&&window.HOLD)return;if(!(ts>0))ts=performance.now();if(!last)last=ts;let dt=Math.min(.25,(ts-last)/1000);last=ts;if(dt<=0)return;PR_battery.busy=G.on&&!G.paused&&(G.Q.length>0||PR_battery.idle()<4000);const n=Math.ceil(dt/.05);for(let i=0;i<n;i++){rt+=dt/n;step(dt/n)}renderFrame();
  // slower pictures on a slower phone
- if(!DEBUG&&!save.gq&&!document.hidden){fpsA+=((dt*1000)-fpsA)*.03;if(++fpsN>150){if(PR_battery.slow(1000/fpsA,37)&&QUAL<3){if(++slowN>90){slowN=0;fpsN=0;fpsA=16;setQ_(QUAL+1)}}else slowN=0}}}
-function step(dt){if(!G.paused){if(G.on){evStep(dt);localStep(dt);duelStep();if(G.pc&&(G.pcT-=dt)<=0)G.pc=null;if(G.ph==='wait'&&(G.pwT-=dt)<=0)G.ph='play';vortStep(dt);bombStep(dt);iceStep(dt)}thingsStep(dt);menLook();menuStep(dt);for(const q of G.P)if(q.man)q.man.step(dt)}
+ if(!DEBUG&&!save.gq&&!document.hidden){fpsA+=((dt*1000)-fpsA)*.03;if(++fpsN>150){if(PR_battery.slow(1000/fpsA,37)&&QUAL<(PR_battery.cool()?3:2)){if(++slowN>90){slowN=0;fpsN=0;fpsA=16;setQ_(QUAL+1)}}else slowN=0}}}
+function step(dt){if(!G.paused){if(G.on&&!G.ld){evStep(dt);localStep(dt);duelStep();if(G.pc&&(G.pcT-=dt)<=0)G.pc=null;if(G.ph==='wait'&&(G.pwT-=dt)<=0)G.ph='play';vortStep(dt);bombStep(dt);iceStep(dt)}thingsStep(dt);menLook();menuStep(dt);for(const q of G.P)if(q.man)q.man.step(dt)}
  CK.x=damp(CK.x,CK.tx||0,2,dt);CK.y=damp(CK.y,CK.ty||0,2,dt);camStep(dt);if(G.on){layHand();pileLook();layMen()}if(G.on&&G.st&&G.ph==='play'&&!G.paused)G.st.t+=dt;for(const c of G.my)if(c.shT>0){c.shT-=dt;c.p.x+=sin(c.shT*60)*.0035}
  cardsDraw(G.paused?0:dt);fxDraw(G.paused?0:dt);placeStep(dt);suitU.time.value=cardMat.uniforms.time.value=rt;suitU.pw.value=Math.max(0,suitU.pw.value-dt*1.5);ledCol.set(SU[G.suit][3]);suitU.sc.value.lerp(ledCol,1-Math.exp(-6*dt));hudStep(dt);if(++shN%(QUAL?3:2)===0||SHD){RD.shadowMap.needsUpdate=true;SHD=0}}
 const ledCol=new T3.Color();

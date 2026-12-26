@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Dark Deck</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
-<script src="../shared/battery.js?v=4"></script>
+<script src="../shared/battery.js?v=5"></script>
 <script src="../shared/pr.js"></script>
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -601,8 +601,8 @@ const POLY=[];let PN=0;
 function sight(x,y,R){PN=clamp((R*18)|0,90,150);for(let i=0;i<PN;i++){const a=i/PN*TAU,dx=Math.cos(a),dy=Math.sin(a),t=ray(x,y,dx,dy,R),h=t<R-0.02,q=POLY[i]||(POLY[i]=[0,0]);q[0]=x+dx*(t+(h?0.32:0));q[1]=y+dy*(t+(h?0.3:0))-(h&&dy<0?FACE*Math.min(1,-dy*2.2):0)}}
 // how well do I see this one? 0 = not at all
 function seen(p,m){if(!m)return p.hid>=0?0:p.dead?0.75:1;if(S.ph===0||S.ph===3)return p.dead?0.75:1;if(p===m)return p.hid>=0?0:p.cloak>0?0.45:1;if(p.dead)return m.dead?0.75:0;if(p.hid>=0)return 0;if(p.cloak>0)return m.dead||!m.role&&!p.role?0.4:0;if(m.dead||S.lit>0)return 1;const d=hyp(p.rx-m.rx,p.ry-m.ry),R=vR+0.2;return d<R&&los(m,{x:p.rx,y:p.ry})?clamp((R-d)/0.8,0,1):0}
-function poseP(p,dt){if(p.rx==null){p.rx=p.x;p.ry=p.y;p.ph=0;p.imA=p.role;p.al=1;p.mvA=0;p.lt=p.tp;p.st0=0;p.age=0}
- if(p.net){p.age+=dt;const a=Math.min(p.age,0.16);let tx=p.x+p.vx*a,ty=p.y+p.vy*a;if(!p.dead){const o={x:tx,y:ty};pushOut(o,PR);tx=o.x;ty=o.y}const k=1-Math.exp(-dt*16);if(p.lt!==p.tp||hyp(tx-p.rx,ty-p.ry)>4){p.rx=tx;p.ry=ty;p.lt=p.tp}else{p.rx+=(tx-p.rx)*k;p.ry+=(ty-p.ry)*k}if(Math.abs(p.vx)>0.35)p.fx=p.vx>0?1:-1;p.mv=hyp(p.vx,p.vy)>0.5?1:0}else{p.rx=p.x;p.ry=p.y}
+let RST=0;function poseP(p,dt){if(p.rx==null){p.rx=p.x;p.ry=p.y;p.ph=0;p.imA=p.role;p.al=1;p.mvA=0;p.lt=p.tp;p.st0=0;p.age=0}
+ if(p.net){p.age+=dt;const a=Math.min(p.age,0.16);let tx=p.x+p.vx*a,ty=p.y+p.vy*a;if(!p.dead){const o={x:tx,y:ty};pushOut(o,PR);tx=o.x;ty=o.y}const k=1-Math.exp(-dt*16);if(p.lt!==p.tp||hyp(tx-p.rx,ty-p.ry)>4){p.rx=tx;p.ry=ty;p.lt=p.tp}else{p.rx+=(tx-p.rx)*k;p.ry+=(ty-p.ry)*k}if(Math.abs(p.vx)>0.35)p.fx=p.vx>0?1:-1;p.mv=hyp(p.vx,p.vy)>0.5?1:0}else{p.rx=p.x;p.ry=p.y;if(p.qx!=null){const dx=p.x-p.qx,dy=p.y-p.qy;if(dx*dx+dy*dy<.09){p.rx+=dx*RST*60;p.ry+=dy*RST*60}}}
  const v=hyp(p.vx,p.vy);p.mvA+=(clamp(v/4,0,1)-p.mvA)*Math.min(1,dt*12);p.ph+=v*dt*2.35;p.imA+=((p.role?1:0)-p.imA)*Math.min(1,dt*(p.turn>0?1.4:4));p.bite=Math.max(0,(p.bite||0)-dt*3);if(p.emoT>0)p.emoT-=dt;
  const sn=(p.ph/Math.PI)|0;if(sn!==p.st0){p.st0=sn;if(p.mv&&!p.dead&&p.hid<0&&inGame){at(p.rx,p.ry,()=>p.role?SFX.stomp():SFX.step(sn&1,v>5.2),p.role?13:8);if(v>5.2||p.lun>0)dust(p.rx,p.ry,2)
    // running makes noise: the impostor sees a ring even when the runner is in the dark
@@ -783,8 +783,8 @@ function frame(ts){requestAnimationFrame(frame);let dt=Math.min(0.1,(ts-last)/10
  if(!S)return;const run=!paused||mode==='online';let sd=dt;if(hitS>0){hitS-=dt;if(mode!=='online')sd=dt*0.12}
  const m=me>=0?S.pl[me]:null;
  if(run){if(m&&inGame)readIn(m);
-  if(net.guest())net.guestStep(sd);
-  else{acc+=sd;let n=0;while(acc>1/60&&n<7){acc-=1/60;n++;if(S.ph<3||inGame)stepGame(1/60);if(S.ev.length){const L=S.ev;S.ev=[];for(const e of L)onEv(e);net.evq.push(...L);if(net.evq.length>80)net.evq.length=80}}if(n===7)acc=0;net.hostStep(dt)}
+  if(net.guest()){RST=0;net.guestStep(sd)}
+  else{acc+=sd;let n=0;/* the nearest whole number of steps; the small rest is drawn on (poseP), so people glide evenly on every screen */while(acc>1/120&&n<7){acc-=1/60;n++;for(const p of S.pl){p.qx=p.x;p.qy=p.y}if(S.ph<3||inGame)stepGame(1/60);if(S.ev.length){const L=S.ev;S.ev=[];for(const e of L)onEv(e);net.evq.push(...L);if(net.evq.length>80)net.evq.length=80}}if(n===7)acc=0;net.hostStep(dt);RST=clamp(acc,-1/120,1/120)}
   for(const p of S.pl){poseP(p,sd);if(!p.role&&!p.dead){let d=99;for(const q of S.pl)if(q.role&&!q.dead)d=Math.min(d,hyp(q.rx-p.rx,q.ry-p.ry));p.fear=d<4.5||S.lit>0?1:0}}fxStep(sd)}
  if(flashT>0)flashT-=dt;if(cut&&(cut.t+=dt)>cut.T){cut=null;if(m&&m.dead){hint('gh','👻','You are a ghost: fly through walls and watch everybody',2);banner(L('GHOST'),L('You can see the whole ship now'),'#bcd4ff')}}
  // camera
