@@ -7,9 +7,10 @@ const kitOf=(id,x)=>{const a=ATH[AI[id]].k,k=x>0&&KITS[x-1]?KITS[x-1]:a;return{c
 const boneRoot=new T3.Vector3(),AV=Array.from({length:12},()=>new T3.Vector3()),AQ=Array.from({length:10},()=>new T3.Quaternion());
 const QX=new T3.Vector3(1,0,0),QY=UP,QZ=new T3.Vector3(0,0,1),axq=(q,a,r)=>q.setFromAxisAngle(a,r);
 // friends in the same place are drawn as light: a grid of holes and a bright edge
+// my own body must not hide the table: only the arm with the racket stays (uGh: how much is taken away, side of the arm, where it begins, where it is whole)
 const GHF='uniform vec4 uGh;uniform float uHc;varying vec3 vRp;\n';
-const GHC=`if(uGh.a>0.){vec2 g=floor(mod(gl_FragCoord.xy,4.));float th=fract((g.x+g.y*2.5)*.3125+floor(g.y*.5)*.125);float nv=clamp(dot(normalize(vNormal),normalize(vViewPosition)),0.,1.);if(uGh.a*.42+pow(1.-nv,2.)*min(.6,uGh.a*1.6)<th*.95+.04)discard;}`;
-function ghostly(m,u,hair){const pre=m.onBeforeCompile;m.onBeforeCompile=(s,r)=>{pre&&pre.call(m,s,r);s.uniforms.uGh=u.uGh;s.uniforms.uHc=u.uHc;s.vertexShader='varying vec3 vRp;\n'+s.vertexShader.replace('#include <begin_vertex>','vRp=position;\n#include <begin_vertex>');s.fragmentShader=GHF+s.fragmentShader.replace('#include <map_fragment>','#include <map_fragment>\n'+GHC+(hair?'if(uHc>0.&&vMapUv.y>.25&&vRp.y>uHc)discard;':'')).replace('#include <opaque_fragment>','if(uGh.a>0.){float nv=clamp(dot(normal,normalize(vViewPosition)),0.,1.);outgoingLight=mix(outgoingLight,uGh.rgb*(dot(outgoingLight,vec3(.35))+.12),.5)+uGh.rgb*pow(1.-nv,2.2)*1.1;}\n#include <opaque_fragment>')};return m}
+const GHC=`if(uGh.x>0.){vec2 g=floor(mod(gl_FragCoord.xy,4.));float th=fract((g.x+g.y*2.5)*.3125+floor(g.y*.5)*.125)*.94+.03;if(max(1.-uGh.x,smoothstep(uGh.z,uGh.w,vRp.x*uGh.y))<th)discard;}`;
+function ghostly(m,u,hair){const pre=m.onBeforeCompile;m.onBeforeCompile=(s,r)=>{pre&&pre.call(m,s,r);s.uniforms.uGh=u.uGh;s.uniforms.uHc=u.uHc;s.vertexShader='varying vec3 vRp;\n'+s.vertexShader.replace('#include <begin_vertex>','vRp=position;\n#include <begin_vertex>');s.fragmentShader=GHF+s.fragmentShader.replace('#include <map_fragment>','#include <map_fragment>\n'+GHC+(hair?'if(uHc>0.&&vMapUv.y>.25&&vRp.y>uHc)discard;':''))};return m}
 // ---- things people wear and hold
 const GEAR={};const gearGeo=(k,f)=>GEAR[k]||(GEAR[k]=f());
 let GMAT=null,GMATS=null;const gMat=()=>GMAT||(GMAT=mkGM()),gMatS=()=>GMATS||(GMATS=mkGM()),mkGM=()=>lit(new T3.MeshStandardMaterial({vertexColors:true,envMapIntensity:1.1}),{key:'gear',a:'-1.',vp:'attribute vec3 aq;varying vec3 vQ;',v:'vQ=aq;',fp:'varying vec3 vQ;',r:[['#include <roughnessmap_fragment>','float roughnessFactor=vQ.x;'],['#include <metalnessmap_fragment>','float metalnessFactor=vQ.y;']],o:'outgoingLight+=diffuseColor.rgb*vQ.z*3.;'});
@@ -19,12 +20,12 @@ function capGeo(hd,c1,c2){const mx=hd[1],mn=hd[0],R=[(mx[0]-mn[0])/2+.011,.118,(
  add(G,sph(.007,8,6),TM(0,R[1]+.001,0),c2,{q:[.8,0,0]});const o=bake(G);o.off=[0,mx[1]-R[1]+.012,(mx[2]+mn[2])/2-.004];return o}
 // ---- the athlete: a Person with things, a helper for bones and sport poses
 const EXTRA=new Map();var AZ=null;
-class Ath extends Person{constructor(D,set,o={}){super(D,set,Object.assign({},o.kit||kitOf(D.id,0),{num:o.num,name:o.name}),{tex:o.tex||512,noHairShadow:1});this.id=D.id;this.o=o;this.uG={uGh:{value:new T3.Vector4(1,1,1,0)},uHc:{value:0}};const S=this.mats;S.forEach((m,i)=>{ghostly(m,this.uG,i===2);lit(m,{key:'ath'+i+(set==='win'?'w':''),a:'-1.'});if(i===2){m.alphaToCoverage=false;m.alphaTest=.38}});
+class Ath extends Person{constructor(D,set,o={}){super(D,set,Object.assign({},o.kit||kitOf(D.id,0),{num:o.num,name:o.name}),{tex:o.tex||512,noHairShadow:1});this.id=D.id;this.o=o;this.uG={uGh:{value:new T3.Vector4(0,-1,.30,.44)},uHc:{value:0}};const S=this.mats;S.forEach((m,i)=>{ghostly(m,this.uG,i===2);lit(m,{key:'ath'+i+(set==='win'?'w':''),a:'-1.'});if(i===2){m.alphaToCoverage=false;m.alphaTest=.38}});
  this.rig=new Rig(D.b.h.J,BASE.h.par,BI);this.add=(P2,p)=>this.sport(P2,p);this.mode='';this.s={};this.things=[];this.g.rotation.order='YXZ';this.sm={};this.colr=o.col||'#ffffff';
  const hd=D.b.h.head;if(o.cap){const k=this.kit,H=gearGeo('cp'+D.id+k.c1+k.c2,()=>capGeo(hd,k.c1,k.c2));this.wear('head',H,H.off);this.uG.uHc.value=H.off[1]+.004}}
  wear(b,geo,at){const m=new T3.Mesh(geo,gMat()),j=this.J[BI[b]];m.position.set(at[0]-j[0],at[1]-j[1],at[2]-j[2]);m.castShadow=true;this.bones[BI[b]].add(m);this.things.push(m);return m}
  hold(geo){const m=new T3.Mesh(geo,gMat());m.castShadow=true;this.g.add(m);this.things.push(m);return m}
- ghost(c,a){const q=C1.set(c);this.uG.uGh.value.set(q.r,q.g,q.b,a);this.m.forEach(m=>m.castShadow=!a);for(const t of this.things)t.visible=!a||t!==this.x}
+ ghost(k,side){this.uG.uGh.value.x=k;this.uG.uGh.value.y=side}
  vis(v){this.g.visible=v}
  // a bat, a club: kept in the space of the right hand, so it goes with the hand also when the arm glides into the next movement
  grab(m){const R=this.rig,i=BI.Rhand,k=this.stk||(this.stk={q:new T3.Quaternion(),o:new T3.Vector3(),tq:new T3.Quaternion(),to:new T3.Vector3(),n:0});k.m=m;AQ[9].copy(R.G[i]).invert();k.tq.copy(AQ[9]).multiply(m.quaternion);k.to.copy(m.position).sub(R.P[i]).applyQuaternion(AQ[9])}
