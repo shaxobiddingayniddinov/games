@@ -9,7 +9,7 @@
   const now = () => performance.now(), clamp = (v, a, b) => v < a ? a : v > b ? b : v;
   function make(o) {
     const W = { st: 'off', code: '', rtt: 0, direct: false, key: '', last: -1e9, lt: -1, b: 0, on() { }, read() { }, o, off: 0, no: 0, off_: null,
-      live() { return this.st === 'on' && now() - this.last < 1200; },
+      live() { return this.st === 'on' && now() - this.last < (this.direct ? 1200 : 2400); },
       url() { return this.o.url + '?' + this.code + (this.o.lang || 'e') + (this.o.more || ''); },
       start() { if (this.st === 'off') { this.st = 'wait'; this.no = 0; } if (!wait) room(); if (!tick) tick = setInterval(beat, 250); },
       rest() { if (this.st === 'wait') this.stop(); },
@@ -66,7 +66,8 @@
     }
     function lost(by) { if (!act) return; W.last = -1e9; if (by) { const a = act; act = null; W.st = 'wait'; setTimeout(() => drop(a), 100); } W.off = 1; W.on('state'); W.on('lost'); }
     function beat() {
-      if (act && !W.off && W.st === 'on' && now() - W.last > 1500) lost();
+      /* the computer itself stood still (loading): the phone's words still wait in the queue */const t = now(); if (t - (beat.t || t) > 700) beat.g = t + 900; beat.t = t;
+      if (act && !W.off && W.st === 'on' && t - W.last > (W.direct ? 1500 : 2700) && t > (beat.g || 0)) lost();
       const n = now(); for (const r of [wait, act]) if (r && r.ws && n - (r.hb || r.at || 0) > 20000) { r.hb = n; if (r === act) { if (r.ws.readyState === 1) r.ws.send('{"t":"s","k":"z"}'); } else put(r, { t: 'ping' }); }
       if (wait && n - wait.at > 25 * 60e3) { const w = wait; wait = null; drop(w); if (act) room(); else W.stop(); }
     }
