@@ -3,7 +3,7 @@ let last=0,fS=0,fN=0,slow2=0,fps=60,batLow=0,paused=0;
 function tick(dt){rt+=dt;GU.uT.value=rt;HD.upd(dt);LNK.upd(dt);const A=GM.asp();
  if(mode==='play'){GM.step(dt);if(VW.rep)VW.repCam(dt,w/h,CAM);else{VW.eye(0,dt,A,CAM);if(VW.split)VW.eye(1,dt,A,CAM2);introCam(A)}VW.bodies();sunAt(0,0,0)}
  else if(mode==='menu'){VW.menuUpd(dt,w/h,UI.pg);sunAt(0,0,(VW.P[0]?VW.P[0].mz:3)*.8)}
- else if(mode==='over'){if(GM.M&&!(GM.R&&GM.R.tr))VW.upd(dt);else VW.world(dt);VW.overCam(dt,w/h);sunAt(0,0,0)}
+ else if(mode==='over'){if(GM.M&&!(GM.R&&GM.R.tr))VW.upd(dt);else VW.world(dt);VW.bodies();VW.overCam(dt,w/h);sunAt(0,0,0)}
  SKY.position.copy(CAM.position);PF.upd(dt);SK.upd(dt);MK.upd();lampsUpd();bedUp(dt)}
 // the first look: from high and far to my place behind the player
 function introCam(A){const u=GM.intro>0?sst(0,1.5,GM.intro):0;if(!u)return;const q=VW.K==='tt'?1:VW.K==='tn'?3.6:2.4;CAM.position.x+=u*2.4*q;CAM.position.y+=u*1.1*q;CAM.position.z*=1-u*.22;CAM.up.set(0,1,0);CAM.lookAt(0,VW.K==='tt'?.75:1,-u*.8*q);CAM.updateMatrixWorld();CAM.matrixWorldInverse.copy(CAM.matrixWorld).invert()}
@@ -12,7 +12,7 @@ function frame(now){requestAnimationFrame(frame);const n=now/1000;let dt=n-last;
  if(real<.5&&mode==='play'&&B){fS+=real;fN++;if(fS>2.4){fps=fN/fS;fS=0;fN=0;if(B.slow(fps,save.gq===0?50:0)&&save.gq===0&&QUAL<B.top){if(++slow2>=2){slow2=0;save.qa=QUAL+1;sv();setQ(QUAL+1)}}else slow2=0}}}
 let pzT=0;
 function gfxMode(){const B=window.PR_battery||{},g=save.gq|0;B.free=g===1;B.heavy=false;const s=g===2||(g===0&&batLow);B.half=!!s;B.onslow=()=>{if(!save.gq&&QUAL>1){save.qa=QUAL-1;sv();setQ(QUAL-1)}slow2=0};const ph=/Mobi|Android|iPhone|iPad/i.test(navigator.userAgent),weak=(navigator.hardwareConcurrency||8)<=4||(navigator.deviceMemory||8)<=3;const q=QS.get('q');setQ(q!=null?+q:s?3:g===1?0:save.qa!=null?save.qa:ph?(weak&&!/iPhone|iPad/.test(navigator.userAgent)?2:1):0);FXV.mb=0}
-(async()=>{try{pickLang();gfxMode();CTL.init();HD.init();NET.emi();$('bPz').onclick=()=>{SFX.click();if(online){NET.ask();return}GM.pause()};addEventListener('keydown',()=>ac(),{once:true});if(TG)try{TG.ready();TG.expand();TG.disableVerticalSwipes&&TG.disableVerticalSwipes();TG.setHeaderColor&&TG.setHeaderColor('#0a1020')}catch(e){}
+(async()=>{addEventListener('pointerdown',()=>ac(),{capture:true,passive:true});try{pickLang();gfxMode();CTL.init();HD.init();NET.emi();$('bPz').onclick=()=>{SFX.click();if(online){NET.ask();return}GM.pause()};addEventListener('keydown',()=>ac(),{once:true});if(TG)try{TG.ready();TG.expand();TG.disableVerticalSwipes&&TG.disableVerticalSwipes();TG.setHeaderColor&&TG.setHeaderColor('#0a1020')}catch(e){}
  fxInit();VW.init();await loadMoves();const code=(QS.get('room')||(TG&&TG.initDataUnsafe&&/^rk_([A-Z0-9]{3,6})/i.exec(TG.initDataUnsafe.start_param||'')||[])[1]||'').toUpperCase();
  const nw=!save.games&&!code;if(nw&&touchy){mode='menu';tourGo('tt',0,1);while(GM.busy)await wait(60);if(mode==='menu')UI.show('main')}
  else{await menuScene();mode='menu';cut(0);if(code)NET.join(code);else UI.show(nw?'how':'main');muSet('men')}

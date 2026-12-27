@@ -1,0 +1,42 @@
+Sounds, music, people and letters of RAKETKA
+
+music.mp3: our own composition, made with our own code for this game.
+
+sfx.mp3 is one mixed file (sounds cut, mixed and changed for this game). All parts are free to use:
+1. Clicks, stars, coins and bits of other sounds: made with our own code.
+2. Sounds from freesound.org published by their authors under Creative Commons 0 (thank you!):
+
+   71224  -  adegenerate  (https://freesound.org/s/71224/)
+   88502  -  shakaharu  (https://freesound.org/s/88502/)
+   182571  -  qubodup  (https://freesound.org/s/182571/)
+   264376  -  HowardV  (https://freesound.org/s/264376/)
+   269718  -  michorvath  (https://freesound.org/s/269718/)
+   324244  -  PerMagnusLindborg  (https://freesound.org/s/324244/)
+   333405  -  jayfrosting  (https://freesound.org/s/333405/)
+   338122  -  jacklilley  (https://freesound.org/s/338122/)
+   360703  -  eguobyte  (https://freesound.org/s/360703/)
+   379325  -  13FPanska_Marval_Lukas  (https://freesound.org/s/379325/)
+   412863  -  gprosser  (https://freesound.org/s/412863/)
+   414458  -  giddster  (https://freesound.org/s/414458/)
+   418533  -  14FPanskaBubik_Lukas  (https://freesound.org/s/418533/)
+   462362  -  Breviceps  (https://freesound.org/s/462362/)
+   497962  -  16HPanskaResatko_Matej  (https://freesound.org/s/497962/)
+   610681  -  Chilsville  (https://freesound.org/s/610681/)
+   619007  -  mrrap4food  (https://freesound.org/s/619007/)
+   628637  -  el_boss  (https://freesound.org/s/628637/)
+   651857  -  Blodeson  (https://freesound.org/s/651857/)
+   662256  -  jamesdrake89  (https://freesound.org/s/662256/)
+   662263  -  jamesdrake89  (https://freesound.org/s/662263/)
+   788265  -  amsaenz03  (https://freesound.org/s/788265/)
+   870652  -  CHallSmith  (https://freesound.org/s/870652/)
+   878237  -  Qvantor  (https://freesound.org/s/878237/)
+   878240  -  Qvantor  (https://freesound.org/s/878240/)
+
+People: bodies, clothes and hair made from MakeHuman data (Creative Commons 0), the same files as in the game PODIUM (../podium/p).
+Some of their movements (crowd, joy) come from motion capture:
+The data used in this project was obtained from mocap.cs.cmu.edu.
+The database was created with funding from NSF EIA-0196217.
+The strokes, serves and steps of the players are our own.
+
+Letters (fnt/): Sofia Sans Extra Condensed and Onest, SIL Open Font License 1.1.
+Courts, tables, rackets, places and pictures: made with our own code.
