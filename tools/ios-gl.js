@@ -1,0 +1,2 @@
+// an iPhone cannot smooth full-float pictures: take the extension away as it is there
+module.exports=()=>{const N=/OES_texture_float_linear/;for(const G of [window.WebGL2RenderingContext,window.WebGLRenderingContext])if(G){const P=G.prototype,o=P.getExtension,s=P.getSupportedExtensions;P.getExtension=function(n){return N.test(n)?null:o.call(this,n)};P.getSupportedExtensions=function(){return s.call(this).filter(x=>!N.test(x))}}};

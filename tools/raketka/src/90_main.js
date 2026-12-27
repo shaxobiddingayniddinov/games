@@ -14,7 +14,7 @@ const dayN=()=>Math.floor((Date.now()+5*36e5)/864e5),today=()=>{const d=dayN(),r
 let mode='load',online=0;const cut=v=>cls($('cut'),'on',v);
 const GM={M:null,o:null,kb:0,intro:0,busy:0,lost:0,cnt:{},prepd:{},
  byPhone(i){return!!(this.o&&this.o.ph&&this.o.ph[i||0])},
- async place(id,quiet){const nw=this.pl!==id;if(nw){VW.M=null;await buildPlace(id);this.pl=id;$('sb');shadowBox(PLC.find(p=>p.id===id).k==='tt'?7:PLC.find(p=>p.id===id).k==='tn'?20:10)}return nw},
+ async place(id,quiet){const nw=this.pl!==id;if(nw){VW.M=null;await buildPlace(id);this.pl=id;$('sb');shadowBox({tt:7,tn:20,bd:10}[PLC.find(p=>p.id===id).k],{hall:4.8,arena:7.5}[id])}return nw},
  // all pictures and shaders are made before the ball flies
  async prep(id){const k=id+QUAL;if(this.prepd[k]||!window.PR_prep){SHD=1;renderFrame(.016);return}this.prepd[k]=1;await PR_prep({scene:SC,draw:()=>renderFrame(.016),small:()=>[POST&&POST.s],RD,lang:LG+1,name:'RAKETKA',color:'#d8ff3c',q:QUAL,setQ});if(!this.ms){this.ms=1;measure();SHD=1;renderFrame(.016)}},
  // o: k = tour quick day first two net train, sp, pl, op{id,nm,kit,rk,ai}, sk, cfg, lvl, pace, srv

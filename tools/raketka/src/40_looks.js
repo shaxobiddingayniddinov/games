@@ -114,7 +114,8 @@ function fxInit(){PF.init();SK.init();MK.init();WX.init();FL.init()}
 
 const SUND=new T3.Vector3();
 // how wide the sharp shadow is around the place we look at
-function shadowBox(r){const c=SUN.shadow.camera;if(SUN.sbr===r)return;SUN.sbr=r;c.left=-r;c.right=r;c.top=r;c.bottom=-r;c.near=1;c.far=220;c.updateProjectionMatrix();SUN.shadow.normalBias=.012+r*.0011;SUN.shadow.bias=-.0004-r*.000012}
+// top = nothing higher than this throws a shadow (a roof over the hall would shut out all the light)
+function shadowBox(r,top){const c=SUN.shadow.camera,k=r+"|"+top;if(SUN.sbk===k)return;SUN.sbk=k;SUN.sbr=r;c.left=-r;c.right=r;c.top=r;c.bottom=-r;c.near=top?110-top:1;c.far=top?110+r*1.6+4:220;c.updateProjectionMatrix();SUN.shadow.normalBias=.012+r*.0011;SUN.shadow.bias=-.0004-r*.000012}
 function sunAt(x,y,z){const r=SUN.sbr||20,q=r*2/SUN.shadow.mapSize.x;SUND.copy(GU.uSd.value);if(SUND.y<.28)SUND.y=.28;SUND.normalize();SUN.target.position.set(Math.round(x/q)*q,y,Math.round(z/q)*q);SUN.position.copy(SUN.target.position).addScaledVector(SUND,110);SUN.target.updateMatrixWorld();SUN.updateMatrixWorld()}
 const LOOKS={
  wingday:{env:'forest',ei:.95,ex:.80,fc:'#a9c6e2',fs:'#fff0cc',fd:.00062,sd:[.55,.60,.28],sz:'#4a8ad6',ca:.46,cl:'#ffffff',cd:'#a8b8cc',si:.75,sun:2.7,sc:'#fff0d0',hi:1.05,hs:'#a8ccff',hg:'#8a8a68',wet:0,rain:0,wx:{},lo:[-.08,-.01,.12],hi2:[.16,.07,-.10],smk:'#ffffff'},
