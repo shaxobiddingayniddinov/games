@@ -1,0 +1,1 @@
+Counts which themes rise on CrazyGames and Poki. Save the lists `https://gamestats.appbrain.com/games?portal=<crazygames|poki>&sort=new&page=<k>` as `n/<portal>_<k>.html`, then run `launch.py` (winners) and `themes.py` (share of hits per theme; it imports `launch.py` from the folder above) next to `n/`.
