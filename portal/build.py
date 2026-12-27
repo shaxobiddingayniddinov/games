@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Portal build of a Play Rush game (CrazyGames): python3 portal/build.py <slug> <out dir> [--test]
+"""Portal build of a Play Rush game (CrazyGames or Poki): python3 portal/build.py <slug> <out dir> [--poki] [--test]
 Makes <out>/<slug>/ and <out>/<slug>.zip from the live game page: no Telegram, no bot, no links, no requests to other
 servers, video ads only through the portal's SDK. --test keeps the ?debug hook. Every change is checked: when the game
 page has changed so much that a piece is not found, the build stops."""
@@ -8,6 +8,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 SDK = '<script src="https://sdk.crazygames.com/crazygames-sdk-v3.js"></script>'
+SDK_POKI = '<script src="https://game-cdn.poki.com/scripts/v2/poki-sdk.js"></script>'
 
 # slug -> (title, changes of the page, changes of the script, files that go along, files left out, their lines in the licence)
 RIFT = [
@@ -100,15 +101,23 @@ function credPage(){page(`<div class="card"><div class="hd"><button class="ib" i
     ('const TR={', 'const TR={"PLAY":["O‘YNASH","ИГРАТЬ"],"WATCH":["KO‘RISH","СМОТРЕТЬ"],"VIDEO":["VIDEO","ВИДЕО"],"COINS":["TANGA","МОНЕТЫ"],"Left today":["Bugun qoldi","Осталось сегодня"],"Watch a short video and get":["Qisqa video ko‘ring va oling:","Посмотрите короткое видео и получите"],"No video right now":["Hozir video yo‘q","Сейчас видео нет"],"Credits":["Mualliflar","Авторы"],"roads":["yo‘l","дорог"],"modes":["rejim","режимов"],"DRIVE":["HAYDASH","ЕЗДА"],"CAMERA":["KAMERA","КАМЕРА"],"PUT BACK":["YO‘LGA QAYTARISH","НА ДОРОГУ"],"CHANGE GEAR":["UZATMA","ПЕРЕДАЧА"],"Some car bodies were made from these models":["Ba’zi mashina kuzovlari shu modellardan qilingan","Некоторые кузова сделаны из этих моделей"],"changed by us":["biz o‘zgartirganmiz","изменено нами"],"Sounds and music":["Ovozlar va musiqa","Звуки и музыка"],"the full list is in the file credits.txt":["to‘liq ro‘yxat credits.txt faylida","полный список в файле credits.txt"],'),
 ]
 SILK_PAGE = [('</style></head>', '.nw{display:none!important}.kys{display:flex;flex-wrap:wrap;gap:8px 16px;margin-top:16px}.kys span{display:flex!important;align-items:center;gap:7px;font:700 12px/1 system-ui;letter-spacing:.03em}.kys kbd{font:800 12px/1 system-ui;background:#f3efe6;color:#14110a;border-radius:6px;padding:6px 9px;box-shadow:0 2px 0 #0007}</style></head>')]
+# Rebound FC. The page itself knows about portals (PORTAL_): a new player starts in front of the goal, no hub, no friends.
+RFC = [
+    ("QS.get('ws')||'wss://playrush-rooms.shaxobiddingayniddinov1234.workers.dev/futsal',BOT_LINK='https://t.me/PlayRushGames_bot?start=fc_'", "'',BOT_LINK=''"),
+    ("'https://t.me/share/url?url='", "''"),
+    ("{let s='';try{s=TG.initDataUnsafe.start_param||''}catch(e){}const v=String(QS.get('room')||s||'').toUpperCase().replace(/^FC_/,'');if(/^[A-Z0-9]{5}$/.test(v)){if(save.ctlOk)net.go('join',v);else askCtl(()=>net.go('join',v))}}", ""),
+    ("REBOUND FC|★|PLAY RUSH|⚽|", "REBOUND FC|★|STREET CUP|⚽|"),
+]
 GAMES = {
     'riftbow': ('Riftbow', RIFT_PAGE, RIFT, ['fnt', 'm', 'p', 't', 'music.mp3', 'sfx.mp3', 'SFX-LICENSE.txt'], [], []),
+    'rebound-fc': ('Rebound FC', [], RFC, ['music.mp3', 'sfx.mp3', 'SFX-LICENSE.txt'], [], []),
     'silk-drift': ('Silk Drift', SILK_PAGE, SILK, ['env', 'img', 'tex', 'music.mp3', 'sfx.mp3', 'SFX-LICENSE.txt'], SD_SKIP, SD_LIC),
 }
 
 
-def build(slug, out, test):
+def build(slug, out, test, poki=False):
     title, psubs, subs, files, skip, lic_out = GAMES[slug]
-    src, dst = ROOT / slug, Path(out) / slug
+    src, dst = ROOT / slug, Path(out) / (slug + ('-poki' if poki else ''))
     if dst.exists():
         shutil.rmtree(dst)
     (dst / 'lib').mkdir(parents=True)
@@ -116,11 +125,11 @@ def build(slug, out, test):
     head = ['<script src="https://telegram.org/js/telegram-web-app.js"></script>\n', '<script src="../shared/pr.js"></script>\n']
     for h in head:
         assert page.count(h) == 1, h
-    page = page.replace(head[0], SDK + '\n<script src="lib/portal.js"></script>\n').replace(head[1], '')
-    libs = re.findall(r'src="\.\./shared/([\w./-]+?)(?:\?v=\d+)?"', page)
-    page = re.sub(r'src="\.\./shared/([\w./-]+?)(?:\?v=\d+)?"', lambda m: 'src="lib/%s"' % Path(m[1]).name, page)
+    page = page.replace(head[0], (SDK_POKI if poki else SDK) + '\n<script src="lib/portal.js"%s></script>\n' % (' data-site="poki"' if poki else '')).replace(head[1], '')
+    libs = re.findall(r'src="\.\./((?:shared|server)/[\w./-]+?)(?:\?v=\d+)?"', page)
+    page = re.sub(r'src="\.\./(?:shared|server)/([\w./-]+?)(?:\?v=\d+)?"', lambda m: 'src="lib/%s"' % Path(m[1]).name, page)
     for l in libs:
-        shutil.copy(ROOT / 'shared' / l, dst / 'lib' / Path(l).name)
+        shutil.copy(ROOT / l, dst / 'lib' / Path(l).name)
     shutil.copy(ROOT / 'portal' / 'portal.js', dst / 'lib' / 'portal.js')
     for old, new in psubs:
         assert page.count(old) == 1, (page.count(old), old[:120])
@@ -152,7 +161,7 @@ def build(slug, out, test):
         lic.unlink()
     for f in skip:
         (dst / f).unlink()
-    z = Path(out) / (slug + '.zip')
+    z = Path(out) / (dst.name + '.zip')
     n = size = 0
     with zipfile.ZipFile(z, 'w', zipfile.ZIP_DEFLATED, compresslevel=9) as f:
         for p in sorted(dst.rglob('*')):
@@ -165,4 +174,4 @@ def build(slug, out, test):
 
 if __name__ == '__main__':
     a = [x for x in sys.argv[1:] if not x.startswith('--')]
-    build(a[0], a[1], '--test' in sys.argv)
+    build(a[0], a[1], '--test' in sys.argv, '--poki' in sys.argv)
