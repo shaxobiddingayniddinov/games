@@ -354,6 +354,29 @@
   if (document.body) go(); else addEventListener('DOMContentLoaded', go);
 })();
 
+// Rows that go sideways (maps, tabs, heroes) with a mouse: the wheel moves them, and they can be dragged. Before, whoever had no
+// touch screen could not reach what stood outside the picture.
+(function () {
+  function row(t) {
+    for (var e = t && t.nodeType === 1 ? t : null; e && e !== document.body && e !== document.documentElement; e = e.parentElement) {
+      if (e.scrollWidth > e.clientWidth + 8 && e.scrollHeight <= e.clientHeight + 8 && /auto|scroll/.test(getComputedStyle(e).overflowX)) return e;
+    }
+    return null;
+  }
+  addEventListener('wheel', function (e) {
+    if (e.ctrlKey || e.defaultPrevented || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
+    var r = row(e.target); if (!r) return;
+    var was = r.scrollLeft; r.scrollLeft += e.deltaY * (e.deltaMode === 1 ? 32 : e.deltaMode === 2 ? r.clientWidth : 1);
+    if (r.scrollLeft !== was) e.preventDefault(); // at its end the page itself goes on
+  }, { passive: false });
+  var r = null, x0 = 0, s0 = 0, far = false;
+  addEventListener('pointerdown', function (e) { far = false; r = e.pointerType === 'mouse' && e.button === 0 ? row(e.target) : null; if (r) { x0 = e.clientX; s0 = r.scrollLeft; } }, true);
+  addEventListener('pointermove', function (e) { if (!r || e.pointerType !== 'mouse') return; if (!(e.buttons & 1)) { r = null; return; } var d = e.clientX - x0; if (far || Math.abs(d) > 6) { far = true; r.scrollLeft = s0 - d; } }, true);
+  addEventListener('pointerup', function () { r = null; if (far) setTimeout(function () { far = false; }, 0); }, true);
+  addEventListener('click', function (e) { if (far) { far = false; e.stopPropagation(); e.preventDefault(); } }, true); // a drag is not a choice
+  addEventListener('dragstart', function (e) { if (r) e.preventDefault(); }, true);
+})();
+
 // Telegram on a computer: the game opens in full screen by itself, one button makes the window small again (and big: also F11).
 // Who made it small keeps it small until the game hub is opened anew. In full screen Telegram draws its own buttons over the two
 // upper corners, so whatever a page has there moves down a little. window.PR_full = {pc, ok, on, go(), small()}, event 'prfull'.
