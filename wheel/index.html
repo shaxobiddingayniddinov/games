@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="robots" content="noindex"><meta name="theme-color" content="#07090b"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
+<title>Phone wheel</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:#07090b;color:#f3efe6;font:600 14px/1.3 system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;overscroll-behavior:none}
+button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer;touch-action:manipulation}.hidden{display:none!important}
+:root{--hot:#ff3b28;--amb:#ffc21a;--tq:#19d8c4;--ink:#0b0d10;--pap:#f3efe6;--ln:rgba(243,239,230,.16);--sf:max(env(safe-area-inset-left,0px),env(safe-area-inset-right,0px),env(safe-area-inset-top,0px),env(safe-area-inset-bottom,0px))}
+/* the wheel itself: its long side always lies along the long side of the phone, however the phone turns its picture */
+#stage{position:fixed;left:50%;top:50%;overflow:hidden;background:radial-gradient(60% 90% at 50% 45%,#1a2027,#07090b 78%)}
+#art{position:absolute;inset:0;width:100%;height:100%}
+.z{position:absolute;display:grid;place-items:center;pointer-events:none;border-radius:26px;transition:transform .07s,filter .07s;will-change:transform}
+.z i{position:absolute;inset:0;border-radius:inherit;background:var(--c);box-shadow:inset 0 2px 0 rgba(255,255,255,.45),inset 0 -9px 0 rgba(0,0,0,.28),0 8px 18px rgba(0,0,0,.55)}
+.z i::after{content:"";position:absolute;inset:9px 12px 17px;border-radius:18px;background:repeating-linear-gradient(90deg,rgba(0,0,0,.17) 0 3px,transparent 3px 11px);-webkit-mask:linear-gradient(#0000 58%,#000);mask:linear-gradient(#0000 58%,#000)}
+.z span{position:relative;display:flex;flex-direction:column;align-items:center;gap:5px;color:var(--t,#0b0d10);font:italic 900 clamp(15px,calc(var(--H)*.062),26px)/1 system-ui;letter-spacing:.3px;margin-top:-6px}.z svg{width:clamp(28px,calc(var(--H)*.125),52px);height:auto;display:block}
+.z.on{transform:translateY(5px) scale(.965);filter:brightness(1.22)}.z.on i{box-shadow:inset 0 2px 0 rgba(255,255,255,.5),inset 0 -3px 0 rgba(0,0,0,.3),0 0 34px -2px var(--c)}
+#bB{--c:var(--hot);--t:#fff}#bG{--c:var(--pap)}#bD{--c:var(--amb)}#bN{--c:var(--tq)}#bL,#bR{--c:#232b34;--t:var(--pap)}#bL svg,#bR svg{width:clamp(46px,calc(var(--H)*.22),90px)}
+#led{position:absolute;display:flex;justify-content:space-between;align-items:center}#led i{width:5.2%;aspect-ratio:1;border-radius:50%;background:#1d242c;box-shadow:inset 0 1px 2px #000}#led i.a{background:var(--amb);box-shadow:0 0 9px var(--amb)}#led i.h{background:var(--hot);box-shadow:0 0 10px var(--hot)}#led i.c{background:#3ddc84;box-shadow:0 0 9px #3ddc84}#led.hit i{background:var(--hot);box-shadow:0 0 12px var(--hot)}
+#lcd{position:absolute;border-radius:14px;background:linear-gradient(#11171d,#0b0f13);box-shadow:inset 0 0 0 2px #2c353f,inset 0 0 22px #000,0 3px 0 rgba(255,255,255,.05);text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:4px 8px;overflow:hidden}
+#spd{font:italic 900 clamp(38px,calc(var(--H)*.185),84px)/.95 system-ui;letter-spacing:-2px;font-variant-numeric:tabular-nums}#unit{font-size:12px;letter-spacing:2px;opacity:.6}#lcd p{margin:0;font-weight:800;font-size:clamp(13px,calc(var(--H)*.043),18px);line-height:1.2}#net{display:flex;gap:6px;align-items:center;font-size:12px;opacity:.85;margin-top:3px;white-space:nowrap}#net b{width:9px;height:9px;border-radius:50%;background:var(--q,#ffc21a)}
+.rb{position:absolute;display:grid;place-items:center;border-radius:50%;background:linear-gradient(#39434e,#222a32);box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 4px 9px rgba(0,0,0,.55);color:var(--pap)}.rb svg{width:52%;height:auto}.rb.on{transform:scale(.92);background:var(--amb);color:var(--ink)}
+.rb.w{border-radius:14px;font:900 clamp(12px,calc(var(--H)*.04),16px)/1.05 system-ui;letter-spacing:.3px;display:flex;gap:7px;align-items:center;justify-content:center;padding:0 8px}.rb.w svg{width:20px;flex:none}#kO{background:linear-gradient(#ffd34d,#f0a90a);color:var(--ink);font:italic 900 clamp(22px,calc(var(--H)*.1),40px)/1 system-ui}
+#stage.menu #kS svg{display:none}#kB.sm em{display:none}#stage.menu .dr,#stage:not(.menu) .mn{display:none}#stage.wait .z,#stage.wait .rb.dr{filter:saturate(.25) brightness(.6)}
+#stage.wait #lcd{box-shadow:inset 0 0 0 2px var(--amb),inset 0 0 22px #000}
+/* cards */
+.ov{position:fixed;inset:0;z-index:5;display:grid;place-items:center;padding:max(14px,var(--sf));background:radial-gradient(70% 60% at 50% 30%,#1c232b,#07090b);overflow:auto;touch-action:pan-y}
+.cd{width:100%;max-width:400px;text-align:center}.cd h1{margin:0 0 4px;font:italic 900 32px/1 system-ui;letter-spacing:-.6px}.cd p{margin:0 0 12px;font-size:15px;line-height:1.35;opacity:.9}.cd .pic{width:min(62vw,240px);height:auto;display:block;margin:4px auto 10px}
+.big{display:block;width:100%;min-height:60px;border-radius:15px;background:linear-gradient(#ffd34d,#f0a90a);color:var(--ink);font:italic 900 23px/1 system-ui;box-shadow:inset 0 -5px 0 rgba(0,0,0,.2);margin:0 0 10px}.big:active{transform:scale(.97)}.big.gray{background:#26303a;color:var(--pap);font-size:17px;min-height:50px}
+.lg{display:flex;gap:8px;justify-content:center;margin-top:8px}.lg button,.tch{min-width:52px;min-height:40px;padding:0 13px;border-radius:10px;background:var(--ln);font:800 13px/1 system-ui}.lg .on,.tch.on{background:var(--pap);color:var(--ink)}
+#ci{width:100%;height:66px;border-radius:15px;border:2px solid var(--ln);background:#11171d;color:var(--pap);text-align:center;font:900 34px/1 ui-monospace,Menlo,Consolas,monospace;letter-spacing:.28em;text-indent:.28em;text-transform:uppercase;margin:0 0 10px;user-select:text;-webkit-user-select:text;outline:0}#ci:focus{border-color:var(--amb)}
+.nt{font-size:13px!important;opacity:.65!important}
+@media (orientation:landscape){.cd.two{max-width:720px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:6px 24px;align-items:center;text-align:left}.cd.two .pic{width:100%;max-height:78vh}.cd.two .lg{justify-content:flex-start}.cd.two h1{font-size:28px}}
+#sett{position:absolute;inset:0;z-index:4;background:rgba(7,9,11,.93);display:grid;place-items:center;padding:8px}#sett>div{width:min(94%,470px)}#sett .r{display:flex;gap:7px;align-items:center;margin:0 0 9px;font-size:14px}#sett .r span{flex:1}#sett .big{min-height:46px;margin:0;font-size:18px}
+@keyframes sway{0%,100%{transform:rotate(-24deg)}50%{transform:rotate(24deg)}}.sway{transform-origin:50% 50%;transform-box:fill-box;animation:sway 2.4s cubic-bezier(.45,0,.55,1) infinite}
+</style></head><body>
+<div id="stage" class="wait hidden">
+<svg id="art"></svg>
+<div id="led"></div>
+<div id="lcd"><div id="spd" class="dr">0</div><div id="unit" class="dr">KM/H</div><p id="msg"></p><div id="net"><b></b><span id="netT"></span></div></div>
+<div class="z dr" id="bD"><i></i><span><svg viewBox="0 0 48 34"><path d="M4 28c8 2 14-1 19-8s10-9 19-8M4 18c6 1 10-1 14-6s8-8 15-8" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round"/></svg><em data-l="DRIFT"></em></span></div>
+<div class="z dr" id="bB"><i></i><span><svg viewBox="0 0 48 40"><rect x="5" y="9" width="38" height="22" rx="6" fill="none" stroke="currentColor" stroke-width="5"/><path d="M17 15v10M24 15v10M31 15v10" stroke="currentColor" stroke-width="4" stroke-linecap="round"/></svg><em data-l="BRAKE"></em></span></div>
+<div class="z dr" id="bN"><i></i><span><svg viewBox="0 0 40 40"><path d="M23 2L7 23h11l-3 15 18-22H21z" fill="currentColor"/></svg><em data-l="NITRO"></em></span></div>
+<div class="z dr" id="bG"><i></i><span><svg viewBox="0 0 40 44"><path d="M14 3h13c3 0 5 2 5 5l3 26c0 4-2 7-6 7H11c-4 0-6-3-6-7L8 8c0-3 3-5 6-5z" fill="none" stroke="currentColor" stroke-width="5"/><path d="M14 13h13M13 21h15M12 29h17" stroke="currentColor" stroke-width="4" stroke-linecap="round"/></svg><em data-l="GAS"></em></span></div>
+<div class="z mn" id="bL"><i></i><span><svg viewBox="0 0 40 40"><path d="M27 5L11 20l16 15" fill="none" stroke="currentColor" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg></span></div>
+<div class="z mn" id="bR"><i></i><span><svg viewBox="0 0 40 40"><path d="M13 5l16 15-16 15" fill="none" stroke="currentColor" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg></span></div>
+<div class="rb dr" id="kP" data-k="pause"><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14" stroke="currentColor" stroke-width="4.500" stroke-linecap="round"/></svg></div>
+<div class="rb dr" id="kC" data-k="cam"><svg viewBox="0 0 24 24"><rect x="2" y="6.500" width="13.500" height="11" rx="2.500" fill="currentColor"/><path d="M17 10.500l5-3.200v9.400l-5-3.200z" fill="currentColor"/></svg></div>
+<div class="rb dr" id="kR" data-k="reset"><svg viewBox="0 0 24 24"><path d="M19 8A8 8 0 1 0 20 13M19.500 3v5.500H14" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+<div class="rb dr" id="kH" data-k="horn"><svg viewBox="0 0 24 24"><path d="M3 9.500v5h4l9 5v-15l-9 5z" fill="currentColor"/><path d="M19 9c1.500 1.800 1.500 4.200 0 6" fill="none" stroke="currentColor" stroke-width="2.600" stroke-linecap="round"/></svg></div>
+<div class="rb mn w" id="kO" data-k="ok">OK</div>
+<div class="rb mn w" id="kB" data-k="back"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="3.600" stroke-linecap="round" stroke-linejoin="round"/></svg><em data-l="BACK" style="font-style:normal"></em></div>
+<div class="rb w" id="kS"><svg viewBox="0 0 24 24"><path d="M12 2v6M12 16v6M2 12h6M16 12h6" stroke="currentColor" stroke-width="2.800" stroke-linecap="round"/><circle cx="12" cy="12" r="3.400" fill="currentColor"/></svg><em data-l="STRAIGHT" style="font-style:normal"></em></div>
+<div class="rb" id="kG"><svg viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9" stroke="currentColor" stroke-width="2.600" stroke-linecap="round"/><circle cx="15" cy="7" r="2.600" fill="currentColor"/><circle cx="9" cy="17" r="2.600" fill="currentColor"/></svg></div>
+<div id="sett" class="hidden"></div>
+</div>
+<div id="ov" class="ov"></div>
+<script>
+(()=>{'use strict';
+const $=i=>document.getElementById(i),QQ=location.search.slice(1),QS=new URLSearchParams(location.search),DEBUG=QS.has('debug'),PI=Math.PI,abs=Math.abs,now=()=>performance.now(),clamp=(v,a,b)=>v<a?a:v>b?b:v,lerp=(a,b,t)=>a+(b-a)*t,damp=(a,b,k,dt)=>lerp(a,b,1-Math.exp(-k*dt)),sst=(a,b,x)=>{const t=clamp((x-a)/(b-a),0,1);return t*t*(3-2*t)};
+const WS_URL=DEBUG&&QS.get('ws')||'wss://playrush-rooms.shaxobiddingayniddinov1234.workers.dev/gota';
+// ---- words: [uzbek, russian]
+const TR={"GEAR":["UZATMA","ПЕРЕДАЧА"],"DRIFT":["DRIFT","ДРИФТ"],"BRAKE":["TORMOZ","ТОРМОЗ"],"NITRO":["NITRO","НИТРО"],"GAS":["GAZ","ГАЗ"],"BACK":["ORQAGA","НАЗАД"],"STRAIGHT":["TO‘G‘RI","ПРЯМО"],"START":["BOSHLASH","НАЧАТЬ"],
+"PHONE WHEEL":["TELEFON — RUL","ТЕЛЕФОН — РУЛЬ"],"Hold the phone sideways with both hands and turn it like a wheel. Look at the computer.":["Telefonni yonboshlatib ikki qo‘lda ushlang va ruldek burang. O‘zingiz kompyuterga qarang.","Держите телефон боком двумя руками и крутите как руль. Смотрите на компьютер."],
+"If the phone asks for motion, press Allow.":["Telefon harakatga ruxsat so‘rasa, «Allow» («Ruxsat») ni bosing.","Если телефон спросит о движении, нажмите «Разрешить»."],
+"Tip: switch off automatic screen turning on the iPhone.":["Maslahat: iPhone’da ekranning avtomatik aylanishini o‘chirib qo‘ying.","Совет: выключите автоповорот экрана на iPhone."],
+"Type the 5 letters from the computer screen":["Kompyuter ekranidagi 5 ta harfni yozing","Введите 5 букв с экрана компьютера"],"On the computer: Silk Drift, Settings, Phone wheel":["Kompyuterda: Silk Drift, Sozlamalar, Telefon — rul","На компьютере: Silk Drift, Настройки, Телефон — руль"],"CONNECT":["ULANISH","ПОДКЛЮЧИТЬ"],
+"Connecting…":["Ulanmoqda…","Подключение…"],"Turn the phone sideways":["Telefonni yonboshlating","Поверните телефон боком"],"Connection lost. Trying again…":["Aloqa uzildi. Qayta ulanmoqda…","Связь потеряна. Подключаюсь снова…"],
+"This code is old or wrong. Scan the picture on the computer again.":["Bu kod eskirgan yoki noto‘g‘ri. Kompyuterdagi rasmni qayta skaner qiling.","Код устарел или неверный. Отсканируйте картинку на компьютере снова."],"No connection. Check the internet.":["Aloqa yo‘q. Internetni tekshiring.","Нет связи. Проверьте интернет."],
+"The computer switched the wheel off.":["Kompyuter rulni o‘chirdi.","Компьютер отключил руль."],"Another phone is the wheel now.":["Endi boshqa telefon rul bo‘ldi.","Теперь рулём стал другой телефон."],
+"This phone does not tell how it is turned.":["Telefon qanday burilganini aytmayapti.","Телефон не сообщает, как он повёрнут."],"Close this page, scan the picture again and press Allow.":["Sahifani yoping, rasmni qayta skaner qiling va «Allow» ni bosing.","Закройте страницу, отсканируйте картинку снова и нажмите «Разрешить»."],"TRY AGAIN":["QAYTA URINISH","ПОВТОРИТЬ"],
+"In the menu":["Menyu","Меню"],"PAUSE":["PAUZA","ПАУЗА"],"FINISH":["MARRA","ФИНИШ"],"Loading…":["Yuklanmoqda…","Загрузка…"],"Turning":["Burilish","Поворот"],"Calm":["Yumshoq","Мягко"],"Normal":["O‘rtacha","Обычно"],"Quick":["Tez","Быстро"],"Wrong way?":["Teskari burilyaptimi?","Крутит не туда?"],"TURN IT ROUND":["TESKARI QILISH","НАОБОРОТ"],"DONE":["TAYYOR","ГОТОВО"],"Language":["Til","Язык"],"Straight set":["To‘g‘ri holat saqlandi","Прямое положение сохранено"],"Slow? Put both on the same Wi-Fi":["Sekinmi? Ikkalasi bitta Wi-Fi’da bo‘lsin","Медленно? Подключите оба к одному Wi-Fi"]};
+const save=Object.assign({lg:null,tls:1,tlr:0,tl0:0},(()=>{try{return JSON.parse(localStorage.getItem('pr_wheel_v1'))||{}}catch(e){return{}}})()),sv=()=>{try{localStorage.setItem('pr_wheel_v1',JSON.stringify(save))}catch(e){}};
+const m0=/^([A-Za-z0-9]{5})([uer])?(?=&|$)/.exec(QQ);let code=m0?m0[1].toUpperCase():'';
+// this page was loaded again: the room of the QR picture is used up, the next one waits
+try{const q=JSON.parse(sessionStorage.getItem('pw_next')||'0');if(q&&q[0]===code)code=q[1]}catch(e){}
+let LG=save.lg!=null?save.lg:m0&&m0[2]?{u:0,r:1,e:-1}[m0[2]]:(l=>l==='uz'?0:/ru|be|kk|ky|tg/.test(l)?1:-1)((navigator.language||'en').slice(0,2));
+const L=s=>LG<0?s:TR[s]?TR[s][LG]:s;
+let TG=null;const vib=(ms,k)=>{try{if(TG&&TG.HapticFeedback&&TG.initData){TG.HapticFeedback.impactOccurred(ms>55?'heavy':ms>16?'medium':'light');return}}catch(e){}try{navigator.vibrate&&navigator.vibrate(ms)}catch(e){}};
+const IOS=/iPhone|iPad|iPod/.test(navigator.userAgent);
+
+// ================= HOW THE PHONE IS TURNED =================
+const scrA=()=>typeof window.orientation==='number'?window.orientation:screen.orientation?screen.orientation.angle:0;
+// base = how the phone lies in the hands when it is held sideways: 90 or -90 degrees from its own upright (0 or 180 for tablets)
+const T={t:-1e9,on:0,src:'',base:null,cand:0,ct:0,bad:0,w:1,raw:0,a:0,
+ flat(){return innerWidth>innerHeight===(abs(scrA())%180===0)},
+ feel(b,g,src){const n=now(),dt=clamp((n-this.t)/1000,.001,.1),fr=n-this.t>500;this.t=n;this.src=src;const cb=Math.cos(b),x=-cb*Math.sin(g),y=Math.sin(b),z=cb*Math.cos(g),up=q=>{const A=q*PI/180;return x*Math.sin(A)+y*Math.cos(A)};
+  const c=this.flat()?[0,180]:[90,-90],best=up(c[0])>up(c[1])?c[0]:c[1],v=up(best);
+  if(this.base==null||!c.includes(this.base)){if(best===this.cand&&v>.3){if((this.ct+=dt)>.22){this.base=best;this.ct=0;fit();say()}}else{this.cand=best;this.ct=0}}
+  else if(up(this.base)<-.3){if((this.bad+=dt)>(mode===1?1.6:.7)){this.base=best;this.bad=0;fit()}}else this.bad=0;
+  const A=(this.base==null?best:this.base)*PI/180,cs=Math.cos(A),s=Math.sin(A);let X=x*cs-y*s;const Y=x*s+y*cs;if(save.tlr)X=-X;
+  // held like a wheel: the angle in its own plane; flat like a tray: how far it leans to the side
+  const st=clamp(abs(Y)/(Math.hypot(Y,z)||1),0,1),k=sst(.18,.45,st);this.w=fr?k:damp(this.w,k,2.2,dt);this.raw=lerp(Math.asin(clamp(-X,-1,1)),clamp(Math.atan2(-X,Y),-2.2,2.2),this.w);
+  const a=clamp(this.raw-save.tl0,-1.7,1.7);this.a=fr?a:damp(this.a,a,40,dt);push(0)},
+ web(e){if(e.beta==null||e.gamma==null)return;T.feel(e.beta*PI/180,e.gamma*PI/180,'web')},tg(){if(T.src==='web'&&now()-T.t<600)return;const o=TG.DeviceOrientation;if(o&&o.beta!=null)T.feel(o.beta,o.gamma,'tg')},
+ live(){return now()-this.t<1500},
+ // full lock at 60, 43 or 29 degrees
+ A:[1.05,.75,.5],u(){if(!this.live())return 0;const f=this.A[save.tls],a=abs(this.a);return a<.014?0:(this.a<0?-1:1)*Math.pow(clamp((a-.014)/(f-.014),0,1),1.2)},
+ async ask(){const D=window.DeviceOrientationEvent;if(D&&D.requestPermission)try{await D.requestPermission()}catch(e){}if(!this.on){this.on=1;addEventListener('deviceorientation',this.web);setTimeout(()=>{if(!T.live()&&TG)try{if(TG.DeviceOrientation&&TG.isVersionAtLeast('8.0')){TG.onEvent('deviceOrientationChanged',T.tg);TG.DeviceOrientation.start({refresh_rate:20,need_absolute:false})}}catch(e){}},900)}},
+ straight(){save.tl0=clamp(this.raw,-.5,.5);sv();this.a=clamp(this.raw-save.tl0,-1.7,1.7)}};
+
+// ================= THE LINK TO THE COMPUTER =================
+let mode=0,drag=0,speed=0,started=0,btn=0,seq=0,sentT=0,sentK='',rtt=0,flash='',flT=0,no=0;
+const N={ws:null,pc:null,i:null,k:null,st:'off',next:'',tries:0,dcT:-1e9,wait:0,buf:null,
+ dc(){return!!(this.i&&this.i.readyState==='open')},good(){return this.dc()&&now()-this.dcT<900},
+ put(o){if(this.ws&&this.ws.readyState===1)try{this.ws.send(JSON.stringify(o));return 1}catch(e){}return 0},
+ // a press must not get lost: the sure way
+ word(c){if(this.k&&this.k.readyState==='open'&&this.good())try{this.k.send(JSON.stringify(c));return}catch(e){}this.put({t:'cmd',c})},
+ drop(){const w=this.ws,p=this.pc;this.ws=this.pc=this.i=this.k=null;if(p)try{p.close()}catch(e){}if(w){w.onclose=w.onmessage=null;try{w.close()}catch(e){}}},
+ join(c){this.drop();clearTimeout(this.wait);this.st='go';this.code=c;this.next='';say();let ws;try{ws=new WebSocket(WS_URL)}catch(e){this.again();return}this.ws=ws;const to=setTimeout(()=>{if(ws.readyState!==1)try{ws.close()}catch(e){}},8000);
+  ws.onopen=()=>{clearTimeout(to);this.put({t:'join',g:'sw',code:c,name:'Wheel',team:1,hid:'boron'})};
+  ws.onmessage=e=>{let m;try{m=JSON.parse(e.data)}catch(_){return}if(m.t==='start'){this.st='on';this.tries=0;seq=0;this.dcT=-1e9;say();push(1)}else if(m.t==='s')this.hear(m);else if(m.t==='closed'){if(!this.good()){this.back=c;this.lost()}}else if(m.t==='err'){this.drop();if(m.e==='nocode'||m.e==='started'){if(this.tries&&this.tries<4)this.again();else ended('This code is old or wrong. Scan the picture on the computer again.')}else this.again()}};
+  ws.onclose=()=>{clearTimeout(to);if(this.ws!==ws)return;this.ws=null;if(!this.good())this.lost()};ws.onerror=()=>{}},
+ lost(){if(this.st==='end'||this.st==='off')return;this.again()},
+ again(){const c=this.next||this.code;this.drop();this.st='re';if(++this.tries>9){ended('No connection. Check the internet.');return}say();clearTimeout(this.wait);this.wait=setTimeout(()=>{if(!document.hidden)this.join(c);else this.st='sleep',this.code=c},[250,700,1200,2000,3000,4000,5000,5000,5000][this.tries-1])},
+ hear(m){const k=m.k;if(k==='next'){this.next=m.c;try{sessionStorage.setItem('pw_next',JSON.stringify([m0?m0[1].toUpperCase():'',m.c]))}catch(e){}}else if(k==='m'){speed=m.v|0;if((m.d|0)!==drag){drag=m.d|0;texts()}if(m.m!==mode){mode=m.m|0;btn=0;PT.clear();look()}say()}else if(k==='v'){vib(clamp(m.n|0,5,220));if(m.n>24)hit()}else if(k==='p')this.pong(m.n);
+  else if(k==='bye'){this.st='end';this.drop();ended(m.w?'Another phone is the wheel now.':'The computer switched the wheel off.')}
+  else if(k==='sdp')this.line(m.d);else if(k==='ice'&&this.pc){const c={candidate:m.c,sdpMLineIndex:m.l,sdpMid:m.d};if(this.rd)this.pc.addIceCandidate(c).catch(()=>{});else this.ic.push(c)}},
+ pong(t){const d=now()-t;if(d<0||d>5e3)return;rtt=rtt?lerp(rtt,d,.3):d;say()},
+ // the direct line; its words go in pieces, a command on the server may have 300 letters
+ bits(k,s){const n=Math.ceil(s.length/120);for(let i=0;i<n;i++)this.put({t:'cmd',c:[k,i,n,s.slice(i*120,i*120+120)]})},
+ line(sdp){if(typeof RTCPeerConnection==='undefined')return;try{if(this.pc)this.pc.close();const pc=this.pc=new RTCPeerConnection({iceServers:[{urls:'stun:stun.cloudflare.com:3478'}]});this.ic=[];this.rd=0;
+   pc.ondatachannel=e=>{const c=e.channel;if(c.label==='i'){this.i=c;c.onopen=()=>{rtt=0;this.ping();push(1)};c.onmessage=q=>{const d=String(q.data);if(d[0]==='p'){this.dcT=now();this.pong(+d.slice(1))}};c.onclose=()=>{if(this.i===c){this.i=null;if(!this.ws)this.lost()}}}else{this.k=c;c.onmessage=q=>{let m;try{m=JSON.parse(q.data)}catch(_){return}this.hear(m)};c.onclose=()=>{if(this.k===c)this.k=null}}};
+   pc.onicecandidate=e=>{if(e.candidate&&this.pc===pc)this.bits('C',JSON.stringify([e.candidate.candidate,e.candidate.sdpMLineIndex,e.candidate.sdpMid]))};
+   pc.setRemoteDescription({type:'offer',sdp}).then(()=>{this.rd=1;this.ic.forEach(c=>pc.addIceCandidate(c).catch(()=>{}));this.ic=[];return pc.createAnswer()}).then(a=>pc.setLocalDescription(a)).then(()=>this.bits('S',pc.localDescription.sdp)).catch(()=>{})}catch(e){}},
+ ping(){const t=now().toFixed(1);if(this.dc())try{this.i.send('p'+t)}catch(e){}}};
+// what the hands do now. Direct line: up to 70 times a second, through the server up to 22 times
+function push(f){if(N.st!=='on'||document.hidden)return;const n=now(),u=Math.round(T.u()*1000),k=u+','+btn,d=N.good(),dt=n-sentT,ch=k!==sentK,race=mode===1;
+ if(!f&&dt<(d?race?13:60:race?44:160))return;if(!f&&!ch&&dt<(d?race?45:140:race?260:480))return;sentT=n;sentK=k;seq++;
+ if(N.dc())try{N.i.send(seq+','+k)}catch(e){}if(!d)N.put({t:'cmd',c:['i',seq,u,btn]})}
+let pT=0;setInterval(()=>{if(!started||document.hidden)return;push(0);const n=now();if(N.dc()&&n-pT>230){N.ping();pT=n;if(rtt)N.rn=(N.rn|0)+1,N.rn%5===0&&N.word(['r',Math.round(rtt)])}else if(!N.dc()&&N.st==='on'&&n-pT>2000){pT=n;N.put({t:'cmd',c:['p',+n.toFixed(1)]});if(rtt)N.put({t:'cmd',c:['r',Math.round(rtt)]})}
+ if(N.i&&N.dc()&&!N.ws&&n-N.dcT>2500)N.lost();
+ if(started&&n-started>3200&&!T.live()&&!no&&$('ov').className.includes('hidden')){no=1;sensor()}else if(no&&T.live()){no=0;$('ov').className='ov hidden'}},20);
+document.addEventListener('visibilitychange',()=>{if(!started)return;if(document.hidden){btn=0;PT.clear();paint();N.word(['h'])}else{awake();if(N.st==='sleep'||N.st==='re'){N.tries=0;N.join(N.next||N.code)}else if(N.st==='on'&&!(N.ws&&N.ws.readyState===1)&&!N.good())N.lost();else push(1)}});
+addEventListener('pagehide',()=>{if(N.st==='on')N.word(['bye'])});
+
+// ================= THE WHEEL ON THE GLASS =================
+let R=0,SW=0,SH=0,BX={};
+function fit(){const A=scrA(),q=(((T.base==null?(T.flat()?A:90):T.base)-A)%360+360)%360,side=q%180!==0,W=innerWidth,H=innerHeight;R=q;SW=side?H:W;SH=side?W:H;const s=$('stage');s.style.cssText=`width:${SW}px;height:${SH}px;margin:${-SH/2}px 0 0 ${-SW/2}px;transform:rotate(${q}deg);--H:${SH}px`;
+ const sf=Math.max(...['Left','Right','Top','Bottom'].map(k=>parseFloat(getComputedStyle($('ov'))['padding'+k])||0))-14,mg=Math.max(10,sf+6),cw=clamp(SW*.31,190,330),sw=(SW-cw)/2-mg-10,gp=9,h1=SH*.35,y0=SH*.06,h2=SH-y0-h1-gp-SH*.06,box=(id,x,y,w,h)=>{const e=$(id);e.style.left=x+'px';e.style.top=y+'px';e.style.width=w+'px';e.style.height=h+'px';BX[id]=[x,y,w,h]},rx=SW-mg-sw,cx=(SW-cw)/2;
+ box('bD',mg,y0,sw,h1);box('bB',mg,y0+h1+gp,sw,h2);box('bN',rx,y0,sw,h1);box('bG',rx,y0+h1+gp,sw,h2);box('bL',mg,y0,sw,h1+h2+gp);box('bR',rx,y0,sw,h1+h2+gp);
+ const lh=SH*.045;box('led',cx+6,SH*.05,cw-12,lh);const ly=SH*.05+lh+SH*.035,lcd=SH*.36;box('lcd',cx,ly,cw,lcd);let y=ly+lcd+SH*.045;const d=Math.min((cw-24)/4,SH*.17),st=(cw-d*4)/3;['kP','kC','kR','kH'].forEach((k,i)=>box(k,cx+i*(d+st),y,d,d));const bh=d;box('kO',cx,y,cw,bh);y+=d+SH*.045;const hS=clamp(SH*.145,44,72);box('kS',cx,y,cw-hS-9,hS);box('kB',cx,y,(cw-hS-9)*.5-4,hS);box('kG',cx+cw-hS,y,hS,hS);place();art(mg,sw)}
+// in the menu BACK and STRAIGHT share their row
+function place(){const S=BX.kS;if(!S)return;const b=BX.kB,e=$('kS');if(mode!==1){e.style.left=b[0]+b[2]+8+'px';e.style.width=b[2]+'px';$('kB').classList.toggle('sm',b[2]<106)}else{e.style.left=S[0]+'px';e.style.width=S[2]+'px'}}
+// carbon plate, two rubber grips, a red line of stitches, the cut at the bottom
+function art(mg,sw){const W=SW,H=SH,g=mg+sw+5,c=W/2;$('art').setAttribute('viewBox',`0 0 ${W} ${H}`);$('art').innerHTML=`<defs><pattern id="cb" width="8" height="8" patternUnits="userSpaceOnUse"><rect width="8" height="8" fill="#161b20"/><path d="M0 0h4v4H0zM4 4h4v4H4z" fill="#1e252c"/><path d="M0 0h4M4 4h4" stroke="#2b343d" stroke-width=".8"/></pattern><pattern id="rb" width="9" height="9" patternUnits="userSpaceOnUse"><rect width="9" height="9" fill="#0e1215"/><circle cx="4.500" cy="4.500" r="1.500" fill="#1c2329"/></pattern><linearGradient id="sh" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".13"/><stop offset=".35" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".5"/></linearGradient></defs>
+<path id="pl" d="M-20 ${H*.02}Q${g*.55} ${-H*.02} ${g} ${H*.015}H${W-g}Q${W-g*.55} ${-H*.02} ${W+20} ${H*.02}V${H*.98}Q${W-g*.5} ${H*1.03} ${W-g} ${H*.975}Q${W-g-14} ${H*.93} ${W-g-30} ${H*.93}H${g+30}Q${g+14} ${H*.93} ${g} ${H*.975}Q${g*.5} ${H*1.03} -20 ${H*.98}Z" fill="url(#cb)"/><path d="M-20 -20H${g-4}Q${g+14} ${H*.5} ${g-4} ${H+20}H-20ZM${W+20} -20H${W-g+4}Q${W-g-14} ${H*.5} ${W-g+4} ${H+20}H${W+20}Z" fill="url(#rb)"/><path d="M${g-4} -20Q${g+14} ${H*.5} ${g-4} ${H+20}M${W-g+4} -20Q${W-g-14} ${H*.5} ${W-g+4} ${H+20}" fill="none" stroke="#ff3b28" stroke-width="2.500" stroke-dasharray="9 6"/><rect width="${W}" height="${H}" fill="url(#sh)"/>`}
+$('led').innerHTML='<i></i>'.repeat(13);const LED=[...$('led').children];
+let ledK='',hT=0;function hit(){$('led').classList.add('hit');clearTimeout(hT);hT=setTimeout(()=>$('led').classList.remove('hit'),170)}
+function paint(){const u=T.u(),n=Math.round(abs(u)*6),k=(u<0?-n:n)+'';if(k!==ledK){ledK=k;LED.forEach((e,i)=>{const d=(i-6)*(u<0?-1:1);e.className=i===6?'c':d>0&&d<=n?(n===6?'h':'a'):''})}for(const[id,b]of[['bG',1],['bB',2],['bD',4],['bN',8]])$(id).classList.toggle('on',!!(btn&b))}
+let sayK='';function say(){if(!started)return;const on=N.st==='on',t=!on?(N.st==='re'?'Connection lost. Trying again…':'Connecting…'):T.base==null&&T.live()?'Turn the phone sideways':flash&&now()-flT<1300?flash:mode===1?'':['In the menu','','PAUSE','FINISH','Loading…'][mode]||'',q=!on?'#ffc21a':rtt&&rtt<45?'#3ddc84':rtt<130?'#ffc21a':'#ff3b28',nt=on&&rtt?Math.round(rtt)+' ms':'',k=[on,t,q,nt,speed,mode,LG].join('|');if(k===sayK)return;sayK=k;
+ $('stage').classList.toggle('wait',!on);$('msg').textContent=t?L(t):'';$('msg').className=t?'':'hidden';$('spd').textContent=speed;$('spd').style.display=t?'none':'';$('unit').style.display=t?'none':'';$('netT').textContent=nt||'…';$('net').style.setProperty('--q',q);$('net').style.display=on?'':'none'}
+function look(){$('stage').classList.toggle('menu',mode!==1);place();sayK='';say();paint()}
+function texts(){document.querySelectorAll('[data-l]').forEach(e=>e.textContent=L(drag&&e.dataset.l==='DRIFT'?'GEAR':e.dataset.l));document.documentElement.lang=['en','uz','ru'][LG+1];document.title=L('PHONE WHEEL');sayK='';say()}
+
+// ---- fingers. A thumb between GAS and NITRO presses both, NITRO alone gives gas too
+const PT=new Map(),spot=e=>{const x=e.clientX-innerWidth/2,y=e.clientY-innerHeight/2,a=-R*PI/180,c=Math.cos(a),s=Math.sin(a);return[x*c-y*s+SW/2,x*s+y*c+SH/2]};
+const inB=(id,x,y,m)=>{const b=BX[id];return b&&x>b[0]-m&&x<b[0]+b[2]+m&&y>b[1]-m&&y<b[1]+b[3]+m};
+function calc(){let b=0;for(const p of PT.values()){if(p.k)continue;const q=BX.bG,mid=q[1]-4;if(p.s<0)b|=p.y<mid?4:2;else if(p.s>0)b|=p.y<mid-SH*.05?9:p.y<mid+SH*.05?9:1}if(b!==btn){const up=b&~btn;btn=b;if(up)vib(9);paint();push(1);setTimeout(()=>push(1),16);setTimeout(()=>push(1),38)}}
+let rep=0;const word=k=>{vib(9);N.word(['k',k])};
+function down(e){if(!started||!$('ov').className.includes('hidden')||!$('sett').className.includes('hidden'))return;const[x,y]=spot(e),mid=x>BX.lcd[0]-6&&x<BX.lcd[0]+BX.lcd[2]+6;e.preventDefault();awake();
+ if(mid){const ids=mode===1?['kP','kC','kR','kH','kS','kG']:['kO','kB','kS','kG'];for(const id of ids){if(id==='kS'&&mode!==1){const b=BX.kB;if(!(x>b[0]+b[2]+4&&x<b[0]+2*b[2]+12&&y>b[1]-4&&y<b[1]+b[3]+4))continue}else if(!inB(id,x,y,4))continue;const b=$(id);b.classList.add('on');setTimeout(()=>b.classList.remove('on'),130);if(id==='kS'){vib(22);if(T.live())T.straight();flash='Straight set';flT=now();say();setTimeout(say,1350);push(1)}else if(id==='kG'){vib(9);sett()}else word(b.dataset.k);break}PT.set(e.pointerId,{k:1});return}
+ const s=x<SW/2?-1:1;if(mode===1){PT.set(e.pointerId,{s,y});calc()}else{PT.set(e.pointerId,{k:1});const id=s<0?'bL':'bR',k=s<0?'left':'right',go=()=>{word(k)};$(id).classList.add('on');go();clearInterval(rep);rep=setTimeout(()=>{rep=setInterval(go,170)},420)}}
+function move(e){const p=PT.get(e.pointerId);if(!p||p.k)return;p.y=spot(e)[1];calc()}
+function up(e){if(!PT.delete(e.pointerId))return;clearInterval(rep);clearTimeout(rep);$('bL').classList.remove('on');$('bR').classList.remove('on');if(mode===1)calc()}
+$('stage').addEventListener('pointerdown',down);addEventListener('pointermove',move);addEventListener('pointerup',up);addEventListener('pointercancel',up);
+// the edge of the glass must not turn the page back, two fingers must not zoom
+$('stage').addEventListener('touchstart',e=>{if($('sett').className.includes('hidden'))e.preventDefault()},{passive:false});addEventListener('gesturestart',e=>e.preventDefault());addEventListener('contextmenu',e=>e.preventDefault());
+
+// ================= CARDS =================
+const PIC='<svg class="pic" viewBox="0 0 240 172"><rect x="42" y="4" width="156" height="88" rx="9" fill="#11171d" stroke="#3a454f" stroke-width="4"/><path d="M104 88L112 40h16l8 48z" fill="#2c353f"/><path d="M42 44h156" stroke="#2c353f" stroke-width="2"/><path d="M118 84l1.500-14h1.500l1.500 14zM119 62l1-10h1l1 10z" fill="#f3efe6"/><path d="M108 84l3-9h18l3 9v6h-24z" fill="#ff3b28"/><path d="M112 76h16l1 4h-18z" fill="#0b0d10"/><path d="M96 98h48M108 92v6M132 92v6" stroke="#3a454f" stroke-width="4"/><g class="sway"><rect x="72" y="100" width="96" height="46" rx="9" fill="#0b0d10" stroke="#ffc21a" stroke-width="3.500"/><rect x="78" y="106" width="22" height="34" rx="5" fill="#ff3b28"/><rect x="140" y="106" width="22" height="34" rx="5" fill="#f3efe6"/><rect x="105" y="112" width="30" height="16" rx="3" fill="#19d8c4"/></g></svg>';
+const card=h=>{const o=$('ov');o.className='ov';o.innerHTML=h;document.activeElement&&document.activeElement.blur&&document.activeElement.blur()},LGS=()=>`<div class="lg">${[-1,0,1].map(i=>`<button data-lg="${i}" class="${LG===i?'on':''}">${['EN',"O'Z",'RU'][i+1]}</button>`).join('')}</div>`,lgW=f=>document.querySelectorAll('[data-lg]').forEach(b=>b.onclick=()=>{LG=save.lg=+b.dataset.lg;sv();texts();f()});
+function first(){if(!code){codeIn();return}card(`<div class="cd two">${PIC}<div><h1>${L('PHONE WHEEL')}</h1><p>${L('Hold the phone sideways with both hands and turn it like a wheel. Look at the computer.')}</p><button class="big" id="go">${L('START')}</button><p class="nt">${IOS?L('If the phone asks for motion, press Allow.')+' '+L('Tip: switch off automatic screen turning on the iPhone.'):''}</p>${LGS()}</div></div>`);$('go').onclick=()=>begin(code);lgW(first)}
+function codeIn(m){card(`<div class="cd two">${PIC}<div><h1>${L('PHONE WHEEL')}</h1><p>${m?L(m):L('Type the 5 letters from the computer screen')}</p><input id="ci" maxlength="5" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" placeholder="ABCDE"><button class="big" id="go">${L('CONNECT')}</button><p class="nt">${m?L('Type the 5 letters from the computer screen')+'. ':''}${L('On the computer: Silk Drift, Settings, Phone wheel')}</p>${LGS()}</div></div>`);const i=$('ci');i.oninput=()=>{i.value=i.value.toUpperCase().replace(/[^A-Z0-9]/g,'')};const f=()=>{if(i.value.length===5){i.blur();begin(i.value)}else i.focus()};$('go').onclick=f;i.onkeydown=e=>{if(e.key==='Enter')f()};lgW(()=>codeIn(m))}
+function ended(m){N.st='end';N.drop();mode=0;btn=0;look();codeIn(m)}
+function sensor(){card(`<div class="cd two">${PIC}<div><h1>${L('PHONE WHEEL')}</h1><p>${L('This phone does not tell how it is turned.')} ${IOS?L('Close this page, scan the picture again and press Allow.'):''}</p><button class="big" id="go">${L('TRY AGAIN')}</button></div></div>`);$('go').onclick=()=>{T.ask();started=now();no=0;$('ov').className='ov hidden'}}
+function sett(){const e=$('sett');e.className='';const c=(k,v,on,t)=>`<button class="tch ${on?'on':''}" data-${k}="${v}">${t}</button>`;e.innerHTML=`<div><div class="r"><span>${L('Turning')}</span>${c('s',0,save.tls===0,L('Calm'))}${c('s',1,save.tls===1,L('Normal'))}${c('s',2,save.tls===2,L('Quick'))}</div><div class="r"><span>${L('Wrong way?')}</span>${c('r',0,save.tlr,L('TURN IT ROUND'))}</div><div class="r"><span>${L('Language')}</span>${c('g',-1,LG===-1,'EN')}${c('g',0,LG===0,"O'Z")}${c('g',1,LG===1,'RU')}</div><p class="nt" style="margin:0 0 9px">${L('Slow? Put both on the same Wi-Fi')}</p><button class="big" id="sX">${L('DONE')}</button></div>`;
+ e.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{save.tls=+b.dataset.s;sv();vib(9);sett()});e.querySelector('[data-r]').onclick=()=>{save.tlr=save.tlr?0:1;save.tl0=0;sv();vib(9);sett()};e.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{LG=save.lg=+b.dataset.g;sv();texts();sett()});$('sX').onclick=()=>{vib(9);e.className='hidden'}}
+
+// ================= START =================
+let lock=null;async function awake(){if(lock&&!lock.released)return;try{if(navigator.wakeLock)lock=await navigator.wakeLock.request('screen')}catch(e){}}
+function begin(c){T.ask();code=c;N.tries=0;awake();$('ov').className='ov hidden';$('stage').classList.remove('hidden');started=now();no=0;
+ try{if(TG&&TG.initData){if(TG.isVersionAtLeast('8.0')){TG.requestFullscreen()}}else{const d=document.documentElement;if(d.requestFullscreen&&!IOS)d.requestFullscreen({navigationUI:'hide'}).then(()=>screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape').catch(()=>{})).catch(()=>{})}}catch(e){}
+ fit();look();N.join(c);if(!begin.r){begin.r=1;(function f(){requestAnimationFrame(f);paint()})()}}
+let fT=0;const re=()=>{if(!started)return;fit();clearTimeout(fT);fT=setTimeout(fit,320)};addEventListener('resize',re);addEventListener('orientationchange',re);
+// opened inside Telegram: its own sensor, its own shaking (also on the iPhone)
+try{if(sessionStorage.getItem('__telegram__initParams')||/tgWebApp/.test(location.hash)){const s=document.createElement('script');s.src='https://telegram.org/js/telegram-web-app.js';s.onload=()=>{try{TG=window.Telegram.WebApp;TG.ready();TG.expand();TG.disableVerticalSwipes&&TG.disableVerticalSwipes();TG.setHeaderColor&&TG.setHeaderColor('#07090b');TG.BackButton.show();TG.BackButton.onClick(()=>{history.length>1?history.back():location.href='../'})}catch(e){}};document.head.appendChild(s)}}catch(e){}
+texts();first();
+if(DEBUG)window.DBG={N,T,TR,save,push,fit,L,get mode(){return mode},get btn(){return btn},get rtt(){return rtt},get R(){return R},BX,begin,sett,ended,sensor,codeIn};
+})();
+</script></body></html>

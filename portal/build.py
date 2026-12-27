@@ -87,6 +87,8 @@ function credPage(){page(`<div class="card"><div class="hd"><button class="ib" i
     # tilt only where the frame of the portal lets the game read the sensor; no news for new players
     ("const TILTOK=()=>!pcm&&", "const TPOL=(()=>{try{const p=document.permissionsPolicy||document.featurePolicy;return!!p&&p.allowsFeature('gyroscope')&&p.allowsFeature('accelerometer')}catch(e){return false}})(),TILTOK=()=>TPOL&&!pcm&&"),
     ("if(!save.tln&&TILTOK()&&save.races>0){", "if(0){"),
+    # no phone as a wheel: it needs our server and a page outside the portal
+    ("const PWOK=1;", "const PWOK=0;"),
     # always starts in English (wish of the owner); Uzbek and Russian are in the settings
     ("let l='';try{l=TG.initDataUnsafe.user.language_code}catch(e){}l=(l||navigator.language||'en').slice(0,2);return l==='uz'?0:/ru|be|kk|ky|tg/.test(l)?1:-1})();", "return-1})();"),
     # own bodies instead of the ones made from real cars
