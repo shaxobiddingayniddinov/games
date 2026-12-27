@@ -1,0 +1,107 @@
+// ================= HOW THEY PLAY: strokes, steps, the look at the ball =================
+// everything is written for the right hand: [right, up, ahead] in metres of a person of 1.8 m, standing at the zero point
+// a key: [time from the blow, grip, way of the racket (handle -> head), way of its palm side, turn of the chest (+ right), bend ahead, bend to the right, how low, left hand]
+const STR={
+ tt:{ready:[0,[.24,1.02,.42],[-.05,.30,.95],[-1,0,.05],.10,.34,0,.15,[-.26,1.02,.36]],
+  fh:[[-.36,[.44,.90,.02],[.86,-.10,-.10],[.05,-.22,.97],.70,.30,.06,.20,[-.16,1.12,.42]],[-.12,[.50,.82,-.10],[.88,-.32,-.25],[.22,-.30,.92],.85,.32,.10,.24,[-.08,1.10,.42]],[0,0,[.80,.02,.58],[-.55,-.30,.78],.28,.34,.02,.18,[-.22,1.04,.30]],[.09,[.10,1.20,.46],[.04,.58,.80],[-.94,-.28,.14],-.25,.32,-.04,.13,[-.34,.98,.16]],[.24,[-.08,1.34,.34],[-.48,.70,.50],[-.72,-.66,-.15],-.38,.28,-.04,.12,[-.36,.96,.14]]],
+  bh:[[-.32,[.02,.92,.26],[-.80,-.18,.38],[-.40,.24,-.88],-.24,.36,0,.20,[-.30,1.02,.34]],[-.10,[-.06,.86,.22],[-.78,-.40,.22],[-.24,.34,-.90],-.34,.38,0,.23,[-.32,1.00,.32]],[0,0,[-.84,.12,.48],[-.46,.26,-.84],-.10,.34,0,.17,[-.32,1.00,.30]],[.09,[.20,1.12,.56],[.10,.44,.88],[-.96,.20,.10],.14,.30,0,.13,[-.34,.98,.22]],[.22,[.32,1.14,.46],[.50,.44,.72],[-.72,.10,.62],.24,.28,0,.12,[-.34,.98,.20]]],
+  fl:[[-.30,[.30,1.10,.26],[.55,.35,.74],[-.55,.60,.55],.25,.40,.02,.16,[-.24,1.00,.30]],[-.10,[.32,1.10,.24],[.60,.38,.68],[-.50,.62,.55],.28,.42,.02,.18,[-.24,1.00,.28]],[0,0,[.62,.02,.78],[-.55,.56,.60],.10,.46,.02,.18,[-.26,.98,.22]],[.12,[.20,.94,.72],[.34,-.06,.94],[-.62,.72,.28],-.05,.46,0,.17,[-.28,.98,.18]]],
+  bl:[[-.30,[.06,1.08,.30],[-.72,.32,.58],[-.55,-.48,-.66],-.18,.40,0,.16,[-.30,1.00,.28]],[-.10,[.04,1.08,.27],[-.74,.36,.52],[-.50,-.50,-.70],-.22,.42,0,.18,[-.30,1.00,.26]],[0,0,[-.66,.02,.75],[-.56,-.52,-.64],-.08,.46,0,.18,[-.30,.98,.22]],[.12,[.08,.92,.72],[-.30,-.05,.95],[-.72,-.62,-.26],.04,.46,0,.17,[-.30,.98,.18]]],
+  sv:[[-1.0,[.24,1.04,.36],[-.1,.25,.95],[-1,0,.05],.35,.30,0,.14,0],[-.36,[.46,1.22,.02],[.62,.62,-.30],[.18,.30,.92],.55,.30,.04,.14,0],[-.10,[.50,1.20,.00],[.80,.45,-.30],[.24,.20,.95],.55,.34,.05,.16,0],[0,0,[.76,-.12,.60],[-.42,.42,.80],.22,.38,.02,.18,[-.18,1.08,.24]],[.12,[.06,.94,.56],[-.05,-.10,.98],[-.82,.55,.0],-.10,.38,-.02,.17,[-.30,1.00,.16]]]},
+ tn:{ready:[0,[.13,1.04,.42],[-.32,.66,.66],[-.92,.0,-.42],0,.22,0,.12,'t'],
+  fh:[[-.62,[.40,1.22,.10],[.12,.98,-.05],[-.15,.05,.98],.70,.14,0,.12,[.02,1.30,.42]],[-.28,[.58,1.18,-.26],[.36,.46,-.80],[.88,-.22,.38],1.20,.12,.02,.17,[.12,1.34,.52]],[-.11,[.62,.86,-.24],[.56,-.40,-.72],[.74,-.32,.58],1.15,.14,.10,.20,[.04,1.26,.52]],[0,0,[.93,-.06,.24],[-.22,-.10,.97],.20,.14,.06,.13,[-.26,1.18,.34]],[.10,[.20,1.28,.70],[.34,.40,.85],[-.90,-.26,.34],-.35,.10,0,.06,[-.34,1.10,.16]],[.27,[-.30,1.50,.34],[-.72,.24,-.64],[-.48,-.78,.36],-.75,.08,-.03,.06,[-.30,1.14,.10]]],
+  bh:[[-.62,[-.12,1.14,.24],[-.18,.95,.08],[.10,.10,-.98],-.55,.14,0,.12,'t'],[-.28,[-.42,1.06,-.10],[-.40,.42,-.80],[.84,.10,-.52],-1.10,.14,0,.17,'t'],[-.11,[-.44,.84,-.04],[-.60,-.38,-.70],[.70,.20,-.68],-1.05,.16,-.05,.20,'t'],[0,0,[-.92,-.05,.26],[-.27,.08,-.96],-.24,.14,-.04,.13,'t'],[.10,[.10,1.24,.66],[-.24,.42,.88],[-.94,.22,-.20],.25,.10,0,.06,'t'],[.27,[.38,1.48,.28],[.66,.28,-.68],[.66,.36,.66],.70,.08,.02,.06,'t']],
+  fl:0,bl:0,
+  oh:[[-.60,[.32,1.30,.10],[.0,.94,-.20],[-.2,.15,.95],.60,.02,0,.10,[-.05,1.75,.36]],[-.26,[.40,1.56,-.14],[-.10,.82,-.56],[.0,.55,.84],.95,-.12,0,.12,[-.02,1.96,.32]],[-.10,[.32,1.70,-.18],[-.12,-.76,-.62],[.10,.62,-.78],.75,-.10,-.06,.05,[-.10,1.80,.30]],[0,0,[.10,.96,.22],[-.10,-.22,.97],.10,.08,-.14,-.02,[-.18,1.30,.26]],[.08,[.14,1.76,.56],[-.10,.40,.90],[-.25,-.86,.44],-.20,.26,-.08,.02,[-.20,1.15,.18]],[.22,[-.20,1.06,.50],[-.52,-.56,.62],[-.40,-.52,-.75],-.50,.34,0,.08,[-.22,1.12,.10]]],
+  sv:[[-1.05,[.16,1.04,.36],[-.30,.55,.76],[-.92,0,-.38],.70,.06,0,.06,0],[-.72,[.42,.80,-.12],[.30,-.55,-.78],[.80,-.35,.48],.90,.02,.02,.10,0],[-.34,[.44,1.52,-.16],[-.06,.86,-.50],[.0,.50,.86],1.00,-.16,.10,.16,0],[-.12,[.34,1.68,-.20],[-.12,-.78,-.60],[.10,.60,-.79],.80,-.14,.02,.02,[-.06,1.86,.36]],[0,0,[.08,.97,.20],[-.08,-.20,.97],.10,.10,-.16,-.04,[-.18,1.30,.28]],[.08,[.14,1.78,.58],[-.10,.40,.90],[-.25,-.86,.44],-.22,.28,-.08,.02,[-.20,1.15,.18]],[.24,[-.24,1.00,.44],[-.54,-.60,.55],[-.36,-.50,-.78],-.55,.36,0,.09,[-.22,1.12,.10]]]},
+ bd:{ready:[0,[.28,1.16,.38],[-.20,.72,.66],[-.95,-.05,-.28],.12,.20,0,.11,[-.32,1.18,.30]],
+  fh:[[-.42,[.44,1.30,-.06],[.26,.72,-.62],[.60,.40,.68],.75,.08,0,.10,[-.20,1.36,.36]],[-.11,[.52,1.12,-.12],[.56,-.02,-.82],[.80,.06,.58],.85,.10,.06,.14,[-.18,1.32,.38]],[0,0,[.84,.10,.42],[-.45,-.04,.89],.25,.14,.05,.12,[-.32,1.22,.10]],[.09,[.16,1.28,.62],[.05,.34,.94],[-.95,-.24,.14],-.15,.12,0,.08,[-.36,1.18,-.02]],[.22,[-.08,1.36,.46],[-.66,.42,.55],[-.62,-.70,-.22],-.30,.10,0,.08,[-.36,1.16,.02]]],
+  bh:[[-.42,[-.06,1.26,.20],[-.46,.44,-.72],[.78,.30,-.55],-.65,.12,0,.10,[-.36,1.16,-.05]],[-.11,[-.16,1.16,.10],[-.62,-.05,-.78],[.78,.08,-.62],-.80,.14,-.04,.14,[-.36,1.12,-.10]],[0,0,[-.84,.12,.44],[-.46,.05,-.88],-.25,.14,-.03,.12,[-.38,1.16,-.05]],[.09,[.22,1.30,.58],[.16,.40,.90],[-.95,.20,.12],.10,.12,0,.08,[-.38,1.16,.0]],[.22,[.40,1.32,.40],[.66,.46,.55],[-.60,-.08,.79],.25,.10,0,.08,[-.36,1.16,.05]]],
+  fl:[[-.36,[.44,1.14,.30],[.46,.56,.68],[-.50,.30,.80],.35,.20,.04,.14,[-.34,1.24,-.05]],[-.10,[.42,.92,.36],[.50,-.84,-.10],[-.05,-.16,.98],.35,.34,.08,.30,[-.38,1.24,-.18]],[0,0,[.42,-.58,.70],[-.20,.66,.72],.20,.40,.08,.34,[-.38,1.26,-.22]],[.11,[.24,1.22,.76],[.12,.48,.86],[-.30,.85,-.42],.05,.30,.02,.28,[-.36,1.22,-.18]],[.26,[.08,1.46,.56],[-.30,.92,.24],[-.50,.10,-.86],-.05,.18,0,.18,[-.34,1.18,.0]]],
+  bl:[[-.36,[-.02,1.12,.36],[-.44,.52,.73],[-.50,-.42,-.75],-.35,.20,0,.14,[-.36,1.18,-.05]],[-.10,[-.08,.90,.36],[-.42,-.88,-.18],[-.06,.18,-.98],-.40,.36,-.04,.30,[-.38,1.20,-.18]],[0,0,[-.40,-.56,.72],[-.22,-.66,-.72],-.25,.40,-.04,.34,[-.38,1.22,-.22]],[.11,[.10,1.24,.74],[.0,.50,.86],[-.30,-.80,.50],.0,.30,0,.28,[-.36,1.20,-.18]],[.26,[.24,1.44,.54],[.34,.90,.28],[-.40,-.10,.91],.10,.18,0,.18,[-.34,1.18,.0]]],
+  oh:[[-.52,[.34,1.34,.08],[.02,.92,-.30],[-.1,.28,.95],.70,.02,0,.10,[-.10,1.74,.38]],[-.22,[.42,1.62,-.12],[-.10,.70,-.70],[.05,.70,.70],1.05,-.14,0,.12,[-.04,1.96,.34]],[-.085,[.32,1.76,-.16],[-.14,-.78,-.60],[.10,.60,-.79],.80,-.10,-.05,.04,[-.12,1.78,.30]],[0,0,[.10,.97,.20],[-.10,-.22,.97],.10,.08,-.14,-.03,[-.22,1.32,.24]],[.07,[.14,1.80,.54],[-.10,.40,.90],[-.25,-.86,.44],-.25,.26,-.08,.02,[-.26,1.18,.12]],[.20,[-.16,1.08,.50],[-.50,-.52,.68],[-.42,-.54,-.72],-.50,.32,0,.08,[-.28,1.14,.05]]],
+  sv:[[-1.0,[.30,1.18,.10],[.35,.25,-.30],[.10,.90,.40],.35,.10,0,.05,0],[-.10,[.34,1.24,-.02],[.30,-.72,-.42],[.05,-.45,.88],.35,.12,0,.06,0],[0,0,[.16,-.60,.78],[-.10,.78,.62],.15,.14,0,.07,[-.10,1.16,.36]],[.12,[.20,1.26,.62],[.0,.35,.94],[-.25,.90,-.35],-.05,.12,0,.06,[-.30,1.14,.14]]]}};
+STR.tn.fl=STR.tn.fh;STR.tn.bl=STR.tn.bh;
+const W1=new T3.Vector3(),W2=new T3.Vector3(),W3=new T3.Vector3(),W4=new T3.Vector3(),W5=new T3.Vector3(),W6=new T3.Vector3(),RQ1=new T3.Quaternion(),RQ2=new T3.Quaternion(),RQ3=new T3.Quaternion(),RM=new T3.Matrix4();
+// [right, up, ahead] -> the space of the body (right = -x, ahead = +z)
+const bv=(o,a,h)=>o.set(-a[0]*h,a[1],a[2]);
+// the turn of a racket from its way and its palm side
+function rackQ(o,d,n){W1.copy(d).normalize();W2.copy(n).addScaledVector(W1,-n.dot(W1)).normalize();W3.crossVectors(W1,W2);RM.makeBasis(W3,W1,W2);return o.setFromRotationMatrix(RM)}
+// a whole stroke, ready to be asked for any moment
+const STC={};function stroke(K,k,h){const id=K+k+h;if(STC[id])return STC[id];const src=k==='ready'?[STR[K].ready]:STR[K][k];const S=src.map(a=>({t:a[0],p:a[1]?bv(new T3.Vector3(),a[1],h):null,q:rackQ(new T3.Quaternion(),bv(new T3.Vector3(),a[2],h),bv(new T3.Vector3(),a[3],h)),d:bv(new T3.Vector3(),a[2],h).normalize(),yw:-a[4]*h,bf:a[5],bs:a[6]*h,lo:a[7],l:a[8]===0?null:a[8]==='t'?'t':bv(new T3.Vector3(),a[8],h)}));for(let i=1;i<S.length;i++)if(S[i].q.dot(S[i-1].q)<0)S[i].q.set(-S[i].q.x,-S[i].q.y,-S[i].q.z,-S[i].q.w);return STC[id]=S}
+const PO=()=>({p:new T3.Vector3(),q:new T3.Quaternion(),yw:0,bf:0,bs:0,lo:0,l:new T3.Vector3(),lk:0,two:0});
+// c0 = where the grip is at the blow
+function strokeAt(S,t,c0,o){let i=0;const n=S.length;if(n===1||t<=S[0].t){return keyTo(S[0],c0,o)}if(t>=S[n-1].t)return keyTo(S[n-1],c0,o);while(t>S[i+1].t)i++;const A=S[i],B=S[i+1],u=(t-A.t)/(B.t-A.t),Z=S[Math.max(0,i-1)],Y=S[Math.min(n-1,i+2)],P=k=>k.p||c0,u2=u*u,u3=u2*u;
+ const h1=u3-2*u2+u,h3=u3-u2,h0=2*u3-3*u2+1,h2=-2*u3+3*u2,dt=B.t-A.t,ta=(B.t-Z.t)||dt,tb=(Y.t-A.t)||dt;for(const c of['x','y','z']){const m1=(P(B)[c]-P(Z)[c])/ta*dt,m2=(P(Y)[c]-P(A)[c])/tb*dt;o.p[c]=h0*P(A)[c]+h1*m1+h2*P(B)[c]+h3*m2}
+ // the head goes faster and faster until the blow, then it slows down
+ const w=B.t===0?Math.pow(u,1.25):A.t===0?1-Math.pow(1-u,1.25):u*u*(3-2*u);o.q.copy(A.q).slerp(B.q,w);o.yw=lerp(A.yw,B.yw,h2);o.bf=lerp(A.bf,B.bf,h2);o.bs=lerp(A.bs,B.bs,h2);o.lo=lerp(A.lo,B.lo,h2);leftTo(A,B,h2,o);return o}
+function leftTo(A,B,u,o){const a=A.l,b=B.l;o.two=(a==='t'?1-u:0)+(b==='t'?u:0);if(a&&a!=='t'&&b&&b!=='t')o.l.lerpVectors(a,b,u);else if(a&&a!=='t')o.l.copy(a);else if(b&&b!=='t')o.l.copy(b);o.lk=(a?1-u:0)+(b?u:0)}
+function keyTo(A,c0,o){o.p.copy(A.p||c0);o.q.copy(A.q);o.yw=A.yw;o.bf=A.bf;o.bs=A.bs;o.lo=A.lo;leftTo(A,A,0,o);return o}
+const poCopy=(a,b)=>{a.p.copy(b.p);a.q.copy(b.q);a.yw=b.yw;a.bf=b.bf;a.bs=b.bs;a.lo=b.lo;a.l.copy(b.l);a.lk=b.lk;a.two=b.two};
+const poMix=(a,b,k)=>{a.p.lerp(b.p,k);a.q.slerp(b.q,k);for(const n of['yw','bf','bs','lo','lk','two'])a[n]+=(b[n]-a[n])*k;a.l.lerp(b.l,k)};
+// ---- one player on the court: the person, the racket, the feet
+class Pl{constructor(a,s,K,rk){this.a=a;this.s=s;this.K=K;this.hd=a.lefty?-1:1;this.S=a.lefty?'L':'R';this.O=a.lefty?'R':'L';this.rk=mkRacket(K,rk);a.g.add(this.rk);this.cur=PO();this.tg=PO();this.x=0;this.z=0;this.vx=0;this.vz=0;this.y=0;this.ry=s?0:PI;this.hr=0;this.ft=[0,1].map(i=>({x:0,z:0,r:0,h:0,t:-1,T:.2,x0:0,z0:0,r0:0,x1:0,z1:0,r1:0,p:0}));this.st=null;this.lk=new T3.Vector3(0,1,0);this.ph=rnd()*9;this.W=a.D.b.h.h/1.8;a.fn=(A,P2)=>this.pose(P2);a.noGz=1;this.ball=null;this.on=1;this.lun=0;this.lunS=0;this.mot=null;this.ghostly=0;this.v=0;this.jump=0}
+ // put it somewhere at once
+ place(x,z){this.x=x;this.z=z;this.vx=this.vz=0;this.root();const L=this.stance(0),R=this.stance(1);this.ft.forEach((f,i)=>{const q=i?R:L;f.x=q[0];f.z=q[1];f.r=q[2];f.t=-1;f.h=0});poCopy(this.cur,keyTo(stroke(this.K,'ready',this.hd)[0],null,this.tg));this.a.g.updateMatrixWorld(true);this.a.snap()}
+ root(){const g=this.a.g;g.position.set(this.x,0,this.z);g.rotation.y=this.ry}
+ // where a foot wants to stand: 0 left, 1 right
+ stance(i){const s=i?-1:1,K=this.K,w=(K==='tt'?.27:K==='tn'?.25:.23)*this.W,c=Math.cos(this.ry),n=Math.sin(this.ry);let lx=s*w,lz=0;const racket=(i===1)===(this.hd>0);const T=this.turnF||0;/* turned to the side: one foot goes back */lz+=s*Math.sin(-T)*w*.9*-1;lx*=lerp(1,.75,abs(Math.sin(T)));if(this.K!=='tt')lz+=racket?-.05:.05;if(this.lun>0&&racket){lx+=-this.hd*this.lunS*.26*this.lun*(1);lz+=.62*this.lun}else if(this.lun>0)lz-=.12*this.lun;const v=hyp(this.vx,this.vz),k=clamp(v*.11,0,.42)/(v||1);return[this.x+c*lx+n*lz+this.vx*k*1.15,this.z-n*lx+c*lz+this.vz*k*1.15,this.ry+(i?-1:1)*.20-T*.5*(1)]}
+ feet(dt){const v=hyp(this.vx,this.vz),q=[this.stance(0),this.stance(1)];for(let i=0;i<2;i++){const f=this.ft[i],o=this.ft[1-i];if(f.t>=0){f.t+=dt/f.T;const u=Math.min(1,f.t),e=u*u*(3-2*u),k=1-Math.exp(-14*dt);f.x1+=(q[i][0]-f.x1)*k;f.z1+=(q[i][1]-f.z1)*k;f.r1+=wrap(q[i][2]-f.r1)*k;f.x=lerp(f.x0,f.x1,e);f.z=lerp(f.z0,f.z1,e);f.r=f.r0+wrap(f.r1-f.r0)*e;f.h=Math.sin(Math.min(1,u)*PI)*f.H;f.p=Math.sin(u*PI)*.5;if(f.t>=1){f.t=-1;f.h=0;f.p=0;this.stepped&&this.stepped(f,v)}}}
+  const er=i=>hyp(q[i][0]-this.ft[i].x,q[i][1]-this.ft[i].z)+abs(wrap(q[i][2]-this.ft[i].r))*.12;const a=er(0),b=er(1),i=a>b?0:1,e=Math.max(a,b),f=this.ft[i],o=this.ft[1-i],lim=v>.6?.13:this.still?.10:.07;if(f.t<0&&e>lim&&(o.t<0||(v>2.2&&o.t>.62)||e>.7)){f.t=0;f.T=clamp(.27-v*.022,.13,.27);f.H=clamp(.035+e*.10,.03,.13);f.x0=f.x;f.z0=f.z;f.r0=f.r;f.x1=q[i][0];f.z1=q[i][1];f.r1=q[i][2]}
+  if(this.air>.02)for(const f of this.ft){f.t=-1;f.x=lerp(f.x,q[this.ft.indexOf(f)][0],.2);f.z=lerp(f.z,q[this.ft.indexOf(f)][1],.2)}}
+ // the racket of the phone: the hand follows from how the racket is held
+ fromHand(o){const M=this.mot,h=this.hd,d=[M.dir[0],M.dir[1],-M.dir[2]],n=[M.nor[0],M.nor[1],-M.nor[2]],b=stroke(this.K,'ready',h)[0];keyTo(b,null,o);const up=sst(.25,.9,d[1])*(this.K==='tt'?.25:1),sx=this.k2('sx',clamp((M.sx||0)*1.1,-1,1),10);const r=.12*h+.32*sx+clamp(M.off[0],-.4,.4)*.5,u=(this.K==='tt'?1.02:1.10)+.16*d[1]+up*.30*(this.hi||0)+clamp(M.off[1],-.3,.4)*.5,f=.36+.18*d[2]-.10*abs(sx)+clamp(-M.off[2],-.3,.4)*.5;
+  W4.set(-d[0],d[1],d[2]);W5.set(-n[0],n[1],n[2]);if(W4.lengthSq()>.1)rackQ(o.q,W4,W5);o.p.set(-r,u,Math.max(.02,f));o.yw=-(sx*.55-d[2]*.10*sx+(d[2]<0?.35*sx:0));o.two=0;return o}
+ k2(n,v,sp){return this.a.k(n,v,sp,this.dt)}
+ // M = the match, B = the ball in the world (or null), t = its clock
+ upd(dt,p,M,B){this.dt=dt;const t=M?M.t:0,K=this.K,g=this.a.g;if(p){this.x=p.x;this.z=p.z;this.vx=p.vx;this.vz=p.vz;this.v=hyp(p.vx,p.vz)}
+  // which stroke now?
+  let k='ready',tau=0,tight=0,c0=null;const st=this.st,pl=p&&p.plan,sw=p&&p.sw,rs=this.s?-1:1;this.wait=0;
+  if(st&&t-st.t<.50){k=st.k;tau=t-st.t;c0=st.c}
+  else if(M&&M.phase==='toss'&&M.sc.srv===this.s){k='sv';const b=M.srvHit?M.srvHit.at:M.toss.best;tau=M.tossT-b;if(K==='bd'&&!M.srvHit)tau=-.5;if(!M.srvHit&&!p.ai&&tau>-.12)tau=-.12;c0=[M.toss.x,M.tossY(b),M.toss.z]}
+  else if(pl&&M.phase==='rally'&&M.by!==this.s&&!(p.leave===1)){const T=sw?sw.t:pl.t;tau=t-T;const vis=Math.min(.62,T-M.f.t0-.02);if(tau>-vis&&(tau<.22||sw)){k=pl.kind;c0=sw?flAt(M.f,(sw.t-M.f.t0)/M.f.R,[0,0,0]):pl.c;if(!sw&&!p.ai&&tau>-.14)tau=-.14;if(p.ai&&!sw&&tau>-.02)k='ready'}}
+  this.kd=k;const S=stroke(K,k,this.hd),T=this.tg;let gp=null;
+  if(c0){/* the ball in the space of the body -> the grip at the blow */const c=Math.cos(this.ry),n=Math.sin(this.ry),x=c0[0]-this.x,z=c0[2]-this.z,A=S.find(a=>a.t===0);W6.set(c*x-n*z,c0[1],n*x+c*z);if(A){gp=this.gp||(this.gp=new T3.Vector3());gp.copy(A.d).multiplyScalar(-HL[K]).add(W6);if(this.st&&k===this.st.k&&this.st.q&&0)0}}
+  if(k==='ready')keyTo(S[0],null,T);else strokeAt(S,tau,gp||S[0].p,T);
+  const hand=this.mot&&this.mot.ok&&!(M&&M.phase==='replay');
+  if(hand){const bl=k==='sv'||k==='ready'?0:1;poCopy(this.sv||(this.sv=PO()),T);this.hi=k==='oh'||k==='sv'&&K==='tn'?1:0;const lo=T.lo,bf=T.bf,bs=T.bs,L=T.l,lk=T.lk;this.fromHand(T);T.lo=lo;T.bf=bf*.8;T.bs=bs;if(k!=='ready'){T.l.copy(this.sv.l);T.lk=this.sv.lk;T.yw=lerp(T.yw,this.sv.yw,.4)}
+   /* the racket meets the ball: a small pull of the hand towards it, only around the blow */if(gp&&(sw||st&&k===st.k||k==='sv'&&M.srvHit)){const w=sst(-.13,-.01,tau)*(1-sst(.02,.20,tau));if(w>0){W4.set(0,1,0).applyQuaternion(T.q).multiplyScalar(-HL[K]).add(W6);T.p.lerp(W4,w)}}}
+  tight=k==='ready'?0:sst(-.20,-.06,tau)*(1-sst(.12,.32,tau));const rate=hand?26:lerp(k==='ready'?9:14,70,tight);poMix(this.cur,T,1-Math.exp(-rate*dt));this.tau=tau;
+  // body: looks to the net, a little to where it runs
+  const base=this.s?0:PI,sd=(this.vx*rs);this.hr=damp(this.hr,clamp(-sd*.05,-.35,.35)*(this.s?-1:1)*rs*-1,8,dt);this.turnF=damp(this.turnF||0,k==='ready'?0:clamp(this.cur.yw*(tau<0?.75:.4),-.95,.95),9,dt);this.ry=base;
+  // steps far ahead for low balls
+  const lw=(k==='fl'||k==='bl')&&K==='bd'?sst(-.34,-.06,tau)*(1-sst(.12,.40,tau)):0;this.lun=damp(this.lun,lw,14,dt);this.lunS=k==='bl'?-1:1;
+  // jumps: smashes and serves
+  let air=0;if(k==='oh'&&(st&&st.sm||p&&p.sh&&p.ai&&p.sh.pow>.6)||k==='oh'&&c0&&c0[1]>2.62){const u=(tau+.20)/.42;if(u>0&&u<1)air=4*u*(1-u)*(K==='bd'?.30:.22)}else if(k==='sv'&&K==='tn'){const u=(tau+.13)/.36;if(u>0&&u<1)air=4*u*(1-u)*.13}this.air=air;this.root();this.feet(dt);
+  if(B)this.lk.lerp(W4.set(B[0],B[1],B[2]),1-Math.exp(-12*dt));else this.lk.lerp(W4.set(0,1.1,this.s?-1:1),1-Math.exp(-3*dt));
+  // the left hand and the ball before a serve
+  this.tb=null;if(M&&M.sc.srv===this.s&&(M.phase==='ready'||M.phase==='toss')){const h=this.hd,F=K==='tt'?[-.02,.98,.42]:K==='tn'?[-.06,1.0,.44]:[.12,1.16,.62];this.tb=W5.set(-F[0]*h,F[1],F[2]);if(M.phase==='toss'){const b=M.toss,c=Math.cos(this.ry),n=Math.sin(this.ry),x=b.x-this.x,z=b.z-this.z,y=M.tossY(M.tossT);const lx=c*x-n*z,lz=n*x+c*z,top=K==='tt'?1.18:1.95;if(K==='bd'){this.tb.set(lx,y,lz);if(M.srvHit&&tau>-.02)this.tb=null}else this.tb.set(lerp(this.tb.x,lx,clamp(M.tossT*6,0,1)),Math.min(y,top),lerp(this.tb.z,lz,clamp(M.tossT*6,0,1)))}}
+  if(this.tb){(this.tv||(this.tv=new T3.Vector3().copy(this.tb))).lerp(this.tb,1-Math.exp(-(M.phase==='toss'?30:9)*dt));this.tk=damp(this.tk||0,1,10,dt)}else this.tk=damp(this.tk||0,0,9,dt);
+  this.ph+=dt*(1.5+this.v*.4)}
+ // hit! remember it for the way out of the stroke
+ hit(k,t,c,o){this.st={k,t,c:c.slice(),sm:o&&o.sm}}
+ // bones
+ pose(P2){if(!this.on)return;const a=this.a,R=a.rig,W=this.W,C=this.cur,S=this.S,O=this.O,h=this.hd,B=P2.q;for(let i=0;i<B.length;i++)if(!/fg|in[AB]|th[AB]/.test(BASE.h.bones[i]))B[i].identity();
+  const lh=a.lm+a.am,brt=Math.sin(this.ph*2)*.006,bob=this.kd==='ready'&&this.on===1?abs(Math.sin(this.ph*3.1))*.016*(1-clamp(this.v,0,1)):0,low=C.lo*W+this.lun*.10+clamp(this.v*.016,0,.08),ft=this.ft,c=Math.cos(this.ry),n=Math.sin(this.ry);
+  const F=ft.map(f=>{const x=f.x-this.x,z=f.z-this.z;return[c*x-n*z,f.h+a.am+this.air,n*x+c*z]});let mx=(F[0][0]+F[1][0])/2,mz=(F[0][2]+F[1][2])/2;const wd=hyp(F[0][0]-F[1][0],F[0][2]-F[1][2]);let hy=Math.min(lh*.985,Math.sqrt(Math.max(.2,(a.lm*.985)**2-(wd/2)**2))+a.am)-low*.62-.012+bob+this.air;
+  // hips over the feet, a little behind when bent
+  const hx=clamp(mx*.55,-.25,.25),hz=clamp(mz*.55,-.2,.3)-C.bf*.13-low*.10;const hyaw=C.yw*.45;RQ1.setFromEuler(E3.set(C.bf*.30,hyaw,C.bs*.2,'YXZ'));B[0].copy(RQ1);a.hip(P2,hx,hy,hz);RQ2.setFromEuler(E3.set(C.bf*.75+brt,C.yw*.62,C.bs*1.0,'YXZ'));spine(a,P2,RQ2,[.34,.36,.36]);a.run(P2);
+  // the arm with the racket
+  const p=W4.copy(C.p);p.x*=W;p.y=p.y*W+this.air;p.z*=W;const q=C.q,Y=AV[6].set(0,1,0).applyQuaternion(q),Z=AV[7].set(0,0,1).applyQuaternion(q),X=AV[8].set(1,0,0).applyQuaternion(q);
+  // fingers across the handle, a little up to the head
+  const tilt=this.K==='tt'?.80:.62,fd=AV[2].copy(X).multiplyScalar(-h*.80).addScaledVector(Y,tilt).normalize();if(this.fd){}const wr=AV[1].copy(p).addScaledVector(fd,-.088).addScaledVector(Z,-.026);
+  // too far away: the whole trunk goes with it
+  const sh=R.P[BI[S+'uarm']],L1=R.L[S].a,len=(L1.l1+L1.l2)*.985,dv=AV[9].copy(wr).sub(sh),dl=dv.length();if(dl>len){dv.multiplyScalar((dl-len)/dl);const mv=Math.min(.24,dv.length()),k=mv/(dv.length()||1);AV[10].copy(dv).multiplyScalar(k);P2.p.x+=AV[10].x*.55/a.lm;P2.p.z+=AV[10].z*.55/a.lm;P2.p.y+=clamp(AV[10].y,-.22,.05)*.8/a.lm;RQ3.setFromEuler(E3.set(clamp(dv.z*.9-dv.y*.25,-.2,.5),0,clamp(-dv.x*.9,-.45,.45),'YXZ'));RQ2.premultiply(RQ3);spine(a,P2,RQ2,[.34,.36,.36]);a.run(P2)}
+  // legs
+  for(let i=0;i<2;i++){const s=i?'R':'L',f=ft[i];AV[1+10*0].copy(AV[1]);const to=W5.set(F[i][0],F[i][1]+f.p*.05,F[i][2]);RQ3.setFromAxisAngle(QY,f.r-this.ry);const pole=W6.set((i?-1:1)*.30,0,1).applyQuaternion(RQ3);R.reach(B,s,'l',to,pole);RQ1.setFromAxisAngle(QX,f.p*.9+(this.air>.02?.55:0)+(wd>.75&&((i===1)!==(h>0))?.45*sst(.75,1.05,wd):0));R.foot(B,s,RQ3.multiply(RQ1))}
+  const up=sst(1.35,1.75,p.y/W);const pole=W5.set(-h*lerp(.75,1,up),lerp(-.85,.10,up),lerp(-.55,-.15,up));R.reach(B,S,'a',wr,pole);R.hand(B,S,fd,Z,1);a.grip[S==='R'?1:0]=.80;
+  // the racket goes with the real hand: also when the arm was too short
+  const hp=R.P[BI[S+'hand']],rk=this.rk;rk.quaternion.copy(q);rk.position.copy(hp).addScaledVector(fd,.088).addScaledVector(Z,.026);this.air2=0;
+  // the other arm
+  const tk=this.tk||0;let lk=C.lk;W5.copy(C.l).multiplyScalar(W);W5.y+=this.air;let pal=null,fg=null;if(C.two>.02){W6.copy(rk.position).addScaledVector(Y,this.kd==='ready'?.20:.112);AV[5].copy(X).multiplyScalar(h*.75).addScaledVector(Y,.55).normalize();W6.addScaledVector(AV[5],-.085).addScaledVector(Z,.028);W5.lerp(W6,C.two);pal=AV[4].copy(Z).negate();fg=AV[5]}
+  if(tk>.01&&this.tv){W6.copy(this.tv).multiplyScalar(W);W6.y+=(this.K==='bd'?.05:-.05)+this.air;W6.z-=.08;W5.lerp(W6,tk)}
+  R.reach(B,O,'a',W5,W6.set(h*.8,-.75,-.45));if(tk>.5){R.hand(B,O,AV[5].set(-h*.12,.15,1),AV[4].set(0,this.K==='bd'?-.2:1,this.K==='bd'?.2:0),1);a.grip[O==='R'?1:0]=this.K==='bd'?.55:.22}else if(pal&&C.two>.6){R.hand(B,O,fg,pal,1);a.grip[O==='R'?1:0]=this.kd==='ready'?.35:.78}else{R.hand(B,O,AV[5].set(-h*.25,-.10,1),AV[4].set(-h*.9,-.5,-.1),.75);a.grip[O==='R'?1:0]=.24}
+  // eyes on the ball
+  a.run(P2,BI.head+1);const he=R.P[BI.head];const bx=this.lk.x-this.x,bz=this.lk.z-this.z,lx=c*bx-n*bz-he.x,ly=this.lk.y-he.y-.1,lz=n*bx+c*bz-he.z,yw=clamp(Math.atan2(lx,Math.max(.05,lz)),-1.15,1.15),pt=clamp(-Math.atan2(ly,Math.max(.4,hyp(lx,lz))),-.75,.62);AQ[7].setFromEuler(E3.set(pt,yw,0,'YXZ'));for(const[b,k]of[['neck',.5],['head',.92]]){AQ[6].copy(R.G[BI[b]]).slerp(AQ[7],k);a.turn(P2,b,AQ[6]);a.run(P2,BI.head+1)}}
+ step(dt){this.a.tight=1;this.a.step(dt)}
+ dispose(){this.rk.traverse(e=>{if(e.geometry)e.geometry.dispose()});this.rk.removeFromParent();this.a.g.removeFromParent();this.a.dispose()}}
