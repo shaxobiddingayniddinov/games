@@ -1,0 +1,13 @@
+const {chromium,devices}=require('playwright');const D=__dirname;
+const stub=async c=>{await c.route(/telegram\.org|sad\.adsgram\.ai|workers\.dev/,r=>r.fulfill({status:200,contentType:'text/javascript',body:''}))};
+exports.start=async(o={})=>{const args=['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist'];if(!o.mdns)args.push('--disable-features=WebRtcHideLocalIpsWithMdns');
+ const b=await chromium.launch({args});const pc=await b.newContext({viewport:o.vp||{width:1280,height:720}});await stub(pc);await pc.addInitScript(()=>{try{if(!localStorage.sdT){localStorage.sdT=1}}catch(e){}});const P=await pc.newPage();const errs=[];P.on('pageerror',e=>errs.push('PC '+e.message));P.on('console',m=>{if(m.type()==='error'&&!/ERR_|Failed to load/.test(m.text()))errs.push('PCc '+m.text())});
+ const phone=async(vp,extra)=>{const c=await b.newContext({...devices[(o.dev||'Pixel 7')],viewport:vp||{width:412,height:839},...(extra||{})});await stub(c);const p=await c.newPage();p.on('pageerror',e=>errs.push('PH '+e.message));const cdp=await c.newCDPSession(p);
+  // wheel angle a (degrees, right +) for a phone lying on its long side with its right side up (base 90), leaned back by t degrees
+  await p.addInitScript(()=>{window.OR=null;setInterval(()=>{if(window.OR)dispatchEvent(new DeviceOrientationEvent('deviceorientation',OR))},16);window.VB=[];navigator.vibrate=n=>{VB.push(n);return true}});p.hold=async(a,t=25,side=1)=>{const r=Math.PI/180,cu=Math.cos(t*r),z=Math.sin(t*r),th=(side*90-a)*r,x=Math.sin(th)*cu,y=Math.cos(th)*cu,beta=Math.asin(y),gamma=Math.atan2(-x/Math.cos(beta),z/Math.cos(beta));await p.evaluate(o=>{window.OR=o},{alpha:0,beta:beta/r,gamma:gamma/r})};p.cdp=cdp;return p};
+ return{b,P,phone,errs}};
+exports.URL='http://localhost:8790/silk-drift/index.html?debug&q=3&ws='+encodeURIComponent('ws://localhost:8099/gota');exports.D=D;exports.sleep=ms=>new Promise(r=>setTimeout(r,ms));
+// fingers on the phone: names of the buttons that are held now
+exports.fingers=async(H,ids)=>{const pts=await H.evaluate(ids=>ids.map((k,i)=>{const b=DBG.BX[k],s=document.getElementById('stage'),W=s.offsetWidth,Hh=s.offsetHeight,x=b[0]+b[2]/2-W/2,y=b[1]+b[3]*.6-Hh/2,a=DBG.R*Math.PI/180;return{x:innerWidth/2+x*Math.cos(a)-y*Math.sin(a),y:innerHeight/2+x*Math.sin(a)+y*Math.cos(a),id:i+1}}),ids);
+ const o=H.fg||[];H.fg=pts;if(o.length)await H.cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});if(pts.length)await H.cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:pts})};
+exports.press=async(H,id)=>{await exports.fingers(H,[id]);await exports.sleep(60);await exports.fingers(H,[])};
