@@ -60,6 +60,7 @@ class Pl{constructor(a,s,K,rk){this.a=a;this.s=s;this.K=K;this.hd=a.lefty?-1:1;t
   if(st&&t-st.t<.50){k=st.k;tau=t-st.t;c0=st.c}
   else if(M&&M.phase==='toss'&&M.sc.srv===this.s){k='sv';const b=M.srvHit?M.srvHit.at:M.toss.best;tau=M.tossT-b;if(K==='bd'&&!M.srvHit)tau=-.5;if(!M.srvHit&&!p.ai&&tau>-.12)tau=-.12;c0=[M.toss.x,M.tossY(b),M.toss.z]}
   else if(pl&&M.phase==='rally'&&M.by!==this.s&&!(p.leave===1)){const T=sw?sw.t:pl.t;tau=t-T;const vis=Math.min(.62,T-M.f.t0-.02);if(tau>-vis&&(tau<.22||sw)){k=pl.kind;c0=sw?flAt(M.f,(sw.t-M.f.t0)/M.f.R,[0,0,0]):pl.c;if(!sw&&!p.ai&&tau>-.14)tau=-.14;if(p.ai&&!sw&&tau>-.02)k='ready'}}
+  if(this.dbg){k=this.dbg.k;tau=this.dbg.t;c0=this.dbg.c}
   this.kd=k;const S=stroke(K,k,this.hd),T=this.tg;let gp=null;
   if(c0){/* the ball in the space of the body -> the grip at the blow */const c=Math.cos(this.ry),n=Math.sin(this.ry),x=c0[0]-this.x,z=c0[2]-this.z,A=S.find(a=>a.t===0);W6.set(c*x-n*z,c0[1],n*x+c*z);if(A){gp=this.gp||(this.gp=new T3.Vector3());gp.copy(A.d).multiplyScalar(-HL[K]).add(W6);if(this.st&&k===this.st.k&&this.st.q&&0)0}}
   if(k==='ready')keyTo(S[0],null,T);else strokeAt(S,tau,gp||S[0].p,T);
@@ -81,7 +82,7 @@ class Pl{constructor(a,s,K,rk){this.a=a;this.s=s;this.K=K;this.hd=a.lefty?-1:1;t
  // hit! remember it for the way out of the stroke
  hit(k,t,c,o){this.st={k,t,c:c.slice(),sm:o&&o.sm}}
  // bones
- pose(P2){if(!this.on)return;const a=this.a,R=a.rig,W=this.W,C=this.cur,S=this.S,O=this.O,h=this.hd,B=P2.q;for(let i=0;i<B.length;i++)if(!/fg|in[AB]|th[AB]/.test(BASE.h.bones[i]))B[i].identity();
+ pose(P2){if(!this.on){this.free(P2);return}const a=this.a,R=a.rig,W=this.W,C=this.cur,S=this.S,O=this.O,h=this.hd,B=P2.q;for(let i=0;i<B.length;i++)if(!/fg|in[AB]|th[AB]/.test(BASE.h.bones[i]))B[i].identity();
   const lh=a.lm+a.am,brt=Math.sin(this.ph*2)*.006,bob=this.kd==='ready'&&this.on===1?abs(Math.sin(this.ph*3.1))*.016*(1-clamp(this.v,0,1)):0,low=C.lo*W+this.lun*.10+clamp(this.v*.016,0,.08),ft=this.ft,c=Math.cos(this.ry),n=Math.sin(this.ry);
   const F=ft.map(f=>{const x=f.x-this.x,z=f.z-this.z;return[c*x-n*z,f.h+a.am+this.air,n*x+c*z]});let mx=(F[0][0]+F[1][0])/2,mz=(F[0][2]+F[1][2])/2;const wd=hyp(F[0][0]-F[1][0],F[0][2]-F[1][2]);let hy=Math.min(lh*.985,Math.sqrt(Math.max(.2,(a.lm*.985)**2-(wd/2)**2))+a.am)-low*.62-.012+bob+this.air;
   // hips over the feet, a little behind when bent
@@ -103,5 +104,10 @@ class Pl{constructor(a,s,K,rk){this.a=a;this.s=s;this.K=K;this.hd=a.lefty?-1:1;t
   R.reach(B,O,'a',W5,W6.set(h*.8,-.75,-.45));if(tk>.5){R.hand(B,O,AV[5].set(-h*.12,.15,1),AV[4].set(0,this.K==='bd'?-.2:1,this.K==='bd'?.2:0),1);a.grip[O==='R'?1:0]=this.K==='bd'?.55:.22}else if(pal&&C.two>.6){R.hand(B,O,fg,pal,1);a.grip[O==='R'?1:0]=this.kd==='ready'?.35:.78}else{R.hand(B,O,AV[5].set(-h*.25,-.10,1),AV[4].set(-h*.9,-.5,-.1),.75);a.grip[O==='R'?1:0]=.24}
   // eyes on the ball
   a.run(P2,BI.head+1);const he=R.P[BI.head];const bx=this.lk.x-this.x,bz=this.lk.z-this.z,lx=c*bx-n*bz-he.x,ly=this.lk.y-he.y-.1,lz=n*bx+c*bz-he.z,yw=clamp(Math.atan2(lx,Math.max(.05,lz)),-1.15,1.15),pt=clamp(-Math.atan2(ly,Math.max(.4,hyp(lx,lz))),-.75,.62);AQ[7].setFromEuler(E3.set(pt,yw,0,'YXZ'));for(const[b,k]of[['neck',.5],['head',.92]]){AQ[6].copy(R.G[BI[b]]).slerp(AQ[7],k);a.turn(P2,b,AQ[6]);a.run(P2,BI.head+1)}}
- step(dt){this.a.tight=1;this.a.step(dt)}
+ // between the points the person moves by himself (joy, sorrow); the racket stays in the hand
+ free(P2){const a=this.a,R=a.rig,i=BI[this.S+'hand'],k=this.rel;if(!k)return;a.run(P2);this.rk.quaternion.copy(R.G[i]).multiply(k.q);this.rk.position.copy(k.o).applyQuaternion(R.G[i]).add(R.P[i]);if(this.kp!=null)a.grip[this.S==='R'?1:0]=.80}
+ keep(){const R=this.a.rig,i=BI[this.S+'hand'],k=this.rel||(this.rel={q:new T3.Quaternion(),o:new T3.Vector3()});k.q.copy(AQ[9].copy(R.G[i]).invert()).multiply(this.rk.quaternion);k.o.copy(this.rk.position).sub(R.P[i]).applyQuaternion(AQ[9])}
+ joy(n,o){if(this.on){this.keep();this.on=0;this.sw_=0}this.a.cele(n,Object.assign({f:.32},o||{}));this.a.grip[this.S==='R'?1:0]=.8}
+ back(){if(this.on)return;const g=this.a.g;g.updateMatrixWorld(true);['L','R'].forEach((s,i)=>{const v=this.a.bone(s+'foot').getWorldPosition(W4),f=this.ft[i];f.x=v.x;f.z=v.z;f.h=0;f.t=-1;f.r=g.rotation.y});this.x=g.position.x;this.z=g.position.z;this.on=1;this.sw_=0;this.st=null;poCopy(this.cur,keyTo(stroke(this.K,'ready',this.hd)[0],null,this.tg))}
+ step(dt){this.sw_=(this.sw_==null?9:this.sw_)+dt;this.a.tight=this.on&&this.sw_>.38?1:0;this.a.step(dt)}
  dispose(){this.rk.traverse(e=>{if(e.geometry)e.geometry.dispose()});this.rk.removeFromParent();this.a.g.removeFromParent();this.a.dispose()}}
