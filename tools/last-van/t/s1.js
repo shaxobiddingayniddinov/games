@@ -1,0 +1,1 @@
+module.exports=async(p,shoot)=>{const V=[[8,-6.5,3.6,-9,.4,1.3,1],[8,5,2.4,7.5,0,1.3,0]];let i=0;await p.evaluate(()=>place(8));for(const v of V){const r=await p.evaluate(v=>{look(...v);for(let i=0;i<3;i++)draw(v[0]);return draw(v[0])},v);console.log(r);await shoot('a'+(++i))}}

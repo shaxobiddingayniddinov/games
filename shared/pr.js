@@ -77,6 +77,8 @@
     { id: 'sd_drift', game: 'silk-drift', ev: 'drift', goal: 8000, text: 'Score 8,000 drift points in Silk Drift', reward: 120 },
     { id: 'sd_event', game: 'silk-drift', ev: 'event', goal: 2, text: 'Finish 2 new tour events in Silk Drift', reward: 150 },
     { id: 'sd_online', game: 'silk-drift', ev: 'online', goal: 1, text: 'Race with a friend in Silk Drift', reward: 150 },
+    { id: 'lv_done', game: 'last-van', ev: 'done', goal: 1, text: 'Reach the town in Last Van', reward: 120 },
+    { id: 'lv_gold', game: 'last-van', ev: 'gold', goal: 300, text: 'Deliver goods worth 300 in Last Van', reward: 130 },
     { id: 'bs_play', game: 'black-sector', ev: 'play', goal: 2, text: 'Finish 2 matches in Black Sector', reward: 120 },
     { id: 'bs_kill', game: 'black-sector', ev: 'kill', goal: 10, text: 'Take down 10 rivals in Black Sector', reward: 120 },
     { id: 'bs_win', game: 'black-sector', ev: 'win', goal: 1, text: 'Win a match in Black Sector', reward: 150 },
@@ -283,7 +285,7 @@
   var m = /\/([a-z0-9-]+)\/(?:index\.html)?$/.exec(location.pathname), slug = m ? m[1] : '';
   if (!slug || slug === 'games') return;
   // these have their own layout for a phone held sideways
-  var OWN = { 'fakers': 1, 'podium': 1, 'zarb': 1, 'gota': 1, 'silk-drift': 1, 'dark-deck': 1, 'rebound-fc': 1, 'riftbow': 1, 'black-sector': 1 }[slug], css = null;
+  var OWN = { 'fakers': 1, 'podium': 1, 'zarb': 1, 'gota': 1, 'silk-drift': 1, 'dark-deck': 1, 'rebound-fc': 1, 'riftbow': 1, 'black-sector': 1, 'last-van': 1 }[slug], css = null;
   var UP = { 'block-burst': 1, 'hexa-pop': 1, 'timber-blocks': 1, 'dune-drop': 1, 'sand-shuttle': 1, 'melody-tap': 1, 'merge-pets': 1, 'maze-clash': 1, 'jelly-brigade': 1, 'toy-siege': 1, 'mafia': 1 }[slug];
   var touch = 'ontouchstart' in window || navigator.maxTouchPoints > 0, box = null, skip = false, last = '';
   function side() { return touch && innerWidth > innerHeight && innerHeight < 500; }

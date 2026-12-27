@@ -1,0 +1,20 @@
+// ================= FINGERS, KEYS, MOUSE =================
+const IN={x:0,y:0,a:0,ap:0,j:0,b:0,w:0,h:0},KY={};let JID=null,LID=null,lkx=0,lky=0,isPC=0;
+const canIn=()=>mode==='play'&&!paused&&RUN_.G;
+const joyC=()=>{const r=$('joy').getBoundingClientRect();return[r.left+r.width/2,r.top+r.height/2,r.width/2]};
+function stk(u,v){$('knob').style.transform=u||v?`translate(${(u*46).toFixed(1)}px,${(v*46).toFixed(1)}px)`:''}
+function joyTo(x,y){const[a,b,r]=joyC();let u=(x-a)/(r*.74),v=(y-b)/(r*.74);const l=hyp(u,v);if(l>1){u/=l;v/=l}stk(u,v);const m=Math.min(1,l),d=m<.12?0:(m-.12)/.88/(m||1)*(l>1?1:1);IN.x=u*(l>1?1:d);IN.y=-v*(l>1?1:d)}
+function joyOff(){JID=null;IN.x=IN.y=0;stk(0,0)}
+function setPC(v){if(isPC===v)return;isPC=v;document.body.classList.toggle('pc',!!v)}
+function press(id,f,g){const b=$(id);b.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();if(!canIn())return;ac();try{b.setPointerCapture(e.pointerId)}catch(_){}b.classList.add('dn');f();P.hap&&P.hap('light')});const u=()=>{b.classList.remove('dn');g&&g()};for(const k of['pointerup','pointercancel','lostpointercapture'])b.addEventListener(k,u)}
+function inputInit(){press('bA',()=>{IN.a=1;IN.ap=1},()=>{IN.a=0});press('bJ',()=>{IN.j=1;IN.b=1},()=>{IN.b=0});press('bW',()=>{IN.w=1});
+ const c=$('c');c.addEventListener('pointerdown',e=>{if(!canIn())return;ac();if(e.pointerType==='mouse'){setPC(1);if(e.button===0){IN.a=1;IN.ap=1}else if(LID==null){LID=e.pointerId;lkx=e.clientX;lky=e.clientY}try{c.setPointerCapture(e.pointerId)}catch(_){}return}setPC(0);const[a,b,r]=joyC();if(JID==null&&hyp(e.clientX-a,e.clientY-b)<r*2.6){JID=e.pointerId;joyTo(e.clientX,e.clientY)}else if(LID==null){LID=e.pointerId;lkx=e.clientX;lky=e.clientY}try{c.setPointerCapture(e.pointerId)}catch(_){}});
+ c.addEventListener('pointermove',e=>{if(e.pointerId===JID&&e.pointerType!=='mouse')joyTo(e.clientX,e.clientY);else if(e.pointerId===LID){const k=e.pointerType==='mouse'?.006:.009;CM.look((e.clientX-lkx)*k,(e.clientY-lky)*k*.7);lkx=e.clientX;lky=e.clientY}});
+ const up=e=>{if(e.pointerType==='mouse'){if(e.button===0||e.type!=='pointerup')IN.a=0;if(e.button!==0||e.type!=='pointerup')LID=null;return}if(e.pointerId===JID)joyOff();if(e.pointerId===LID)LID=null};for(const k of['pointerup','pointercancel'])c.addEventListener(k,up);
+ addEventListener('keydown',e=>{if(e.repeat||e.metaKey||e.ctrlKey)return;const k=e.code;ac();setPC(1);if(mode==='menu'){if(k==='Enter'||k==='Space'){e.preventDefault();play()}else if(/Arrow(Left|Right)|Key[AD]/.test(k)){const q=CIDS;save.me=q[(q.indexOf(save.me)+(/Left|KeyA/.test(k)?-1:1)+q.length)%q.length];sv();menu()}return}if(mode==='pay'&&(k==='Enter'||k==='Space')){e.preventDefault();const b=$('pay').querySelector('.r');b&&b.click();return}if(k==='Escape'||k==='KeyP'){if(mode==='play'){e.preventDefault();paused?resume():pause()}return}KY[k]=1;if(!canIn())return;if(k==='KeyE'||k==='Enter'){IN.a=1;IN.ap=1}if(k==='Space'){e.preventDefault();IN.j=1}if(k==='KeyF'||k==='KeyQ')IN.w=1;if(/Arrow/.test(k))e.preventDefault()});
+ addEventListener('keyup',e=>{KY[e.code]=0;if(e.code==='KeyE'||e.code==='Enter')IN.a=0});const off=()=>{for(const k in KY)KY[k]=0;IN.a=IN.b=0;joyOff();LID=null};addEventListener('blur',off);document.addEventListener('visibilitychange',()=>{if(document.hidden){off();if(mode==='play'&&!paused)pause()}});
+ document.addEventListener('contextmenu',e=>e.preventDefault());addEventListener('pointerdown',ac,{passive:true});addEventListener('resize',()=>{layout();CM.snap()});if(matchMedia('(hover:hover) and (pointer:fine)').matches)setPC(1)}
+// buttons -> my person
+function feed(me,G){const I=me.in,k=(a,b)=>(KY[a]||KY[b]?1:0);let x=IN.x+k('KeyD','ArrowRight')-k('KeyA','ArrowLeft'),y=IN.y+k('KeyW','ArrowUp')-k('KeyS','ArrowDown');x=clamp(x,-1,1);y=clamp(y,-1,1);I.g=CM.y+CM.ox;
+ if(me.seat){I.x=x;I.y=0;I.b=IN.b||KY.Space||y<-.75?1:0;I.h=IN.a||KY.KeyH?1:0;I.a=0;I.ap=0;IN.ap=0;IN.j=0}else{I.x=x;I.y=y;I.a=IN.a;if(IN.ap){I.ap=1;IN.ap=0}if(IN.j){I.j=1;IN.j=0}I.b=0;I.h=0}
+ if(IN.w){IN.w=0;if(!GD.lock){G.takeWheel(me);SFX.click()}}}

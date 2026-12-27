@@ -1,0 +1,1 @@
+module.exports=async(p,shoot)=>{await p.evaluate(()=>{window.DBG_MAN=1});await p.evaluate(()=>DBG.portraits&&0);for(const id of (process.env.ID||'zoe').split(',')){await p.evaluate(async id=>{return await DBG.por(id)},id).then(r=>console.log(id,r));await shoot('por_'+id)}}

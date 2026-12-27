@@ -1,0 +1,4 @@
+// a whole run with two stand-ins, pictures on the way. env P = prefix, ST = list of z where pictures are taken
+module.exports=async(p,shoot)=>{const N=process.env.P||'a',Z=(process.env.ST||'60,330,560,700,832').split(',').map(Number);await p.evaluate(()=>{window.DBG_MAN=1;DBG.save.hn.gd=1;DBG.GD.s=9;DBG.HD.hintOff();DBG.auto(1)});const st=()=>p.evaluate(()=>JSON.stringify({m:DBG.mode,t:DBG.G.t|0,z:DBG.G.van.p.z|0,f:+DBG.G.van.fire.toFixed(2),i:DBG.info(),q:DBG.q,st:DBG.G.storm.d|0}));
+ for(const z of Z){await p.evaluate(z=>{let n=0;DBG.run(60,1/60,()=>DBG.G.van.p.z>z||DBG.G.phz==='end'||DBG.mode==='pay')},z);console.log(await st());await shoot(N+z)}
+ if(process.env.END){await p.evaluate(()=>DBG.run(200,1/60,()=>DBG.G.phz==='end'&&DBG.G.eT>1.9));await shoot(N+'e1');await p.evaluate(()=>DBG.run(2));await p.waitForTimeout(3500);await p.evaluate(()=>DBG.run(.2));console.log(await st());await shoot(N+'e2');console.log(await p.evaluate(()=>[...DBG.MISS].join('|')))}}

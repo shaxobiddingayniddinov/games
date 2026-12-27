@@ -1,0 +1,2 @@
+module.exports=async(p,shoot)=>{await p.evaluate(()=>{window.DBG_MAN=1});const st=()=>p.evaluate(()=>JSON.stringify({m:DBG.mode,z:DBG.G.van.p.z|0,f:+DBG.G.van.fire.toFixed(2),gd:DBG.GD.s,seat:DBG.me.seat,i:DBG.info()}));
+ await p.evaluate(()=>DBG.run(3));console.log(await st());await shoot('g1');await p.evaluate(()=>DBG.run(9.5));console.log(await st());await shoot('g2');await p.evaluate(()=>DBG.run(5));console.log(await st());await shoot('g3')}

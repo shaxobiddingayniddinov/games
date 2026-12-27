@@ -1,0 +1,71 @@
+Sounds, music, people and pictures of LAST VAN
+
+music.mp3: two loops (road, storm), our own composition, made with our own code for this game.
+
+sfx.mp3 is one mixed file (sounds cut, mixed and changed for this game). All parts are free to use:
+1. Engine, steam puffs, clicks, coins, stars and bits of other sounds: made with our own code.
+2. Sounds from freesound.org published by their authors under Creative Commons 0 (thank you!):
+
+   66778  Crate Break 2.wav  -  kevinkace  (https://freesound.org/s/66778/)
+   66779  Crate Break 3.wav  -  kevinkace  (https://freesound.org/s/66779/)
+   66780  Crate Break 4.wav  -  kevinkace  (https://freesound.org/s/66780/)
+   71778  Steam Whistle.mp3  -  Bidone  (https://freesound.org/s/71778/)
+   159662  Watermelon_Splat4.wav  -  lolamadeus  (https://freesound.org/s/159662/)
+   159666  Watermelon_Squelch11.wav  -  lolamadeus  (https://freesound.org/s/159666/)
+   195955  bucket_splash.mp3  -  minian89  (https://freesound.org/s/195955/)
+   234782  Steam/hiss  -  wubitog  (https://freesound.org/s/234782/)
+   244926  fire-whoosh.wav  -  hnhnh  (https://freesound.org/s/244926/)
+   270588  Anvil Hit 2  -  michorvath  (https://freesound.org/s/270588/)
+   270589  Anvil Hit 1  -  michorvath  (https://freesound.org/s/270589/)
+   342534  Medium Thud 2  -  sgrowe  (https://freesound.org/s/342534/)
+   350875  Coin_C_07  -  cabled_mess  (https://freesound.org/s/350875/)
+   351370  HeavyRingingClang.mp3  -  wilhellboy  (https://freesound.org/s/351370/)
+   361823  Truck Door Open and Close  -  Jofae  (https://freesound.org/s/361823/)
+   384875  Left Gravel Footstep 4  -  Ali_6868  (https://freesound.org/s/384875/)
+   384879  Right Gravel Footstep 3  -  Ali_6868  (https://freesound.org/s/384879/)
+   384881  Knight Left Footstep on Gravel 2 (With Chainmail)  -  Ali_6868  (https://freesound.org/s/384881/)
+   384886  Knight Right Footstep on Gravel 2 (With Chainmail)  -  Ali_6868  (https://freesound.org/s/384886/)
+   395328  Grab 1  -  ihitokage  (https://freesound.org/s/395328/)
+   412558  Combust.wav  -  GrimGrum  (https://freesound.org/s/412558/)
+   419341  Swoosh.ogg  -  WizardOZ  (https://freesound.org/s/419341/)
+   421140  Footstep_Wood_Toe_3.wav  -  GiocoSound  (https://freesound.org/s/421140/)
+   421148  Footstep_Wood_Heel_3.wav  -  GiocoSound  (https://freesound.org/s/421148/)
+   421152  Footstep_Wood_Toe_2.wav  -  GiocoSound  (https://freesound.org/s/421152/)
+   421153  Footstep_Wood_Toe_1.wav  -  GiocoSound  (https://freesound.org/s/421153/)
+   434431  explosion09.wav  -  V-ktor  (https://freesound.org/s/434431/)
+   435415  explosion10.wav  -  V-ktor  (https://freesound.org/s/435415/)
+   481789  Metallic latch release.wav  -  Crinkem  (https://freesound.org/s/481789/)
+   508272  Old_Truck_Metal_Squeaks-Creaks-Rattle-Impact_Hollow_Impact_Stress.wav  -  dilsun  (https://freesound.org/s/508272/)
+   523230  Hard Swing 1  -  magnuswaker  (https://freesound.org/s/523230/)
+   551497  ratchet socket wrench tool  -  AlaskaRobotics  (https://freesound.org/s/551497/)
+   577454  Wood Fall.wav  -  Manim8  (https://freesound.org/s/577454/)
+   615566  Kèn Xe Xưa Ngắn  -  SieuAmThanh  (https://freesound.org/s/615566/)
+   637533  flame burst ignite bbq barbecue.flac  -  kyles  (https://freesound.org/s/637533/)
+   667654  wooden-crate-impact2.wav  -  DeltaCode  (https://freesound.org/s/667654/)
+   667655  wooden-crate-impact1.wav  -  DeltaCode  (https://freesound.org/s/667655/)
+   675710  S41-20 Gusty desert wind.wav  -  craigsmith  (https://freesound.org/s/675710/)
+   683417  Long_Thunder_Deep.wav  -  SholeColtis  (https://freesound.org/s/683417/)
+   685231  Car driving on a gravel dirt road, close recording of front wheel from outside  -  felix.blume  (https://freesound.org/s/685231/)
+   696549  thunder10  -  saha213131  (https://freesound.org/s/696549/)
+   723568  wood drop  -  CosmoX45  (https://freesound.org/s/723568/)
+   784154  Metal Plate Hit 3  -  loganzsound  (https://freesound.org/s/784154/)
+   810043  Breaking pot short  -  anna_bliss  (https://freesound.org/s/810043/)
+   813328  Crackling Flames (loop)  -  NickTayloe  (https://freesound.org/s/813328/)
+   825031  Bucket 033  -  Dreadwolf910  (https://freesound.org/s/825031/)
+   828134  metdoorshut.wav  -  Mihacappy  (https://freesound.org/s/828134/)
+   842170  3 Basic Metal Clangs Free  -  AardsReal  (https://freesound.org/s/842170/)
+   859009  Small Auditorium Crowd Applause and Cheering  -  ElevatorFan2020  (https://freesound.org/s/859009/)
+   867456  Waboba Moon Ball Water Splash 1  -  qubodup  (https://freesound.org/s/867456/)
+   867464  Waboba Moon Ball Water Splash 9  -  qubodup  (https://freesound.org/s/867464/)
+   879272  Low Thud  -  Qvantor  (https://freesound.org/s/879272/)
+
+People (p/): bodies, skins and hair from MakeHuman data (https://www.makehumancommunity.org), CC0 1.0 Universal.
+Clothes, hats and most movements are our own.
+Some movements were made from motion capture data:
+   The data used in this project was obtained from mocap.cs.cmu.edu.
+   The database was created with funding from NSF EIA-0196217.
+
+Skies (env/): made from HDRI pictures of the npm packages @pmndrs/assets (Poly Haven, CC0 1.0 Universal).
+Textures (tex/): our own.
+Letters (fnt/): Dela Gothic One and Sofia Sans Condensed, SIL Open Font License 1.1 (https://openfontlicense.org).
+The van, the road, the goods and the town are our own work.

@@ -1,0 +1,5 @@
+// people doing their jobs: V = scene
+module.exports=async(p,shoot)=>{const n=process.env.V||'run';await p.evaluate(async n=>{const mk=async(id,o)=>{const m=new Man(G,{id,nm:id,...o});G.men.push(m);const v=new ManView(m,await mkMan(id));(window.MV=window.MV||[]).push(v);return m};CH.init();window.VEV=[];
+ const me=window.me=await mk('zoe',{me:1}),h=window.hp=await mk('timur',{});window.go=(s,f)=>{for(let i=0;i<s*60;i++){f&&f(i/60);G.tick(1/60);for(const e of G.ev.concat(G.vev))seeEv(e,G);G.ev.length=G.vev.length=0;rt+=1/60;VV.upd(G.van,1,1/60);for(const v of MV)v.upd(G,1,1/60);fxStep(G,1/60);vanFeel(G);PF.upd(1/60);SK.upd(1/60);CH.upd(G.rd,G.van,1/60)}};
+ window.cam=(x,y,z,a,b,c)=>{VV.pt(x,y,z,CAM.position);const t=VV.pt(a,b,c,new T3.Vector3());CAM.lookAt(t);CAM.updateMatrixWorld();landUpd(G.rd,G.van.p.z);cellUpd(1);itemsDraw(G.it,1);sunAt(G.van.p.x,G.van.p.y,G.van.p.z);SHD=1;PVM.multiplyMatrices(CAM.projectionMatrix,CAM.matrixWorldInverse);renderFrame(1/60);renderFrame(1/60);return[RD.info.render.calls,RD.info.render.triangles]};window.CAM=CAM;me.put(.3,1.07,-1.3,0);hp.put(-.3,1.07,-1.3,0);go(.7)},n);
+ await require('./poses.js')(p,shoot,n)}
