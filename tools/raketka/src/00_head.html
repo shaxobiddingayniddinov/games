@@ -2,6 +2,7 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>RAKETKA</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
+<script>try{if(localStorage.rk_v!=='2'){localStorage.rk_v='2';localStorage.removeItem('pr_pace_raketka')}}catch(e){}</script>
 <script src="../shared/battery.js?v=6"></script>
 <script src="../shared/pr.js"></script>
 <script src="../shared/three.min.js"></script>
@@ -22,10 +23,11 @@ button{font:inherit;color:inherit;border:0;background:none;padding:0;margin:0;cu
 #sb .r{display:flex;align-items:center;height:27px}#sb .r+.r{border-top:1px solid var(--ln)}#sb i{width:7px;height:7px;border-radius:50%;background:var(--li);margin:0 7px 0 8px;opacity:0;flex:none}#sb .r.sv i{opacity:1}#sb b{flex:1;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:120px;padding-right:8px}#sb u{text-decoration:none;min-width:26px;height:27px;display:grid;place-items:center;color:var(--dim);padding:0 5px}#sb u.p{background:var(--li);color:var(--ink);min-width:36px;font-size:20px}#sb .r.o u.p{background:var(--w)}#sb u.p.up{animation:up .5s cubic-bezier(.2,1.6,.4,1)}
 @keyframes up{0%{transform:translateY(100%)}}
 #cal{position:absolute;left:0;right:0;top:calc(var(--st) + 74px);display:flex;flex-direction:column;align-items:center;gap:3px;text-align:center}
-#cal div{font-size:clamp(20px,4.6vmin,30px);padding:4px 16px 3px;color:var(--ink);background:var(--w);transform:skewX(-10deg);animation:cal 1.25s both}#cal div.g{background:var(--go)}#cal div.l{background:var(--li)}#cal div.f{background:var(--co);color:#fff}#cal div.b{background:rgba(10,16,32,.82);color:var(--w)}
+#cal div{font-size:clamp(20px,4.6vmin,30px);padding:4px 16px 3px;color:var(--ink);background:var(--w);transform:skewX(-10deg);animation:cal 1.25s both}#cal div.g{background:var(--go)}#cal div.l{background:var(--li)}#cal div.f{background:var(--co);color:#fff}#cal div.c{background:#46b4ff}#cal div.b{background:rgba(10,16,32,.82);color:var(--w)}
 @keyframes cal{0%{opacity:0;transform:skewX(-10deg) translateX(-26px) scaleX(.6)}12%{opacity:1;transform:skewX(-10deg)}78%{opacity:1}100%{opacity:0}}
 #spd{position:absolute;right:calc(var(--sr) + 12px);bottom:calc(var(--sb) + 14px);font-size:26px;color:var(--w);text-shadow:0 1px 5px rgba(0,0,0,.65);opacity:0;transition:opacity .25s;font-variant-numeric:tabular-nums}#spd small{font-size:14px;color:var(--dim);margin-left:3px}#spd.on{opacity:1;transition:none}#spd.top{color:var(--go)}
 #fir{position:absolute;left:calc(var(--sl) + 12px);bottom:calc(var(--sb) + 14px);width:122px;color:var(--w);font-size:12px}#fir span{display:block;margin-bottom:4px;text-shadow:0 1px 4px rgba(0,0,0,.7)}#fir p{margin:0;height:8px;border-radius:4px;background:rgba(10,16,32,.72);overflow:hidden}#fir p b{display:block;height:100%;width:0;border-radius:4px;background:linear-gradient(90deg,#ffcf3c,#ff5a3c);transition:width .3s}#fir.on span{color:var(--go)}#fir.on p b{animation:hot .5s infinite alternate}@keyframes hot{to{filter:brightness(1.5)}}
+#fps{position:absolute;left:calc(var(--sl) + 10px);top:calc(var(--st) + 68px);font-size:11px;padding:2px 8px;border-radius:5px;background:rgba(10,16,32,.7);color:var(--li);font-variant-numeric:tabular-nums;white-space:nowrap}
 #hint{position:absolute;left:50%;bottom:calc(var(--sb) + 14px);transform:translateX(-50%);max-width:min(74vw,520px);padding:7px 16px;border-radius:7px;background:rgba(10,16,32,.80);font-size:14px;text-align:center;transition:opacity .3s;opacity:0}#hint.on{opacity:1}
 #bPz{position:absolute;right:calc(var(--sr) + 10px);top:calc(var(--st) + 8px);width:44px;height:44px;border-radius:10px;background:rgba(10,16,32,.62);display:grid;place-items:center}#bPz svg{width:22px;height:22px}
 #lnk{position:absolute;right:calc(var(--sr) + 62px);top:calc(var(--st) + 8px);height:44px;display:flex;align-items:center;gap:6px;padding:0 12px;border-radius:10px;background:rgba(10,16,32,.62);font-size:12px;color:var(--li)}#lnk svg{width:18px;height:18px}#lnk.off{color:var(--co)}
@@ -71,7 +73,7 @@ button{font:inherit;color:inherit;border:0;background:none;padding:0;margin:0;cu
 @media (min-width:900px) and (min-height:560px){#sb{font-size:17px;grid-auto-rows:34px;min-width:230px}#sb .r,#sb u{height:34px}#sb u.p{font-size:25px;min-width:46px}#sb b{max-width:170px}#logo{font-size:74px}.mn{max-width:450px;margin-bottom:12px}.sp{height:82px}.tb h1{font-size:40px}#cal{top:calc(var(--st) + 26px)}.gr{grid-template-columns:repeat(auto-fill,minmax(178px,1fr))}.wr{max-width:900px}}
 </style></head><body>
 <canvas id="c"></canvas>
-<div id="hud" class="hidden"><div id="sb"></div><div id="cal" class="x"></div><div id="spd" class="x"></div><div id="fir"><span></span><p><b></b></p></div><div id="hint"></div><div id="emo"></div><div id="emr" class="hidden"></div><button id="bEm" class="hidden" aria-label="Emoji">🙂</button><div id="rep" class="x hidden"></div><div id="lnk" class="hidden"></div><button id="bPz" aria-label="Pause"><svg viewBox="0 0 24 24"><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg></button></div>
+<div id="hud" class="hidden"><div id="sb"></div><div id="cal" class="x"></div><div id="spd" class="x"></div><div id="fir"><span></span><p><b></b></p></div><div id="hint"></div><div id="fps" class="hidden"></div><div id="emo"></div><div id="emr" class="hidden"></div><button id="bEm" class="hidden" aria-label="Emoji">🙂</button><div id="rep" class="x hidden"></div><div id="lnk" class="hidden"></div><button id="bPz" aria-label="Pause"><svg viewBox="0 0 24 24"><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg></button></div>
 <div id="ui"></div><div id="cut" class="on"></div>
 <script>
 (()=>{'use strict';

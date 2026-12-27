@@ -1,17 +1,22 @@
 // ================= 3D: RENDERER, QUALITY STEPS, LAST PASSES =================
 const T3=THREE,CNV=$('c');
-T3.ShaderChunk.tonemapping_pars_fragment=T3.ShaderChunk.tonemapping_pars_fragment.replace('vec3 CustomToneMapping( vec3 color ) { return color; }','vec3 CustomToneMapping(vec3 c){c*=toneMappingExposure;float p=max(c.r,max(c.g,c.b));c=mix(c,vec3(p),smoothstep(1.6,9.,p)*.55);return clamp((c*(2.51*c+.03))/(c*(2.43*c+.59)+.14),0.,1.);}');
-const RD=new T3.WebGLRenderer({canvas:CNV,antialias:true,powerPreference:'default',alpha:false});
+T3.ShaderChunk.tonemapping_pars_fragment=T3.ShaderChunk.tonemapping_pars_fragment.replace('vec3 CustomToneMapping( vec3 color ) { return color; }','vec3 CustomToneMapping(vec3 c){c*=toneMappingExposure*1.16;float p=max(c.r,max(c.g,c.b));c=mix(c,vec3(p),smoothstep(1.8,9.,p)*.5);c=clamp((c*(2.51*c+.03))/(c*(2.43*c+.59)+.14),0.,1.);float l=dot(c,vec3(.3,.59,.11));c=mix(c,c*c*(3.-2.*c),.16);return clamp(mix(vec3(l),c,1.12),0.,1.);}');
+// shadows: four looks at the corners first; only where they do not agree (the edge) all of them. Most of the picture costs a quarter
+{const C=T3.ShaderChunk,a='shadow = (\n\t\t\t\ttexture2DCompare( shadowMap, shadowCoord.xy + vec2( dx0, dy0 )',k=C.shadowmap_pars_fragment,i=k.indexOf(a),j=k.indexOf('* ( 1.0 / 17.0 );',i);if(i>0&&j>0){const t=(x,y)=>'texture2DCompare( shadowMap, shadowCoord.xy + vec2( '+x+', '+y+' ), shadowCoord.z )';C.shadowmap_pars_fragment=k.slice(0,i)+'shadow = '+t('dx0','dy0')+'+'+t('dx1','dy0')+'+'+t('dx0','dy1')+'+'+t('dx1','dy1')+';if(shadow>.5&&shadow<3.5){shadow=(shadow+'+t('0.0','dy0')+'+'+t('dx0','0.0')+'+'+t('dx1','0.0')+'+'+t('0.0','dy1')+'+'+t('dx2','dy2')+'+'+t('dx3','dy3')+'+'+t('dx3','dy2')+'+'+t('dx2','dy3')+'+'+t('0.0','0.0')+')/13.;}else shadow*=.25;'+k.slice(j+17)}}
+// a glass without see-through: materials keep "how shiny" in the alpha for the last passes, it must never shine through to the page
+const RD=(()=>{const q={canvas:CNV,antialias:true,powerPreference:'default',alpha:false};try{const c=CNV.getContext('webgl2',{alpha:false,depth:true,stencil:false,antialias:true,premultipliedAlpha:true,preserveDrawingBuffer:false,powerPreference:'default'});if(c)q.context=c}catch(e){}return new T3.WebGLRenderer(q)})();
 RD.outputColorSpace=T3.SRGBColorSpace;RD.shadowMap.enabled=true;RD.shadowMap.type=T3.PCFShadowMap;RD.shadowMap.autoUpdate=false;RD.toneMapping=T3.CustomToneMapping;RD.toneMappingExposure=0.8;RD.info.autoReset=false;
 let w=0,h=0,QUAL=0,POST=null,rt=0;
-// 0 best .. 3 simplest: d = sharpness, ms = smooth edges, ssr = real reflections on wet ground, mb = motion blur, sh = shadow map, sv = a new shadow every n frames
-const TIER=[{d:1.8,post:1,ms:4,ssr:18,mb:8,sh:2048,sv:1},{d:1.2,post:1,ms:2,ssr:7,mb:4,sh:1024,sv:2},{d:1.15,post:1,ms:0,ssr:0,mb:4,sh:1024,sv:3},{d:1,post:0,ms:0,ssr:0,mb:0,sh:1024,sv:5}];
+// 0 best (computers) .. 3 simplest: d = sharpness, ms = smooth edges, ssr = real reflections on wet ground, mb = motion blur, sh = shadow map, sv = a new shadow every n frames
+const TIER=[{d:2,post:1,ms:4,ssr:12,mb:0,sh:2048,sv:1},{d:2.4,post:0,ms:0,ssr:0,mb:0,sh:2048,sv:1},{d:1.7,post:0,ms:0,ssr:0,mb:0,sh:1024,sv:2},{d:1.2,post:0,ms:0,ssr:0,mb:0,sh:1024,sv:3}];
+// steps 1-3 draw straight to the glass (no last passes): a phone has power for a really sharp picture then. DPS = the sharpness this device can hold (measured), never more than the step allows
+let DPS=9;const dprOf=()=>Math.max(1,Math.min(TIER[QUAL].d,DPS,window.devicePixelRatio||1));
 const SC=new T3.Scene(),CAM=new T3.PerspectiveCamera(50,1,0.1,2400);SC.add(CAM);
 const col=c=>new T3.Color(c),V1=new T3.Vector3(),V2=new T3.Vector3(),VV3=new T3.Vector3(),VP=new T3.Vector3(),M4=new T3.Matrix4(),M5=new T3.Matrix4(),QT4=new T3.Quaternion(),E3=new T3.Euler(),C1=new T3.Color(),C2=new T3.Color(),UP=new T3.Vector3(0,1,0);
 const HEMI=new T3.HemisphereLight('#cfe2ff','#3a4560',0.2),SUN=new T3.DirectionalLight('#fff4de',2.4);SUN.castShadow=true;
 {const c=SUN.shadow.camera;c.near=1;c.far=260;SUN.shadow.bias=-0.0006;SUN.shadow.normalBias=0.05;SUN.shadow.radius=1.6}
 SC.add(HEMI,SUN,SUN.target);SC.fog=new T3.FogExp2('#888',.001);
-let SHD=1;function layout(){w=innerWidth;h=innerHeight;const q=TIER[QUAL];RD.setPixelRatio(Math.min(q.d,window.devicePixelRatio||1));RD.setSize(w,h,false);CAM.aspect=w/h;CAM.updateProjectionMatrix();if(q.post)postSize();else postFree();
+let SHD=1;function layout(){w=innerWidth;h=innerHeight;const q=TIER[QUAL];RD.setPixelRatio(dprOf());RD.setSize(w,h,false);CAM.aspect=w/h;CAM.updateProjectionMatrix();if(q.post)postSize();else postFree();
  if(SUN.shadow.mapSize.x!==q.sh){SUN.shadow.mapSize.set(q.sh,q.sh);if(SUN.shadow.map){SUN.shadow.map.dispose();SUN.shadow.map=null}}SHD=1}
 function setQ(q){QUAL=clamp(q,0,3);layout()}
 const TXL=[];function cvTex(ww,hh,draw,o){o=o||{};const c=document.createElement('canvas');c.width=ww;c.height=hh;draw(c.getContext('2d'),ww,hh,rng(ww*31+hh+draw.toString().length));const t=new T3.CanvasTexture(c);t.colorSpace=o.lin?T3.NoColorSpace:T3.SRGBColorSpace;t.anisotropy=o.an||4;if(o.rep)t.wrapS=t.wrapT=T3.RepeatWrapping;TXL.push(t);return t}
@@ -55,8 +60,8 @@ if(l>.0015){float n=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.0
 #endif
 if(zm>0.){vec3 e=vec3(0.);for(int i=1;i<5;i++)e+=texture2D(t,u-q*zm*float(i)*.03).rgb;c=mix(c,e*.25,.7*smoothstep(.1,.5,length(q)));}
 if(ca>0.){vec2 o=q*dot(q,q)*ca;c.r=mix(c.r,texture2D(t,u-o).r,.8);c.b=mix(c.b,texture2D(t,u+o).b,.8);}
-c+=texture2D(b,u).rgb*kb;c+=flash;c*=1.-dot(q,q)*vgn;c=CustomToneMapping(c);float l=dot(c,vec3(.3,.59,.11));c+=(lo*(1.-l)+hi*l)*.06;c=mix(c,c*c*(3.-2.*c),.22);c=mix(vec3(l),c,1.06);c=mix(c,vec3(l)*vec3(1.03,1.,.94),bw);
-c=mix(c*12.92,1.055*pow(max(c,vec3(0.)),vec3(1./2.4))-.055,step(.0031308,c));c+=(fract(sin(dot(v+time,vec2(12.9898,78.233)))*43758.5)-.5)/95.;gl_FragColor=vec4(c,1.);}`,{t:UT(),b:UT(),s:UT(),z:UT(),dr:UT(),pi:UM(),vi:UM(),pv:UM(),kb:{value:.5},time:{value:0},bw:{value:0},zm:{value:0},ks:{value:0},mk:{value:0},wet:{value:0},asp:{value:1},ca:{value:0},vgn:{value:.62},flash:{value:0},lo:{value:new T3.Vector3(-.15,-.05,.3)},hi:{value:new T3.Vector3(.25,.08,-.15)},toneMappingExposure:{value:.8}},mb);
+c+=texture2D(b,u).rgb*kb;c+=flash;c*=1.-dot(q,q)*vgn;c=CustomToneMapping(c);float l=dot(c,vec3(.3,.59,.11));c+=(lo*(1.-l)+hi*l)*.03;c=mix(c,vec3(l)*vec3(1.03,1.,.94),bw);
+c=mix(c*12.92,1.055*pow(max(c,vec3(0.)),vec3(1./2.4))-.055,step(.0031308,c));c+=(fract(sin(dot(v+time,vec2(12.9898,78.233)))*43758.5)-.5)/180.;gl_FragColor=vec4(c,1.);}`,{t:UT(),b:UT(),s:UT(),z:UT(),dr:UT(),pi:UM(),vi:UM(),pv:UM(),kb:{value:.5},time:{value:0},bw:{value:0},zm:{value:0},ks:{value:0},mk:{value:0},wet:{value:0},asp:{value:1},ca:{value:0},vgn:{value:.26},flash:{value:0},lo:{value:new T3.Vector3(-.15,-.05,.3)},hi:{value:new T3.Vector3(.25,.08,-.15)},toneMappingExposure:{value:.8}},mb);
 // drops on the lens: rg = direction, b = strength
 let DROPT=null;function dropTex(){if(DROPT)return DROPT;const N=256,a=new Float32Array(N*N*3),r=rng(77);for(let k=0;k<150;k++){const R=k<14?5+r()*8:1.4+r()*3.4,cx=r()*N,cy=r()*N,ey=1+r()*.5;for(let y=-R*2|0;y<R*2;y++)for(let x=-R*2|0;x<R*2;x++){const d=hyp(x/R,y/(R*ey));if(d>=1)continue;const i=(((cy+y+N)|0)%N*N+((cx+x+N)|0)%N)*3;a[i]=x/R*d;a[i+1]=y/R*d;a[i+2]=1-d*d*d}}
  return DROPT=dataTex(N,N,(x,y)=>{const i=(y*N+x)*3;return[127+a[i]*127,127+a[i+1]*127,a[i+2]*255]})}
@@ -65,7 +70,7 @@ function postSize(){const v=RD.getDrawingBufferSize(new T3.Vector2()),o={type:T3
  const s=new T3.WebGLRenderTarget(v.x,v.y,{type:T3.HalfFloatType,samples:q.ms});s.depthTexture=new T3.DepthTexture(v.x,v.y,T3.UnsignedIntType);const u=m.slice(0,4).map(q=>rtN(q.width,q.height)),sr=q.ssr?rtN(v.x/2,v.y/2):null;
  POST={w:v.x,h:v.y,q:QUAL,s,hf,sr,d:m,u,m:[hf,...m,...u,...(sr?[sr]:[])]};PM_.ssr=q.ssr?SSRF(q.ssr):null;const df={MB:q.mb};if(q.ssr){df.SSR=1;df.DROPS=1}PM_.fin=FINF(df);
  RD.setRenderTarget(s);const g=RD.getContext(),ok=g.checkFramebufferStatus(g.FRAMEBUFFER)===g.FRAMEBUFFER_COMPLETE;RD.setRenderTarget(null);if(!ok&&!g.isContextLost()){for(const t of TIER)t.post=0;postFree()}}
-const FXV={zoom:0,grey:0,ca:0,flash:0,mb:1,wet:0,rip:0,bloom:.55,lo:[-.15,-.05,.3],hi:[.25,.08,-.15],th:1.15,vgn:.62},PVM=new T3.Matrix4();let pvOk=0;
+const FXV={zoom:0,grey:0,ca:0,flash:0,mb:1,wet:0,rip:0,bloom:.55,lo:[-.15,-.05,.3],hi:[.25,.08,-.15],th:1.15,vgn:.26},PVM=new T3.Matrix4();let pvOk=0;
 let glOff=false;CNV.addEventListener('webglcontextlost',e=>{e.preventDefault();glOff=true});CNV.addEventListener('webglcontextrestored',()=>{setTimeout(()=>{POST=null;ENVK='';layout();glOff=false},60)});
 let shF=0;function renderFrame(dt){if(glOff)return;if(SHD||++shF>=(TIER[QUAL].sv||1)){SHD=0;shF=0;RD.shadowMap.needsUpdate=true}RD.info.reset();/* every picture has its own number, or the bodies stay one picture behind their helmets and boards when the shadows rest */RD.info.render.frame++;if(!POST){RD.setRenderTarget(null);drawScene();return}
  const p=POST,D=PM_.dn.uniforms,U=PM_.up.uniforms,Z=PM_.fin.uniforms;RD.setRenderTarget(p.s);drawScene();RD.setRenderTarget(null);
