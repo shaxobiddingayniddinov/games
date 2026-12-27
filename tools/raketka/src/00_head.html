@@ -31,7 +31,8 @@ button{font:inherit;color:inherit;border:0;background:none;padding:0;margin:0;cu
 #lnk{position:absolute;right:calc(var(--sr) + 62px);top:calc(var(--st) + 8px);height:44px;display:flex;align-items:center;gap:6px;padding:0 12px;border-radius:10px;background:rgba(10,16,32,.62);font-size:12px;color:var(--li)}#lnk svg{width:18px;height:18px}#lnk.off{color:var(--co)}
 #rep{position:absolute;left:50%;bottom:calc(var(--sb) + 18px);transform:translateX(-50%);font-size:22px;padding:5px 18px 4px;background:var(--co);color:#fff}
 #cut{position:fixed;inset:0;background:var(--ink);opacity:0;pointer-events:none;transition:opacity .22s}#cut.on{opacity:1;pointer-events:auto}
-#emo{position:absolute;left:0;right:0;top:36%;text-align:center;font-size:44px;pointer-events:none}
+#emo{position:absolute;left:0;right:0;top:52%;text-align:center;font-size:40px;line-height:1;pointer-events:none}#emo.o{top:24%}#emo.on{animation:emo 1.5s cubic-bezier(.2,.9,.3,1) both}@keyframes emo{0%{opacity:0;transform:translateY(14px) scale(.5)}14%{opacity:1;transform:none}75%{opacity:1;transform:none}100%{opacity:0;transform:translateY(-14px)}}
+#bEm{position:absolute;right:calc(var(--sr) + 10px);top:calc(var(--st) + 60px);width:44px;height:44px;border-radius:10px;background:rgba(10,16,32,.62);display:grid;place-items:center;font-size:22px}#emr{position:absolute;right:calc(var(--sr) + 60px);top:calc(var(--st) + 60px);height:44px;display:flex;border-radius:10px;background:rgba(10,16,32,.8)}#emr button{width:44px;height:44px;font-size:23px;background:none;padding:0}
 /* ---- pages */
 .pg{position:fixed;inset:0;padding:calc(var(--st) + 10px) calc(var(--sr) + 14px) calc(var(--sb) + 12px) calc(var(--sl) + 14px);display:flex;flex-direction:column;overflow:hidden}
 .pg.dk{background:rgba(8,13,28,.90)}
@@ -68,7 +69,7 @@ button{font:inherit;color:inherit;border:0;background:none;padding:0;margin:0;cu
 @media (min-width:900px) and (min-height:560px){#sb{font-size:17px;grid-auto-rows:34px;min-width:230px}#sb .r,#sb u{height:34px}#sb u.p{font-size:25px;min-width:46px}#sb b{max-width:170px}#logo{font-size:74px}.mn{max-width:450px;margin-bottom:12px}.sp{height:82px}.tb h1{font-size:40px}#cal{top:calc(var(--st) + 26px)}.gr{grid-template-columns:repeat(auto-fill,minmax(178px,1fr))}.wr{max-width:900px}}
 </style></head><body>
 <canvas id="c"></canvas>
-<div id="hud" class="hidden"><div id="sb"></div><div id="cal" class="x"></div><div id="spd" class="x"></div><div id="fir"><span></span><p><b></b></p></div><div id="hint"></div><div id="emo"></div><div id="rep" class="x hidden"></div><div id="lnk" class="hidden"></div><button id="bPz" aria-label="Pause"><svg viewBox="0 0 24 24"><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg></button></div>
+<div id="hud" class="hidden"><div id="sb"></div><div id="cal" class="x"></div><div id="spd" class="x"></div><div id="fir"><span></span><p><b></b></p></div><div id="hint"></div><div id="emo"></div><div id="emr" class="hidden"></div><button id="bEm" class="hidden" aria-label="Emoji">🙂</button><div id="rep" class="x hidden"></div><div id="lnk" class="hidden"></div><button id="bPz" aria-label="Pause"><svg viewBox="0 0 24 24"><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg></button></div>
 <div id="ui"></div><div id="cut" class="on"></div>
 <script>
 (()=>{'use strict';

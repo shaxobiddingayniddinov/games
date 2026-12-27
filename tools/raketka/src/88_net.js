@@ -1,16 +1,17 @@
 // ================= WITH A FRIEND, 1 AGAINST 1 =================
 // both pages count the same flight. whoever has to hit the ball decides: hit, missed or out. the own side is always near, so everything from the friend is turned round.
 const BOTL=0,BOT_LINK='https://t.me/PlayRushGames_bot?start=rk_',HID=['temirqal','boron','alanga','yelqanot','soya'],GV=1,EMO=['👏','😎','🔥','😂','😱'];
-const NET={ws:null,st:'idle',code:'',you:0,hostId:0,seats:[],fr:null,rtt:.08,pt:0,hb:0,ok:0,mine:0,his:0,off:[0,0,0],
+const NET={ws:null,st:'idle',code:'',you:0,hostId:0,seats:[],fr:null,rtt:.08,pt:0,hb:0,ok:0,mine:0,his:0,off:[0,0,0],ew:0,lv:0,
  get host(){return this.you===this.hostId},
  raw(o){if(this.ws&&this.ws.readyState===1)try{this.ws.send(JSON.stringify(o))}catch(e){}},
  send(o){if(this.host)this.raw({t:'s',...o});else this.raw({t:'cmd',c:[o]})},
- me(){return[myName(),save.me,save.kit[save.me]|0,save.rk[save.sp]|0,save.lh|0,GV]},
+ nm(){const u=TG&&TG.initDataUnsafe&&TG.initDataUnsafe.user;return u&&u.first_name?myName():L('Player')},
+ me(){return[this.nm(),save.me,save.kit[save.me]|0,save.rk[save.sp]|0,save.lh|0,GV]},
  close(){const q=this.ws;this.ws=null;this.st='idle';this.code='';this.fr=null;clearInterval(this.hb);if(q)try{q.close()}catch(e){}},
  leave(){this.close();online=0},
- ask(){NET.leave();toMenu('friends')},
+ ask(){if(this.lv>FT){this.lv=0;NET.leave();toMenu('friends');return}this.lv=FT+3000;HD.hint('lv',L('Tap once more to leave'),2.8,1)},
  fail(t){this.close();if(online){online=0;P.toast(L('Connection lost'));toMenu('friends')}else{this.er=t||L('No connection. Check the internet.');UI.show('friends')}},
- open(kind,code){this.close();this.er='';this.st='connect';UI.show('friends');let ws;try{ws=new WebSocket(WS_URL)}catch(e){this.fail();return}this.ws=ws;const to=setTimeout(()=>{if(ws.readyState!==1)try{ws.close()}catch(_){}},9000);ws.onopen=()=>{clearTimeout(to);this.raw({t:kind,g:'rk',code:code||'',name:myName(),team:rnd()*2|0,hid:HID[rnd()*5|0]})};ws.onmessage=e=>{let m;try{m=JSON.parse(e.data)}catch(_){return}if(this.ws===ws)this.msg(m)};ws.onclose=()=>{clearTimeout(to);if(this.ws===ws)this.fail()};ws.onerror=()=>{};this.hb=setInterval(()=>{if(this.st!=='play')this.raw({t:'ping'})},15000)},
+ open(kind,code){this.close();this.er='';this.st='connect';UI.show('friends');let ws;try{ws=new WebSocket(WS_URL)}catch(e){this.fail();return}this.ws=ws;const to=setTimeout(()=>{if(ws.readyState!==1)try{ws.close()}catch(_){}},9000);ws.onopen=()=>{clearTimeout(to);this.raw({t:kind,g:'rk',code:code||'',name:this.nm(),team:rnd()*2|0,hid:HID[rnd()*5|0]})};ws.onmessage=e=>{let m;try{m=JSON.parse(e.data)}catch(_){return}if(this.ws===ws)this.msg(m)};ws.onclose=()=>{clearTimeout(to);if(this.ws===ws)this.fail()};ws.onerror=()=>{};this.hb=setInterval(()=>{if(this.st!=='play')this.raw({t:'ping'})},15000)},
  join(c){this.open('join',c)},
  msg(m){if(m.t==='room'){const n=this.seats.length;this.code=m.code;this.you=m.you;this.hostId=m.host;this.seats=m.seats||[];if(!this.host&&this.seats.findIndex(s=>s.pid===this.you)>1){this.fail(L('This room is full.'));return}if(this.st==='lobby'&&this.seats.length>n)SFX.link();if(this.st!=='play'){this.st='lobby';UI.show('lobby')}}
   else if(m.t==='start'){this.st='play';this.you=m.you;this.hostId=m.host;this.seats=m.seats||this.seats;this.rtt=.08;if(!this.host)this.send({k:'i',i:this.me()})}
@@ -31,7 +32,8 @@ const NET={ws:null,st:'idle',code:'',you:0,hostId:0,seats:[],fr:null,rtt:.08,pt:
  // the ball was mine to hit and I missed it (or it was out): tell
  said(e){const M=GM.M,c=M.sc;if(M.by!==1)return;this.send({k:'p',w:e.k==='fault'?1:e.win===0?1:0,y:e.why,s:[c.p[0],c.p[1],c.g[0],c.g[1],c.s[0],c.s[1],c.srv]})},
  step(dt){const M=GM.M;for(let i=0;i<3;i++)this.off[i]*=Math.exp(-14*dt);if((this.pt-=dt)<0){this.pt=this.ok?1:.35;this.send({k:'q',n:Math.round(performance.now())})}if(!this.ok&&M.phase==='ready'){M.ph=0;if((this.wt-=dt)<0){this.wt=3;HD.hint('nw',L('Waiting…'),3.2,1)}}if(M.phase==='rally'&&M.by===0&&M.t>M.jd+6){M.point(M.j.win,M.j.why||'win')}},
- emo(n,s){const e=$('emo');e.textContent=EMO[(n|0)%5];e.style.top=s?'20%':'';e.style.left='0';clearTimeout(this.et);this.et=setTimeout(()=>e.textContent='',1500);SFX.page();if(!s)this.send({k:'e',n})},
+ emo(n,s){n=(n|0)%5;if(!s){if(!online||this.ew>FT)return;this.ew=FT+700;this.send({k:'e',n})}const e=$('emo');e.textContent=EMO[n];e.className=s?'o':'';void e.offsetWidth;e.classList.add('on');SFX.page();cls($('emr'),'hidden',1)},
+ emi(){$('emr').innerHTML=EMO.map((q,i)=>`<button data-n="${i}">${q}</button>`).join('');$('bEm').onclick=()=>{SFX.click();$('emr').classList.toggle('hidden')};$('emr').onclick=e=>{const n=e.target.dataset.n;if(n!=null)this.emo(n)}},
  link(){return BOTL?BOT_LINK+this.code:location.href.replace(/[?#].*$/,'')+'?room='+this.code},
  invite(){const u='https://t.me/share/url?url='+encodeURIComponent(this.link())+'&text='+encodeURIComponent(L('Play RAKETKA with me!')+' '+L('Room code')+': '+this.code);try{if(TG&&TG.openTelegramLink&&TG.initData)TG.openTelegramLink(u);else if(navigator.share&&touchy)navigator.share({text:L('Play RAKETKA with me!')+' '+this.code,url:this.link()}).catch(()=>{});else{navigator.clipboard.writeText(this.link());P.toast(L('Copied'))}}catch(e){window.open(u,'_blank')}},
  // ---- pages
