@@ -12,6 +12,7 @@ const APP = 'https://shaxobiddingayniddinov.github.io/games/';
 const WELCOME_IMG = APP + 'img/welcome.jpg';
 
 const FEATURED = [
+  ['🏓', 'Raketka', 'raketka/'], ['🎯', 'Black Sector', 'black-sector/'],
   ['🏅', 'Podium', 'podium/'], ['🃏', 'ZARB!', 'zarb/'], ['🏎', 'Silk Drift', 'silk-drift/'], ['🎭', 'Fakers', 'fakers/'], ['🔦', 'Dark Deck', 'dark-deck/'], ['⛓', 'Chain Crew', 'chain-crew/'],
   ['⚽', 'Rebound FC', 'rebound-fc/'], ['🏹', 'Stick Archer', 'stick-archer/'],
   ['👑', 'Warcrown', 'gota/'], ['🧸', 'Toy Siege', 'toy-siege/'],
@@ -21,7 +22,7 @@ const FEATURED = [
   ['🏃', 'Obby Rush', 'obby-rush/'], ['🐍', 'Coil Clash', 'snake-arena/'],
   ['🧟', 'Zombie Lane', 'zombie-lane/']
 ];
-const ALL = ['arena-blitz','army-clash','block-burst','bounce-brawl','combo-climb','feather-dash','hexa-pop','gobble-hole','horde-hero','jelly-brigade','mafia','maze-clash','melody-tap','merge-pets','mind-flip','neon-pulse','chain-crew','dark-deck','fakers','silk-drift','dune-drop','gota','sand-shuttle','toy-siege','obby-rush','penguin-plunge','pocket-tycoon','podium','raccoon-rise','rebound-fc','riftbow','snake-arena','stick-archer','stick-swing', 'storm-drop','terra-conquest','timber-blocks','tower-stack','turf-rush','wobble-royale','zarb','zombie-lane'];
+const ALL = ['arena-blitz','army-clash','black-sector','block-burst','bounce-brawl','combo-climb','feather-dash','hexa-pop','gobble-hole','horde-hero','jelly-brigade','mafia','maze-clash','melody-tap','merge-pets','mind-flip','neon-pulse','chain-crew','dark-deck','fakers','silk-drift','dune-drop','gota','sand-shuttle','toy-siege','obby-rush','penguin-plunge','pocket-tycoon','podium','raccoon-rise','raketka','rebound-fc','riftbow','snake-arena','stick-archer','stick-swing', 'storm-drop','terra-conquest','timber-blocks','tower-stack','turf-rush','wobble-royale','zarb','zombie-lane'];
 
 // ---------------- texts ----------------
 const L = {
@@ -390,6 +391,12 @@ async function onMessage(env, m) {
       const code = bs[1].toUpperCase();
       return api(env, 'sendMessage', { chat_id: m.chat.id, text: `🎯 <b>BLACK SECTOR</b>\n\nRoom / Xona: <code>${code}</code> 👇`, parse_mode: 'HTML', reply_markup: { inline_keyboard: [[{ text: t.play, web_app: { url: APP + 'black-sector/?room=' + code } }]] } });
     }
+    const rk = /^rk_([A-Za-z0-9]{5})$/.exec(p);
+    if (rk) { // friend invite to a Raketka match (1 against 1)
+      await track(env, m.from, 'rk_invite');
+      const code = rk[1].toUpperCase();
+      return api(env, 'sendMessage', { chat_id: m.chat.id, text: `🏓 <b>RAKETKA</b>\n\nRoom / Xona: <code>${code}</code> 👇`, parse_mode: 'HTML', reply_markup: { inline_keyboard: [[{ text: t.play, web_app: { url: APP + 'raketka/?room=' + code } }]] } });
+    }
     const rf = /^rf_([A-Za-z0-9]{5})$/.exec(p);
     if (rf) { // friend invite to a Riftbow room
       await track(env, m.from, 'rf_invite');
@@ -675,7 +682,7 @@ async function announce(env, a, cursor) {
   const kb = { inline_keyboard: (games.length ? games.map(g => [{ text: String(g.text || g.slug).slice(0, 40), web_app: { url: appUrl(g.slug + '/', { src: 'news' }) } }]) : [[{ text: '▶️ PLAY NOW', web_app: { url: appUrl(slug + '/', { src: 'news' }) } }]]).concat([[{ text: '🕹 All games', web_app: { url: appUrl('', { src: 'news' }) } }]]) };
   for (const k of list.keys) {
     const id = k.name.slice(2);
-    const r = await send(id, a.tr ? text(lang((k.metadata || {}).l)) : body, kb);
+    const r = await send(id, a.tr ? text(String((k.metadata || {}).l || 'en').slice(0, 2).toLowerCase()) : body, kb);
     if (r.ok) out.sent++;
     else if (r.error_code === 403 || /chat not found|deactivated/i.test(r.description || '')) { // blocked the bot — stop messaging them
       await env.STATS.delete(k.name); await env.STATS.put('b:' + id, '1'); out.gone++;
