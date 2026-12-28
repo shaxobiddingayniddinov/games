@@ -1,6 +1,6 @@
 // ================= WITH A FRIEND, 1 AGAINST 1 =================
 // both pages count the same flight. whoever has to hit the ball decides: hit, missed or out. the own side is always near, so everything from the friend is turned round.
-const BOTL=0,BOT_LINK='https://t.me/PlayRushGames_bot?start=rk_',HID=['temirqal','boron','alanga','yelqanot','soya'],GV=2,EMO=['👏','😎','🔥','😂','😱'];
+const BOTL=1,BOT_LINK='https://t.me/PlayRushGames_bot?start=rk_',HID=['temirqal','boron','alanga','yelqanot','soya'],GV=2,EMO=['👏','😎','🔥','😂','😱'];
 const NET={ws:null,st:'idle',code:'',you:0,hostId:0,seats:[],fr:null,rtt:.08,pt:0,hb:0,ok:0,mine:0,his:0,off:[0,0,0],ew:0,lv:0,
  get host(){return this.you===this.hostId},
  raw(o){if(this.ws&&this.ws.readyState===1)try{this.ws.send(JSON.stringify(o))}catch(e){}},
