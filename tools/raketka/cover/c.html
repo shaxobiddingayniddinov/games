@@ -1,0 +1,5 @@
+<style>@font-face{font-family:X;src:url(/raketka/fnt/xl.woff2);font-weight:100 900}body{margin:0}canvas{display:block}</style><canvas id=c width=1280 height=720></canvas><script>
+window.draw=async(L,F,Y,H,X)=>{const i=new Image;i.src='/rkc/b.png';await i.decode();await document.fonts.load('900 200px X','RAKETKA');const x=c.getContext('2d');x.setTransform(1,0,0,1,0,0);x.filter='saturate(1.12) contrast(1.05) brightness(1.06)';x.drawImage(i,0,0,1280,720);x.filter='none';
+let g=x.createRadialGradient(240,640,40,240,640,620);g.addColorStop(0,'rgba(6,10,40,.72)');g.addColorStop(1,'rgba(6,10,40,0)');x.fillStyle=g;x.fillRect(0,0,1280,720);
+x.lineJoin='round';x.textBaseline='alphabetic';x.transform(1,-.045,-.12,1,0,0);L.forEach((t,k)=>{x.font='900 '+F+'px X';const y=Y+k*H,q=X||0;x.shadowColor='rgba(0,0,0,.5)';x.shadowBlur=26;x.shadowOffsetY=8;x.lineWidth=F*.085;x.strokeStyle='#0a1238';x.strokeText(t,126+q,y);x.shadowColor='transparent';const m=x.createLinearGradient(0,y-F*.75,0,y);m.addColorStop(0,k?'#fff27a':'#fff');m.addColorStop(1,k?'#c9f02a':'#e4ecff');x.fillStyle=m;x.fillText(t,126+q,y)});document.title='ok'}
+</script>
