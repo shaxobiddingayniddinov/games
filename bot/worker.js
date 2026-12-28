@@ -12,7 +12,7 @@ const APP = 'https://shaxobiddingayniddinov.github.io/games/';
 const WELCOME_IMG = APP + 'img/welcome.jpg';
 
 const FEATURED = [
-  ['🏓', 'Raketka', 'raketka/'], ['🎯', 'Black Sector', 'black-sector/'],
+  ['🏓', 'Racket Rush', 'raketka/'], ['🎯', 'Black Sector', 'black-sector/'],
   ['🏅', 'Podium', 'podium/'], ['🃏', 'ZARB!', 'zarb/'], ['🏎', 'Silk Drift', 'silk-drift/'], ['🎭', 'Fakers', 'fakers/'], ['🔦', 'Dark Deck', 'dark-deck/'], ['⛓', 'Chain Crew', 'chain-crew/'],
   ['⚽', 'Rebound FC', 'rebound-fc/'], ['🏹', 'Stick Archer', 'stick-archer/'],
   ['👑', 'Warcrown', 'gota/'], ['🧸', 'Toy Siege', 'toy-siege/'],
@@ -392,10 +392,10 @@ async function onMessage(env, m) {
       return api(env, 'sendMessage', { chat_id: m.chat.id, text: `🎯 <b>BLACK SECTOR</b>\n\nRoom / Xona: <code>${code}</code> 👇`, parse_mode: 'HTML', reply_markup: { inline_keyboard: [[{ text: t.play, web_app: { url: APP + 'black-sector/?room=' + code } }]] } });
     }
     const rk = /^rk_([A-Za-z0-9]{5})$/.exec(p);
-    if (rk) { // friend invite to a Raketka match (1 against 1)
+    if (rk) { // friend invite to a Racket Rush match (1 against 1)
       await track(env, m.from, 'rk_invite');
       const code = rk[1].toUpperCase();
-      return api(env, 'sendMessage', { chat_id: m.chat.id, text: `🏓 <b>RAKETKA</b>\n\nRoom / Xona: <code>${code}</code> 👇`, parse_mode: 'HTML', reply_markup: { inline_keyboard: [[{ text: t.play, web_app: { url: APP + 'raketka/?room=' + code } }]] } });
+      return api(env, 'sendMessage', { chat_id: m.chat.id, text: `🏓 <b>RACKET RUSH</b>\n\nRoom / Xona: <code>${code}</code> 👇`, parse_mode: 'HTML', reply_markup: { inline_keyboard: [[{ text: t.play, web_app: { url: APP + 'raketka/?room=' + code } }]] } });
     }
     const rf = /^rf_([A-Za-z0-9]{5})$/.exec(p);
     if (rf) { // friend invite to a Riftbow room
