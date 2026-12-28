@@ -1,0 +1,39 @@
+{
+ "slug": "racket-rush",
+ "img": "raketka",
+ "emoji": "🏓",
+ "v": 4,
+ "head": "RAKETKA is now RACKET RUSH!",
+ "tagline": "New name, new picture, the same game: table tennis, tennis and badminton. Your coins and stars are safe.",
+ "features": [
+  "👥 Call a friend to a 1 against 1 match",
+  "📱 On a computer your phone is the racket"
+ ],
+ "foot": "Free, right inside Telegram, no download!",
+ "games": [
+  {
+   "slug": "raketka",
+   "text": "🏓 Racket Rush"
+  }
+ ],
+ "tr": {
+  "uz": {
+   "head": "RAKETKA endi RACKET RUSH!",
+   "tagline": "Yangi nom, yangi rasm, o'yin esa o'sha: stol tennisi, tennis va badminton. Tanga va yulduzlaring joyida.",
+   "features": [
+    "👥 Do'stingni 1 ga 1 o'yinga chaqir",
+    "📱 Kompyuterda telefoning raketka bo'ladi"
+   ],
+   "foot": "Bepul, Telegram ichida, yuklab olish shart emas!"
+  },
+  "ru": {
+   "head": "RAKETKA теперь RACKET RUSH!",
+   "tagline": "Новое имя, новая картинка, игра та же: настольный теннис, теннис и бадминтон. Монеты и звёзды на месте.",
+   "features": [
+    "👥 Позови друга на матч 1 на 1",
+    "📱 На компьютере телефон становится ракеткой"
+   ],
+   "foot": "Бесплатно, прямо в Telegram, без скачивания!"
+  }
+ }
+}
