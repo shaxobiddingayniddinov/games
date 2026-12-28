@@ -1,0 +1,33 @@
+{
+ "slug": "raketka",
+ "emoji": "🏓",
+ "v": 2,
+ "head": "RAKETKA: new game!",
+ "tagline": "Table tennis, tennis and badminton in one game. Swipe to hit: up lifts the ball, down cuts it.",
+ "features": [
+  "👥 1 against 1 online with a friend",
+  "📱 On a computer your phone becomes the racket: swing it like a real one"
+ ],
+ "foot": "Free, right inside Telegram, no download!",
+ "games": [{ "slug": "raketka", "text": "🏓 Raketka" }],
+ "tr": {
+  "uz": {
+   "head": "RAKETKA: yangi o'yin!",
+   "tagline": "Stol tennisi, tennis va badminton bitta o'yinda. Barmoq bilan ur: tepaga sursang aylanadi, pastga sursang kesiladi.",
+   "features": [
+    "👥 Do'sting bilan onlayn 1 ga 1",
+    "📱 Kompyuterda telefoning raketka bo'ladi: rostdan silkitib urasan"
+   ],
+   "foot": "Bepul, Telegram ichida, yuklab olish shart emas!"
+  },
+  "ru": {
+   "head": "RAKETKA: новая игра!",
+   "tagline": "Настольный теннис, теннис и бадминтон в одной игре. Бей свайпом: вверх — подкрутка, вниз — подрезка.",
+   "features": [
+    "👥 Онлайн 1 на 1 с другом",
+    "📱 На компьютере телефон становится ракеткой: маши им по-настоящему"
+   ],
+   "foot": "Бесплатно, прямо в Telegram, без скачивания!"
+  }
+ }
+}
