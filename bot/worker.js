@@ -443,6 +443,7 @@ async function onMessage(env, m) {
   if (c === '/help') return api(env, 'sendMessage', { chat_id: m.chat.id, text: t.help, parse_mode: 'HTML', reply_markup: { inline_keyboard: [[{ text: t.play, web_app: { url: appUrl('') } }]] } });
   if ((c === '/vip' || c === '/vipoff' || c === '/viplist') && isAdmin(env, uid) && env.STATS) return vipAdmin(env, m, c, text);
   if ((c === '/tanga' || c === '/give') && isAdmin(env, uid) && env.STATS) return giveAdmin(env, m, text);
+  if (c === '/ochir' && isAdmin(env, uid) && env.STATS) return unpost(env, m, text);
   if (c === '/stats' && isAdmin(env, uid)) return api(env, 'sendMessage', { chat_id: m.chat.id, text: await stats(env), parse_mode: 'HTML' });
   if (c === '/notify' && isAdmin(env, uid) && env.STATS) { // new-subscriber alerts on/off
     const off = /off|o'chir|ochir/i.test(payload);
@@ -647,6 +648,21 @@ async function onPaid(env, m) {
 // the workflow calls again with ?cursor=<next> until `next` is empty.
 const BATCH = 35;
 const sleep = ms => new Promise(r => setTimeout(r, ms));
+// /ochir = posts of the last 48 hours, /ochir <slug> = take that post back from everybody (Telegram allows it for 48 hours)
+async function unpost(env, m, text) {
+  const say = t => api(env, 'sendMessage', { chat_id: m.chat.id, parse_mode: 'HTML', text: t }), slug = (text.split(/\s+/)[1] || '').toLowerCase();
+  const keys = (await env.STATS.list({ prefix: 'm:' })).keys.map(k => k.name);
+  if (!slug) { const l = [...new Set(keys.map(k => k.split(':')[1]))]; return say(l.length ? "🗑 Qaysi postni hammadan o'chiramiz? Bosib nusxa oling:\n\n" + l.map(x => `<code>/ochir ${esc(x)}</code>`).join('\n') : "Oxirgi 48 soatda post yo'q."); }
+  const mine = keys.filter(k => k.split(':')[1] === slug); if (!mine.length) return say("Bunday post topilmadi yoki 48 soatdan o'tgan.");
+  let ok = 0, bad = 0, left = 0, room = 35; // a free worker may make about 50 calls at once
+  for (const k of mine) {
+    const l = JSON.parse(await env.STATS.get(k) || '[]'), now = l.slice(0, room), rest = l.slice(now.length); room -= now.length; left += rest.length;
+    for (const [chat_id, message_id] of now) { const r = await api(env, 'deleteMessage', { chat_id, message_id }); if (r.ok) ok++; else bad++; }
+    if (rest.length) { if (now.length) await env.STATS.put(k, JSON.stringify(rest), { expirationTtl: 172800 }); } else await env.STATS.delete(k);
+    if (room <= 0 && k !== mine[mine.length - 1]) { left = left || 1; break; }
+  }
+  return say(`🗑 ${ok} kishidan o'chirildi.` + (bad ? `\n⚠️ ${bad} kishidan o'chmadi.` : '') + (left ? `\nYana qoldi, qayta yuboring: <code>/ochir ${esc(slug)}</code>` : ''));
+}
 async function announce(env, a, cursor) {
   const slug = String(a.slug || '');
   if (!/^[a-z0-9-]{2,40}$/.test(slug)) return { ok: false, error: 'bad slug' };
@@ -658,7 +674,8 @@ async function announce(env, a, cursor) {
     return `${emoji} <b>${a.head ? esc(String(t.head).slice(0, 80)) : 'NEW GAME: ' + title}</b>\n\n${esc(String(t.tagline || '').slice(0, 200))}\n\n${feats}${feats ? '\n\n' : ''}▶️ ${esc(String(t.foot || 'Free, right inside Telegram — no download!').slice(0, 90))}`;
   };
   const body = text('en');
-  let photo = APP + 'img/' + slug + '.jpg?v=' + (a.v || slug.length);
+  const pic = /^[a-z0-9-]{2,40}$/.test(a.img || '') ? a.img : slug, sentTo = []; // sentTo = [chat, message id]: lets the owner take a post back (/ochir)
+  let photo = APP + 'img/' + pic + '.jpg?v=' + (a.v || slug.length);
   const out = { ok: true, sent: 0, gone: 0, failed: 0, next: '' };
   const send = async (chat_id, caption, kb) => {
     let r;
@@ -683,11 +700,12 @@ async function announce(env, a, cursor) {
   for (const k of list.keys) {
     const id = k.name.slice(2);
     const r = await send(id, a.tr ? text(String((k.metadata || {}).l || 'en').slice(0, 2).toLowerCase()) : body, kb);
-    if (r.ok) out.sent++;
+    if (r.ok) { out.sent++; if (r.result && r.result.message_id) sentTo.push([id, r.result.message_id]); }
     else if (r.error_code === 403 || /chat not found|deactivated/i.test(r.description || '')) { // blocked the bot — stop messaging them
       await env.STATS.delete(k.name); await env.STATS.put('b:' + id, '1'); out.gone++;
     } else out.failed++;
   }
+  if (sentTo.length) await env.STATS.put('m:' + slug + ':' + sentTo[0][0], JSON.stringify(sentTo), { expirationTtl: 172800 });
   out.next = list.list_complete ? '' : (list.cursor || '');
   if (!out.next) await env.STATS.put('a:' + slug, String(Date.now()));
   return out;
