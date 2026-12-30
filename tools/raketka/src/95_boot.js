@@ -24,8 +24,8 @@ let pzT=0;
 function gfxMode(){const B=window.PR_battery||{},g=save.gq|0;B.free=g===1;B.heavy=false;const s=g===2||(g===0&&batLow);B.half=!!s;B.onslow=()=>{slow2=0};const ph=/Mobi|Android|iPhone|iPad/i.test(navigator.userAgent),q=QS.get('q');DPS=q!=null||g===1?9:save.dp||9;setQ(q!=null?+q:s?2:ph?(save.qa===3&&!g?3:1):g===1?0:save.qa|0);FXV.mb=0}
 (async()=>{addEventListener('pointerdown',()=>ac(),{capture:true,passive:true});try{pickLang();gfxMode();CTL.init();HD.init();NET.emi();$('bPz').onclick=()=>{SFX.click();if(online){NET.ask();return}GM.pause()};addEventListener('keydown',()=>ac(),{once:true});if(TG)try{TG.ready();TG.expand();TG.disableVerticalSwipes&&TG.disableVerticalSwipes();TG.setHeaderColor&&TG.setHeaderColor('#0a1020')}catch(e){}
  fxInit();VW.init();await loadMoves();const code=(QS.get('room')||(TG&&TG.initDataUnsafe&&/^rk_([A-Z0-9]{3,6})/i.exec(TG.initDataUnsafe.start_param||'')||[])[1]||'').toUpperCase();
- const nw=!save.games&&!code;if(nw&&touchy){mode='menu';tourGo('tt',0,1);while(GM.busy)await wait(60);if(mode==='menu')UI.show('main')}
- else{await menuScene();mode='menu';cut(0);if(code)NET.join(code);else UI.show(nw?'how':'main');muSet('men')}
+ const nw=!save.games&&!code;if(nw&&touchy){mode='menu';cut(0);UI.show('pick')}
+ else{await menuScene();mode='menu';cut(0);if(code)NET.join(code);else UI.show(save.pk?nw?'how':'main':'pick');muSet('men')}
  if(navigator.getBattery)navigator.getBattery().then(b=>{const f=()=>{const l=!b.charging&&b.level<.2;if(l!==!!batLow){batLow=l?1:0;gfxMode()}};f();b.onlevelchange=b.onchargingchange=f}).catch(()=>{});
  requestAnimationFrame(frame);window.RK_ok=1}catch(e){console.error(e);if(DEBUG)document.title='ERR '+e.message;else try{const k=+(sessionStorage.rk_re||0);if(k<2){sessionStorage.rk_re=k+1;setTimeout(()=>location.reload(),1800)}}catch(_){}}})();
 if(DEBUG)window.DBG={RD,GM,VW,LNK,CTL,UI,ACT,NET,TOUR,save,sv,MISS,HD,TR:TR_,setQ,tick:d=>{FT=performance.now();tick(d)},rf:renderFrame,SC,CAM,mkAI,get mode(){return mode},get q(){return QUAL},get fps(){return fps},info:()=>[RD.info.render.calls,RD.info.render.triangles],

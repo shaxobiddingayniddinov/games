@@ -1,7 +1,7 @@
 // ================= LANGUAGES: [Uzbek, Russian] =================
 let LG=-1;const MISS={};
 const TR={
-'Table tennis':['Stol tennisi','Настольный теннис'],'Tennis':['Tennis','Теннис'],'Badminton':['Badminton','Бадминтон'],
+'Choose your sport':['Sportni tanlang','Выберите спорт'],'Table tennis':['Stol tennisi','Настольный теннис'],'Tennis':['Tennis','Теннис'],'Badminton':['Badminton','Бадминтон'],
 'Match':['O‘yin','Матч'],'PLAY':['O‘YNA','ИГРАТЬ'],'Tour':['Turnir','Турнир'],'Friends':['Do‘stlar','Друзья'],'Training':['Mashq','Тренировка'],'Locker':['Kiyinish','Раздевалка'],'Quick match':['Tezkor o‘yin','Быстрая игра'],'Settings':['Sozlamalar','Настройки'],'Today':['Bugungi','Сегодня'],
 'SWING YOUR PHONE':['TELEFON — RAKETKA','ТЕЛЕФОН — РАКЕТКА'],'Scan the code with your phone':['Kodni telefon bilan skaner qiling','Наведите телефон на код'],'Hold it like a racket and tap START':['Raketkadek ushlab, START ni bosing','Возьмите как ракетку и нажмите START'],'Swing: the game does what your hand does':['Siltang: qo‘lingiz nima qilsa, o‘yin ham shuni qiladi','Машите: игра повторяет вашу руку'],
 'Phone connected':['Telefon ulandi','Телефон подключён'],'Swing it! The racket on the screen follows your hand.':['Siltab ko‘ring! Ekrandagi raketka qo‘lingizga ergashadi.','Помашите! Ракетка на экране повторяет вашу руку.'],'Connecting…':['Ulanmoqda…','Подключаемся…'],'No connection. Check the internet.':['Aloqa yo‘q. Internetni tekshiring.','Нет связи. Проверьте интернет.'],'2nd phone':['2-telefon','2-й телефон'],'Two phones, one screen':['Ikki telefon, bitta ekran','Два телефона, один экран'],
