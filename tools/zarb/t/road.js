@@ -1,0 +1,10 @@
+const fs=require('fs');const E=require('/home/user/games/server/zarb-engine.js');const s=fs.readFileSync('/home/user/games/zarb/index.html','utf8');
+const g=(a,b)=>{const i=s.indexOf(a);return s.slice(i,s.indexOf(b,i))};
+const line=a=>s.split('\n').find(l=>l.startsWith(a)),bx=s.match(/BOSSX=(\[.*?\}\]),PRIZE/)[1];
+const {ROAD,hand0,slip,BOSSX}=new Function(g('const ROAD=[','const BOSS=[')+'const BOSSX='+bx+';'+line('const slip=')+';const '+s.match(/hand0=i=>\{.*?\};/)[0]+'return{ROAD,hand0,slip,BOSSX}')();
+const N=+process.argv[2]||120;let out=[];
+for(let i=0;i<36;i++){const R=ROAD[i];let w=0,st=0,tm=0,w3=0,tk=[],ac=[],gv=[];for(const f of[0,3])for(let q=0;q<N;q++){const k=hand0(i)+Math.min(2,f),b=Array.from({length:R[0]-1},(_,j)=>({id:j+1,name:'b'+j,bot:1,sl:slip(i,f),lv:Math.max(0,R[2]-(f>2?1:0)),...(i%6===5&&!j?BOSSX[i/6|0]:{})}));
+ const T=E.create([Object.assign({id:0,name:'me',bot:1,lv:1},k?{hd:-k}:{}),...b],Object.assign({mode:'classic',turn:15,bluff:R[2]>0?1:0,gt:300},R[3]),q*97+i*7+1);T.P[0].sl=.05;E.startRound(T);let t=0,took=0,act=0,give=0;while(T.ph!=='over'&&t<4e6){t+=100;E.tick(T,t);for(const e of T.ev){if(e.k==='play'&&e.p===0&&(Array.isArray(e.c)?e.c[1]!=='num':0))act++;if(e.k==='play'&&e.p===0&&typeof e.c==='number'&&T.C[e.c].k!=='num')act++;if(e.k==='draw'){const n=Array.isArray(e.c)?e.c.length:e.n||e.c|0;if(e.p===0&&e.why!=='deal')took+=n;else if(e.by===0&&e.why!=='self')give+=n}}T.ev=[]}
+ const wn=T.res?T.res.win:-1,won=wn===0||(R[3].team&&wn>=0&&wn%2===0);if(f){w3+=won?1:0;continue}if(won){w++;tm+=t/1000;tk.push(took);ac.push(act);gv.push(give);const z=R[5];if(R[4]==='few'?took<=z:R[4]==='act'?act>=z:R[4]==='give'?give>=z:R[4]==='time'?t/1000<=z:0)st++}}
+ const m=a=>a.sort((x,y)=>x-y)[a.length>>1];out.push(`${i+1}${i%6===5?'*':''} n${R[0]} lv${R[2]} win ${Math.round(w/N*100)}% kind ${Math.round(w3/N*100)}% goal ${R[4]} ${R[5]}: ${Math.round(st/Math.max(1,w)*100)}% | took ${m(tk)} act ${m(ac)} give ${m(gv)} t ${Math.round(tm/Math.max(1,w))}`)}
+console.log(out.join('\n'));

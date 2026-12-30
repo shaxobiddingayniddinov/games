@@ -1,8 +1,8 @@
-// ZARB! online: rooms of up to 10 people, joined by a 5-letter code. The rules run here (zarb-engine.js),
+// LAST CARD online: rooms of up to 10 people, joined by a 5-letter code. The rules run here (zarb-engine.js),
 // every phone only sees its own cards. Who drops out is played by a bot and may come back with his token.
 const E = require('./zarb-engine.js');
 const CH = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789', MAX_ROOMS = 300, MAX = 10, TICK = 100, NEXT = 11000;
-const NAMES = ['Aziz', 'Malika', 'Rustam', 'Dilnoza', 'Farhod', 'Zarina', 'Bobur', 'Kamila', 'Sardor', 'Laylo'];
+const NAMES = ['Leo', 'Emma', 'Max', 'Nora', 'Oscar', 'Mia', 'Hugo', 'Clara', 'Felix', 'Alice'];
 const rooms = new Map(); let conns = 0;
 const send = (ws, o) => { if (ws && ws.readyState === 1) ws.send(typeof o === 'string' ? o : JSON.stringify(o)); };
 const clean = (s, n) => String(s || '').replace(/[<>&"'\\\u0000-\u001f]/g, '').trim().slice(0, n), key = (s, d) => /^[a-z0-9]{1,10}$/.test(String(s || '')) ? String(s) : d;

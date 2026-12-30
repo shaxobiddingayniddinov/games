@@ -135,3 +135,7 @@ Goal of the game: only repairing gets boring, money must buy exciting things. Id
 - Buyers have a taste: young racer wants RACE, collector wants CLASSIC original, family wants none of it. Right style for the right buyer = 1.5-2.5 times the price, wrong one = loses money. Orders: "build me a ... in ... style up to $...".
 - Use of a tuned car besides selling: races, car show (jury gives points for looks, cup and fame), own collection, photo of the car to share with friends.
 The owner offers to draw pictures or models when needed.
+
+## LAST CARD: European and classic (2026-12-30, owner's wish)
+Studio review: CD PASS (classic at once, calm look) · GD PASS (3 modes, 7 house rules, game time) · ECON PASS (stand-in: tables 1-5 78-94 %, last ones 29-58 %, after 3 losses 38-100 %) · LVL PASS (6 rooms, a new rule every few tables) · ART PASS (4 colours, no violet; heroes later) · SFX PASS (no music, gongs taken out) · UX PASS (390x844, 360x640, 844x390, en / uz / ru, 0 missing texts) · QA PASS (0 page errors, two phones in a room, clock, pause, old saves) · PERF PASS (4 players 70 calls, 161k triangles; 10 players 166 calls, 360k).
+Fixed during review: hints covered a name in the wide view, commas on the rules page, clock showed more than the chosen time while dealing, violet shadows.
