@@ -11,7 +11,7 @@ const WD={lot:[],my:new Map(),buy:[],bt:6,tr:[],inYard:1,skT:0,
  async models(L){L=[...new Set(L)];await rmReady(L);this.sharp(L)},
  async sharp(L){if(QUAL>2)return;for(const i of L){const s=CARS[i];if(!s||!s.rm||s.hiQ)continue;s.hiQ=1;await rmLoad(s.rm,1);await new Promise(r=>setTimeout(r,60));const M=model(i);if(rmq1('c_'+s.rm))mdLod(M,0)}},
  // the bazaar of today
- async makeLot(){for(const q of this.lot){q.v&&q.v.free();q.n&&q.n.kill()}this.lot=[];const L=mkLot(ST.day,ST.lv,ST.sid,save.me);if(ST.day===1)first(L);await this.models(L.map(q=>q.c.m).concat(ST.cars.map(c=>c.m)));const use=[1,2,6,7,11,12,16,3,8,13];L.forEach((q,i)=>{if(ST.gone.includes(i))return;q.i=i;q.p=use[i%use.length];q.v=new CarV(q.c);q.v.put(...LOTP[q.p]);q.pat=q.s.pat;this.lot.push(q)})},
+ async makeLot(){for(const q of this.lot){q.v&&q.v.free();q.n&&q.n.kill()}this.lot=[];const L=mkLot(ST.day,ST.lotL!=null?ST.lotL:ST.lv,ST.sid,save.me,ST.mc);if(ST.day===1)first(L);await this.models(L.map(q=>q.c.m).concat(ST.cars.map(c=>c.m)));const use=[1,2,6,7,11,12,16,3,8,13];L.forEach((q,i)=>{if(ST.gone.includes(i))return;q.i=i;q.p=use[i%use.length];q.v=new CarV(q.c);q.v.put(...LOTP[q.p]);q.pat=q.s.pat;this.lot.push(q)})},
  lotPeople(on){for(const q of this.lot){if(on&&!q.n&&!q.sold){const[x,z,a]=LOTP[q.p],n=q.n=new Npc(q.s.id),s=q.v.sp.W+.75;n.at(x+Math.cos(a)*s,z-Math.sin(a)*s+Math.cos(a)*.9,a+(q.i%3-1)*.4);n.hx=n.x;n.hz=n.z;n.hy=n.y}else if(!on&&q.n){q.n.kill();q.n=null}}},
  // a buyer comes in through the gate
  forSale(){return ST.cars.filter(c=>!(ME.car&&ME.car.c===c)&&!c.xy&&!(ACT&&ACT.c===c))},

@@ -1,0 +1,229 @@
+Street trader|Ko‘cha savdogari|Уличный торговец
+Yard owner|Hovli egasi|Хозяин двора
+Car dealer|Avtosavdogar|Автоторговец
+Known dealer|Taniqli savdogar|Известный торговец
+Big dealer|Katta savdogar|Крупный дилер
+Car baron|Mashina baroni|Автобарон
+Legend of the bazaar|Bozor afsonasi|Легенда базара
+Scanner|Skaner|Сканер
+Strong water jet|Kuchli suv purkagich|Мощная мойка
+Wide spray gun|Keng bo‘yoq purkagich|Широкий краскопульт
+Better hammer|Zo‘r bolg‘a|Хороший молоток
+One more place|Yana bitta joy|Ещё одно место
+Sign at the road|Yo‘l bo‘yida reklama|Вывеска у дороги
+Washer boy|Yuvuvchi bola|Мойщик
+Salesman|Sotuvchi|Продавец
+Tow truck|Evakuator|Эвакуатор
+Body master|Kuzov ustasi|Кузовщик
+Small car for the city|Shahar uchun kichik mashina|Маленькая машина для города
+Car for the family|Oila uchun mashina|Машина для семьи
+Car for work|Ish uchun mashina|Машина для работы
+Something fast|Tez mashina|Что-нибудь быстрое
+Something to show off|Ko‘z-ko‘z qilishga|Чтобы все смотрели
+Electric car|Elektromobil|Электромобиль
+Strong car for bad roads|Yomon yo‘lga kuchli mashina|Крепкая машина для плохих дорог
+Any car that drives|Yursa bo‘ldi|Любая, лишь бы ехала
+Clean car without faults|Toza, nuqsonsiz mashina|Чистая машина без проблем
+A buyer is coming: %1|Xaridor kelmoqda: %1|Идёт покупатель: %1
+Good car. I tell you everything.|Yaxshi mashina. Hammasini aytaman.|Хорошая машина. Всё расскажу.
+Look as long as you like.|Xohlagancha ko‘ring.|Смотрите сколько хотите.
+Best car of the bazaar! Trust me!|Bozordagi eng zo‘ri! Menga ishoning!|Лучшая на базаре! Верьте мне!
+Like new! Only an old teacher drove it!|Yap-yangi! Faqat keksa o‘qituvchi haydagan!|Как новая! Ездил только старый учитель!
+Take it quickly, I need the money!|Tez oling, pul kerak!|Берите скорее, деньги нужны!
+I leave today. Make me an offer!|Bugun ketaman. Narx ayting!|Сегодня уезжаю. Предлагайте цену!
+This is not a toy. Cash only.|Bu o‘yinchoq emas. Faqat naqd.|Это не игрушка. Только наличные.
+You will not find a better one.|Bundan yaxshisini topolmaysiz.|Лучше не найдёте.
+Hello, child. It served me 20 years.|Salom, bolam. Menga 20 yil xizmat qildi.|Здравствуй, сынок. Служила мне 20 лет.
+Come, have a look, dear.|Keling, bir ko‘ring.|Подходите, посмотрите.
+New level!|Yangi daraja!|Новый уровень!
+condition %1% or better|holati %1% yoki yaxshiroq|состояние от %1%
+condition %1%|holati %1%|состояние %1%
+Rust|Zang|Ржавчина
+Dents|Pachoqlar|Вмятины
+Old paint|Eski bo‘yoq|Старая краска
+Bald tyres|Silliq shinalar|Лысые шины
+Dirty|Kir|Грязная
+Hidden filler|Yashirin shpaklyovka|Скрытая шпаклёвка
+Weak battery|Akkumulyator kuchsiz|Слабый аккумулятор
+Bad spark plugs|Svechalar yomon|Плохие свечи
+Clogged filter|Filtr tiqilgan|Забитый фильтр
+Belt slips|Remen sirpanadi|Ремень скользит
+Radiator leaks|Radiator oqadi|Течёт радиатор
+Weak brakes|Tormoz kuchsiz|Слабые тормоза
+Mileage was turned back|Probeg orqaga burilgan|Пробег скручен
+Enough looking. Buy or go!|Bo‘ldi ko‘rish. Oling yoki boring!|Хватит смотреть. Берите или идите!
+Tap on faults. Use the tools.|Nuqsonni bosing. Asboblardan foydalaning.|Нажимайте на дефекты. Есть инструменты.
+Look|Ko‘rish|Осмотреть
+Magnet|Magnit|Магнит
+Start it|Yurgiz|Завести
+Slide the <em>magnet</em> over the car|<em>Magnitni</em> mashina ustida yuriting|Ведите <em>магнитом</em> по машине
+<em>Start</em> the motor and listen|Motorni <em>yurgizib</em> eshiting|<em>Заведите</em> мотор и слушайте
+No place in your yard|Hovlida joy yo‘q|Во дворе нет места
+Buy the scanner in your office|Skanerni ofisda sotib oling|Купите сканер в офисе
+The scanner found nothing.|Skaner hech narsa topmadi.|Сканер ничего не нашёл.
+Slide the <em>magnet</em> over the car: it beeps where metal is missing|<em>Magnitni</em> yuriting: temir yo‘q joyda signal beradi|Ведите <em>магнитом</em>: где нет металла, он пищит
+Oh... I did not know that!|Voy... bilmagan ekanman!|Ой... я и не знал!
+The motor sounds good.|Motor ovozi yaxshi.|Мотор звучит хорошо.
+Shake!|Qo‘l tashla!|По рукам!
+Hm...|Hm...|Хм...
+Ah, you ruin me!|Voy, xonavayron qildingiz!|Ох, вы меня разорите!
+My children will be hungry!|Bolalarim och qoladi-ku!|Дети голодные останутся!
+Well... for you.|Mayli... siz uchun.|Ну... только для вас.
+Oho, you know the price!|Oho, narxni bilar ekansiz!|Ого, вы знаете цену!
+Expensive... but good.|Qimmat... lekin yaxshi.|Дорого... но хорошая.
+All right, all right.|Xo‘p, xo‘p.|Ладно, ладно.
+Are you joking?|Hazillashyapsizmi?|Вы шутите?
+Not for this money!|Bu pulga emas!|Не за эти деньги!
+Good price! Every next shake is a <em>risk</em>|Narx yaxshi! Keyingi har qo‘l tashlash — <em>xavf</em>|Хорошая цена! Дальше — <em>риск</em>
+Hm... yes, that is true.|Hm... ha, to‘g‘ri.|Хм... да, это правда.
+You have sharp eyes!|Ko‘zingiz o‘tkir ekan!|Глаз у вас острый!
+Well... it is an old car.|Endi... eski mashina-da.|Ну... машина старая.
+Thank you, you are honest.|Rahmat, halol ekansiz.|Спасибо, вы честный.
+You wanted to cheat me!|Meni aldamoqchi bo‘ldingiz!|Вы хотели меня обмануть!
+Hm. Fine then.|Hm. Bo‘pti.|Хм. Ну ладно.
+My last word. Deal!|Oxirgi so‘zim. Kelishdik!|Последнее слово. Договорились!
+That is enough! Good-bye!|Yetar! Xayr!|Хватит! До свидания!
+No deal|Kelishilmadi|Не договорились
+Not enough money|Pul yetmaydi|Не хватает денег
+Press <em>Shake</em> when the needle is in the green|Chiziq yashilda turganda <em>qo‘l tashlang</em>|Жмите, когда стрелка в <em>зелёном</em>
+It is yours!|Endi sizniki!|Теперь она ваша!
+Bought for %1|%1 ga olindi|Куплена за %1
+Send it home|Uyga jo‘natish|Отправить домой
+Drive to your yard|Hovliga haydash|Ехать во двор
+The <em>brakes</em> are weak: brake early!|<em>Tormoz</em> kuchsiz: oldinroq bosing!|<em>Тормоза</em> слабые: тормозите раньше!
+Just right!|Aynan o‘zi!|То, что надо!
+Not what they want|Xohlagani emas|Не то, что ищут
+Fine|Bo‘ladi|Подойдёт
+Shake in the green: the price goes <em>up</em>|Yashilda bosing: narx <em>oshadi</em>|Жмите в зелёном: цена <em>растёт</em>
+Wash|Yuvish|Помыть
+Open the old filler|Eski shpaklyovkani ochish|Снять шпаклёвку
+Hammer out the dents|Pachoqlarni tekislash|Выправить вмятины
+Sand and cover the rust|Zangni tozalab bo‘yash|Убрать ржавчину
+Repair the motor|Motorni tuzatish|Починить мотор
+New tyres|Yangi shinalar|Новые шины
+Polish|Yaltiratish|Полировка
+Wash it first|Avval yuving|Сначала помойте
+New colour|Yangi rang|Новый цвет
+Dents and rust first|Avval pachoq va zang|Сначала вмятины и ржавчина
+Wheel rims|Disklar|Диски
+Free|Bepul|Бесплатно
+Salesman sells it|Sotuvchi sotadi|Продаёт продавец
+No, I sell it myself|Yo‘q, o‘zim sotaman|Нет, продам сам
+Repair it: the car becomes <em>dearer</em>|Tuzating: mashina <em>qimmatlashadi</em>|Чините: машина <em>дорожает</em>
+Dents were under it!|Tagida pachoq bor ekan!|Под ней были вмятины!
+Slide your finger over the car|Barmoqni mashina ustida yuriting|Водите пальцем по машине
+Hit when the ring closes on the dent|Halqa yopilganda uring|Бейте, когда кольцо сожмётся
+Sand the rust|Zangni tozalash|Зачистить ржавчину
+Rub every rusty spot|Har bir zangni ishqalang|Трите каждое ржавое пятно
+Cover with paint|Bo‘yash|Закрасить
+Spray evenly over the car|Bir tekis purkang|Красьте ровно
+Rub until it shines|Yaltiraguncha ishqalang|Трите до блеска
+Hit!|Ur!|Бей!
+Done!|Tayyor!|Готово!
+Perfect!|Ideal!|Идеально!
+Good!|Yaxshi!|Хорошо!
+Too tight!|Juda qattiq!|Перетянуто!
+Too loose!|Juda bo‘sh!|Слабо!
+Weak|Kuchsiz|Слабо
+Missed!|Tegmadi!|Мимо!
+Shows motor faults, real mileage|Motor nuqsoni va asl probegni ko‘rsatadi|Видит проблемы мотора и пробег
+You wash faster|Tezroq yuvasiz|Моете быстрее
+You paint faster|Tezroq bo‘yaysiz|Красите быстрее
+One blow does more|Bitta zarba kuchliroq|Удар сильнее
+Room for one more car|Yana bitta mashinaga joy|Место ещё для одной машины
+More buyers come|Ko‘proq xaridor keladi|Больше покупателей
+Washes all your cars at night|Kechasi hamma mashinani yuvadi|Ночью моет все машины
+Sells the cars you choose at night|Tanlagan mashinangizni kechasi sotadi|Ночью продаёт выбранные машины
+Brings bought cars home for free|Mashinani uyga bepul olib keladi|Бесплатно везёт машины домой
+Repairs dents and rust at night|Kechasi pachoq va zangni tuzatadi|Ночью чинит вмятины и ржавчину
+Tools|Asboblar|Улучшения
+Orders|Buyurtmalar|Заказы
+Collection|Kolleksiya|Коллекция
+Give|Berish|Отдать
+The washer boy washed %1 cars|Yuvuvchi %1 ta mashina yuvdi|Мойщик помыл машин: %1
+The body master repaired %1|Kuzov ustasi tuzatdi: %1|Кузовщик починил: %1
+The salesman sold %1|Sotuvchi sotdi: %1|Продавец продал: %1
+A buyer found what you did not tell|Xaridor yashirganingizni topdi|Покупатель нашёл, что вы скрыли
+Rent and light|Ijara va chiroq|Аренда и свет
+Dearer cars come to the bazaar. New things in the office.|Bozorga qimmatroq mashinalar keladi. Ofisda yangi narsalar bor.|На базар приедут машины дороже. В офисе новинки.
+Your uncle gave you his old car. Repair and sell it!|Amakingiz eski mashinasini berdi. Tuzating va soting!|Дядя отдал вам старую машину. Почините и продайте!
+A closed garage is for sale today!|Bugun yopiq garaj sotiladi!|Сегодня продают закрытый гараж!
+There are orders in your office|Ofisda buyurtmalar bor|В офисе есть заказы
+Game|O‘yin|Игра
+Start anew|Boshidan|Заново
+Menu|Menyu|Меню
+Park|Qo‘yish|Парковка
+Get out|Tushish|Выйти
+Sell|Sotish|Продать
+Later|Keyin|Потом
+Come back later!|Keyinroq keling!|Приходите позже!
+Drive|Haydash|Поехать
+Repair|Tuzatish|Чинить
+Office|Ofis|Офис
+Garage|Garaj|Гараж
+Go to the <em>yellow car</em>. It is your first deal|<em>Sariq mashinaga</em> boring. Birinchi savdo!|Идите к <em>жёлтой машине</em>. Первая сделка!
+Drive to <em>your yard</em>|<em>Hovlingizga</em> haydang|Езжайте в <em>свой двор</em>
+Sit in your car|Mashinangizga o‘tiring|Садитесь в машину
+Go to your car and <em>repair</em> it|Mashinaga borib <em>tuzating</em>|Идите к машине и <em>чините</em>
+<em>Sell</em> the car to the buyer|Mashinani xaridorga <em>soting</em>|<em>Продайте</em> машину покупателю
+A buyer is coming!|Xaridor kelmoqda!|Идёт покупатель!
+Now go to the <em>bazaar</em> for the next car|Endi keyingi mashinaga — <em>bozorga</em>|Теперь на <em>базар</em> за следующей
+Repair your cars and wait for buyers. The <em>office</em> is by the vines|Tuzating va xaridor kuting. <em>Ofis</em> uzumzor yonida|Чините и ждите покупателей. <em>Офис</em> у винограда
+A new dent!|Yangi pachoq!|Новая вмятина!
+The motor is <em>too hot</em>: let it cool down|Motor <em>qizib ketdi</em>: sovusin|Мотор <em>перегрелся</em>: дайте остыть
+Bazaar|Bozor|Базар
+Home|Uy|Домой
+%1 looks closer: “%2?”|%1 yaqinroq qaradi: «%2?»|%1 смотрит ближе: «%2?»
+All|Hammasi|Всё
+Asked|So‘ragani|Просит
+Auto|Avto|Авто
+Bargain|Savdolash|Торг
+Beauty|Chiroyli|Красиво
+Buy|Olish|Купить
+Buy an old car, repair it with your own hands, sell it dearer.|Eski mashina oling, o‘z qo‘lingiz bilan tuzating, qimmatga soting.|Купите старую машину, почините своими руками, продайте дороже.
+Car bodies: CC BY 4.0, authors in SFX-LICENSE.txt|Kuzovlar: CC BY 4.0, mualliflar SFX-LICENSE.txt da|Кузова: CC BY 4.0, авторы в SFX-LICENSE.txt
+Cars bought|Olingan mashina|Куплено машин
+Cars sold|Sotilgan mashina|Продано машин
+Closed garage|Yopiq garaj|Закрытый гараж
+Cost you %1|Sizga tushdi: %1|Обошлась в %1
+Day %1|%1-kun|День %1
+Day %1 is over|%1-kun tugadi|День %1 окончен
+Drive home|Uyga haydash|Ехать домой
+Earned on cars|Mashinadan foyda|Заработано
+Finish the day|Kunni tugatish|Закончить день
+From level “%1”|«%1» darajasidan|С уровня «%1»
+Good name|Obro‘|Репутация
+Graphics|Grafika|Графика
+He asks|Narxi|Просит
+Hold|Bosib tur|Держи
+Hold: unscrew the old part. Then hold again and let go in the green.|Bosib turing: eskisini yeching. Yana bosib, yashilda qo‘yib yuboring.|Держите: снимите старую деталь. Снова держите и отпустите в зелёном.
+Language|Til|Язык
+Leave|Ketish|Уйти
+Money|Pul|Деньги
+Mount|O‘rnatish|Поставить
+Next day|Keyingi kun|Следующий день
+No|Yo‘q|Нет
+No music|Musiqasiz|Без музыки
+Nobody knows what stands inside. Wreck or treasure?|Ichida nima borligini hech kim bilmaydi. Temir-tersakmi yo xazina?|Никто не знает, что внутри. Хлам или сокровище?
+Off|O‘chiq|Выкл
+Paint|Bo‘yash|Покрасить
+Play|O‘ynash|Играть
+Ready|Tayyor|Готово
+Saver|Tejash|Эконом
+Say nothing|Indamaslik|Промолчать
+Sound|Ovoz|Звук
+Start anew?|Boshidan boshlaysizmi?|Начать заново?
+Tap a red part. Hold to turn, let go in the green.|Qizil qismni bosing. Bosib burang, yashilda qo‘ying.|Нажмите красную деталь. Держите, отпустите в зелёном.
+Tell the truth|Rostini aytish|Сказать правду
+Which car do you show?|Qaysi mashinani ko‘rsatasiz?|Какую машину покажете?
+Yes|Ha|Да
+You paid|Siz bergansiz|Вы заплатили
+Your money, cars and yard will be lost.|Pul, mashinalar va hovli yo‘qoladi.|Деньги, машины и двор пропадут.
+km|km|км
+km/h|km/soat|км/ч
+until day %1|%1-kungacha|до дня %1
+worth %1 now|hozirgi narxi %1|сейчас стоит %1
+Not sold yet|Hali sotilmagan|Ещё не продана
+Pause|Pauza|Пауза
+Resume|Davom etish|Продолжить
+Settings|Sozlamalar|Настройки

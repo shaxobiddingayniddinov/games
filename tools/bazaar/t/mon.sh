@@ -1,5 +1,6 @@
 #!/bin/bash
 # mon.sh <name> n... : one picture out of several
+rm -f /tmp/claude-0/s/174674653635/scratchpad/bz/m.jpg
 cd /tmp/claude-0/s/174674653635/scratchpad/bz; python3 - "$@" <<'P'
 import sys
 from PIL import Image

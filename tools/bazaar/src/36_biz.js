@@ -25,7 +25,7 @@ function valOf(c,all){const p=pens(c,all);let s=0;for(const k in p)s+=p[k];retur
 const condOf=c=>{const p=pens(c,1);let s=0;for(const k in p)s+=p[k];return clamp(1-s/.62,0,1)};
 const partCost=(c,k)=>r5(PRC[c.m]*MP[k].c+20),tyreCost=c=>r5(PRC[c.m]*.0075+18),paintCost=c=>r5(PRC[c.m]*.016+40);
 // ---- levels of the business
-const LVLS=[{n:'Street trader',x:0,m:5,t:.75},{n:'Yard owner',x:3,m:8,t:.7},{n:'Car dealer',x:7,m:11,t:.62},{n:'Known dealer',x:13,m:14,t:.55},{n:'Big dealer',x:21,m:17,t:.5},{n:'Car baron',x:32,m:20,t:.45},{n:'Legend of the bazaar',x:46,m:22,t:.4}];
+const LVLS=[{n:'Street trader',x:0,m:5,t:.75},{n:'Yard owner',x:3,m:8,t:.7},{n:'Car dealer',x:8,m:11,t:.62},{n:'Known dealer',x:16,m:14,t:.55},{n:'Big dealer',x:28,m:17,t:.5},{n:'Car baron',x:44,m:20,t:.45},{n:'Legend of the bazaar',x:64,m:22,t:.4}];
 const lvOf=x=>{let l=0;while(l<LVLS.length-1&&x>=LVLS[l+1].x)l++;return l};
 // things to buy for the yard
 const SHOP={diag:{lv:1,c:900,n:'Scanner'},
@@ -39,7 +39,8 @@ const nameOf=(id,r)=>pick2(WOM.has(id)?['Malika','Zuhra','Lola','Sevara','Gulnor
 // how a seller is: honest tells the faults, sly hides them, hurry goes lower, proud hardly moves
 const SELK={honest:{a:1.12,l:.88,p:5},sly:{a:1.34,l:.90,p:5},hurry:{a:1.10,l:.74,p:4},proud:{a:1.26,l:.97,p:4},old:{a:1.18,l:.82,p:6}};
 function mkSeller(c,seed,lv){const r=rng(seed*131+5),id=pick2(WHO,r),k=pick2(['honest','sly','sly','hurry','proud','old'],r),K=SELK[k],v=valOf(c),t=valOf(c,1);const s={id,k,nm:nameOf(id,r),pat:K.p,ask:r5(v*K.a*(.97+r()*.08)),lim:r5(lerp(v,t,.30)*K.l*(.96+r()*.07))};if(k==='honest')for(const f of MPK)if(!c.mo[f]&&r()<.7)c.kn[f]=1;if(s.lim>s.ask*.93)s.lim=r5(s.ask*.93);return s}
-function mkLot(day,lv,seed,me){const ids=WHO.filter(k=>k!==me);const r=rng(seed*53+day*977+lv*7),n=8,L=[],mx=LVLS[lv].m,use=new Set();for(let i=0;i<n;i++){let j=Math.floor(Math.pow(r(),lv?.72:1)*mx);j=clamp(j,Math.max(0,mx-11),mx-1);for(let t=0;t<9&&use.size>=9&&!use.has(ORDB[j]);t++)j=clamp(r()*mx|0,0,mx-1);use.add(ORDB[j]);const c=mkCar(ORDB[j],(seed*31+day*1009+i*97)%999983,clamp(LVLS[lv].t+(r()-.5)*.62,.08,.98));const s=mkSeller(c,c.s,lv);s.id=ids[(i+day)%ids.length];s.nm=nameOf(s.id,rng(c.s));L.push({c,s})}return L}
+// mc = money in the morning: half of the cars are never dearer than that
+function mkLot(day,lv,seed,me,mc){let jm=0;while(jm<ORDB.length-1&&PRC[ORDB[jm+1]]*.62<(mc||1e9))jm++;const ids=WHO.filter(k=>k!==me);const r=rng(seed*53+day*977+lv*7),n=8,L=[],mx=LVLS[lv].m,use=new Set();for(let i=0;i<n;i++){let j=Math.floor(Math.pow(r(),lv?.72:1)*mx);j=clamp(j,Math.max(0,mx-11),mx-1);for(let t=0;t<9&&use.size>=9&&!use.has(ORDB[j]);t++)j=clamp(r()*mx|0,0,mx-1);if(i%2===0&&j>jm)j=Math.max(0,Math.min(jm,mx-1)-(r()*4|0));use.add(ORDB[j]);const c=mkCar(ORDB[j],(seed*31+day*1009+i*97)%999983,clamp(LVLS[lv].t+(r()-.5)*.62,.08,.98));const s=mkSeller(c,c.s,lv);s.id=ids[(i+day)%ids.length];s.nm=nameOf(s.id,rng(c.s));L.push({c,s})}return L}
 // a buyer: what they look for, how much money, how sharp the eyes are
 const WANT={city:'Small car for the city',family:'Car for the family',work:'Car for work',sport:'Something fast',lux:'Something to show off',eco:'Electric car',off:'Strong car for bad roads',any:'Any car that drives',clean:'Clean car without faults'};
 function mkBuyer(S,seed,no){const r=rng(seed*271+9),id=pick2(WHO.filter(k=>!no.includes(k)),r),have=S.cars.filter(c=>!c.away);let w='any';const c0=have.length&&r()<.86?pick2(have,r):null,t=c0?TAG[c0.m]:null;w=c0?(r()<.2?'clean':r()<.18?'any':pick2(t,r)):pick2(Object.keys(WANT),r);const v=c0?valOf(c0,1):PRC[ORDB[LVLS[S.lv].m-3]]*.6;return{id,nm:nameOf(id,r),w,money:r5(v*(1.05+r()*.55)),eye:clamp(.25+r()*.5+S.lv*.03,0,.9),pat:4+(r()*2|0),gen:.95+r()*.13,s:seed}}
