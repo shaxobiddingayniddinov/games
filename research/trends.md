@@ -100,3 +100,12 @@ Advice: FAKERS / CHAMELEON as a portal version; new game = used car trade with o
 - 1) Side-scrolling jump platformer (genre of Mario), 2) marble chain shooter (genre of Zuma: a frog-like shooter in the middle, a chain of balls rolls along a path).
 - Our rule: same genre, same feel, same old-school mood (bright, chunky, exact jump, combos), but OWN hero, name, enemies, levels, pictures and music. No copy of characters, sprites, level maps or tunes (copyright; portals and Telegram would take it down).
 - Order: after the car bazaar and ZARB! roulette. Real depth: worlds, bosses, secrets, upgrades, level map with stars.
+
+## PLAN: falling blocks in 3D (owner, 2026-12-30)
+- Owner's words: make the old Tetris game, blocks fall from the top; but with great graphics and in 3D; the material can be changed (wood, crystal glass, black block or other beautiful materials); **the old Tetris look must be there too**.
+- Core: well seen from the front in real 3D, classic exact controls (move, turn, soft and hard drop, hold, next pieces, ghost), speed grows with the level.
+- Materials (each with its own light, sound and way of breaking): WOOD (splinters, dull knock), CRYSTAL (light goes through, shatters, rings), BLACK STONE (polished, glowing cracks), later marble, gold, ice, lava, neon. Opened by playing and with coins.
+- OLD SCHOOL skin from the first start, free: flat grey-green screen of an old pocket game, small square dots, beeps. The same rules, one tap to switch.
+- Depth: endless, 40 lines on time, levels with goals and obstacles, daily well, duel with friends online (cleared lines go to the other one).
+- Our rule: "Tetris" is a protected name and its owners also protect the look: own name, own colours, frame, music and extra pieces / rules; never the word Tetris in the game, on the cover or in posts, never the known tune.
+- Order: after ZARB! roulette and the two old classics, unless the owner wants it earlier.
