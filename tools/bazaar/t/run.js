@@ -5,4 +5,4 @@ p.on('pageerror',e=>{er++;setTimeout(()=>process.exit(1),4000);console.log('PAGE
 await p.route(/telegram\.org|adsgram/,r=>r.fulfill({body:'',contentType:'text/javascript'}));await p.route(/workers\.dev/,r=>r.abort());if(process.env.IOS)await p.addInitScript(require(__dirname+'/../../ios-gl.js'));
 await p.exposeFunction('shot',async n=>{await p.screenshot({path:out+n+'.jpg',type:'jpeg',quality:82})});
 const t=Date.now();await p.goto('http://127.0.0.1:8791/bazaar-motors/?debug'+(q||''));await p.waitForFunction('window.OK',null,{timeout:70000}).catch(e=>console.log('NOT READY'));console.log('ready',Date.now()-t);
-const r=await p.evaluate(fs.existsSync(code)?fs.readFileSync(code,'utf8'):code).catch(e=>'ERR '+e.message);console.log(typeof r==='string'?r:JSON.stringify(r));await b.close()})();
+await p.evaluate(fs.readFileSync(__dirname+'/home.js','utf8'));const r=await p.evaluate(fs.existsSync(code)?fs.readFileSync(code,'utf8'):code).catch(e=>'ERR '+e.message);console.log(typeof r==='string'?r:JSON.stringify(r));await b.close()})();
