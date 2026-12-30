@@ -1,0 +1,8 @@
+// the end, the lobby again, a second road, somebody leaves, the host leaves
+module.exports=async(PG,sl)=>{const[H,P,Q]=PG;const st=async t=>console.log(t,(await Promise.all(PG.map(p=>p.evaluate(()=>[DBG.mode,DBG.RM.st,DBG.RM.run,'road '+DBG.RM.n,'cash '+DBG.save.cash,'open '+DBG.save.leg,DBG.G.men.map(m=>m.n+(m.ai?'b':'p')+(m.seat?'*':'')).join(' '),document.getElementById('rm').classList.contains('hidden')?'':'rm'].join(' '))))).join('  ||  '));
+ await H.evaluate(()=>{DBG.auto(1);const G=DBG.G;setTimeout(()=>{G.reset(G.rd.len-60,0)},1500)});await sl(3500);await st('near the end');await Promise.all(PG.map(p=>p.waitForFunction(()=>DBG.mode==='pay',null,{timeout:25000}).catch(()=>console.log('no pay'))));await sl(3000);await st('pay');await Promise.all(PG.map((p,i)=>p.screenshot({path:'n_pay'+i+'.png'})));
+ await H.evaluate(()=>document.querySelector('#pay .r').click());await sl(3500);await st('lobby again');await P.evaluate(()=>document.querySelector('#rm [data-h="3"]').click());await sl(500);await st('new hero');await Promise.all(PG.map((p,i)=>p.screenshot({path:'n_lb'+i+'.png'})));
+ await H.evaluate(()=>document.querySelector('#rm [data-a="go"]').click());await sl(400);await Promise.all(PG.map(p=>p.waitForFunction(()=>DBG.mode==='play',null,{timeout:25000})));await sl(3000);await st('second road');
+ if(Q){await Q.evaluate(()=>DBG.RM.leave());await sl(2500);await st('one has left')}
+ await P.evaluate(()=>{window.STOP=1});await sl(6500);await st('one is away');await P.evaluate(()=>{window.STOP=0});await sl(1500);await st('is back');
+ await H.evaluate(()=>DBG.RM.leave());await sl(2500);await st('host has left');console.log(await P.evaluate(()=>DBG.RM.er));await P.screenshot({path:'n_cl.png'})}

@@ -1,7 +1,7 @@
 // ================= PEOPLE ON THE PICTURE =================
 const Y1=new T3.Vector3(),Y2=new T3.Vector3(),Y4=new T3.Vector3(),Y5=new T3.Vector3(),Y6=new T3.Vector3(),TQ=new T3.Quaternion(),TQ2=new T3.Quaternion(),TQ5=new T3.Quaternion(),SQ=new T3.Quaternion(),TE=new T3.Euler();
 function malletGeo(){const G=Geo();add(G,cyl(.017,.020,.52,8),TM(0,.26,0),'#8a5a30',{q:[.7,0,0]});add(G,rbox(.055,.062,.105,.014),TM(0,.52,0),'#3c3a40',{q:[.38,.85,0]});add(G,cyl(.024,.024,.05,8),TM(0,.10,0),'#7a2018',{q:[.8,0,0]});return bake(G)}
-class ManView{constructor(m,a){this.m=m;this.a=a;this.lean=new T3.Vector2();this.lt=0;this.st=0;this.ph=0;this.hit=0;this.dn=0;SC.add(a.g);a.g.rotation.order='YXZ';a.fn=(A,P2)=>this.pose(A,P2);this.ham=a.hold(malletGeo());this.ham.visible=false;this.li=new T3.Vector3();this.sip=0}
+class ManView{constructor(m,a){this.m=m;this.a=a;this.lean=new T3.Vector2();this.lt=0;this.st=0;this.ph=0;this.hit=0;this.dn=0;SC.add(a.g);a.g.rotation.order='YXZ';a.fn=(A,P2)=>this.pose(A,P2);this.ham=a.hold(malletGeo());this.ham.visible=false;this.saw=a.hold(sawGeo());this.saw.visible=false;this.li=new T3.Vector3();this.sip=0}
  kill(){this.a.dispose&&this.a.dispose()}
  upd(G,k,dt){const m=this.m,a=this.a,V=G.van,g=a.g;const vq=VV.g.quaternion;this.G=G;
   if(m.seat){VV.pt(SEAT[0],.50,SEAT[2]-.10,g.position);g.quaternion.copy(vq);this.lean.set(0,0)}else{
@@ -16,7 +16,7 @@ class ManView{constructor(m,a){this.m=m;this.a=a;this.lean=new T3.Vector2();this
   if(!m.fl&&!m.clm&&!m.seat&&n!=='idle')sp*=.45;a.play(n,{f:n==='idle'?.22:.16});if(a.cur)a.cur.sp=sp;
   // feet on the floor: one sound for every step
   if((n==='walk'||n==='run')&&m.fl){this.ph+=dt*sp/(a.cur.c.dur/2);if(this.ph>1){this.ph%=1;VE_.step&&VE_.step(m,v)}}else this.ph=.6;
-  const fc=m.stum>.3?{wow:1}:m.act&&m.act.held?{push:.9}:G.phz==='end'?{joy:1}:G.storm.d<16||V.boil>.3?{wow:.55}:V.turbo>0?{joy:.9}:{smile:.45};a.feel(fc);
+  const fc=m.stum>.3?{wow:1}:m.act&&m.act.held?{push:.9}:m.hold&&m.hold.bf?{wow:1}:G.phz==='end'?{joy:1}:G.storm.d<16||V.boil>.3?{wow:.55}:V.turbo>0?{joy:.9}:{smile:.45};a.feel(fc);
   a.lookY=m.seat?-V.st*.7:0;a.step(dt);this.pt=1}
  // world -> space of this person
  loc(p,o){return o.copy(p).sub(this.a.g.position).applyQuaternion(TQ5.copy(this.a.g.quaternion).invert())}
@@ -25,7 +25,7 @@ class ManView{constructor(m,a){this.m=m;this.a=a;this.lean=new T3.Vector2();this
  leg(P2,S,x,y,z,px,py,pz,tip){const s=S==='L'?1:-1,R=this.a.rig;R.reach(P2.q,S,'l',Y5.set(x*s,y,z),Y6.set((px||.1)*s,py||0,pz==null?1:pz));R.foot(P2.q,S,TQ5.setFromEuler(TE.set(tip||0,.12*s,0)))}
  bend(P2,x,y,z){const k=[.30,.36,.34];['sp1','sp2','sp3'].forEach((b,i)=>P2.q[BI[b]].multiply(SQ.setFromEuler(TE.set(x*k[i],y*k[i],z*k[i]))))}
  fold(P2,x,y,z){['sp1','sp2','sp3'].forEach((b,i)=>P2.q[BI[b]].setFromEuler(TE.set(x/3,y/3,z/3)))}
- pose(a,P2){const m=this.m,G=this.G;if(!G)return;const R=a.rig,W=a.D.b.h.h/1.85,dt=a.dtt||.016,K=(n,v,s)=>a.k(n,v,s,dt),V=G.van,ac=m.act,t=G.t;this.ham.visible=false;a.hs=0;
+ pose(a,P2){const m=this.m,G=this.G;if(!G)return;const R=a.rig,W=a.D.b.h.h/1.85,dt=a.dtt||.016,K=(n,v,s)=>a.k(n,v,s,dt),V=G.van,ac=m.act,t=G.t;this.ham.visible=this.saw.visible=false;a.hs=0;
   if(m.seat){/* behind the wheel */a.hip(P2,0,.52*W,0);P2.q[0].setFromEuler(TE.set(-.12,0,0));const st=K('st',V.st,14),b=K('brk',V.brk?1:0,10);this.fold(P2,.16+b*.10,0,-st*.18);a.run(P2);this.leg(P2,'L',.14,.10,.44,.35,1,.2,-.25);this.leg(P2,'R',.13,.10-.02*b,.46,.35,1,.2,-.25-b*.2);const cx=0,cy=.80*W,cz=.43,q=st*2.1,r=.185;for(const S of['L','R']){const s=S==='L'?1:-1,an=(S==='L'?.25:PI-.25)-q,x=cx+Math.cos(an)*r,y=cy+Math.sin(an)*r;this.arm(P2,S,x,y-.02,cz-.06-Math.sin(an)*.05,.7,-.8,-.3);this.hand(P2,S,-.25,.35,1,-.2,-.9,.3);a.grip[s>0?0:1]=.95}a.hg=1;TQ2.setFromEuler(TE.set(.04,K('ly',-st*.8,6),0,'YXZ'));a.turn(P2,'head',TQ2);return}
   if(m.clm){const c=m.clm,u=clamp(c.t/c.T,0,1),s=Math.sin(u*PI);if(c.k==='up'){a.hip(P2,0,lerp(.80,.90,u)*W,-.05*s);this.fold(P2,.75*s,0,0);a.run(P2);this.leg(P2,'L',.15,.16+.42*s,.24*s,.4,.3,1,-.2);this.leg(P2,'R',.12,.06+.18*s,-.30*s,.2,0,1,.6*s);for(const S of['L','R']){this.arm(P2,S,(S==='L'?1:-1)*.26,lerp(1.25,.50,u)*W,.30+.05*s,.9,-.1,-.4);this.hand(P2,S,.15,-.35,1,0,-1,-.3)}return}
    a.hip(P2,0,.80*W,0);this.fold(P2,.7*s,0,0);a.run(P2);for(const S of['L','R']){this.leg(P2,S,.14,.10+.40*s,.26*s+.05,.4,.4,1,-.2);this.arm(P2,S,(S==='L'?1:-1)*(.24+.18*s),(1.05+.35*s)*W,.36,.9,-.3,-.4);this.hand(P2,S,.1,.3,1,0,-1,.3)}return}
@@ -41,6 +41,7 @@ class ManView{constructor(m,a){this.m=m;this.a=a;this.lean=new T3.Vector2();this
    const hx=clamp(Y2.x,-.35,.35),hy2=clamp(Y2.y,.32,1.0),hz=clamp(Y2.z,.42,.66);const ang=lerp(1.45,-.10,up)/* handle: forward -> up */,gx=hx-.10,gy=hy2+.06+up*.52,gz=hz-.42-up*.02;this.arm(P2,'R',gx,gy,gz,.7,-.2,-.6,w);this.hand(P2,'R',.25,.1,1,-1,0,.1,w);a.grip[1]=.95;a.hs=2;
    this.arm(P2,'L',hx+.16,hy2+.02,hz-.10,.8,.1,-.5,w);this.hand(P2,'L',-.3,-.3,1,0,-1,-.3,w);a.run(P2);this.ham.visible=w>.35;this.ham.quaternion.setFromEuler(TE.set(ang,0,-.06));this.ham.position.copy(R.P[BI.Rhand]).add(Y4.set(.0,-.02,.07)).addScaledVector(Y5.set(0,Math.cos(ang),Math.sin(ang)),-.10);return}
   this.wk=null;this.bl=0;
+  if(ac&&ac.k==='saw'){/* bent over the trunk, long strokes */const u=Math.sin(t*9.2),hy=.80*W;a.hip(P2,0,hy,-.10+u*.02);this.bend(P2,.62,0,-.10);a.run(P2);this.leg(P2,'L',.20,.055,.24,.35,0,1);this.leg(P2,'R',.18,.055,-.26,.2,0,1,.35);const gx=-.05,gy=.66,gz=.30+u*.13;this.arm(P2,'R',gx,gy,gz,.75,.1,-.6);this.hand(P2,'R',.05,-.25,1,-1,0,0);a.grip[1]=.95;this.arm(P2,'L',.14,.52,.50,.8,.2,-.4);this.hand(P2,'L',-.2,-.35,1,0,-1,0);a.run(P2);a.hs=2;this.saw.visible=true;this.saw.position.set(gx,gy-.02,gz+.06);this.saw.quaternion.setFromEuler(TE.set(.42,0,0));return}
   if(air>.02){const fl=Math.sin(t*22)*.10*clamp(m.air-.35,0,1),p=P2.p.y;this.bend(P2,.18*air,0,0);a.run(P2);if(m.stum<.6){const F=S=>Y4.copy(R.P[BI[S+'foot']]);for(const[S,x,y,z]of[['L',.13,.30,.20],['R',-.13,.16,-.20]]){F(S);Y5.set(x,y*W,z);Y4.lerp(Y5,air);R.reach(P2.q,S,'l',Y1.copy(Y4),Y2.set(S==='L'?.2:-.2,.1,1));R.foot(P2.q,S,TQ5.setFromEuler(TE.set(.35*air,0,0)),air)}}
    if(!crr)for(const S of['L','R']){const s=S==='L'?1:-1;Y4.copy(R.P[BI[S+'hand']]).lerp(Y5.set(s*.60,(1.38+fl*s)*W,.06),air);R.reach(P2.q,S,'a',Y1.copy(Y4),Y2.set(s*.5,-.6,-.6))}}
   if(st>.02){const q=t*17+m.n*2;this.bend(P2,(.10+Math.sin(q)*.16)*st,Math.sin(q*.6)*.25*st,Math.cos(q*.8)*.24*st);a.run(P2);if(!crr)for(const S of['L','R']){const s=S==='L'?1:-1;Y4.copy(R.P[BI[S+'hand']]).lerp(Y5.set(s*(.52+.10*Math.cos(q)),(1.36+.34*Math.sin(q*.9+s))*W,.10+.32*Math.cos(q*.9+s)),st);R.reach(P2.q,S,'a',Y1.copy(Y4),Y2.set(s*.6,-.5,-.5))}
@@ -54,7 +55,7 @@ class ManView{constructor(m,a){this.m=m;this.a=a;this.lean=new T3.Vector2();this
  // both hands on what I carry
  hold(P2,a,i,k){const K2=i.K,d=K2.d,R=a.rig;Y1.lerpVectors(i.p0,i.p,1);this.loc(Y1,Y2);const c=Y2.clone();let hx,hy,hz,up=0;if(i.k==='wheel'){hx=.40;hy=-.05;hz=-.02}else if(K2.s==='c'){hx=Math.min(.27,d[0]*.62);hy=-d[1]-.03;hz=-.05;up=1}else if(K2.s==='o'){hx=d[0]*.86;hy=-d[0]*.42;hz=-.07}else{hx=d[0]+.035;hy=-d[1]*.35;hz=-.07;if(i.k==='bucket'){hx=.17;hy=.02}}
   for(const S of['L','R']){const s=S==='L'?1:-1;Y4.copy(R.P[BI[S+'hand']]).lerp(Y5.set(c.x+s*hx,c.y+hy,c.z+hz),k);R.reach(P2.q,S,'a',Y1.copy(Y4),Y6.set(s*.75,-.55,-.5));if(up)this.hand(P2,S,-.15,.12,1,0,1,-.1,k);else this.hand(P2,S,0,.15,1,-1,.25,0,k);a.grip[s>0?0:1]=.38}a.hg=1}}
-const VE_={};let VV=null;
+const VE_={},ZV=new T3.Vector3();let VV=null;
 // ================= THE CAMERA =================
 const CM={y:0,ox:0,oy:0,hold:0,p:new T3.Vector3(),f:new T3.Vector3(),tr:0,fov:50,d:8,h:4,on:0,mode:'play',
  snap(){this.on=0},shake(k){this.tr=Math.min(1,this.tr+k)},
@@ -77,7 +78,7 @@ const CHN=70,CH={a:[],k:0,init(){const g=new T3.TetrahedronGeometry(1,0);g.compu
  upd(T,V,dt){let n=0;for(const q of this.a){if(q.l<=0)continue;q.l-=dt;q.v.y-=12*dt;q.p.addScaledVector(q.v,dt);let f=T.gh(q.p.x,q.p.z);VV_in(q.p,Y1);const b=abs(Y1.x)<1.05&&Y1.z<.5&&Y1.z>-2.8&&Y1.y>.6&&Y1.y<1.6;if(b&&Y1.y<BED+.03&&q.v.y<V.v.y+.5){VV.pt(Y1.x,BED+.03,Y1.z,q.p);q.v.lerp(V.v,.5);q.v.y=V.v.y;q.w.multiplyScalar(.6)}else if(!b&&q.p.y<f+.03){q.p.y=f+.03;q.v.y=abs(q.v.y)*.3;q.v.x*=.7;q.v.z*=.7;q.w.multiplyScalar(.6)}q.r.x+=q.w.x*dt;q.r.y+=q.w.y*dt;q.r.z+=q.w.z*dt;const s=Math.min(1,q.l*2.5);IM.compose(q.p,IQ.setFromEuler(q.r),IS.set(q.s[0]*s,q.s[1]*s,q.s[2]*s));this.m.setMatrixAt(n,IM);this.m.setColorAt(n,q.c);n++}IS.set(1,1,1);this.m.count=n;this.m.visible=n>0;if(n){this.m.instanceMatrix.needsUpdate=true;this.m.instanceColor.needsUpdate=true}}};
 const VV_in=(p,o)=>o.copy(p).sub(VV.g.position).applyQuaternion(TQ5.copy(VV.g.quaternion).invert());
 // ================= SMOKE, DUST, WATER, SPARKS =================
-const DU=[.66,.46,.27];
+const DU=[.66,.46,.27],DUC={gold:[.66,.46,.27],sand:[.76,.44,.22],rain:[.36,.31,.24],snow:[.86,.91,.98],salt:[.62,.66,.80],sea:[.66,.58,.46]};
 function puffDust(x,y,z,vx,vz,s,a){PF.add(x,y,z,vx,.5+rnd()*.7,vz,.9+rnd()*.8,s,1.1+rnd()*.9,a,DU[0],DU[1],DU[2],{dr:1.6})}
 const FXS={sm:0,wd:[0,0,0,0],hot:0,ste:0};
 function fxStep(G,dt){const V=G.van,T=G.rd,f=V.fire,v=abs(V.sp),q2=QUAL>1?.6:1;
@@ -92,10 +93,11 @@ function fxStep(G,dt){const V=G.van,T=G.rd,f=V.fire,v=abs(V.sp),q2=QUAL>1?.6:1;
  for(const m of G.men)if(!m.on&&m.sp>3&&m.fl&&rnd()<dt*7)puffDust(m.w.x,m.w.y+.04,m.w.z,(rnd()-.5)*.6,(rnd()-.5)*.6,.10,.20);
  // light of the fire, of the lamps
  FL.beg();{const k=clamp(f,0,1.2)*(.85+.15*Math.sin(rt*23)*Math.sin(rt*7.3))+(V.turbo>0?.6:0)+FXS.hot;VV.pt(0,1.47,-.16,Y1);FL.put(Y1.x,Y1.y,Y1.z,.55+k*.55,1.7*k,.55*k,.10*k);for(const l of VV.lamps){VV.pt(l.position.x,l.position.y-.14,l.position.z,Y1);FL.put(Y1.x,Y1.y,Y1.z,.30,.75,.48,.18)}
-  const hl=G.storm.on?clamp(sst(120,30,G.storm.d),0,1):0;if(hl>.02)for(const s of[-1,1]){VV.pt(s*.62,1.32,2.72,Y1);Y2.copy(CAM.position).sub(Y1).normalize();Y4.set(0,0,1).applyQuaternion(VV.g.quaternion);const d=clamp(Y2.dot(Y4),0,1);FL.put(Y1.x,Y1.y,Y1.z,.5+d,1.6*hl*(.3+d),1.35*hl*(.3+d),.9*hl*(.3+d))}
+  {let n=0;for(const i of G.it)if(i.bf&&n++<2)FL.put(i.p.x,i.p.y+.3,i.p.z,.9,1.5,.6,.12)}
+  const hl=Math.max(LK.night?1:0,G.storm.on?clamp(sst(120,30,G.storm.d),0,1):0);if(hl>.02)for(const s of[-1,1]){VV.pt(s*.62,1.32,2.72,Y1);Y2.copy(CAM.position).sub(Y1).normalize();Y4.set(0,0,1).applyQuaternion(VV.g.quaternion);const d=clamp(Y2.dot(Y4),0,1);FL.put(Y1.x,Y1.y,Y1.z,.5+d,1.6*hl*(.3+d),1.35*hl*(.3+d),.9*hl*(.3+d))}
   VV.pt(0,1.2,2.6,GU.uHp.value);GU.uHd.value.set(0,-.07,1).normalize().applyQuaternion(VV.g.quaternion);GU.uHr.value.set(1,0,0).applyQuaternion(VV.g.quaternion);GU.uHi.value=hl*1.0}FL.end();
- FXS.hot=Math.max(0,FXS.hot-dt*2.4);FXV.flash=damp(FXV.flash,0,7,dt);FXV.zoom=damp(FXV.zoom,V.turbo>0?1:0,3,dt)}
-const CHC={pot:['#2f8fa8','#e9e2cf','#1f6f8a','#d8c9a0'],melon:['#d8443a','#e8604e','#3f7a34','#2f6a2c'],crate:['#a87844','#8a5f34']};
+ evFx(G,dt);FXS.hot=Math.max(0,FXS.hot-dt*2.4);FXV.flash=damp(FXV.flash,0,7,dt);FXV.zoom=damp(FXV.zoom,V.turbo>0?1:0,3,dt)}
+const CHC={lamp:['#ffd98a','#e0b050','#fff2d0'],snowb:['#ffffff','#e6f0ff'],tree:['#8a6a48','#d9b27a','#5b4a3a','#6a8a3a'],pot:['#2f8fa8','#e9e2cf','#1f6f8a','#d8c9a0'],melon:['#d8443a','#e8604e','#3f7a34','#2f6a2c'],crate:['#a87844','#8a5f34']};
 // what happened -> what is seen
 function seeEv(e,G){const V=G.van;switch(e.k){
  case'burn':{VV.pt(0,1.47,-.22,Y1);FXS.hot=1.4;const n=e.kk==='rug'||e.kk==='log'||e.kk==='hay'||e.kk==='crate'?14:8;for(let i=0;i<n;i++){Y2.set((rnd()-.5)*2.4,1+rnd()*3,-1.2-rnd()*2.6).applyQuaternion(VV.g.quaternion).add(V.v);SK.add(Y1.x,Y1.y,Y1.z,Y2.x,Y2.y,Y2.z,.35+rnd()*.5,.011+rnd()*.008,10,4.4,1.1,{gv:5})}for(let i=0;i<5;i++)PF.add(Y1.x,Y1.y,Y1.z,V.v.x+(rnd()-.5),1.4+rnd(),V.v.z-.8,.5,.14,1.2,.42,.95,.45,.14,{dr:2});CM.shake(.12);break}
@@ -110,6 +112,14 @@ function seeEv(e,G){const V=G.van;switch(e.k){
  case'gate1':CM.shake(.12);break;
  case'hit':if(e.s>4.5&&!e.i.bed)for(let i=0;i<3;i++)puffDust(e.p.x,e.p.y,e.p.z,(rnd()-.5)*2,(rnd()-.5)*2,.14,.3);break;
  case'land':{const m=G.men.find(q=>q.n===e.m);if(m&&!m.on)for(let i=0;i<5;i++)puffDust(m.w.x,m.w.y+.03,m.w.z,(rnd()-.5)*2.4,(rnd()-.5)*2.4,.12,.3);break}
+ case'treeoff':for(let i=0;i<4;i++){Y1.copy(e.p);Y1.x+=(i-1.5)*1.6;CH.burst(Y1,ZV,CHC.tree,e.ram?9:5,.07,e.ram?5:2);puffDust(Y1.x,Y1.y,Y1.z,(rnd()-.5)*3,(rnd()-.5)*3,.35,.4)}CM.shake(e.ram?.9:.2);break;
+ case'sawn':for(let i=0;i<3;i++){const m=G.men.find(q=>q.n===e.m);if(!m)break;Y1.set(Math.sin(m.wy)*.5,.45,Math.cos(m.wy)*.5).add(e.p);PF.add(Y1.x,Y1.y,Y1.z,(rnd()-.5)*1.4,.8+rnd(),(rnd()-.5)*1.4,.6,.05,.22,.5,.92,.74,.46,{gv:3})}break;
+ case'bolt':boltAt(e.p);break;
+ case'ash':for(let i=0;i<9;i++)PF.add(e.p.x,e.p.y,e.p.z,(rnd()-.5)*1.5,1+rnd()*1.4,(rnd()-.5)*1.5,1.1,.14,.9,.45,.14,.13,.12,{dr:1.6});break;
+ case'out':for(let i=0;i<14;i++)PF.add(e.p.x,e.p.y,e.p.z,(rnd()-.5)*2,1.4+rnd()*1.6,(rnd()-.5)*2,.9,.16,1.2,.5,.94,.95,.96,{dr:2});break;
+ case'eaten':CH.burst(e.p,e.i.v,CHC[e.i.k]||['#e0a83a','#b52a26','#f2d684'],10,.04,2);break;
+ case'shoo':case'stolen':if(e.p)for(let i=0;i<9;i++)CH.add(e.p,Y2.set((rnd()-.5)*3,rnd()*2,(rnd()-.5)*3),'#23242e',.035,1.6);break;
+ case'ram':FXV.flash=.12;break;
  case'reset':case'again':case'back':CM.shake(.2);break;
  case'end':for(let i=0;i<40;i++){VV.pt((rnd()-.5)*5,2.5+rnd()*2,4+rnd()*5,Y1);Y2.set((rnd()-.5)*4,3+rnd()*4,(rnd()-.5)*4);CH.add(Y1,Y2,['#e8b13a','#2fa8a0','#d8442f','#f4ead0'][i%4],.05,3.4)}break}}
 // a hard landing of the whole van

@@ -1,0 +1,3 @@
+module.exports=async(p,shoot)=>{const t=process.env.T||'a',w=ms=>new Promise(r=>setTimeout(r,ms));await p.evaluate(async lang=>{window.DBG_MAN=1;const s=DBG.save;s.hn.gd=1;s.lang=lang;await DBG.play(DBG.legOf(4),[{k:'silk',v:70,own:1},{k:'tea',v:40,own:1}]);DBG.run(5);DBG.pay(DBG.G)},+(process.env.LN||1));await w(3300);await shoot(t+'pay');console.log(await p.evaluate(()=>JSON.stringify([DBG.save.leg,DBG.save.st,DBG.save.cash,DBG.G.full,DBG.G.res])));
+await p.evaluate(()=>{DBG.save.cash=800;document.getElementById('pay').classList.add('hidden');DBG.goTown(null,'shop')});await w(300);await shoot(t+'ushop')
+await p.evaluate(()=>DBG.goTown(null,'road'));await w(300);await shoot(t+'uroad')}

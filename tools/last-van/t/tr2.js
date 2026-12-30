@@ -1,0 +1,2 @@
+module.exports=async(p,shoot)=>{await p.evaluate(async n=>{window.DBG_MAN=1;DBG.save.hn.gd=1;await DBG.play(DBG.legOf(n));DBG.me.ai=1;const e=DBG.G.rd.evs.find(e=>e.k==='tree');window.TZ=e.z;DBG.run(120,1/60,()=>DBG.G.van.p.z>e.z-88)},+(process.env.LEG||10));await shoot('tr0');for(const[i,t]of[[1,1.2],[2,1.6]]){await p.evaluate(t=>DBG.run(t),t);await shoot('tr'+i)}
+await p.evaluate(()=>{const T=DBG.G.trk[0];DBG.run(30,1/60,()=>T.pr>.45)});await shoot('tr3');await p.evaluate(()=>{const T=DBG.G.trk[0];DBG.run(6,1/60,()=>T.done)});await shoot('tr4')}

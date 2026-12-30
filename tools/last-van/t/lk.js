@@ -1,0 +1,1 @@
+module.exports=async(p,shoot)=>{for(const n of (process.env.L||'5').split(',')){await p.evaluate(async n=>{window.DBG_MAN=1;await DBG.play(+n);DBG.me.ai=1},n);const zs=(process.env.Z||'8,30').split(',');for(const s of zs){await p.evaluate(s=>DBG.run(+s),s);await shoot('lk'+n+'_'+s);console.log(n,s,JSON.stringify(await p.evaluate(()=>[DBG.info(),DBG.G.van.p.z|0])))}}}

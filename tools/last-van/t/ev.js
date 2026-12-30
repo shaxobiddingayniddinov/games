@@ -1,0 +1,3 @@
+// every event near the van, one picture each
+module.exports=async(p,shoot)=>{await p.evaluate(async()=>{window.DBG_MAN=1;await DBG.play(DBG.legOf(+(window.LEG||0)));DBG.me.ai=1;DBG.run(3)});
+for(const k of (process.env.EV||'goat,crow,tree,bolt').split(',')){const T=(process.env['T_'+k]||{goat:'3',crow:'5',tree:'2,4',rock:'2.5',gust:'2.2',bolt:'.12,4'}[k]).split(',');await p.evaluate(k=>{const G=DBG.G,T=G.rd,e={k,z:G.van.p.z+(k==='tree'?34:k==='goat'?26:0),sd:1};T.evs.push(e);G.evGo(e);e.on=1},k);for(const t of T){await p.evaluate(t=>DBG.run(+t),t);await shoot('ev_'+k+t)}console.log(k,JSON.stringify(await p.evaluate(()=>[DBG.G.cr.map(c=>c.k+c.st),DBG.G.it.filter(i=>i.bf||i.k==='goat').map(i=>i.k+(i.bf||0).toFixed(1)),DBG.info()])))}}

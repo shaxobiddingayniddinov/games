@@ -1,0 +1,3 @@
+// makes img/goods.webp (15 goods) and img/r0..5.jpg (lands)
+const fs=require('fs');module.exports=async(p,shoot)=>{const O=__dirname+'/ic';fs.mkdirSync(O,{recursive:true});if(process.env.W!=='r'){const r=await p.evaluate(()=>DBG.icons());r.forEach((d,i)=>fs.writeFileSync(O+'/g'+i+'.png',Buffer.from(d.split(',')[1],'base64')))}
+if(process.env.W!=='g')for(const n of (process.env.L||'0,5,10,15,20,25').split(',')){await p.evaluate(async n=>{window.DBG_MAN=1;DBG.save.hn.gd=1;await DBG.play(DBG.legOf(+n));DBG.me.ai=1;for(const e of['hud','menu','town','pay','cur'])document.getElementById(e).style.display='none';DBG.run(n==25?16:n==20?14:11);DBG.cam(n==25?[4.6,2.6,8.2,-1.6,1.4,0,46]:[4.4,1.9,8.4,-1.2,1.7,0,46])},n);await p.screenshot({path:O+'/r'+n+'.png'})}}
