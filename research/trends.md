@@ -69,3 +69,9 @@ Fixed during review: the page broke while a person tightened a nut, a cold van c
 Loops: 30 s = feed, fix, chase the goat -> 2.5-3 min road, 3 stars, money -> upgrade, buy goods for the next town -> new land every 5 roads.
 Studio review: CD PASS - GD PASS (burn goods or be slow; cheap goods here, dear there; safe or wild road) - ECON PASS (stand-ins without upgrades bring 42-67 % of the goods, kinder after a road without stars) - LVL PASS (each land brings a new trouble) - ART PASS (6 looks, also with iPhone limits) - SFX PASS (20 new CC0 sounds, sea, rain, crickets) - UX PASS (all pages at 568x320, 360x640, 390x844, 844x390 in 3 languages) - QA PASS (0 page errors; 2-4 people in a room with 60-160 ms delay, away and back, leaving, host leaving, second road) - PERF PASS (no new shaders during play, memory stays the same over 8 roads, 94-164 draw calls).
 Fixed during review: pictures of far trees stayed in memory after every change of land, a person off the van left the picture on upright phones, a friend who was away for 5 s stayed a helper, settings button outside the screen at 360 px, names over each other.
+
+### Portal trends, second look (2026-12-30, AppBrain Game Stats, about 690 newest CrazyGames / Poki games)
+Fastest now (new plays a day, CrazyGames): Steal Eggs 127K, Blombo.io 119K, Airplane Flight Pilot 86K, Rusty Roadtrip 82K (out 4 Dec), Cars & Trucks For Sale 81K (out 7 Dec: buy a used car, repair, sell), Rob a Garden 77K, Destroy Stickman City 63K, Miami Rideout 56K, Indian Bike Driving 53K.
+Paint yourself and hide (our FAKERS, mode CHAMELEON): Paint to Hide 10.6M plays (90 %, 24K a day now), Crazy Chameleon 3.3M, Paint&Seek 2.1M; Hide and Paint on Poki 322K votes (79 %).
+Poki, most votes of the last 3 months: War The Knights 2 198K, TNT Sandbox 186K, Country Balls World War 152K (90 %), Liz World 131K, Voxel Wreck 83K.
+Advice: FAKERS / CHAMELEON as a portal version; new game = used car trade with our own cars.
