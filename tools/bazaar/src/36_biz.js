@@ -1,8 +1,8 @@
 // ================= THE TRADE: cars, faults, prices, sellers, buyers. No pictures here =================
 // cheap -> dear
-const ORDB=[1,9,12,8,18,10,17,11,0,13,21,14,2,3,7,15,20,19,4,16,5,6];
-const PRC={1:2200,9:2600,12:3000,8:3300,18:3800,10:4400,17:5200,11:6000,0:7800,13:9200,21:10500,14:12000,2:14500,3:19000,7:23000,15:28000,20:34000,19:45000,4:58000,16:72000,5:95000,6:160000};
-const TAG={1:['family'],9:['city'],12:['work'],8:['work','family'],18:['city'],10:['family'],17:['city','family'],11:['family'],0:['sport','city'],13:['family','lux'],21:['city','eco'],14:['family'],2:['sport'],3:['sport'],7:['off','work'],15:['lux','family'],20:['eco','lux'],19:['eco','lux'],4:['sport','lux'],16:['off','lux'],5:['sport','lux'],6:['sport','lux']};
+const ORDB=[23,1,9,26,12,8,18,10,24,17,25,11,0,22,13,21,14,2,3,7,27,15,20,19,4,16,5,6];
+const PRC={23:1800,26:2800,24:4800,25:5600,22:8600,27:26000,1:2200,9:2600,12:3000,8:3300,18:3800,10:4400,17:5200,11:6000,0:7800,13:9200,21:10500,14:12000,2:14500,3:19000,7:23000,15:28000,20:34000,19:45000,4:58000,16:72000,5:95000,6:160000};
+const TAG={23:['family'],26:['family','work'],24:['work'],25:['work','off'],22:['sport','lux'],27:['sport','lux'],1:['family'],9:['city'],12:['work'],8:['work','family'],18:['city'],10:['family'],17:['city','family'],11:['family'],0:['sport','city'],13:['family','lux'],21:['city','eco'],14:['family'],2:['sport'],3:['sport'],7:['off','work'],15:['lux','family'],20:['eco','lux'],19:['eco','lux'],4:['sport','lux'],16:['off','lux'],5:['sport','lux'],6:['sport','lux']};
 // parts of the motor: how much of the price they are, what they cost, how one hears them
 const MP={bat:{w:.05,c:.022},plg:{w:.06,c:.018},flt:{w:.045,c:.012},blt:{w:.055,c:.02},rad:{w:.075,c:.032},brk:{w:.06,c:.028}},MPK=Object.keys(MP);
 const COLS=['#e9ebec','#1a1c20','#8f969c','#b3231c','#1d4f8f','#e2a21a','#2f6a46','#6a7f94','#7a2430','#d9d2bd','#355f86','#a8572a'];
@@ -25,7 +25,7 @@ function valOf(c,all){const p=pens(c,all);let s=0;for(const k in p)s+=p[k];retur
 const condOf=c=>{const p=pens(c,1);let s=0;for(const k in p)s+=p[k];return clamp(1-s/.62,0,1)};
 const partCost=(c,k)=>r5(PRC[c.m]*MP[k].c+20),tyreCost=c=>r5(PRC[c.m]*.0075+18),paintCost=c=>r5(PRC[c.m]*.016+40);
 // ---- levels of the business
-const LVLS=[{n:'Street trader',x:0,m:5,t:.75},{n:'Yard owner',x:3,m:8,t:.7},{n:'Car dealer',x:8,m:11,t:.62},{n:'Known dealer',x:16,m:14,t:.55},{n:'Big dealer',x:28,m:17,t:.5},{n:'Car baron',x:44,m:20,t:.45},{n:'Legend of the bazaar',x:64,m:22,t:.4}];
+const LVLS=[{n:'Street trader',x:0,m:6,t:.75},{n:'Yard owner',x:3,m:10,t:.7},{n:'Car dealer',x:8,m:14,t:.62},{n:'Known dealer',x:16,m:18,t:.55},{n:'Big dealer',x:28,m:22,t:.5},{n:'Car baron',x:44,m:25,t:.45},{n:'Legend of the bazaar',x:64,m:28,t:.4}];
 const lvOf=x=>{let l=0;while(l<LVLS.length-1&&x>=LVLS[l+1].x)l++;return l};
 // things to buy for the yard
 const SHOP={diag:{lv:1,c:900,n:'Scanner'},

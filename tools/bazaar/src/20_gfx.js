@@ -74,7 +74,7 @@ let shF=0;function renderFrame(dt){if(glOff)return;if(SHD||++shF>=(TIER[QUAL].sv
  let src=p.hf;for(let i=0;i<5;i++){D.t.value=src.texture;D.d.value.set(1/src.width,1/src.height);D.k.value=i?0:FXV.th;pass(PM_.dn,p.d[i]);src=p.d[i]}
  for(let i=3;i>=0;i--){const q=i===3?p.d[4]:p.u[i+1];U.t.value=q.texture;U.b.value=p.d[i].texture;U.d.value.set(1/q.width,1/q.height);U.k.value=.88;pass(PM_.up,p.u[i])}
  Z.t.value=p.s.texture;Z.b.value=p.u[0].texture;Z.z.value=p.s.depthTexture;Z.kb.value=FXV.bloom*.32;Z.time.value=rt%7;Z.bw.value=FXV.grey;Z.zm.value=FXV.zoom>.02?FXV.zoom:0;Z.ca.value=FXV.ca;Z.flash.value=FXV.flash;Z.vgn.value=FXV.vgn;Z.lo.value.fromArray(FXV.lo);Z.hi.value.fromArray(FXV.hi);Z.toneMappingExposure.value=RD.toneMappingExposure;
- Z.pi.value.copy(CAM.projectionMatrixInverse);Z.vi.value.copy(CAM.matrixWorld);Z.pv.value.copy(PVM);Z.mk.value=pvOk&&dt?clamp(FXV.mb*.55/60/dt,0,1):0;Z.wet.value=FXV.wet;Z.asp.value=p.w/p.h;if(p.sr){Z.s.value=p.sr.texture;Z.ks.value=FXV.rip>=0?1:0;Z.dr.value=dropTex()}
+ Z.pi.value.copy(CAM.projectionMatrixInverse);Z.vi.value.copy(CAM.matrixWorld);Z.pv.value.copy(PVM);Z.mk.value=pvOk&&dt?clamp(FXV.mb*.28/60/dt,0,1):0;Z.wet.value=FXV.wet;Z.asp.value=p.w/p.h;if(p.sr){Z.s.value=p.sr.texture;Z.ks.value=FXV.rip>=0?1:0;Z.dr.value=dropTex()}
  pass(PM_.fin,null);PVM.multiplyMatrices(CAM.projectionMatrix,CAM.matrixWorldInverse);pvOk=1}
 // ---- a geometry collector: many shapes in, one mesh out. aq = roughness, metal, glow
 const TM=(x,y,z,rx,ry,rz,sx,sy,sz)=>new T3.Matrix4().compose(new T3.Vector3(x,y,z),new T3.Quaternion().setFromEuler(new T3.Euler(rx||0,ry||0,rz||0)),new T3.Vector3(sx==null?1:sx,sy==null?(sx==null?1:sx):sy,sz==null?(sx==null?1:sx):sz));

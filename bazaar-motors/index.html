@@ -43,7 +43,7 @@ button{font:inherit;color:inherit;border:0;background:none;padding:0;margin:0;cu
 /* handshake */
 #bar{position:relative;height:44px;border-radius:12px;background:#3a4659;overflow:hidden}#bar u{position:absolute;top:0;bottom:0;border-radius:4px}#bz1{background:#e0962a}#bz2{background:var(--gr)}#bz3{background:#c9ffda}#bn{position:absolute;top:-2px;bottom:-2px;width:6px;margin-left:-3px;border-radius:3px;background:#fff;box-shadow:0 0 0 2px var(--ink)}
 .pr{display:flex;align-items:flex-end;justify-content:space-between;gap:10px}.pr b{font:800 48px/.9 SX;color:var(--ye);font-variant-numeric:tabular-nums}.pr span{font-size:13.5px;color:#c3ccd8;text-align:right}.pr span b{font-size:21px;display:block;color:var(--pa)}.pr .up{color:#8ff0b0}.pr .dn{color:#ff8a78}
-#shake{height:74px;font-size:31px;flex:none}#sh.mini{bottom:auto!important}
+#shake{height:74px;font-size:31px;flex:none}#hold{flex:none;height:66px;font-size:28px;touch-action:none}#sh.mini{bottom:auto!important}
 .ask{background:var(--pa);color:var(--ink);border-radius:14px;padding:11px;display:flex;flex-direction:column;gap:9px;animation:cdin .25s}.ask p{margin:0;font-size:15px}.ask .big{height:48px;font-size:20px}.ask .big.s{background:#d9d4c6;color:var(--ink)}
 /* lists */
 .ls{display:flex;flex-direction:column;gap:7px;overflow:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y;min-height:0}.it{display:flex;align-items:center;gap:11px;min-height:54px;border-radius:13px;background:var(--ink2);padding:7px 11px;text-align:left;width:100%}.it>svg{width:27px;height:27px;color:var(--ye)}.it .t{flex:1;min-width:0}.it .t b{display:block;font:800 19px/1.05 SX}.it .t small{color:#b7c1cf;font-size:13px}.it .v{font:800 20px/1 SX;text-align:right;white-space:nowrap}.it .v small{display:block;font:600 12.5px/1.2 On;color:#8ff0b0;margin-top:3px}.it.no{opacity:.45}.it.dn{opacity:.6}.it.hl{box-shadow:inset 0 0 0 2.5px var(--or)}
@@ -1145,7 +1145,7 @@ function shellOf(v){const p=painter(v.im?(QUAL>1?90:130):QUAL>1?110:170),o=Objec
 const RMV=1,RM={},RMD=[[0,0,0,0],[.03,1,.46,1,0,0,0],[.62,.2,.42,1,0,0,0],[.09,1,.48,1,0,0,0],[.12,1,.55,1,0,0,1],[.05,1,.42,1,.45,0,.55],[.10,1,.5,1,0,.9,0],[.10,1,.5,1,0,0,0],[.08,1,.5,1,.5,.25,0],[.5,.35,.45,1,0,0,0],[.04,1,.42,1,0,0,0],[.05,1,.5,1,0,.9,0],[.9,0,.3,1,0,0,0],[0,0,0,0],[0,0,0,0],[.45,.3,.45,1,0,0,.3]];
 const rmImg=(b,t)=>new Promise((ok,no)=>{const u=URL.createObjectURL(new Blob([b],{type:t})),i=new Image();i.onload=()=>{ok(i);setTimeout(()=>URL.revokeObjectURL(u),2e3)};i.onerror=no;i.src=u});
 // hi = my own car (near mesh, sharp picture), otherwise the light file for the cars of the others
-function rmLoad(id,hi){const f=(hi?'c_':'l_')+id,r=RM[f]||(RM[f]={q:null,ld:null});return r.ld||(r.ld=fetch('../silk-drift/tex/'+f+'.bin?v='+RMV).then(a=>a.ok?a.arrayBuffer():Promise.reject(a.status)).then(async b=>{const d=new DataView(b),nw=d.getUint32(0,true),nk=d.getUint32(4,true);let o=8;const wb=new Uint8Array(b,o,nw);o+=nw+3&~3;const kb=new Uint8Array(b,o,nk);o+=nk+3&~3;const[pic,kp]=await Promise.all([rmImg(wb,'image/webp'),rmImg(kb,'image/png')]);const L=[];while(o<b.byteLength){const n=d.getUint32(o,true),m=d.getUint32(o+4,true);o+=8;const P=new Int16Array(b,o,n*3);o+=n*6+(n%2?2:0);const N=new Int8Array(b,o,n*4);o+=n*4;const I=new Uint16Array(b,o,m);o+=m*2+(m%2?2:0);L.push({n,P,N,I})}
+function rmLoad(id,hi){const f=(hi?'c_':'l_')+id,r=RM[f]||(RM[f]={q:null,ld:null});return r.ld||(r.ld=fetch((OWNB[id]?'tex/':'../silk-drift/tex/')+f+'.bin?v='+RMV).then(a=>a.ok?a.arrayBuffer():Promise.reject(a.status)).then(async b=>{const d=new DataView(b),nw=d.getUint32(0,true),nk=d.getUint32(4,true);let o=8;const wb=new Uint8Array(b,o,nw);o+=nw+3&~3;const kb=new Uint8Array(b,o,nk);o+=nk+3&~3;const[pic,kp]=await Promise.all([rmImg(wb,'image/webp'),rmImg(kb,'image/png')]);const L=[];while(o<b.byteLength){const n=d.getUint32(o,true),m=d.getUint32(o+4,true);o+=8;const P=new Int16Array(b,o,n*3);o+=n*6+(n%2?2:0);const N=new Int8Array(b,o,n*4);o+=n*4;const I=new Uint16Array(b,o,m);o+=m*2+(m%2?2:0);L.push({n,P,N,I})}
  // the map of materials becomes two pictures: how it shines, how it glows
  const w=kp.width,h=kp.height,c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(kp,0,0);const s=x.getImageData(0,0,w,h),D=x.createImageData(w,h),E=x.createImageData(w,h);for(let i=0;i<s.data.length;i+=4){const t=RMD[s.data[i]/17+.5|0]||RMD[0];if(!t[3])continue;D.data[i]=t[0]*255;D.data[i+1]=t[1]*255;D.data[i+2]=t[2]*255;D.data[i+3]=255;E.data[i]=t[4]*255;E.data[i+1]=t[5]*255;E.data[i+2]=t[6]*255;E.data[i+3]=255}
  const mk=q=>{const e=document.createElement('canvas');e.width=w;e.height=h;e.getContext('2d').putImageData(q,0,0);return e};r.q={pic,D:mk(D),E:mk(E),L};return r.q}).catch(e=>{r.ld=null;return null}))}
@@ -1297,12 +1297,27 @@ real('marjon',{R:.355,tw:.785,WW:.22,W:.915,ax:[1.325,-1.31],ar:.42,wo:.05,wr:1,
  // back: light bar with linked rings
  bod(p,o,'B',[[-.96,.60],[.96,.60],[.96,1.085],[-.96,1.085]]);gk(p,'B',[[-.96,.93],[.96,.93],[.96,1.045],[-.96,1.045]]);p.sh('B',{p:[[-.96,.987],[.96,.987]],open:1,ln:.022,c:'#ff2a1e',d:[.05,1,.56],e:[0,1,0]});for(const x of[.60,.70])p.sh('B',{o:[x,.987],R:[.050,.036],ln:.013,c:'#ff2a1e',d:[.05,1,.56],e:[0,1,0],m:1});
  LGT.plate(p,'B',[0,.80],o.pl);p.text('B','MARJON',[-.44,.67],.043,{c:'#30353a',sx:1.25,st:'700'});p.text('B','E',[.44,.67],.055,{c:'#2f8fd0',sx:1.2});p.sh('B',{p:[[-.50,.235],[.50,.235],[.46,.325],[-.46,.325]],rd:.03,c:'#b9bfc4',d:[.35,.5,.6],e:[0,0,.7]});rlp(p,'B',[[.42,.535],[.60,.54],[.60,.565],[.42,.56]],.01,'#a5100d',.3)});
+// ---- old cars that live only at the bazaar (bodies made from models by DanielZhabotinsky, CC BY 4.0; own names, own signs, own plates)
+const OWNB={yulduz:1,fayz:1,karvon:1,dala:1,oila:1,dovul:1};
+const nwc=(m,v)=>CARS.push(Object.assign({},CARS[m],v)),cvr=(p,o,ch,a,b,c,d)=>p.sh(ch,{p:[[a,c],[b,c],[b,d],[a,d]],c:o.c,d:[.34,1,.5],e:[0,0,0]});
+nwc(2,{id:'yulduz',nm:'YULDUZ 70',cl:'C',desc:'Classic coupe',rim:0,rc:'#c8ccd0',c0:'#a3211b'});
+nwc(1,{id:'fayz',nm:'FAYZ 86',cl:'D',desc:'Old school sedan',rc:'#b9bec2',c0:'#8d2f2a'});
+nwc(8,{id:'karvon',nm:'KARVON',cl:'D',desc:'Big cargo van',rc:'#b9bec2',c0:'#d9d5c8'});
+nwc(12,{id:'dala',nm:'DALA 4X4',cl:'D',desc:'Farm pickup',rc:'#b9bec2',c0:'#8a7f5c'});
+nwc(13,{id:'oila',nm:'OILA 84',cl:'D',desc:'Long family wagon',rc:'#c3c8cc',c0:'#355f86'});
+nwc(3,{id:'dovul',nm:'DOVUL V8',cl:'B',desc:'V8 muscle',c0:'#1b1d21'});
+real('yulduz',{R:.30,tw:.745,WW:.17,W:.856,ax:[1.30,-1.30],ar:.37,wo:.06,zf:1.95,zr:-2,hc:[.50,.95],lf:[.60,.54,1.98],lb:[.50,.64,-2.12],le:[-.38,.25,-2.2],cb:[.35,.48,-1.0,.5,1.14]},function(p,o){LGT.plate(p,'F',[0,.33],o.pl);LGT.plate(p,'B',[0,.60],o.pl);p.text('B','YULDUZ',[.40,.73],.036,{c:'#d5dade',sx:1.1})});
+real('fayz',{R:.295,tw:.735,WW:.18,W:.856,ax:[1.27,-1.27],ar:.345,wo:.06,zf:1.95,zr:-2.05,hc:[.90,.94],lf:[.60,.69,2.02],lb:[.64,.74,-2.18],le:[.42,.33,-2.25],cb:[.70,.48,-1.2,.5,1.17]},function(p,o){cvr(p,o,'F',.18,.54,.385,.482);LGT.plate(p,'F',[0,.43],o.pl);LGT.plate(p,'B',[0,.695],o.pl);p.text('B','FAYZ',[-.55,.86],.04,{c:'#c5cacf',sx:1.1})});
+real('karvon',{R:.345,tw:.83,WW:.22,W:.94,ax:[1.60,-1.40],ar:.42,wo:.06,zf:2.15,zr:-2.2,hc:[1.78,1.35],lf:[.68,.93,2.28],lb:[.74,.90,-2.32],le:[-.3,.3,-2.2],cb:[1.45,.6,-.2,.70,1.50]},function(p,o){LGT.plate(p,'F',[0,.43],o.pl);LGT.plate(p,'B',[0,.45],o.pl);p.text('B','KARVON',[-.42,1.22],.055,{c:'#8a9096',sx:1.1})});
+real('dala',{R:.345,tw:.735,WW:.22,W:.879,ax:[1.42,-1.42],ar:.42,wo:.06,zf:2.1,zr:-2.2,hc:[.90,1.24],lf:[.60,.84,2.28],lb:[.78,.82,-2.32],le:[-.5,.3,-2.3],cb:[.7,.5,-.25,.6,1.55]},function(p,o){LGT.plate(p,'F',[0,.60],o.pl);cvr(p,o,'B',.18,.58,.70,.95);LGT.plate(p,'B',[0,.80],o.pl);p.text('B','DALA',[0,1.0],.075,{c:'#e6e2d6',sx:1.2})});
+real('oila',{R:.315,tw:.765,WW:.19,W:.90,ax:[1.32,-1.32],ar:.35,wo:.06,zf:2.1,zr:-2.15,hc:[.80,1.05],lf:[.62,.74,2.18],lb:[.70,.74,-2.33],le:[.40,.30,-2.3],cb:[.65,.5,-1.7,.6,1.24]},function(p,o){LGT.plate(p,'F',[0,.45],o.pl);LGT.plate(p,'B',[0,.735],o.pl);p.text('B','OILA',[-.52,.93],.042,{c:'#c5cacf',sx:1.1})});
+real('dovul',{R:.325,tw:.815,WW:.25,W:.955,ax:[1.36,-1.36],ar:.375,wo:.06,zf:2,zr:-2.1,hc:[.55,.94],lf:[.66,.60,2.12],lb:[.50,.67,-2.28],le:[.47,.42,-2.32],cb:[.35,.55,-.9,.5,1.1]},function(p,o){LGT.plate(p,'F',[0,.37],o.pl);LGT.plate(p,'B',[0,.51],o.pl);p.text('B','DOVUL',[0,.80],.05,{c:'#d5dade',sx:1.4})});
 
 // ================= THE TRADE: cars, faults, prices, sellers, buyers. No pictures here =================
 // cheap -> dear
-const ORDB=[1,9,12,8,18,10,17,11,0,13,21,14,2,3,7,15,20,19,4,16,5,6];
-const PRC={1:2200,9:2600,12:3000,8:3300,18:3800,10:4400,17:5200,11:6000,0:7800,13:9200,21:10500,14:12000,2:14500,3:19000,7:23000,15:28000,20:34000,19:45000,4:58000,16:72000,5:95000,6:160000};
-const TAG={1:['family'],9:['city'],12:['work'],8:['work','family'],18:['city'],10:['family'],17:['city','family'],11:['family'],0:['sport','city'],13:['family','lux'],21:['city','eco'],14:['family'],2:['sport'],3:['sport'],7:['off','work'],15:['lux','family'],20:['eco','lux'],19:['eco','lux'],4:['sport','lux'],16:['off','lux'],5:['sport','lux'],6:['sport','lux']};
+const ORDB=[23,1,9,26,12,8,18,10,24,17,25,11,0,22,13,21,14,2,3,7,27,15,20,19,4,16,5,6];
+const PRC={23:1800,26:2800,24:4800,25:5600,22:8600,27:26000,1:2200,9:2600,12:3000,8:3300,18:3800,10:4400,17:5200,11:6000,0:7800,13:9200,21:10500,14:12000,2:14500,3:19000,7:23000,15:28000,20:34000,19:45000,4:58000,16:72000,5:95000,6:160000};
+const TAG={23:['family'],26:['family','work'],24:['work'],25:['work','off'],22:['sport','lux'],27:['sport','lux'],1:['family'],9:['city'],12:['work'],8:['work','family'],18:['city'],10:['family'],17:['city','family'],11:['family'],0:['sport','city'],13:['family','lux'],21:['city','eco'],14:['family'],2:['sport'],3:['sport'],7:['off','work'],15:['lux','family'],20:['eco','lux'],19:['eco','lux'],4:['sport','lux'],16:['off','lux'],5:['sport','lux'],6:['sport','lux']};
 // parts of the motor: how much of the price they are, what they cost, how one hears them
 const MP={bat:{w:.05,c:.022},plg:{w:.06,c:.018},flt:{w:.045,c:.012},blt:{w:.055,c:.02},rad:{w:.075,c:.032},brk:{w:.06,c:.028}},MPK=Object.keys(MP);
 const COLS=['#e9ebec','#1a1c20','#8f969c','#b3231c','#1d4f8f','#e2a21a','#2f6a46','#6a7f94','#7a2430','#d9d2bd','#355f86','#a8572a'];
@@ -1325,7 +1340,7 @@ function valOf(c,all){const p=pens(c,all);let s=0;for(const k in p)s+=p[k];retur
 const condOf=c=>{const p=pens(c,1);let s=0;for(const k in p)s+=p[k];return clamp(1-s/.62,0,1)};
 const partCost=(c,k)=>r5(PRC[c.m]*MP[k].c+20),tyreCost=c=>r5(PRC[c.m]*.0075+18),paintCost=c=>r5(PRC[c.m]*.016+40);
 // ---- levels of the business
-const LVLS=[{n:'Street trader',x:0,m:5,t:.75},{n:'Yard owner',x:3,m:8,t:.7},{n:'Car dealer',x:7,m:11,t:.62},{n:'Known dealer',x:13,m:14,t:.55},{n:'Big dealer',x:21,m:17,t:.5},{n:'Car baron',x:32,m:20,t:.45},{n:'Legend of the bazaar',x:46,m:22,t:.4}];
+const LVLS=[{n:'Street trader',x:0,m:6,t:.75},{n:'Yard owner',x:3,m:10,t:.7},{n:'Car dealer',x:8,m:14,t:.62},{n:'Known dealer',x:16,m:18,t:.55},{n:'Big dealer',x:28,m:22,t:.5},{n:'Car baron',x:44,m:25,t:.45},{n:'Legend of the bazaar',x:64,m:28,t:.4}];
 const lvOf=x=>{let l=0;while(l<LVLS.length-1&&x>=LVLS[l+1].x)l++;return l};
 // things to buy for the yard
 const SHOP={diag:{lv:1,c:900,n:'Scanner'},
@@ -1339,7 +1354,8 @@ const nameOf=(id,r)=>pick2(WOM.has(id)?['Malika','Zuhra','Lola','Sevara','Gulnor
 // how a seller is: honest tells the faults, sly hides them, hurry goes lower, proud hardly moves
 const SELK={honest:{a:1.12,l:.88,p:5},sly:{a:1.34,l:.90,p:5},hurry:{a:1.10,l:.74,p:4},proud:{a:1.26,l:.97,p:4},old:{a:1.18,l:.82,p:6}};
 function mkSeller(c,seed,lv){const r=rng(seed*131+5),id=pick2(WHO,r),k=pick2(['honest','sly','sly','hurry','proud','old'],r),K=SELK[k],v=valOf(c),t=valOf(c,1);const s={id,k,nm:nameOf(id,r),pat:K.p,ask:r5(v*K.a*(.97+r()*.08)),lim:r5(lerp(v,t,.30)*K.l*(.96+r()*.07))};if(k==='honest')for(const f of MPK)if(!c.mo[f]&&r()<.7)c.kn[f]=1;if(s.lim>s.ask*.93)s.lim=r5(s.ask*.93);return s}
-function mkLot(day,lv,seed,me){const ids=WHO.filter(k=>k!==me);const r=rng(seed*53+day*977+lv*7),n=8,L=[],mx=LVLS[lv].m,use=new Set();for(let i=0;i<n;i++){let j=Math.floor(Math.pow(r(),lv?.72:1)*mx);j=clamp(j,Math.max(0,mx-11),mx-1);for(let t=0;t<9&&use.size>=9&&!use.has(ORDB[j]);t++)j=clamp(r()*mx|0,0,mx-1);use.add(ORDB[j]);const c=mkCar(ORDB[j],(seed*31+day*1009+i*97)%999983,clamp(LVLS[lv].t+(r()-.5)*.62,.08,.98));const s=mkSeller(c,c.s,lv);s.id=ids[(i+day)%ids.length];s.nm=nameOf(s.id,rng(c.s));L.push({c,s})}return L}
+// mc = money in the morning: half of the cars are never dearer than that
+function mkLot(day,lv,seed,me,mc){let jm=0;while(jm<ORDB.length-1&&PRC[ORDB[jm+1]]*.62<(mc||1e9))jm++;const ids=WHO.filter(k=>k!==me);const r=rng(seed*53+day*977+lv*7),n=8,L=[],mx=LVLS[lv].m,use=new Set();for(let i=0;i<n;i++){let j=Math.floor(Math.pow(r(),lv?.72:1)*mx);j=clamp(j,Math.max(0,mx-11),mx-1);for(let t=0;t<9&&use.size>=9&&!use.has(ORDB[j]);t++)j=clamp(r()*mx|0,0,mx-1);if(i%2===0&&j>jm)j=Math.max(0,Math.min(jm,mx-1)-(r()*4|0));use.add(ORDB[j]);const c=mkCar(ORDB[j],(seed*31+day*1009+i*97)%999983,clamp(LVLS[lv].t+(r()-.5)*.62,.08,.98));const s=mkSeller(c,c.s,lv);s.id=ids[(i+day)%ids.length];s.nm=nameOf(s.id,rng(c.s));L.push({c,s})}return L}
 // a buyer: what they look for, how much money, how sharp the eyes are
 const WANT={city:'Small car for the city',family:'Car for the family',work:'Car for work',sport:'Something fast',lux:'Something to show off',eco:'Electric car',off:'Strong car for bad roads',any:'Any car that drives',clean:'Clean car without faults'};
 function mkBuyer(S,seed,no){const r=rng(seed*271+9),id=pick2(WHO.filter(k=>!no.includes(k)),r),have=S.cars.filter(c=>!c.away);let w='any';const c0=have.length&&r()<.86?pick2(have,r):null,t=c0?TAG[c0.m]:null;w=c0?(r()<.2?'clean':r()<.18?'any':pick2(t,r)):pick2(Object.keys(WANT),r);const v=c0?valOf(c0,1):PRC[ORDB[LVLS[S.lv].m-3]]*.6;return{id,nm:nameOf(id,r),w,money:r5(v*(1.05+r()*.55)),eye:clamp(.25+r()*.5+S.lv*.03,0,.9),pat:4+(r()*2|0),gen:.95+r()*.13,s:seed}}
@@ -1444,7 +1460,7 @@ function fillMask(c,T,o){o.fill(0);const r=rng(c.s*31+7),N=T.P,D=T.D,L=T.L,ru=c.
   if(k>0){const f=noise(z*2.1+sx,y*2.6+x*2)*.5+noise(z*6.3,y*6+x*5+sx)*.3,lo=clamp(1.12-y*.62,0,1),to=ny>.6?.30:0,wh=Math.exp(-Math.pow((abs(z)-1.35)*1.7,2))*.25*(y<.8?1:0);o[j+1]=clamp((k*(.50+lo*.62+to+wh)+f*.42*Math.min(1,k*1.6)-.12*(1-k)),0,1)*255}
   if(pd)o[j+3]=T.PT[i]?255:0;else if(T.PT[i]){let v=0,vk=0;for(const q of S){if(q.h<=0)continue;const cur=q.f?2:q.p?1:0;const dx=x-q.x,dy=(y-q.y)*(q.k?1:1.25),dz=z-q.z;let d;if(q.k){/* a long scratch */const t=clamp((dz*q.a+dy*q.b)/q.l,-.5,.5);d=hyp(dx*1.5,dy-q.b*t*q.l,dz-q.a*t*q.l)/q.r;if(d<1){const e=(1-d*.75)*.95*q.h;if(e>v){v=e;vk=cur}}}else{d=hyp(dx,dy,dz)/q.r;if(d<1.25){const f=noise(z*9+q.x*7,y*9+x*6)*.30;const e=clamp((1.12-d+f)*1.5,0,1)*q.h;if(e>v){v=e;vk=cur}}}}if(vk===2)o[j+3]=v*255;else if(vk===1)o[j+2]=v*255;else o[j]=v*255}}}
 // the brush: takes one colour of the mask away or puts another one on. returns how much was done
-function brush(v,p,n,R,f){const T=table(v.M),P0=T.P,D=T.D,L=T.L,m=v.md;let s=0;const R2=R*R,nx=n.x/120,ny=n.y/120,nz=n.z/120;for(let e=0;e<L.length;e++){const i=L[e],q=i*3,x=P0[q]-p.x;if(x>R||x<-R)continue;const z=P0[q+2]-p.z;if(z>R||z<-R)continue;const y=P0[q+1]-p.y,d=x*x+y*y+z*z;if(d>R2)continue;if(D[q]*nx+D[q+1]*ny+D[q+2]*nz<.15)continue;const w2=1-d/R2;s+=f(m,i*4,w2,T.K[i]===3,T.PT[i])}v.mt.needsUpdate=true;return s}
+function brush(v,p,n,R,f){const T=table(v.M),P0=T.P,D=T.D,L=T.L,m=v.md;let s=0;const R2=R*R,nx=n.x/120,ny=n.y/120,nz=n.z/120;for(let e=0;e<L.length;e++){const i=L[e],q=i*3,x=P0[q]-p.x;if(x>R||x<-R)continue;const z=P0[q+2]-p.z;if(z>R||z<-R)continue;const y=P0[q+1]-p.y,d=x*x+y*y+z*z;if(d>R2)continue;if(R>.18&&D[q]*nx+D[q+1]*ny+D[q+2]*nz<-.2)continue;const w2=1-d/R2;s+=f(m,i*4,w2,T.K[i]===3,T.PT[i])}v.mt.needsUpdate=true;return s}
 
 const WG=new T3.Group();SC.add(WG);let WORLD=null;
 let LK=null;
@@ -1518,7 +1534,7 @@ function treeGeo(k0){if(TREEG[k0])return TREEG[k0];const k=TRK[RK][k0],r=rng(k0*
  return TREEG[k0]={H,leaf:cards(L),wood:bake(W)}}
 const LEAFV='float sw=(position.y*.045)*(position.y*.045)*1.6;vec3 ip=vec3(instanceMatrix[3].x,0.,instanceMatrix[3].z);float ph=uT*1.7+ip.x*.17+ip.z*.23;transformed.x+=sin(ph)*sw+sin(uT*4.3+position.x*2.1+position.y*1.7+ip.x)*.05;transformed.z+=cos(ph*.83)*sw+cos(uT*3.7+position.z*2.3+ip.z)*.045;',GRASV='if(length(instanceMatrix[3].xz-cameraPosition.xz)>uGr)transformed=vec3(0.);float sw=position.y*position.y*.16;vec3 ip=vec3(instanceMatrix[3].x,0.,instanceMatrix[3].z);float ph=uT*2.1+ip.x*.31+ip.z*.27;transformed.x+=(sin(ph)+.5*sin(ph*2.7+position.x*3.))*sw;transformed.z+=cos(ph*.83)*sw;';
 const GRD={value:74};
-function leafMat(t,o){o=o||{};const m=new T3.MeshLambertMaterial({map:t,alphaTest:o.at||.42,side:T3.DoubleSide,vertexColors:true});return lit(m,{key:'leaf'+(o.k||''),u:{uGr:GRD},vp:'uniform float uT,uGr;'+(o.im?'attribute vec4 tb;':''),vb:o.im?'if(length(tb.xz-cameraPosition.xz)<uGr*.62)transformed=vec3(tb.x,-900.,tb.z);':o.st?'':o.gr?GRASV:'if(length(instanceMatrix[3].xz-cameraPosition.xz)>uGr*.62)transformed=vec3(0.);'+LEAFV,r:[['#include <normal_fragment_begin>','#include <normal_fragment_begin>\nnormal=normalize(vNormal);']],o:`if(uSnow>0.){float sn=texture2D(uCrk,vWp.xz*.35+vWp.y*.11).b;outgoingLight=mix(outgoingLight,(ambientLightColor+vec3(.35))*vec3(.80,.86,.95),uSnow*.72*smoothstep(.34,.62,sn));}{vec3 vd=normalize(vWp-cameraPosition);float tr=pow(max(dot(vd,uSd),0.),3.);
+function leafMat(t,o){o=o||{};const m=new T3.MeshLambertMaterial({map:t,alphaTest:o.at||.42,side:T3.DoubleSide,vertexColors:true});return lit(m,{key:'leaf'+(o.k||''),u:{uGr:GRD},vp:'uniform float uT,uGr;'+(o.im?'attribute vec4 tb;':''),vb:o.im?'if(length(tb.xz-cameraPosition.xz)<uGr*.62)transformed=vec3(tb.x,-900.,tb.z);':o.st?'':o.gr?GRASV:'if(length(instanceMatrix[3].xz-cameraPosition.xz)>uGr*.62)transformed=vec3(0.);'+LEAFV,r:[['#include <normal_fragment_begin>','#include <normal_fragment_begin>\nnormal=normalize(vNormal);']],o:`if(uSnow>0.){float sn=texture2D(uCrk,vWp.xz*.35+vWp.y*.11).b;outgoingLight=mix(outgoingLight,(ambientLightColor+vec3(.35))*vec3(.80,.86,.95),uSnow*.72*smoothstep(.34,.62,sn));}{float dn=distance(vWp,cameraPosition);if(dn<6.5){vec2 g=floor(mod(gl_FragCoord.xy,4.));if(fract((g.x+g.y*2.5)*.3125+floor(g.y*.5)*.125)>smoothstep(3.2,6.5,dn))discard;}}{vec3 vd=normalize(vWp-cameraPosition);float tr=pow(max(dot(vd,uSd),0.),3.);
 #if NUM_DIR_LIGHTS>0
 outgoingLight+=diffuseColor.rgb*directionalLights[0].color*tr*.35;
 #endif
@@ -1608,8 +1624,10 @@ function fence(G,x0,z0,x1,z1,h,c){const L=hyp(x1-x0,z1-z0),a=Math.atan2(x1-x0,z1
 const tyreG=()=>gearGeo('tyr',()=>{const G=Geo();add(G,tor(.24,.095,8,18),TM(0,0,0,PI/2),'#141415',{q:[.9,0,0]});return bake(G)});
 function lampPost(G,x,z,s){add(G,cyl(.055,.085,6.4,8),TM(x,3.2,z),'#3f4a50',{q:[.5,.6,0]});add(G,cyl(.035,.035,1.7,6),TM(x+s*.8,6.35,z,0,0,PI/2-.1*s),'#3f4a50',{q:[.5,.6,0]});add(G,rbox(.34,.06,.14,.03),TM(x+s*1.6,6.42,z),'#e8e6dc',{q:[.4,.2,0]});SOLC.push([x,z,.14])}
 // ---- the workshop: open to the yard
+const LIFT=[];// the two posts of the lift: the one in front of the camera is not drawn
+function liftSee(on){const a=Math.atan2(CAM.position.x-JOB.x,CAM.position.z-JOB.z);for(const l of LIFT)l[2]&&(l[2].visible=!(on&&Math.cos(a)*l[0]>.18))}
 function workshop(G,r){const w=WS,cx=(w.x0+w.x1)/2,cz=(w.z0+w.z1)/2,hx=(w.x1-w.x0)/2,hz=(w.z1-w.z0)/2,W2='#e6ded0',q=[.93,0,0],A=(g,m,c,o)=>add(G,g,m,c,o||{q});
- A(bb(hx,.02,hz),TM(cx,.0,cz),'#8e8b86',{q:[.55,0,0]});A(bb(.14,w.y/2,hz),TM(w.x0,w.y/2,cz),W2);for(const s of[-1,1])A(bb(hx,w.y/2,.14),TM(cx,w.y/2,cz+s*hz),W2);A(bb(.15,.62,hz),TM(w.x0+.02,.62,cz),'#1f6f7c');for(const s of[-1,1])A(bb(hx,.62,.15),TM(cx,.62,cz+s*hz-s*.02),'#1f6f7c');
+ A(bb(hx,.02,hz),TM(cx,.0,cz),'#56544f',{q:[.42,0,0]});A(bb(.14,w.y/2,hz),TM(w.x0,w.y/2,cz),W2);for(const s of[-1,1])A(bb(hx,w.y/2,.14),TM(cx,w.y/2,cz+s*hz),W2);A(bb(.15,.62,hz),TM(w.x0+.02,.62,cz),'#1f6f7c');for(const s of[-1,1])A(bb(hx,.62,.15),TM(cx,.62,cz+s*hz-s*.02),'#1f6f7c');
  // steel roof with beams, light strips
  A(bb(hx+.7,.06,hz+.4),TM(cx+.3,w.y+.36,cz,0,0,-.035),'#5e6a6e',{q:[.55,.5,0]});for(let i=0;i<5;i++){const z=lerp(w.z0+.6,w.z1-.6,i/4);A(bb(hx,.10,.05),TM(cx,w.y+.12,z,0,0,-.035),'#c8782a',{q:[.6,.3,0]});A(bb(hx*.98,.03,.03),TM(cx,w.y-.18,z),'#c8782a',{q:[.6,.3,0]});for(let k=0;k<9;k++)A(bb(.02,.17,.02),TM(lerp(w.x0+.5,w.x1-.5,k/8),w.y-.03,z,0,0,k%2?.7:-.7),'#c8782a',{q:[.6,.3,0]})}
  for(const z of[cz-3.4,cz+3.4])for(const x of[cx-3.6,cx+2.6])A(bb(1.1,.035,.09),TM(x,w.y-.34,z),'#fffaf0',{q:[.4,0,1.6]});
@@ -1619,7 +1637,7 @@ function workshop(G,r){const w=WS,cx=(w.x0+w.x1)/2,cz=(w.z0+w.z1)/2,hx=(w.x1-w.x
  // yellow frame of the working place
  for(const s of[-1,1]){A(bb(3.1,.006,.05),TM(JOB.x,.026,JOB.z+s*1.85),'#e8b021',{q:[.7,0,0]});A(bb(.05,.006,1.85),TM(JOB.x+s*3.1,.026,JOB.z),'#e8b021',{q:[.7,0,0]})}
  // posts of the lift, arms folded away
- for(const s of[-1,1]){const z=JOB.z+s*2.55;A(rbox(.17,1.55,.15,.03),TM(JOB.x-.2,1.55,z),'#c1332a',{q:[.45,.2,0]});A(bb(.30,.03,.30),TM(JOB.x-.2,.04,z),'#3a3c3e',{q:[.6,.5,0]});A(rbox(.19,.20,.17,.02),TM(JOB.x-.2,.62,z),'#2a2c2e',{q:[.6,.3,0]});A(bb(.62,.05,.06),TM(JOB.x-.1,.14,z-s*.22,0,s*.12,0),'#2a2c2e',{q:[.5,.5,0]});SOLC.push([JOB.x-.2,z,.24])}
+ for(const s of[-1,1]){const G2=Geo(),A=(g,m,c,o)=>add(G2,g,m,c,o||{q}),z=JOB.z+s*2.55;A(rbox(.17,1.55,.15,.03),TM(JOB.x-.2,1.55,z),'#c1332a',{q:[.45,.2,0]});A(bb(.30,.03,.30),TM(JOB.x-.2,.04,z),'#3a3c3e',{q:[.6,.5,0]});A(rbox(.19,.20,.17,.02),TM(JOB.x-.2,.62,z),'#2a2c2e',{q:[.6,.3,0]});A(bb(.62,.05,.06),TM(JOB.x-.1,.14,z-s*.22,0,s*.12,0),'#2a2c2e',{q:[.5,.5,0]});SOLC.push([JOB.x-.2,z,.24]);LIFT.push([s,G2])}
  // long bench with a vice, tools on the wall behind it
  {const z=w.z0+.75;A(bb(3.6,.05,.42),TM(-40.4,.92,z),'#9a6a3c',{q:[.7,0,0]});for(let i=0;i<4;i++){A(rbox(.72,.36,.36,.02),TM(-43.2+i*1.82,.46,z),i%2?'#c1332a':'#2a3440',{q:[.45,.3,0]});for(let k=0;k<3;k++)A(bb(.60,.09,.01),TM(-43.2+i*1.82,.70-k*.22,z+.37),i%2?'#d64a3c':'#3a4654',{q:[.4,.3,0]});for(let k=0;k<3;k++)A(bb(.16,.012,.02),TM(-43.2+i*1.82,.74-k*.22,z+.39),'#d8dadc',{q:[.25,.9,0]})}A(rbox(.12,.11,.20,.02),TM(-38,1.08,z+.1),'#3f6f8a',{q:[.4,.6,0]});SOLB.push([-44.2,w.z0,-36.6,w.z0+1.25]);
   A(bb(3.4,.72,.03),TM(-40.4,2.05,w.z0+.18),'#40515a',{q:[.8,0,0]});for(let i=0;i<20;i++){const x=-43.5+i*.33,k=i%5,y=2.05+(i%2?.24:-.26),c=['#c9ccd0','#d0402c','#c9ccd0','#e0a62a','#c9ccd0'][k];if(k<3){A(rbox(.022,.19,.012,.01),TM(x,y,w.z0+.24,0,0,(r()-.5)*.1),c,{q:[.3,.85,0]});A(tor(.036,.013,6,10),TM(x,y+.20,w.z0+.24),c,{q:[.3,.85,0]})}else{A(rbox(.024,.10,.02,.01),TM(x,y-.09,w.z0+.25),c,{q:[.5,.1,0]});A(rbox(.012,.12,.01,.004),TM(x,y+.12,w.z0+.25),'#c9ccd0',{q:[.3,.85,0]})}}}
@@ -1656,7 +1674,7 @@ function lot(G,r){const L=LOT,q=[.94,0,0],A=(g,m,c,o)=>add(G,g,m,c,o||{q}),C='#d
  for(let i=0;i<5;i++){const z=L.z0+7+i*11.6,x=L.x1-4.6,c=['#b93a28','#17707c','#d8962a','#2f6a46','#7a3a6a'][i];for(const s of[-1,1])for(const t of[-1,1])A(cyl(.05,.05,2.5+(t<0?0:.4),6),TM(x+t*1.7,1.25,z+s*3.2),'#d8d4c8',{q:[.5,.3,0]});for(let k=0;k<12;k++)A(bb(2.0,.02,.29),TM(x,2.72,z-3.2+(k+.5)*.533,0,0,.13),k%2?'#f0e8d6':c);A(rbox(.42,.46,2.7,.03),TM(x-1.1,.46,z),'#9a6a3c');A(bb(.50,.03,2.8),TM(x-1.1,.95,z),'#c69a62');
   for(let k=0;k<16;k++){const Z=z-2.4+(k%8)*.68,X=x-1.25+(k>7?.32:0);if(i===0){A(sph(.10,10,7),TM(X,1.07,Z),k%3?'#2a63a8':'#f2efe6',{q:[.15,0,0]})}else if(i===2||i===4)A(sph(.13,10,7),TM(X,1.10,Z,0,0,0,1,.9,1.25),k%2?'#e0b52a':'#6f9a3a',{q:[.55,0,0]});else A(rbox(.12,.09+r()*.07,.16,.02),TM(X,1.10,Z),pick2(['#c1332a','#e0a62a','#2f6f9a','#e9e4d6','#3b7a4a','#8d979b'],r),{q:[.4,.2,0]})}sign([0,4,8,3,18][i],x-1.92,2.36,z,-PI/2,3.6,.62);SOLB.push([x-1.7,z-3,x+1.8,z+3,2.7])}
  // lamps, and strings of flags between them
- for(const x of[22,41,60])for(const z of[L.z0+2,(L.z0+L.z1)/2,L.z1-2]){if(z===(L.z0+L.z1)/2&&x===41)continue;A(cyl(.07,.10,7,8),TM(x-2.6,3.5,z),'#3f4a50',{q:[.5,.6,0]});A(rbox(.5,.10,.25,.03),TM(x-2.6,7.0,z),'#e8e6dc',{q:[.4,.2,0]});SOLC.push([x-2.6,z,.16])}
+ for(const x of[22,41,60])for(const z of[L.z0+2,(L.z0+L.z1)/2,L.z1-2]){if(z===(L.z0+L.z1)/2&&x<60)continue;A(cyl(.07,.10,7,8),TM(x-2.6,3.5,z),'#3f4a50',{q:[.5,.6,0]});A(rbox(.5,.10,.25,.03),TM(x-2.6,7.0,z),'#e8e6dc',{q:[.4,.2,0]});SOLC.push([x-2.6,z,.16])}
  for(const z of[134,150.5,167])for(let k=0;k<3;k++){const x0=[9.5,19.4,38.4][k],x1=[19.4,38.4,57.4][k],n=Math.round((x1-x0)/1.1);let l=null;for(let i=0;i<=n;i++){const u=i/n,x=lerp(x0,x1,u),y=6.2-Math.sin(u*PI)*1.1;if(l){A(cyl(.008,.008,hyp(x-l[0],y-l[1]),3),TM((x+l[0])/2,(y+l[1])/2,z,0,0,Math.atan2(y-l[1],x-l[0])+PI/2),'#3a342c');FLAGS.push([(x+l[0])/2,(y+l[1])/2-.02,z,.34,['#c93d28','#f0c040','#17807f','#f4ecd8','#d86a2a'][(i+k)%5]])}l=[x,y]}}}
 // ---- old garages where one buys blind
 const GAR=[];function garages(G,r){const q=[.94,0,0],A=(g,m,c,o)=>add(G,g,m,c,o||{q}),x=-16.5,n=7;GAR.length=0;for(let i=0;i<n;i++){const z=74+i*4.4,c=pick2(['#c9a088','#b98c74','#c4b49a','#a9958a'],r),dc=['#4f6a5a','#7a4a34','#3f5f78','#8a8f8c','#6a5a3c','#5a3a3a','#3c6a6a'][i];A(bb(3.2,1.55,2.2),TM(x,1.55,z),c,{q:[.93,0,0]});A(rbox(3.4,.10,2.26,.03),TM(x,3.16,z,0,0,-.03),'#6b6660');A(bb(.06,1.28,1.62),TM(x+3.18,1.30,z),dc,{q:[.6,.45,0]});for(const s of[-1,1]){for(let k=0;k<5;k++)A(bb(.02,1.2,.02),TM(x+3.25,1.30,z+s*(.12+k*.34)),mixc(dc,'#1a1410',.25),{q:[.6,.45,0]})}A(bb(.03,1.28,.02),TM(x+3.25,1.30,z),'#1a1410');A(rbox(.05,.10,.09,.02),TM(x+3.30,1.15,z+.1),'#c9a43a',{q:[.3,.9,0]});GAR.push([x+3.3,z,i])}SOLB.push([x-3.4,71.6,x+3.3,74+n*4.4-2.0,3.2])}
@@ -1679,11 +1697,11 @@ async function buildTown(tick){RK='baz';palSet('baz');clearMap();SOLB.length=SOL
  for(let z=ZA+8;z<ZB;z+=26){if(!(z>YD.g0-3&&z<YD.g1+3))lampPost(G,-ROAD-.7,z,1);if(!(z+13>LOT.g0-3&&z+13<LOT.g1+3))lampPost(G,ROAD+.7,z+13,-1)}
  // benches, bins, flower beds
  for(let i=0;i<26;i++){const s=i%2?-1:1,z=ZA+14+i*17.3,x=s*(WALK-.55);if(s<0?(z>YD.g0-2&&z<YD.g1+2||z>70&&z<106):(z>LOT.g0-2&&z<LOT.g1+2))continue;if(i%3){for(let k=0;k<4;k++)add(G,bb(.05,.02,.75),TM(x+(k-1.5)*.12,.56,z),'#9a6a3c',{q:[.7,0,0]});for(const e of[-1,1])add(G,bb(.22,.22,.03),TM(x,.33,z+e*.6),'#2c3a40',{q:[.5,.6,0]})}else{add(G,rbox(.36,.20,1.0,.05),TM(x,.30,z),'#cfc6b4',{q:[.9,0,0]});for(let k=0;k<14;k++)add(G,sph(.10+r()*.06,6,5),TM(x+(r()-.5)*.5,.58+r()*.1,z+(r()-.5)*1.7),pick2(['#c8402c','#e0a62a','#d86a8a','#4a7a34','#4a7a34','#f2efe6'],r),{q:[.9,0,0]})}SOLC.push([x,z,.4])}
- const m=new T3.Mesh(bake(G),plsMat());m.castShadow=m.receiveShadow=true;m.matrixAutoUpdate=false;m.frustumCulled=false;WG.add(m);WORLD=m;const sm=new T3.Mesh(joinG(SGN),signMat());sm.receiveShadow=true;sm.matrixAutoUpdate=false;WG.add(sm);tick&&tick(.55);await rest();
+ const m=new T3.Mesh(bake(G),plsMat());m.castShadow=m.receiveShadow=true;m.matrixAutoUpdate=false;m.frustumCulled=false;WG.add(m);WORLD=m;for(const l of LIFT){const q=l[2]=new T3.Mesh(bake(l[1]),m.material);q.castShadow=q.receiveShadow=true;q.matrixAutoUpdate=false;WG.add(q)}const sm=new T3.Mesh(joinG(SGN),signMat());sm.receiveShadow=true;sm.matrixAutoUpdate=false;WG.add(sm);tick&&tick(.55);await rest();
  // trees: a row at each side of the road, a big mulberry in the yard, gardens behind
  const lt=TEX.leaf2.t,TR=[[],[],[],[]],put=(k,x,z,s,so)=>{TR[k].push({x,y:-.05,z,s:s||.85+r()*.35,r:r()*6});if(so!==0)SOLC.push([x,z,.26*(s||1)])};
  for(let z=ZA+4;z<ZB;z+=13)for(const s of[-1,1]){const Z=z+(s>0?6.5:0);if(s<0&&(Z>YD.g0-3&&Z<YD.g1+3||Z>69&&Z<106))continue;if(s>0&&Z>LOT.g0-4&&Z<LOT.g1+4)continue;put(Z%4<2?0:2,s*(WALK-1.0),Z,.62+r()*.14)}
- put(2,-31.5,-8.5,1.0);put(3,-12.2,-4.4,.8);put(3,-29.3,5.4,.8);put(0,64,152,1.05);put(2,13.5,124,.8);put(2,13.5,178,.8);
+ put(2,-31.5,-8.5,1.0);put(3,-11.4,-23.2,.8);put(3,-29.3,5.4,.8);put(0,64,152,1.05);put(2,13.5,124,.8);put(2,13.5,178,.8);
  for(let i=0;i<120;i++){const s=r()<.5?-1:1,z=-130+r()*440,x=s*(24+Math.pow(r(),1.3)*110);if(SOLB.some(b=>x>b[0]-3&&x<b[2]+3&&z>b[1]-3&&z<b[3]+3)||x<0&&x>-49&&z>-39&&z<11||x>0&&x<75&&z>117&&z<185)continue;put(r()<.45?1:r()*4|0,x,z,.8+r()*.5,0)}
  const lm=leafMat(lt,{k:'tr'}),wm=woodMat();TR.forEach((l,k)=>{const t=treeGeo(k);if(l.length)scatter(l,[[t.leaf,lm],[t.wood,wm]],null,{mx:70,c:60})});
  {const p=[],nn=[],u=[],c=[],b=[],ix=[];TR.forEach((l,k)=>{if(!l.length)return;const g=impGeo(k),P=g.attributes.position,N=g.attributes.normal,U=g.attributes.uv,C=g.attributes.color;for(const q of l){const M=TM(q.x,q.y,q.z,0,q.r,0,q.s),o=p.length/3;for(let i=0;i<P.count;i++){V1.fromBufferAttribute(P,i).applyMatrix4(M);V2.fromBufferAttribute(N,i);p.push(V1.x,V1.y,V1.z);nn.push(V2.x,V2.y,V2.z);u.push(U.getX(i),U.getY(i));c.push(C.getX(i),C.getY(i),C.getZ(i));b.push(q.x,q.y,q.z,0)}for(let i=0;i<g.index.count;i++)ix.push(o+g.index.getX(i))}});const im=new T3.Mesh(geoF(p,nn,ix,[['uv',u,2],['color',c,3],['tb',b,4]]),leafMat(impostors(lt),{k:'im',im:1,at:.4}));im.frustumCulled=false;WG.add(im)}
@@ -1764,8 +1782,8 @@ class Job{constructor(v,k,o){Object.assign(this,o||{});this.v=v;this.c=v.c;this.
   if(k==='paint'){srgb(this.col,U.uNew.value);this.cv=1;if(this.full&&c.pd){/* new paint over new paint */srgb(c.nc||c.col,U.uCol.value);U.uAge.value=0;for(const i of this.T.L)v.md[i*4+3]=0;v.mt.needsUpdate=true}}
   this.n0=this.rem()||1;if(k==='dent')this.nextDent()}
  // how much is still to do, also by sides
- rem(){const m=this.v.md,T=this.T,k=this.k,S=this.sd=[0,0,0,0,0],P0=T.P,D=T.D;if(k==='dent'){this.n0=this.n0||this.c.dn.length;return this.c.dn.reduce((a,d)=>a+d.h,0)}if(k==='motor'||k==='wheel')return 1;let s=0;const L=T.L;for(let e=0;e<L.length;e+=2){const i=L[e];if(T.K[i]!==3)continue;const j=i*4;let q=0;if(k==='wash'||k==='polish')q=m[j+1];else if(k==='sand')q=m[j];else if(k==='paint')q=this.full?(T.PT[i]?255-m[j+3]:0):m[j+2]>60?255-m[j+3]:0;if(q<26)continue;s+=q;const x=D[i*3],y=D[i*3+1],z=D[i*3+2],ax=abs(x),ay=abs(y),az=abs(z);S[ay>ax&&ay>az?4:ax>az?(x>0?2:3):z>0?0:1]+=q}return s}
- get R(){const up=ST.up;return{wash:.30+.10*(up.jet|0),sand:.17,paint:.25+.075*(up.gun|0),polish:.27}[this.k]}
+ rem(){const m=this.v.md,T=this.T,k=this.k,S=this.sd=[0,0,0,0,0],P0=T.P,D=T.D;if(k==='dent'){this.n0=this.n0||this.c.dn.length;return this.c.dn.reduce((a,d)=>a+d.h,0)}if(k==='motor'||k==='wheel')return 1;let s=0;const L=T.L,RU=k==='sand'||k==='paint'&&!this.full?this.c.ru:null;if(RU)for(const u of RU)u.w8=0;for(let e=0;e<L.length;e+=RU?1:2){const i=L[e];if(T.K[i]!==3)continue;const j=i*4;let q=0;if(k==='wash'||k==='polish')q=m[j+1];else if(k==='sand')q=m[j];else if(k==='paint')q=this.full?(T.PT[i]?255-m[j+3]:0):m[j+2]>60?255-m[j+3]:0;if(q<26)continue;s+=q;if(RU){let b=null,bd=9;for(const u of RU){const d=hyp(P0[i*3]-u.x,P0[i*3+1]-u.y,P0[i*3+2]-u.z);if(d<bd){bd=d;b=u}}if(b)b.w8+=q}const x=D[i*3],y=D[i*3+1],z=D[i*3+2],ax=abs(x),ay=abs(y),az=abs(z);S[ay>ax&&ay>az?4:ax>az?(x>0?2:3):z>0?0:1]+=q}return s}
+ get R(){const up=ST.up;return{wash:.33+.10*(up.jet|0),sand:.175,paint:this.full?.30+.08*(up.gun|0):.175,polish:.32}[this.k]}
  // one moment with the finger on the car
  drag(x,y,dt){if(this.fin||this.end)return;this.up=0;const v=this.v,k=this.k;if(k==='dent'||k==='motor'||k==='wheel')return;const H=hitCar(v,x,y);this.hx=x;this.hy=y;if(!H){this.on=0;this.miss=1;return}this.miss=0;this.on=1;this.H=H;const f0=dt*60,PT=this.T.PT;
   if(k==='wash')brush(v,H.p,H.n,this.R,(m,j,w2)=>{const a=m[j+1];if(a>0)m[j+1]=Math.max(0,a-(10+w2*52)*f0);return 0});
@@ -1778,8 +1796,10 @@ class Job{constructor(v,k,o){Object.assign(this,o||{});this.v=v;this.c=v.c;this.
    else if(k==='paint'){const c=v.U.uNew.value;for(let i=0;i<2;i++)PF.add(p.x+n.x*.18,p.y+n.y*.18,p.z+n.z*.18,-n.x*.6+(rnd()-.5)*.7,-n.y*.6+(rnd()-.5)*.7,-n.z*.6+(rnd()-.5)*.7,.5,.07,.7,.20,c.x**2.2,c.y**2.2,c.z**2.2,{})}
    else if(k==='polish'&&rnd()<.16)FL2.add(p.x+(rnd()-.5)*.3,p.y+(rnd()-.5)*.2,p.z+(rnd()-.5)*.3)}}
  step(dt){this.t+=dt;this.up+=dt;const k=this.k,v=this.v;if(k==='dent')return this.dentStep(dt);if(k==='motor'||k==='wheel')return;
-  if((this.rt_-=dt)<0){this.rt_=.22;const s=this.rem();this.p=clamp(1-s/this.n0,0,1);if(!this.fin&&!this.end&&this.p>(k==='sand'?.93:.94)){this.fin=.0001}}
+  if((this.rt_-=dt)<0){this.rt_=.22;const s=this.rem();this.p=clamp((1-s/this.n0)/.84,0,1);if(!this.fin&&!this.end&&this.p>=1){this.fin=.0001}}
   if(this.fin){this.fin+=dt;const m=v.md,L=this.T.L,PT=this.T.PT,q=dt*620;for(let e=0;e<L.length;e++){const j=L[e]*4;if(k==='wash'||k==='polish')m[j+1]=Math.max(0,m[j+1]-q);else if(k==='sand'){if(m[j]>0){m[j]=Math.max(0,m[j]-q);m[j+2]=Math.min(255,m[j+2]+q)}}else if(k==='paint'&&PT[L[e]]&&(this.full||m[j+2]>0))m[j+3]=Math.min(255,m[j+3]+q)}v.mt.needsUpdate=true;this.p=1;if(this.fin>.45){this.fin=0;this.done()}}
+  // rusty spots: the camera looks at the next one from near
+  if(!this.end&&(k==='sand'||k==='paint'&&!this.full)){let b=this.cu;const R=this.c.ru;if(!b||!R.includes(b)||b.w8<this.n0*.02&&this.up>.12){b=R.reduce((a,u)=>(u.w8||0)>(a?a.w8:0)?u:a,null)}if(b&&(this.up>.12||this.cu!==b||!this.cd)){this.cu=b;const a=v.root.rotation.y+Math.atan2(b.nx,b.nz)+.22,e=wrap(a-CM.o.y);this.cd=abs(e)<.05;CM.o.y+=e*(1-Math.exp(-4*dt));CM.o.x=damp(CM.o.x,b.ny>.6?.7:.22,3,dt);CM.o.d=damp(CM.o.d,3.5,3,dt)}return}
   // nobody touches: the camera goes round to the side with the most work
   if(!this.end&&this.up>.45&&this.sd&&!ORB.free){let b=0;for(let i=1;i<5;i++)if(this.sd[i]>this.sd[b])b=i;const s=this.sd;if(s[b]>this.n0*.01){const a=v.root.rotation.y+[0,PI,PI/2,-PI/2,0][b],want=b===4?CM.o.y:a+.42*(b<2?1:-1),cur=this.side(CM.o.y);if(b===4||this.sd[cur]<s[b]*.35||this.lst!=null&&this.lst!==b){if(b!==4)CM.o.y+=wrap(want-CM.o.y)*(1-Math.exp(-2.2*dt));CM.o.x=damp(CM.o.x,b===4?.95:.26,2.2,dt)}this.lst=b}}}
  side(y){const a=wrap(y-this.v.root.rotation.y);return abs(a)<PI/4?0:abs(a)>PI*.75?1:a>0?2:3}
@@ -1868,6 +1888,236 @@ moon:'M14 2a10 10 0 1 0 8 14A9 9 0 0 1 14 2z'};
 const ic=k=>`<svg viewBox="0 0 24 24"><path fill-rule="evenodd" d="${ICO[k]||ICO.car}"/></svg>`;
 let LG=0;const MISS=new Set(),TR={
 //TR
+"Street trader":["Ko‘cha savdogari", "Уличный торговец"],
+"Yard owner":["Hovli egasi", "Хозяин двора"],
+"Car dealer":["Avtosavdogar", "Автоторговец"],
+"Known dealer":["Taniqli savdogar", "Известный торговец"],
+"Big dealer":["Katta savdogar", "Крупный дилер"],
+"Car baron":["Mashina baroni", "Автобарон"],
+"Legend of the bazaar":["Bozor afsonasi", "Легенда базара"],
+"Scanner":["Skaner", "Сканер"],
+"Strong water jet":["Kuchli suv purkagich", "Мощная мойка"],
+"Wide spray gun":["Keng bo‘yoq purkagich", "Широкий краскопульт"],
+"Better hammer":["Zo‘r bolg‘a", "Хороший молоток"],
+"One more place":["Yana bitta joy", "Ещё одно место"],
+"Sign at the road":["Yo‘l bo‘yida reklama", "Вывеска у дороги"],
+"Washer boy":["Yuvuvchi bola", "Мойщик"],
+"Salesman":["Sotuvchi", "Продавец"],
+"Tow truck":["Evakuator", "Эвакуатор"],
+"Body master":["Kuzov ustasi", "Кузовщик"],
+"Small car for the city":["Shahar uchun kichik mashina", "Маленькая машина для города"],
+"Car for the family":["Oila uchun mashina", "Машина для семьи"],
+"Car for work":["Ish uchun mashina", "Машина для работы"],
+"Something fast":["Tez mashina", "Что-нибудь быстрое"],
+"Something to show off":["Ko‘z-ko‘z qilishga", "Чтобы все смотрели"],
+"Electric car":["Elektromobil", "Электромобиль"],
+"Strong car for bad roads":["Yomon yo‘lga kuchli mashina", "Крепкая машина для плохих дорог"],
+"Any car that drives":["Yursa bo‘ldi", "Любая, лишь бы ехала"],
+"Clean car without faults":["Toza, nuqsonsiz mashina", "Чистая машина без проблем"],
+"A buyer is coming: %1":["Xaridor kelmoqda: %1", "Идёт покупатель: %1"],
+"Good car. I tell you everything.":["Yaxshi mashina. Hammasini aytaman.", "Хорошая машина. Всё расскажу."],
+"Look as long as you like.":["Xohlagancha ko‘ring.", "Смотрите сколько хотите."],
+"Best car of the bazaar! Trust me!":["Bozordagi eng zo‘ri! Menga ishoning!", "Лучшая на базаре! Верьте мне!"],
+"Like new! Only an old teacher drove it!":["Yap-yangi! Faqat keksa o‘qituvchi haydagan!", "Как новая! Ездил только старый учитель!"],
+"Take it quickly, I need the money!":["Tez oling, pul kerak!", "Берите скорее, деньги нужны!"],
+"I leave today. Make me an offer!":["Bugun ketaman. Narx ayting!", "Сегодня уезжаю. Предлагайте цену!"],
+"This is not a toy. Cash only.":["Bu o‘yinchoq emas. Faqat naqd.", "Это не игрушка. Только наличные."],
+"You will not find a better one.":["Bundan yaxshisini topolmaysiz.", "Лучше не найдёте."],
+"Hello, child. It served me 20 years.":["Salom, bolam. Menga 20 yil xizmat qildi.", "Здравствуй, сынок. Служила мне 20 лет."],
+"Come, have a look, dear.":["Keling, bir ko‘ring.", "Подходите, посмотрите."],
+"New level!":["Yangi daraja!", "Новый уровень!"],
+"condition %1% or better":["holati %1% yoki yaxshiroq", "состояние от %1%"],
+"condition %1%":["holati %1%", "состояние %1%"],
+"Rust":["Zang", "Ржавчина"],
+"Dents":["Pachoqlar", "Вмятины"],
+"Old paint":["Eski bo‘yoq", "Старая краска"],
+"Bald tyres":["Silliq shinalar", "Лысые шины"],
+"Dirty":["Kir", "Грязная"],
+"Hidden filler":["Yashirin shpaklyovka", "Скрытая шпаклёвка"],
+"Weak battery":["Akkumulyator kuchsiz", "Слабый аккумулятор"],
+"Bad spark plugs":["Svechalar yomon", "Плохие свечи"],
+"Clogged filter":["Filtr tiqilgan", "Забитый фильтр"],
+"Belt slips":["Remen sirpanadi", "Ремень скользит"],
+"Radiator leaks":["Radiator oqadi", "Течёт радиатор"],
+"Weak brakes":["Tormoz kuchsiz", "Слабые тормоза"],
+"Mileage was turned back":["Probeg orqaga burilgan", "Пробег скручен"],
+"Enough looking. Buy or go!":["Bo‘ldi ko‘rish. Oling yoki boring!", "Хватит смотреть. Берите или идите!"],
+"Tap on faults. Use the tools.":["Nuqsonni bosing. Asboblardan foydalaning.", "Нажимайте на дефекты. Есть инструменты."],
+"Look":["Ko‘rish", "Осмотреть"],
+"Magnet":["Magnit", "Магнит"],
+"Start it":["Yurgiz", "Завести"],
+"Slide the <em>magnet</em> over the car":["<em>Magnitni</em> mashina ustida yuriting", "Ведите <em>магнитом</em> по машине"],
+"<em>Start</em> the motor and listen":["Motorni <em>yurgizib</em> eshiting", "<em>Заведите</em> мотор и слушайте"],
+"No place in your yard":["Hovlida joy yo‘q", "Во дворе нет места"],
+"Buy the scanner in your office":["Skanerni ofisda sotib oling", "Купите сканер в офисе"],
+"The scanner found nothing.":["Skaner hech narsa topmadi.", "Сканер ничего не нашёл."],
+"Slide the <em>magnet</em> over the car: it beeps where metal is missing":["<em>Magnitni</em> yuriting: temir yo‘q joyda signal beradi", "Ведите <em>магнитом</em>: где нет металла, он пищит"],
+"Oh... I did not know that!":["Voy... bilmagan ekanman!", "Ой... я и не знал!"],
+"The motor sounds good.":["Motor ovozi yaxshi.", "Мотор звучит хорошо."],
+"Shake!":["Qo‘l tashla!", "По рукам!"],
+"Hm...":["Hm...", "Хм..."],
+"Ah, you ruin me!":["Voy, xonavayron qildingiz!", "Ох, вы меня разорите!"],
+"My children will be hungry!":["Bolalarim och qoladi-ku!", "Дети голодные останутся!"],
+"Well... for you.":["Mayli... siz uchun.", "Ну... только для вас."],
+"Oho, you know the price!":["Oho, narxni bilar ekansiz!", "Ого, вы знаете цену!"],
+"Expensive... but good.":["Qimmat... lekin yaxshi.", "Дорого... но хорошая."],
+"All right, all right.":["Xo‘p, xo‘p.", "Ладно, ладно."],
+"Are you joking?":["Hazillashyapsizmi?", "Вы шутите?"],
+"Not for this money!":["Bu pulga emas!", "Не за эти деньги!"],
+"Good price! Every next shake is a <em>risk</em>":["Narx yaxshi! Keyingi har qo‘l tashlash — <em>xavf</em>", "Хорошая цена! Дальше — <em>риск</em>"],
+"Hm... yes, that is true.":["Hm... ha, to‘g‘ri.", "Хм... да, это правда."],
+"You have sharp eyes!":["Ko‘zingiz o‘tkir ekan!", "Глаз у вас острый!"],
+"Well... it is an old car.":["Endi... eski mashina-da.", "Ну... машина старая."],
+"Thank you, you are honest.":["Rahmat, halol ekansiz.", "Спасибо, вы честный."],
+"You wanted to cheat me!":["Meni aldamoqchi bo‘ldingiz!", "Вы хотели меня обмануть!"],
+"Hm. Fine then.":["Hm. Bo‘pti.", "Хм. Ну ладно."],
+"My last word. Deal!":["Oxirgi so‘zim. Kelishdik!", "Последнее слово. Договорились!"],
+"That is enough! Good-bye!":["Yetar! Xayr!", "Хватит! До свидания!"],
+"No deal":["Kelishilmadi", "Не договорились"],
+"Not enough money":["Pul yetmaydi", "Не хватает денег"],
+"Press <em>Shake</em> when the needle is in the green":["Chiziq yashilda turganda <em>qo‘l tashlang</em>", "Жмите, когда стрелка в <em>зелёном</em>"],
+"It is yours!":["Endi sizniki!", "Теперь она ваша!"],
+"Bought for %1":["%1 ga olindi", "Куплена за %1"],
+"Send it home":["Uyga jo‘natish", "Отправить домой"],
+"Drive to your yard":["Hovliga haydash", "Ехать во двор"],
+"The <em>brakes</em> are weak: brake early!":["<em>Tormoz</em> kuchsiz: oldinroq bosing!", "<em>Тормоза</em> слабые: тормозите раньше!"],
+"Just right!":["Aynan o‘zi!", "То, что надо!"],
+"Not what they want":["Xohlagani emas", "Не то, что ищут"],
+"Fine":["Bo‘ladi", "Подойдёт"],
+"Shake in the green: the price goes <em>up</em>":["Yashilda bosing: narx <em>oshadi</em>", "Жмите в зелёном: цена <em>растёт</em>"],
+"Wash":["Yuvish", "Помыть"],
+"Open the old filler":["Eski shpaklyovkani ochish", "Снять шпаклёвку"],
+"Hammer out the dents":["Pachoqlarni tekislash", "Выправить вмятины"],
+"Sand and cover the rust":["Zangni tozalab bo‘yash", "Убрать ржавчину"],
+"Repair the motor":["Motorni tuzatish", "Починить мотор"],
+"New tyres":["Yangi shinalar", "Новые шины"],
+"Polish":["Yaltiratish", "Полировка"],
+"Wash it first":["Avval yuving", "Сначала помойте"],
+"New colour":["Yangi rang", "Новый цвет"],
+"Dents and rust first":["Avval pachoq va zang", "Сначала вмятины и ржавчина"],
+"Wheel rims":["Disklar", "Диски"],
+"Free":["Bepul", "Бесплатно"],
+"Salesman sells it":["Sotuvchi sotadi", "Продаёт продавец"],
+"No, I sell it myself":["Yo‘q, o‘zim sotaman", "Нет, продам сам"],
+"Repair it: the car becomes <em>dearer</em>":["Tuzating: mashina <em>qimmatlashadi</em>", "Чините: машина <em>дорожает</em>"],
+"Dents were under it!":["Tagida pachoq bor ekan!", "Под ней были вмятины!"],
+"Slide your finger over the car":["Barmoqni mashina ustida yuriting", "Водите пальцем по машине"],
+"Hit when the ring closes on the dent":["Halqa yopilganda uring", "Бейте, когда кольцо сожмётся"],
+"Sand the rust":["Zangni tozalash", "Зачистить ржавчину"],
+"Rub every rusty spot":["Har bir zangni ishqalang", "Трите каждое ржавое пятно"],
+"Cover with paint":["Bo‘yash", "Закрасить"],
+"Spray evenly over the car":["Bir tekis purkang", "Красьте ровно"],
+"Rub until it shines":["Yaltiraguncha ishqalang", "Трите до блеска"],
+"Hit!":["Ur!", "Бей!"],
+"Done!":["Tayyor!", "Готово!"],
+"Perfect!":["Ideal!", "Идеально!"],
+"Good!":["Yaxshi!", "Хорошо!"],
+"Too tight!":["Juda qattiq!", "Перетянуто!"],
+"Too loose!":["Juda bo‘sh!", "Слабо!"],
+"Weak":["Kuchsiz", "Слабо"],
+"Missed!":["Tegmadi!", "Мимо!"],
+"Shows motor faults, real mileage":["Motor nuqsoni va asl probegni ko‘rsatadi", "Видит проблемы мотора и пробег"],
+"You wash faster":["Tezroq yuvasiz", "Моете быстрее"],
+"You paint faster":["Tezroq bo‘yaysiz", "Красите быстрее"],
+"One blow does more":["Bitta zarba kuchliroq", "Удар сильнее"],
+"Room for one more car":["Yana bitta mashinaga joy", "Место ещё для одной машины"],
+"More buyers come":["Ko‘proq xaridor keladi", "Больше покупателей"],
+"Washes all your cars at night":["Kechasi hamma mashinani yuvadi", "Ночью моет все машины"],
+"Sells the cars you choose at night":["Tanlagan mashinangizni kechasi sotadi", "Ночью продаёт выбранные машины"],
+"Brings bought cars home for free":["Mashinani uyga bepul olib keladi", "Бесплатно везёт машины домой"],
+"Repairs dents and rust at night":["Kechasi pachoq va zangni tuzatadi", "Ночью чинит вмятины и ржавчину"],
+"Tools":["Asboblar", "Улучшения"],
+"Orders":["Buyurtmalar", "Заказы"],
+"Collection":["Kolleksiya", "Коллекция"],
+"Give":["Berish", "Отдать"],
+"The washer boy washed %1 cars":["Yuvuvchi %1 ta mashina yuvdi", "Мойщик помыл машин: %1"],
+"The body master repaired %1":["Kuzov ustasi tuzatdi: %1", "Кузовщик починил: %1"],
+"The salesman sold %1":["Sotuvchi sotdi: %1", "Продавец продал: %1"],
+"A buyer found what you did not tell":["Xaridor yashirganingizni topdi", "Покупатель нашёл, что вы скрыли"],
+"Rent and light":["Ijara va chiroq", "Аренда и свет"],
+"Dearer cars come to the bazaar. New things in the office.":["Bozorga qimmatroq mashinalar keladi. Ofisda yangi narsalar bor.", "На базар приедут машины дороже. В офисе новинки."],
+"Your uncle gave you his old car. Repair and sell it!":["Amakingiz eski mashinasini berdi. Tuzating va soting!", "Дядя отдал вам старую машину. Почините и продайте!"],
+"A closed garage is for sale today!":["Bugun yopiq garaj sotiladi!", "Сегодня продают закрытый гараж!"],
+"There are orders in your office":["Ofisda buyurtmalar bor", "В офисе есть заказы"],
+"Game":["O‘yin", "Игра"],
+"Start anew":["Boshidan", "Заново"],
+"Menu":["Menyu", "Меню"],
+"Park":["Qo‘yish", "Парковка"],
+"Get out":["Tushish", "Выйти"],
+"Sell":["Sotish", "Продать"],
+"Later":["Keyin", "Потом"],
+"Come back later!":["Keyinroq keling!", "Приходите позже!"],
+"Drive":["Haydash", "Поехать"],
+"Repair":["Tuzatish", "Чинить"],
+"Office":["Ofis", "Офис"],
+"Garage":["Garaj", "Гараж"],
+"Go to the <em>yellow car</em>. It is your first deal":["<em>Sariq mashinaga</em> boring. Birinchi savdo!", "Идите к <em>жёлтой машине</em>. Первая сделка!"],
+"Drive to <em>your yard</em>":["<em>Hovlingizga</em> haydang", "Езжайте в <em>свой двор</em>"],
+"Sit in your car":["Mashinangizga o‘tiring", "Садитесь в машину"],
+"Go to your car and <em>repair</em> it":["Mashinaga borib <em>tuzating</em>", "Идите к машине и <em>чините</em>"],
+"<em>Sell</em> the car to the buyer":["Mashinani xaridorga <em>soting</em>", "<em>Продайте</em> машину покупателю"],
+"A buyer is coming!":["Xaridor kelmoqda!", "Идёт покупатель!"],
+"Now go to the <em>bazaar</em> for the next car":["Endi keyingi mashinaga — <em>bozorga</em>", "Теперь на <em>базар</em> за следующей"],
+"Repair your cars and wait for buyers. The <em>office</em> is by the vines":["Tuzating va xaridor kuting. <em>Ofis</em> uzumzor yonida", "Чините и ждите покупателей. <em>Офис</em> у винограда"],
+"A new dent!":["Yangi pachoq!", "Новая вмятина!"],
+"The motor is <em>too hot</em>: let it cool down":["Motor <em>qizib ketdi</em>: sovusin", "Мотор <em>перегрелся</em>: дайте остыть"],
+"Bazaar":["Bozor", "Базар"],
+"Home":["Uy", "Домой"],
+"%1 looks closer: “%2?”":["%1 yaqinroq qaradi: «%2?»", "%1 смотрит ближе: «%2?»"],
+"All":["Hammasi", "Всё"],
+"Asked":["So‘ragani", "Просит"],
+"Auto":["Avto", "Авто"],
+"Bargain":["Savdolash", "Торг"],
+"Beauty":["Chiroyli", "Красиво"],
+"Buy":["Olish", "Купить"],
+"Buy an old car, repair it with your own hands, sell it dearer.":["Eski mashina oling, o‘z qo‘lingiz bilan tuzating, qimmatga soting.", "Купите старую машину, почините своими руками, продайте дороже."],
+"Car bodies: CC BY 4.0, authors in SFX-LICENSE.txt":["Kuzovlar: CC BY 4.0, mualliflar SFX-LICENSE.txt da", "Кузова: CC BY 4.0, авторы в SFX-LICENSE.txt"],
+"Cars bought":["Olingan mashina", "Куплено машин"],
+"Cars sold":["Sotilgan mashina", "Продано машин"],
+"Closed garage":["Yopiq garaj", "Закрытый гараж"],
+"Cost you %1":["Sizga tushdi: %1", "Обошлась в %1"],
+"Day %1":["%1-kun", "День %1"],
+"Day %1 is over":["%1-kun tugadi", "День %1 окончен"],
+"Drive home":["Uyga haydash", "Ехать домой"],
+"Earned on cars":["Mashinadan foyda", "Заработано"],
+"Finish the day":["Kunni tugatish", "Закончить день"],
+"From level “%1”":["«%1» darajasidan", "С уровня «%1»"],
+"Good name":["Obro‘", "Репутация"],
+"Graphics":["Grafika", "Графика"],
+"He asks":["Narxi", "Просит"],
+"Hold":["Bosib tur", "Держи"],
+"Hold: unscrew the old part. Then hold again and let go in the green.":["Bosib turing: eskisini yeching. Yana bosib, yashilda qo‘yib yuboring.", "Держите: снимите старую деталь. Снова держите и отпустите в зелёном."],
+"Language":["Til", "Язык"],
+"Leave":["Ketish", "Уйти"],
+"Money":["Pul", "Деньги"],
+"Mount":["O‘rnatish", "Поставить"],
+"Next day":["Keyingi kun", "Следующий день"],
+"No":["Yo‘q", "Нет"],
+"No music":["Musiqasiz", "Без музыки"],
+"Nobody knows what stands inside. Wreck or treasure?":["Ichida nima borligini hech kim bilmaydi. Temir-tersakmi yo xazina?", "Никто не знает, что внутри. Хлам или сокровище?"],
+"Off":["O‘chiq", "Выкл"],
+"Paint":["Bo‘yash", "Покрасить"],
+"Play":["O‘ynash", "Играть"],
+"Ready":["Tayyor", "Готово"],
+"Saver":["Tejash", "Эконом"],
+"Say nothing":["Indamaslik", "Промолчать"],
+"Sound":["Ovoz", "Звук"],
+"Start anew?":["Boshidan boshlaysizmi?", "Начать заново?"],
+"Tap a red part. Hold to turn, let go in the green.":["Qizil qismni bosing. Bosib burang, yashilda qo‘ying.", "Нажмите красную деталь. Держите, отпустите в зелёном."],
+"Tell the truth":["Rostini aytish", "Сказать правду"],
+"Which car do you show?":["Qaysi mashinani ko‘rsatasiz?", "Какую машину покажете?"],
+"Yes":["Ha", "Да"],
+"You paid":["Siz bergansiz", "Вы заплатили"],
+"Your money, cars and yard will be lost.":["Pul, mashinalar va hovli yo‘qoladi.", "Деньги, машины и двор пропадут."],
+"km":["km", "км"],
+"km/h":["km/soat", "км/ч"],
+"until day %1":["%1-kungacha", "до дня %1"],
+"worth %1 now":["hozirgi narxi %1", "сейчас стоит %1"],
+"Not sold yet":["Hali sotilmagan", "Ещё не продана"],
+"Pause":["Pauza", "Пауза"],
+"Resume":["Davom etish", "Продолжить"],
+"Settings":["Sozlamalar", "Настройки"],
+//TR
 };
 const L=s=>{if(!LG)return s;const t=TR[s];if(!t){MISS.add(s);return s}return t[LG-1]},LF=(s,...a)=>L(s).replace(/%(\d)/g,(m,i)=>a[i-1]);
 function pickLang(){if(save.lang>=0)return LG=save.lang;const c=((TG&&TG.initDataUnsafe&&TG.initDataUnsafe.user&&TG.initDataUnsafe.user.language_code)||navigator.language||'en').slice(0,2);return LG=c==='uz'?1:/ru|kk|ky|tg|be|uk/.test(c)?2:0}
@@ -1912,7 +2162,7 @@ const WD={lot:[],my:new Map(),buy:[],bt:6,tr:[],inYard:1,skT:0,
  async models(L){L=[...new Set(L)];await rmReady(L);this.sharp(L)},
  async sharp(L){if(QUAL>2)return;for(const i of L){const s=CARS[i];if(!s||!s.rm||s.hiQ)continue;s.hiQ=1;await rmLoad(s.rm,1);await new Promise(r=>setTimeout(r,60));const M=model(i);if(rmq1('c_'+s.rm))mdLod(M,0)}},
  // the bazaar of today
- async makeLot(){for(const q of this.lot){q.v&&q.v.free();q.n&&q.n.kill()}this.lot=[];const L=mkLot(ST.day,ST.lv,ST.sid,save.me);if(ST.day===1)first(L);await this.models(L.map(q=>q.c.m).concat(ST.cars.map(c=>c.m)));const use=[1,2,6,7,11,12,16,3,8,13];L.forEach((q,i)=>{if(ST.gone.includes(i))return;q.i=i;q.p=use[i%use.length];q.v=new CarV(q.c);q.v.put(...LOTP[q.p]);q.pat=q.s.pat;this.lot.push(q)})},
+ async makeLot(){for(const q of this.lot){q.v&&q.v.free();q.n&&q.n.kill()}this.lot=[];const L=mkLot(ST.day,ST.lotL!=null?ST.lotL:ST.lv,ST.sid,save.me,ST.mc);if(ST.day===1)first(L);await this.models(L.map(q=>q.c.m).concat(ST.cars.map(c=>c.m)));const use=[1,2,6,7,11,12,16,3,8,13];L.forEach((q,i)=>{if(ST.gone.includes(i))return;q.i=i;q.p=use[i%use.length];q.v=new CarV(q.c);q.v.put(...LOTP[q.p]);q.pat=q.s.pat;this.lot.push(q)})},
  lotPeople(on){for(const q of this.lot){if(on&&!q.n&&!q.sold){const[x,z,a]=LOTP[q.p],n=q.n=new Npc(q.s.id),s=q.v.sp.W+.75;n.at(x+Math.cos(a)*s,z-Math.sin(a)*s+Math.cos(a)*.9,a+(q.i%3-1)*.4);n.hx=n.x;n.hz=n.z;n.hy=n.y}else if(!on&&q.n){q.n.kill();q.n=null}}},
  // a buyer comes in through the gate
  forSale(){return ST.cars.filter(c=>!(ME.car&&ME.car.c===c)&&!c.xy&&!(ACT&&ACT.c===c))},
@@ -1951,13 +2201,13 @@ const HD={mk:[],say:null,sayT:0,hT:0,hk:'',nt:[],
  at(p){Y4.copy(p).project(CAM);const f=Y6.copy(p).sub(CAM.position).dot(CAM.getWorldDirection(Y5))>0;return[(Y4.x*.5+.5)*w,(-.5*Y4.y+.5)*h,f]},
  marks(L2){let n=0;for(const q of L2){if(n>=this.mk.length)break;const d=this.mk[n++];let[x,y,f]=this.at(q.p);if(!f){x=w-x;y=h}const t0=h>w?170:112,b0=h>w?250:70,ed=x<40||x>w-40||y<t0||y>h-b0;const c='mk '+(q.c||'')+(ed?' ed':''),H=ic(q.k)+(q.t||'');if(d._k!==H){d._k=H;d.innerHTML=H;d._w=0}if(d.className!==c)d.className=c;d.style.display='';if(!d._w)d._w=d.offsetWidth;const hw=d._w/2;x=clamp(x,hw+8,w-hw-8);y=clamp(y,t0,h-b0);d.style.transform=`translate(${(x-hw+18).toFixed(1)}px,${(y+Math.sin(rt*4.5+n)*3).toFixed(1)}px)`}for(;n<this.mk.length;n++)if(this.mk[n].style.display!=='none')this.mk[n].style.display='none'},
  speak(n,t,d){if(!n)return;this.sm=n;this.sayT=d||2.4;this.say.textContent=L(t);cls(this.say,'on',1);SFX.say()},
- hint(t,d,al){const n=save.hn[t]||0;if(!al&&n>=2)return;if(this.hk===t&&this.hT>0){this.hT=Math.max(this.hT,.6);return}save.hn[t]=n+1;this.hk=t;this.hT=d||4.5;$('hint').innerHTML=L(t);cls($('hint'),'on',1)},
+ hint(t,d,al){const n=save.hn[t]||0;if(!al&&n>=2)return;if(this.hk===t&&this.hT>0){this.hT=Math.max(this.hT,.6);return}save.hn[t]=n+1;this.hk=t;this.hT=d||4.5;$('hint').innerHTML=L(t);this.hy=0;cls($('hint'),'on',1)},
  note(k,t){if(this.hT>1)return;this.hk='';this.hT=3.4;$('hint').innerHTML=t;cls($('hint'),'on',1)},
  hintOff(){this.hT=0;cls($('hint'),'on',0)},
  word(t,c){const e=$('word');e.className=c||'';e.textContent=t;void e.offsetWidth;e.classList.add('on')},
  cash(v){const e=$('cash');html(e,$m(ST.cash));if(v){e.classList.remove('up','dn');void e.offsetWidth;e.classList.add(v>0?'up':'dn')}},
  upd(dt){if(this.hT>0){this.hT-=dt;if(this.hT<=0)cls($('hint'),'on',0)}
-  if(this.sayT>0){this.sayT-=dt;if(this.sayT<=0||this.sm.dead)cls(this.say,'on',0),this.sayT=0;else{Y1.set(this.sm.x,2.02,this.sm.z);const[x,y,f]=this.at(Y1);const r=this.say.offsetWidth/2+8,R=ACT&&w>h?w-$('sh').offsetWidth-16:w;this.say.style.opacity=f?'':'0';this.say.style.transform=`translate(-50%,-100%) translate(${clamp(x,r,Math.max(r,R-r)).toFixed(1)}px,${clamp(y,h>w?150:110,h-120).toFixed(1)}px)`}}
+  if(this.sayT>0){this.sayT-=dt;if(this.sayT<=0||this.sm.dead)cls(this.say,'on',0),this.sayT=0;else{Y1.set(this.sm.x,2.02,this.sm.z);const[x,y,f]=this.at(Y1);if(!this.hy||(this.hyT-=dt)<0){this.hyT=.3;const g=$(this.hT>0?'hint':'goal').getBoundingClientRect();this.hy=g.bottom||60}const r=this.say.offsetWidth/2+8,R=ACT&&w>h?w-$('sh').offsetWidth-16:w;this.say.style.opacity=f?'':'0';this.say.style.transform=`translate(-50%,-100%) translate(${clamp(x,r,Math.max(r,R-r)).toFixed(1)}px,${clamp(y,this.hy+this.say.offsetHeight+12,h-120).toFixed(1)}px)`}}
   if((this.ut=(this.ut||0)-dt)<0){this.ut=.25;const H=Math.floor(ST.h),M=Math.floor((ST.h%1)*6)*10;html('day',`${ic(ST.h>18?'moon':'sun').replace('<svg','<svg style="width:20px;height:20px;color:var(--ye)"')}${H}:${M<10?'0':''}${M}<small>${LF('Day %1',ST.day)}</small>`);const q=LVLS[ST.lv],n=LVLS[ST.lv+1];const g=$('goal');html(g.firstElementChild,L(q.n)+(n?` · ${ST.x-q.x}/${n.x-q.x}`:''));g.querySelector('b').style.width=n?((ST.x-q.x)/(n.x-q.x)*100)+'%':'100%';if(ME.car){html('kmh',Math.round(abs(ME.car.s)*3.6)+`<small>${L('km/h')}</small>`)}cls($('kmh'),'hidden',!ME.car||!!ACT)}},
  btn(c){const b=$('bA');if(!c){cls(b,'off',1);this.bk='';return}const k=c.ic+c.t;if(this.bk!==k){this.bk=k;b.innerHTML=ic(c.ic)+`<span>${c.t}</span><span class="key">E</span>`}cls(b,'off',0);cls(b,'go',!!c.go)}};
 // ---- the sheet at the side (or below)
@@ -1998,7 +2248,7 @@ class Check{constructor(q){this.k='check';this.q=q;this.c=q.c;this.v=q.v;this.t=
 function closeAct(){ACT=null;SH.hide();CM.m='walk';ME.n.on=1;ME.n.fy=null;TOOL.set('');cls($('sh'),'off',1);$('ring').style.display='none';IN.x=IN.y=0;layT=0;nowSave()}
 let layT=0;
 // ================= THE HANDSHAKE =================
-function stand(v,A,B){const a=v.root.rotation.y,n=v.zf+1.0,x=v.root.position.x+Math.sin(a)*n,z=v.root.position.z+Math.cos(a)*n,px=Math.cos(a),pz=-Math.sin(a),k=.49;A.path=[];B.path=[];A.at(x-px*k,z-pz*k);B.at(x+px*k,z+pz*k);A.fy=null;B.fy=null;A.y=Math.atan2(px,pz);B.y=A.y+PI;A.doT=B.doT=0;const D=h>w?4.0:3.05,c=a-.42;CM.m='fix';CM.ff=0;CM.p0.set(x+Math.sin(c)*D,1.55,z+Math.cos(c)*D);CM.f0.set(x,1.12,z)}
+function stand(v,A,B){const a=v.root.rotation.y,n=v.zf+1.0,x=v.root.position.x+Math.sin(a)*n,z=v.root.position.z+Math.cos(a)*n,px=Math.cos(a),pz=-Math.sin(a),k=.49;A.path=[];B.path=[];A.at(x-px*k,z-pz*k);B.at(x+px*k,z+pz*k);A.fy=null;B.fy=null;A.y=Math.atan2(px,pz);B.y=A.y+PI;A.doT=B.doT=0;const D=h>w?4.0:3.05,c=a-.42;CM.m='fix';CM.ff=0;CM.p0.set(x+Math.sin(c)*D,1.55,z+Math.cos(c)*D);CM.f0.set(x,h>w?1.30:h<430?1.24:1.16,z)}
 class DealA{constructor(o){Object.assign(this,o);/* buy, c, v, n (the other one), D */this.k='deal';this.ms=0;this.pend=null;this.qn=0;ME.n.on=1;ME.x0=ME.x;ME.z0=ME.z;stand(this.v,ME.n,this.n);ME.x=ME.n.x;ME.z=ME.n.z;SHK.set(ME.n,this.n);ME.n.mood={smile:.4};this.n.mood={smile:.3};this.draw()}
  draw(){const D=this.D,c=this.c,B=this.buy;const cs=B?this.f.map(k=>`<button class="cd ${D.used.includes(k)?'used':''}" ${D.used.includes(k)?'disabled':''} data-a="arg:${k}">${ic(FIC[k]||k)}${L(FN[k])}</button>`).join(''):'';const cost=(c.bt||0)+(c.sp||0);
   const right=B?`<span>${L('He asks')}<b>${$m(D.ask)}</b></span>`:`<span>${L('You paid')}<b>${$m(cost)}</b></span>`;
@@ -2108,7 +2358,7 @@ function feed(){const k=(a,b)=>(KY[a]||KY[b]?1:0);let x=k('KeyD','ArrowRight')-k
 const PGF={f:{}};function page(H,f,wide){const p=$('pg');p.innerHTML=`<div class="card ${wide?'w':''}">${H}</div>`;PGF.f=f;cls(p,'hidden',0)}
 function pageOff(){cls($('pg'),'hidden',1);PGF.f={}}
 $('pg').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled)return;ac();const i=b.dataset.a.indexOf(':'),k=i<0?b.dataset.a:b.dataset.a.slice(0,i),v=i<0?'':b.dataset.a.slice(i+1);PGF.f[k]&&PGF.f[k](v)});
-const SHT={diag:'Shows every fault of the motor and the real mileage',jet:'You wash faster',gun:'You paint faster',ham:'One blow does more',yard:'Room for one more car',sign:'More buyers come',wash:'Washes all your cars at night',sale:'Sells the cars you choose at night',tow:'Brings bought cars home for free',body:'Repairs dents and rust at night'},SHI={diag:'scan',jet:'drop',gun:'gun',ham:'ham',yard:'car',sign:'up',wash:'drop',sale:'shake',tow:'taxi',body:'ham'};
+const SHT={diag:'Shows motor faults, real mileage',jet:'You wash faster',gun:'You paint faster',ham:'One blow does more',yard:'Room for one more car',sign:'More buyers come',wash:'Washes all your cars at night',sale:'Sells the cars you choose at night',tow:'Brings bought cars home for free',body:'Repairs dents and rust at night'},SHI={diag:'scan',jet:'drop',gun:'gun',ham:'ham',yard:'car',sign:'up',wash:'drop',sale:'shake',tow:'taxi',body:'ham'};
 const Office={t:'shop',open(t){this.t=t||this.t;ACT={k:'office',step(){},down(){},move(){},up(){}};cls($('ctl'),'hidden',1);this.draw()},close(){pageOff();ACT=null;cls($('ctl'),'hidden',0)},
  draw(){const t=this.t;const tb=[['shop','Tools'],['ord','Orders'],['book','Collection']];let B='';
   if(t==='shop')B=Object.keys(SHOP).map(k=>{const q=SHOP[k],mx=upMax(ST,k),lk=ST.lv<q.lv,p=upC(ST,k);return`<button class="it ${mx?'dn':lk||p>ST.cash?'no':''}" data-a="buy:${k}">${ic(lk?'lock':SHI[k])}<div class="t"><b>${L(q.n)}${q.mx?` ${ST.up[k]|0}/${q.mx}`:''}</b><small>${lk?LF('From level “%1”',L(LVLS[q.lv].n)):L(SHT[k])}</small></div><div class="v">${mx?ic('ok').replace('<svg','<svg style="width:22px;color:var(--gr)"'):lk?'':$m(p)}</div></button>`}).join('');
@@ -2124,7 +2374,7 @@ function evening(){if(mode!=='play')return;if(ME.car){ME.car.v.springs(.2,0,0,0)
  const rent=r5(15+ST.lv*40+ST.lv*ST.lv*18);if(ST.day>1){money(-Math.min(rent,Math.max(0,ST.cash)));add(L('Rent and light'),-rent)}
  for(const c of ST.cars){const v=WD.my.get(c.id);v&&v.dress()}const up=ST.lvUp;ST.lvUp=0;const Q=(t,v,c)=>`<span>${t}</span><b class="${c||''}">${v}</b>`;const pf=d.prof||0;
  const f=ST.day%5===0?'win':'';SFX[pf>0?'win':'star']();P.track&&P.track('bazaar-motors','day',1);page(`<h2>${LF('Day %1 is over',ST.day)}</h2>${up?`<div class="it hl">${ic('up')}<div class="t"><b>${L('New level!')} ${L(LVLS[ST.lv].n)}</b><small>${L('Dearer cars come to the bazaar. New things in the office.')}</small></div></div>`:''}<div class="sum">${Q(L('Cars sold'),d.sold)}${Q(L('Cars bought'),d.bought)}${Q(L('Earned on cars'),(pf>=0?'+':'−')+$m(abs(pf)),pf>=0?'pos':'neg')}${N.map(([t,v])=>Q(t,v==null?ic('ok').replace('<svg','<svg style="width:20px;margin-left:auto"'):(v>0?'+':'−')+$m(abs(v)),v<0?'neg':'pos')).join('')}${Q(L('Good name'),`${ST.rep}/100`,d.rep<0?'neg':'pos')}${Q(L('Money'),$m(ST.cash))}</div><div class="bs"><button class="big" data-a="next">${ic('sun')}${L('Next day')}</button></div>`,{next:()=>{SFX.click();nextDay()}});nowSave()}
-async function nextDay(){if(mode!=='eve')return;mode='wait';pageOff();$('cur').textContent=LF('Day %1',ST.day+1);await cur(1);ST.day++;ST.h=8.2;ST.gone=[];ST.d={in:0,out:0,sold:0,bought:0,rep:0,prof:0};let gift=0;if(!ST.cars.length&&ST.cash<900){const c=mkCar(ST.lv>1?18:1,ST.day*77+ST.sid,.62);c.id=ST.n++;c.bt=0;c.sp=0;c.slot=0;ST.cars.push(c);gift=1;ST.cash=Math.max(ST.cash,250)}newOrders();newGarage();WD.clearPeople();WD.lotPeople(0);WD.far=null;await WD.makeLot();WD.syncYard();for(const c of ST.cars){c.xy=null;WD.park(c)}home();WD.bt=9;sky(ST.h);step3D(.016);step3D(.016);nowSave();mode='play';await cur(0);$('cur').textContent='';if(gift)HD.note('',L('Your uncle gave you his old car. Repair and sell it!'));else if(ST.gar)HD.note('',L('A closed garage is for sale today!'));else if(ST.ord.length)HD.note('',L('There are orders in your office'))}
+async function nextDay(){if(mode!=='eve')return;mode='wait';pageOff();$('cur').textContent=LF('Day %1',ST.day+1);await cur(1);ST.day++;ST.h=8.2;ST.gone=[];ST.mc=Math.max(1500,ST.cash);ST.lotL=ST.lv;ST.d={in:0,out:0,sold:0,bought:0,rep:0,prof:0};let gift=0;if(!ST.cars.length&&ST.cash<900){const c=mkCar(ST.lv>1?18:1,ST.day*77+ST.sid,.62);c.id=ST.n++;c.bt=0;c.sp=0;c.slot=0;ST.cars.push(c);gift=1;ST.cash=Math.max(ST.cash,250)}newOrders();newGarage();WD.clearPeople();WD.lotPeople(0);WD.far=null;await WD.makeLot();WD.syncYard();for(const c of ST.cars){c.xy=null;WD.park(c)}home();WD.bt=9;sky(ST.h);step3D(.016);step3D(.016);nowSave();mode='play';await cur(0);$('cur').textContent='';if(gift)HD.note('',L('Your uncle gave you his old car. Repair and sell it!'));else if(ST.gar)HD.note('',L('A closed garage is for sale today!'));else if(ST.ord.length)HD.note('',L('There are orders in your office'))}
 function home(){ME.x=-22;ME.z=-12;ME.y=PI/2;ME.vx=ME.vz=0;CM.y=PI/2;CM.x=.14;CM.snap()}
 // ---- the taxi between the yard and the bazaar
 async function taxi(){if(ACT||ME.car||mode!=='play')return;SFX.door();ACT={k:'wait',step(){}};await cur(1);const b=ME.z<62;if(b){ME.x=14;ME.z=150.5;ME.y=PI/2}else{ME.x=-12;ME.z=-14;ME.y=-PI/2}CM.y=ME.y;CM.x=.14;CM.snap();ST.h=Math.min(19.9,ST.h+.15);ACT=null;WD.step(.016);step3D(.016);nowSave();await cur(0)}
@@ -2165,7 +2415,7 @@ function marks(){const o=[],A=(k,x,y,z,c,t)=>{const p=MKP[o.length];if(p&&o.leng
  return o}
 function guide(dt){const g=ST.gd;if(ACT)return;if(g<2)HD.hint('Go to the <em>yellow car</em>. It is your first deal',1.5,1);else if(g===3&&ME.car)HD.hint('Drive to <em>your yard</em>',1.5,1);else if(g===3){const c=ST.cars[0];if(c&&c.xy)HD.hint('Sit in your car',1.5,1)}else if(g===4)HD.hint('Go to your car and <em>repair</em> it',1.5,1);else if(g===5&&WD.buy.length)HD.hint(WD.buy[0].k?'<em>Sell</em> the car to the buyer':'A buyer is coming!',1.5,1);else if(g===7){HD.hint('Now go to the <em>bazaar</em> for the next car',1.5,1);if(ME.z>62)ST.gd=8}else if(g>=8&&ST.cars.some(c=>!c.xy)&&ME.z<62)HD.hint('Repair your cars and wait for buyers. The <em>office</em> is by the vines',5)}
 let skyT=0;
-function step3D(dt){if(mode==='menu')menuCam(dt);else CM.upd(dt);if((skyT-=dt)<0){skyT=.4;if(ST)sky(mode==='menu'?17.4:ST.h)}WD.see();const f=ME.car||ACT&&CM.m==='orb'?CM.o.p:null;if(ME.car)sunAt(ME.x+Math.sin(ME.y)*7,0,ME.z+Math.cos(ME.y)*7);else if(ACT&&CM.m==='orb')sunAt(f.x,0,f.z);else sunAt(CAM.position.x-Math.sin(CM.y)*-8,0,CAM.position.z+Math.cos(CM.y)*8);cellUpd();
+function step3D(dt){if(mode==='menu')menuCam(dt);else CM.upd(dt);if((skyT-=dt)<0){skyT=.4;if(ST)sky(mode==='menu'?17.4:ST.h)}WD.see();liftSee(ACT&&ACT.k==='shop');const f=ME.car||ACT&&CM.m==='orb'?CM.o.p:null;if(ME.car)sunAt(ME.x+Math.sin(ME.y)*7,0,ME.z+Math.cos(ME.y)*7);else if(ACT&&CM.m==='orb')sunAt(f.x,0,f.z);else sunAt(CAM.position.x-Math.sin(CM.y)*-8,0,CAM.position.z+Math.cos(CM.y)*8);cellUpd();
  for(const n of[...NPS])n.upd(dt);SHK.upd(dt);GU.uT.value+=dt;WX.upd(dt);PF.upd(dt);SK.upd(dt);BITS.upd&&BITS.upd(dt);MK.upd();UND.upd();FL.beg();FL2.upd(dt);FL.end()}
 function carFx(d,dt){const v=d.v,mo=d.c.mo,V=abs(d.s);if(d.hit){const k=clamp(d.hit/9,.15,1);SFX.crash(k);CM.shake(.3+k*.6);P.hap&&P.hap(k>.4?'heavy':'medium');v.at(d.hn[0]*v.sp.W,.55,d.hn[3],Y1);SK.burst(Y1.x,Y1.y,Y1.z,d.hn[0],0,6+k*14|0,2+k*3);if(d.hit>5.5&&d.c.dn.length<7){d.c.dn.push({q:rnd(),w:'b',f:2.5+k*4,h:1,x:d.hn[0]*v.sp.W*.96,y:.58,z:clamp(d.hn[3],v.zr+.1,v.zf-.1),nx:d.hn[0]||.01,ny:0,nz:abs(d.hn[0])<.5?sgn(d.hn[3]):0});v.dents();HD.word(L('A new dent!'),'r')}d.hit=0}
  const ev=TAG[d.c.m].includes('eco'),gr=(V%8.5)/8.5;engSet(ev?V/v.sp.R/90:.08+(V<.4?0:.14+.42*gr)+d.gas*.10,d.gas,1,{ev,bad:!mo.plg&&d.jerk<0});loop('road',Math.min(.12,V*.007),130+V*16);if(!mo.blt&&d.gas&&rnd()<dt*2)tone(1900,2300,.18,.03,'sawtooth');
@@ -2199,6 +2449,6 @@ async function prep(){step3D(1/60);if(!window.PR_prep||window.DBG_MAN)return ren
  const card=prep();cls($('cur'),'on',0);await card;CM.snap();if(nw)mode='play';
  if(navigator.getBattery)navigator.getBattery().then(b=>{const f=()=>{const l=!b.charging&&b.level<.2;if(l!==!!batLow){batLow=l?1:0;gfxMode()}};f();b.onlevelchange=b.onchargingchange=f}).catch(()=>{});
  requestAnimationFrame(frame);window.OK=1}catch(e){console.error(e.stack||e);window.OK=2;if(!DEBUG)try{const k=+(sessionStorage.bz_re||0);if(k<2){sessionStorage.bz_re=k+1;setTimeout(()=>location.reload(),1800)}}catch(_){}}})();
-if(DEBUG)window.DBG={get ST(){return ST},get ACT(){return ACT},get mode(){return mode},get CX(){return CX},set ACT(v){ACT=v},CM,ME,WD,HD,IN,MISS,save,CVS,NPS,Office,RD,SC,CAM,LOTP,PARK,startDeal,openShop,evening,nextDay,play,toMenu,taxi,act,ctx,valOf,condOf,mkCar,mkLot,mkSeller,mkBuyer,offerOf,Deal,PRC,ORDB,LVLS,lvOf,hitCar,sky,setQ,get q(){return QUAL},HOLD(){return{hyp}},T3,startSell,settings,pause,resume,garAsk,sit,parkCar,lang(n){save.lang=n;pickLang();HD.bk='';HD.ut=0},tick,rf:()=>renderFrame(1/60),run(s,dt,f){dt=dt||1/30;for(let t=0;t<s;t+=dt){tick(dt);if(f&&f(t))break}renderFrame(1/60);renderFrame(1/60)},info:()=>[RD.info.render.calls,RD.info.render.triangles,RD.info.memory.geometries,RD.info.memory.textures]};
+if(DEBUG)window.DBG={CV:CarV,get ST(){return ST},get ACT(){return ACT},get mode(){return mode},get CX(){return CX},set ACT(v){ACT=v},CM,ME,WD,HD,IN,MISS,save,CVS,NPS,Office,RD,SC,CAM,LOTP,PARK,startDeal,openShop,evening,nextDay,play,toMenu,taxi,act,ctx,valOf,condOf,mkCar,mkLot,mkSeller,mkBuyer,offerOf,Deal,PRC,ORDB,LVLS,lvOf,hitCar,sky,setQ,get q(){return QUAL},HOLD(){return{hyp}},T3,startSell,settings,pause,resume,garAsk,sit,parkCar,lang(n){save.lang=n;pickLang();HD.bk='';HD.ut=0},tick,rf:()=>renderFrame(1/60),run(s,dt,f){dt=dt||1/30;for(let t=0;t<s;t+=dt){tick(dt);if(f&&f(t))break}renderFrame(1/60);renderFrame(1/60)},info:()=>[RD.info.render.calls,RD.info.render.triangles,RD.info.memory.geometries,RD.info.memory.textures]};
 })();</script></body></html>
 
