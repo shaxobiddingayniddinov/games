@@ -2,7 +2,7 @@
 // Secrets/vars (set in the Cloudflare dashboard, never in this file):
 //   BOT_TOKEN  (secret, required)  — token from @BotFather
 //   ADMIN_ID   (optional)          — your numeric Telegram id; enables /stats
-//   CHANNEL    (optional)          — e.g. "PlayRushNews": channel button + new-game posts
+//   CHANNEL    (optional)          — e.g. "PlayRushGames": channel button + new-game posts (Uzbek + Russian there)
 //   ANNOUNCE_KEY (secret, optional) — long random string; lets GitHub Actions announce new games
 //   STATS      (optional KV binding) — counts users; also the user list for new-game messages from the bot
 // After deploying, open  https://<your-worker>.workers.dev/setup  once.
@@ -443,7 +443,7 @@ async function onMessage(env, m) {
   }
   if (c === '/support') return api(env, 'sendMessage', { chat_id: m.chat.id, text: t.supHow, parse_mode: 'HTML' });
   if (c === '/post_support' && isAdmin(env, uid) && env.CHANNEL) { // pin a "how to reach us" post in the channel
-    const r = await api(env, 'sendMessage', { chat_id: chan(env), parse_mode: 'HTML', text: SUPPORT_POST, reply_markup: { inline_keyboard: [[{ text: '🛟 Write to support', url: `https://t.me/${BOT}?start=support` }], [{ text: '🎮 Play Rush', url: `https://t.me/${BOT}` }]] } });
+    const r = await api(env, 'sendMessage', { chat_id: chan(env), parse_mode: 'HTML', text: SUPPORT_POST, reply_markup: { inline_keyboard: [[{ text: '🎮 PLAY RUSH', url: `https://t.me/${BOT}` }], [{ text: '🛟 Botga yozish · Написать боту', url: `https://t.me/${BOT}?start=support` }]] } });
     if (r.ok) await api(env, 'pinChatMessage', { chat_id: chan(env), message_id: r.result.message_id, disable_notification: true });
     return api(env, 'sendMessage', { chat_id: m.chat.id, text: r.ok ? '✅ Posted and pinned in ' + chan(env) : '❌ Failed — is the bot an admin of the channel? ' + esc(r.description || '') });
   }
@@ -451,6 +451,14 @@ async function onMessage(env, m) {
   if ((c === '/vip' || c === '/vipoff' || c === '/viplist') && isAdmin(env, uid) && env.STATS) return vipAdmin(env, m, c, text);
   if ((c === '/tanga' || c === '/give') && isAdmin(env, uid) && env.STATS) return giveAdmin(env, m, text);
   if (c === '/ochir' && isAdmin(env, uid) && env.STATS) return unpost(env, m, text);
+  if (c === '/kanal' && isAdmin(env, uid) && env.CHANNEL) { // put one game's post into the channel only: /kanal last-van
+    const slug = (text.split(/\s+/)[1] || '').toLowerCase(), say = x => api(env, 'sendMessage', { chat_id: m.chat.id, parse_mode: 'HTML', text: x });
+    if (!/^[a-z0-9-]{2,40}$/.test(slug)) return say("📢 Kanalga post: <code>/kanal last-van</code>\nO'chirish: <code>/ochir last-van</code>");
+    const a = await fetch(APP + 'announce/' + slug + '.json?t=' + Date.now()).then(r => r.ok ? r.json() : null).catch(() => null);
+    if (!a) return say("Bunday post fayli topilmadi: " + esc(slug));
+    const r = await announce(env, Object.assign(a, { only: 'channel', force: 1 }), '');
+    return say(r.channel ? `✅ Kanalga chiqdi: ${chan(env)}` : '❌ Chiqmadi: ' + esc(r.channelError || r.error || ''));
+  }
   if (c === '/stats' && isAdmin(env, uid)) return api(env, 'sendMessage', { chat_id: m.chat.id, text: await stats(env), parse_mode: 'HTML' });
   if (c === '/notify' && isAdmin(env, uid) && env.STATS) { // new-subscriber alerts on/off
     const off = /off|o'chir|ochir/i.test(payload);
@@ -564,17 +572,14 @@ async function onCallback(env, cq) {
   if (cq.data === 'games' && cq.message) await api(env, 'sendMessage', { chat_id: cq.message.chat.id, text: t.gamesTitle, parse_mode: 'HTML', reply_markup: gamesKeyboard(t, {}) });
 }
 
-const SUPPORT_POST = `🛟 <b>Support & ideas — we read everything!</b>
+const SUPPORT_POST = `🎮 <b>Play Rush: ${ALL.length}+ bepul o'yin Telegram ichida</b>
 
-Found a bug or have an idea for a new game? Two ways to reach us:
+🇺🇿 Bu yerda yangi o'yinlar va yangilanishlar chiqadi. Har bir post tagida <b>fikringizni yozing</b>: nima yoqdi, nima yoqmadi, qaysi o'yin kerak. Hammasini o'qiymiz.
 
-💬 <b>Comment under any post</b> with <b>#support</b> or <b>#idea</b>
-🤖 <b>Or message the bot</b> — tap the button below and start your message with <b>#support</b> or <b>#idea</b>
+🇷🇺 Здесь новые игры и обновления. <b>Пишите в комментариях</b>: что понравилось, что нет, какую игру сделать. Читаем всё.
 
-🇺🇿 Muammo yoki taklif bo'lsa — <b>#support</b> yoki <b>#idea</b> deb yozing.
-🇷🇺 Ошибка или идея? Пишите с <b>#support</b> или <b>#idea</b>.
-
-Every message gets a reply ✅`;
+🐞 Xato topsangiz / нашли ошибку: <b>#support</b>
+💡 Taklif / идея: <b>#idea</b>`;
 
 // ---------------- Telegram Stars shop (coin packs) ----------------
 // Flow: Mini App -> POST /invoice (signed initData) -> createInvoiceLink (XTR) -> Telegram.WebApp.openInvoice
@@ -650,7 +655,8 @@ async function onPaid(env, m) {
 }
 
 // ---------------- new-game announcement (called by GitHub Actions, in batches) ----------------
-// Sends the post to every bot user (KV "u:<id>" keys) and, if CHANNEL is set, to the channel.
+// Sends the post to every bot user (KV "u:<id>" keys) and, if CHANNEL is set, first to the channel: Uzbek + Russian in one post,
+// without sound (the same people get the bot message). `only`: 'channel' = channel only (with sound), 'bot' = users only. Posts to users get a "write your opinion" button to the channel post.
 // Free Workers allow ~50 requests per call, so each call sends one batch and returns `next`;
 // the workflow calls again with ?cursor=<next> until `next` is empty.
 const BATCH = 35;
@@ -664,7 +670,7 @@ async function unpost(env, m, text) {
   let ok = 0, bad = 0, left = 0, room = 35; // a free worker may make about 50 calls at once
   for (const k of mine) {
     const l = JSON.parse(await env.STATS.get(k) || '[]'), now = l.slice(0, room), rest = l.slice(now.length); room -= now.length; left += rest.length;
-    for (const [chat_id, message_id] of now) { const r = await api(env, 'deleteMessage', { chat_id, message_id }); if (r.ok) ok++; else bad++; }
+    for (const [chat_id, message_id] of now) { const r = await api(env, 'deleteMessage', { chat_id, message_id }); if (r.ok) { ok++; if (chat_id === chan(env)) await env.STATS.delete('cp:' + slug); } else bad++; }
     if (rest.length) { if (now.length) await env.STATS.put(k, JSON.stringify(rest), { expirationTtl: 172800 }); } else await env.STATS.delete(k);
     if (room <= 0 && k !== mine[mine.length - 1]) { left = left || 1; break; }
   }
@@ -684,29 +690,38 @@ async function announce(env, a, cursor) {
   const pic = /^[a-z0-9-]{2,40}$/.test(a.img || '') ? a.img : slug, sentTo = []; // sentTo = [chat, message id]: lets the owner take a post back (/ochir)
   let photo = APP + 'img/' + pic + '.jpg?v=' + (a.v || slug.length);
   const out = { ok: true, sent: 0, gone: 0, failed: 0, next: '' };
-  const send = async (chat_id, caption, kb) => {
+  const send = async (chat_id, caption, kb, quiet) => {
     let r;
     for (let i = 0; i < 2; i++) {
-      r = await api(env, 'sendPhoto', { chat_id, photo, caption, parse_mode: 'HTML', reply_markup: kb });
+      r = await api(env, 'sendPhoto', { chat_id, photo, caption, parse_mode: 'HTML', reply_markup: kb, disable_notification: !!quiet });
       if (r.error_code === 429) { await sleep(Math.min(5, (r.parameters && r.parameters.retry_after) || 1) * 1000); continue; }
       break;
     }
     if (r.ok) { const ph = r.result && r.result.photo; if (ph && ph.length) photo = ph[ph.length - 1].file_id; return r; } // reuse the uploaded picture
-    if (r.error_code === 400 && /photo|file|image|url/i.test(r.description || '')) r = await api(env, 'sendMessage', { chat_id, text: caption, parse_mode: 'HTML', reply_markup: kb });
+    if (r.error_code === 400 && /photo|file|image|url/i.test(r.description || '')) r = await api(env, 'sendMessage', { chat_id, text: caption, parse_mode: 'HTML', reply_markup: kb, disable_notification: !!quiet });
     return r;
   };
-  if (!cursor && env.CHANNEL) {
-    const kb = { inline_keyboard: [[{ text: '▶️ PLAY NOW', url: `https://t.me/${BOT}?start=g_${slug}` }], [{ text: '🛟 Support / ideas', url: `https://t.me/${BOT}?start=support` }]] };
-    out.channel = !!(await send(chan(env), body + '\n\n' + tags, kb)).ok;
+  const only = a.only || '', done = env.STATS && !cursor && !a.force && await env.STATS.get('a:' + slug);
+  let cp = env.CHANNEL && env.STATS ? +(await env.STATS.get('cp:' + slug) || 0) : 0; // number of the channel post
+  if (!cursor && env.CHANNEL && only !== 'bot' && !done && (!cp || a.force)) {
+    const kb = { inline_keyboard: [[{ text: "▶️ O'YNASH · ИГРАТЬ", url: `https://t.me/${BOT}?start=g_${slug}` }]] };
+    const two = a.tr && a.tr.uz && a.tr.ru, tail = '\n\n💬 Fikringizni yozing · Пишите, как вам игра\n' + tags;
+    let cap = (two ? '🇺🇿 ' + text('uz') + '\n\n🇷🇺 ' + text('ru') : body) + tail;
+    if (cap.replace(/<[^>]+>/g, '').length > 1020) cap = text('uz') + tail; // Telegram: a caption has at most 1024 letters
+    const r = await send(chan(env), cap, kb, only !== 'channel');
+    out.channel = !!r.ok; if (!r.ok) out.channelError = r.description || 'error';
+    if (r.ok && r.result && r.result.message_id && env.STATS) { cp = r.result.message_id; await env.STATS.put('cp:' + slug, String(cp)); await env.STATS.put('m:' + slug + ':channel', JSON.stringify([[chan(env), cp]]), { expirationTtl: 172800 }); }
   }
+  if (only === 'channel') return out;
   if (!env.STATS) { out.users = 'KV binding STATS is not set up'; return out; }
-  if (!cursor && !a.force && await env.STATS.get('a:' + slug)) { out.users = 'already sent'; return out; }
+  if (done) { out.users = 'already sent'; return out; }
   const list = await env.STATS.list({ prefix: 'u:', limit: BATCH, cursor: cursor || undefined });
   const games = (Array.isArray(a.games) ? a.games : []).filter(g => g && /^[a-z0-9-]{2,40}$/.test(g.slug)).slice(0, 4);
   const kb = { inline_keyboard: (games.length ? games.map(g => [{ text: String(g.text || g.slug).slice(0, 40), web_app: { url: appUrl(g.slug + '/', { src: 'news' }) } }]) : [[{ text: '▶️ PLAY NOW', web_app: { url: appUrl(slug + '/', { src: 'news' }) } }]]).concat([[{ text: '🕹 All games', web_app: { url: appUrl('', { src: 'news' }) } }]]) };
+  const kbOf = lc => cp ? { inline_keyboard: kb.inline_keyboard.concat([[{ text: { uz: '💬 Fikr yozish', ru: '💬 Написать отзыв' }[lc] || '💬 Your opinion', url: `https://t.me/${chan(env).slice(1)}/${cp}` }]]) } : kb;
   for (const k of list.keys) {
     const id = k.name.slice(2);
-    const r = await send(id, a.tr ? text(String((k.metadata || {}).l || 'en').slice(0, 2).toLowerCase()) : body, kb);
+    const lc = String((k.metadata || {}).l || 'en').slice(0, 2).toLowerCase(), r = await send(id, a.tr ? text(lc) : body, kbOf(lc));
     if (r.ok) { out.sent++; if (r.result && r.result.message_id) sentTo.push([id, r.result.message_id]); }
     else if (r.error_code === 403 || /chat not found|deactivated/i.test(r.description || '')) { // blocked the bot — stop messaging them
       await env.STATS.delete(k.name); await env.STATS.put('b:' + id, '1'); out.gone++;
@@ -731,6 +746,14 @@ async function setup(env, origin) {
     out.push(['short:' + code, (await api(env, 'setMyShortDescription', lc ? { short_description: t.short, language_code: lc } : { short_description: t.short })).ok]);
   }
   out.push(['menuButton', (await api(env, 'setChatMenuButton', { menu_button: { type: 'web_app', text: L.en.menu, web_app: { url: APP + '?v=' + APP_V } } })).ok]);
+  if (env.CHANNEL) { // can the bot post there, and are the comments on?
+    const c = await api(env, 'getChat', { chat_id: chan(env) }), me = await api(env, 'getChatMember', { chat_id: chan(env), user_id: +String(env.BOT_TOKEN).split(':')[0] }), n = await api(env, 'getChatMemberCount', { chat_id: chan(env) });
+    out.push(['channel ' + chan(env) + ' (' + (n.result || 0) + ')' + (c.ok ? '' : ': ' + c.description), c.ok]);
+    out.push(['bot may post there', !!(me.ok && me.result && me.result.can_post_messages)]);
+    const g = c.ok && c.result.linked_chat_id;
+    out.push(['comments (discussion group linked)', !!g]);
+    if (g) { const q = await api(env, 'getChatMember', { chat_id: g, user_id: +String(env.BOT_TOKEN).split(':')[0] }); out.push(['bot is in the discussion group', !!(q.ok && q.result && !['left', 'kicked'].includes(q.result.status))]); }
+  }
   return out;
 }
 
