@@ -109,3 +109,18 @@ Advice: FAKERS / CHAMELEON as a portal version; new game = used car trade with o
 - Depth: endless, 40 lines on time, levels with goals and obstacles, daily well, duel with friends online (cleared lines go to the other one).
 - Our rule: "Tetris" is a protected name and its owners also protect the look: own name, own colours, frame, music and extra pieces / rules; never the word Tetris in the game, on the cover or in posts, never the known tune.
 - Order: after ZARB! roulette and the two old classics, unless the owner wants it earlier.
+
+## BAZAAR MOTORS, second version (owner's list of 2026-12-30, start 2026-12-31 after 10:00 Tashkent)
+The owner played it on a computer and sent two photos of the screen. **No announcement before this is done and the owner says yes.**
+Faults to fix first:
+1. Looking into a car one sees the street through it: the inner sides of doors, floor, roof and the far side are missing (Matiz-like green car: only torn strips behind the seats; yellow one: back window without glass, rear seat as one black box). Every car needs a closed inner shell, glass on all windows, real seats at the right place (front pair, rear bench below the window line), dashboard, wheel, door cards, lining of the roof.
+2. A seller must not say "I did not know" about a fault that anybody can see (rust, dents, dirty paint, broken lamp). That answer only for hidden ones (motor, gearbox, filler under paint); for visible ones he admits it, jokes or lowers the price.
+3. After buying and driving off the driver stays standing outside next to the car: the person must get in (door opens, sits down, hands on the wheel) and get out again.
+4. Minimap while driving (own place, road to the goal, garage, market, buyers), also a big map.
+5. All car models that do not work properly: check every one of the 28 inside, outside, wheels, lamps, mirrors.
+World:
+6. Not an Uzbek world: town, cafe, car market, all signs, names of people, plates, food = English words, look of an American / European town. Own words only, no real brands.
+7. Many more American and European kinds of cars (muscle car, pickup, big sedan, SUV, hot hatch, wagon, roadster, van, supercar, classics), own names, no logos.
+Quality: "10 times" better graphics, physics and small details (suspension, doors, sounds, reflections, crowds, light of the day).
+Goal of the game: only repairing gets boring, money must buy exciting things. Ideas: own collection hall with rare cars, own house and garage that grow, races and drag for money with the repaired car, auction with rivals, barn finds, special orders with a story, tuning, rival dealer, chapters with a big final car, town that changes with your fame.
+The owner offers to draw pictures or models when needed.
