@@ -1,0 +1,5 @@
+ready 12559
+15 2064 ms {"geo":114,"tex":42,"prog":54,"calls":110,"tri":342440,"kids":45,"miss":[]}
+20 2027 ms {"geo":119,"tex":48,"prog":55,"calls":103,"tri":287960,"kids":46,"miss":[]}
+25 1720 ms {"geo":118,"tex":49,"prog":55,"calls":94,"tri":305460,"kids":46,"miss":[]}
+page errors 0

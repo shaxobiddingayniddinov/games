@@ -66,6 +66,8 @@ const CM={y:0,ox:0,oy:0,hold:0,p:new T3.Vector3(),f:new T3.Vector3(),tr:0,fov:50
   this.y=this.on?this.y+wrap(ty-this.y)*(1-Math.exp(-(1.9+run*1.6)*dt)):ty;const ya=this.y+this.ox;
   const s=damp(this.s||0,seat?1:0,2.4,dt);this.s=s;const d0=(L?lerp(6.1,8.3,s):lerp(8.7,10.6,s))+run*1.1+this.off*3.2+(V.turbo>0?1.2:0),h0=(L?lerp(4.15,3.7,s):lerp(6.0,5.2,s))+this.off*1.0;this.d=damp(this.on?this.d:d0,d0,3,dt);this.h=damp(this.on?this.h:h0,h0,3,dt);
   const fx=Math.sin(ya),fz=Math.cos(ya);Y2.set(lerp(vp.x,mp.x,.12+this.off*.62)+fx*lerp(1.2,3.4,s)*(1-this.off*.8),lerp(vp.y,mp.y,this.off*.7)+lerp(1.55,1.75,s),lerp(vp.z,mp.z,.12+this.off*.62)+fz*lerp(1.2,3.4,s)*(1-this.off*.8));
+  // who walks beside the van never leaves the picture (narrow upright phones)
+  if(this.off>.01&&me){const lt=(mp.x-Y2.x)*fz-(mp.z-Y2.z)*fx,lm=hyp(this.d,this.h)*Math.tan(this.fov*PI/360)*w/h*.46,ex=(lt-clamp(lt,-lm,lm))*Math.min(1,this.off*4);Y2.x+=fz*ex;Y2.z-=fx*ex}
   if(!this.on)this.f.copy(Y2);else{this.f.x=damp(this.f.x,Y2.x,16,dt);this.f.z=damp(this.f.z,Y2.z,16,dt);this.f.y=damp(this.f.y,Y2.y,6,dt)}
   const cp=clamp(this.h/this.d+this.oy,.12,1.2),D=hyp(this.d,this.h);Y4.set(this.f.x-fx*Math.cos(cp)*D,this.f.y+Math.sin(cp)*D-.9,this.f.z-fz*Math.cos(cp)*D);const g=Math.max(T.gh(Y4.x,Y4.z),T.gh(lerp(Y4.x,this.f.x,.3),lerp(Y4.z,this.f.z,.3))-.4)+1.35;if(Y4.y<g)Y4.y=g;if(!this.on)this.p.copy(Y4);else{this.p.x=damp(this.p.x,Y4.x,18,dt);this.p.z=damp(this.p.z,Y4.z,18,dt);this.p.y=damp(this.p.y,Y4.y,7,dt)}this.on=1;
   CAM.position.copy(this.p);CAM.lookAt(this.f);this.tr=Math.max(0,this.tr-dt*1.5);const k=this.tr*this.tr+(G.storm.d<14?.015:0)+(V.turbo>0?.012:0);if(k>0){const e=rt*31;CAM.rotateZ(noise(e,3)*.05*k);CAM.rotateX(noise(e,9)*.05*k);CAM.rotateY(noise(e,17)*.05*k)}

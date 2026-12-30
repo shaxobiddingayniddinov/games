@@ -39,14 +39,30 @@ o['whoosh0']=fs(419341,.45,f=.25);o['whoosh1']=fs(523230,.45,f=.25);o['grab']=fs
 o['gate']=add((fs(361823,.8,f=.4),.7,0),(fs(842170,.8,h=120,f=.6),.6,.03),(fs(508272,.8,f=.4),.5,0));o['latch']=add((fs(481789,.4,f=.2),1,.12),(fs(828134,.6,f=.3),.8,0))
 o['crash']=add((fs(351370,1.2,f=.8),.8,0),(fs(842170,1.4,f=.9),.7,.05),(fs(342534,.6),.8,0));o['coin']=fs(350875,.3,f=.2);o['cheer']=fs(859009,4.2,f=1.6)
 o['bump0']=fs(879272,.4,f=.25);o['bump1']=add((fs(342534,.5,f=.3),1,0),(fs(508272,.4,f=.3),.3,.03));o['bump2']=add((fs(879272,.4,f=.25),1,0),(fs(667655,.3),.4,.02))
-L={'Lfire':loop(813328,3,5),'Lwind':loop(675710,3,8,h=60),'Lroad':loop(685231,20,6,h=50)}
+# ---- the full game: goats, crows, trees, rocks, wind, sea, rain, night
+o['goat0']=fs(842308,.8,h=150,f=.15);o['goat1']=fs(777755,.8,h=150,f=.15);o['goat2']=fs(689407,.75,h=150,f=.15);o['goat3']=fs(581240,1.0,h=150,f=.3,rate=1.1)
+o['caw0']=fs(361470,.45,h=250,f=.12);o['caw1']=fs(813115,.6,h=250,f=.2);o['caw2']=fs(741366,.9,h=250,f=.2)
+o['flap0']=fs(414671,.8,h=120,f=.3);o['flap1']=fs(240469,.5,h=120,f=.2)
+def strokes(k,n,d):
+    a=flt(rd(k),200,'high');w=int(.05*SR);e=np.convolve(np.abs(a),np.ones(w)/w,'same');r=[]
+    while len(r)<n:
+        i=int(np.argmax(e));s=max(0,i-int(d*.45*SR));r.append(lev(fade(a[s:s+int(d*SR)]*np.minimum(1,np.arange(int(d*SR))/(.03*SR)),None,.08)));e[max(0,i-int(.5*SR)):i+int(.5*SR)]=0
+    return r
+for i,a in enumerate(strokes(566040,3,.32)):o['saw%d'%i]=a
+o['crack0']=fs(164472,.5,h=80,f=.25);o['crack1']=fs(354095,.8,h=80,f=.3)
+o['tree']=add((fs(139952,2.6,h=40,f=1.2),1,0),(fs(164472,.5,h=80,f=.25),.7,0),(sine(.6,80,34,5),.7,.55))
+o['slide']=fs(655368,4.6,st=1.8,h=35,f=1.8);o['rock0']=add((fs(105280,.9,h=35,f=.5),1,0),(sine(.4,90,38,9),.8,0));o['rock1']=add((fs(105281,.9,h=35,f=.5),1,0),(sine(.4,80,34,9),.8,0))
+o['gust']=(lambda a:lev(a*np.sin(np.linspace(0,np.pi,len(a)))**.7))(flt(rd(726317),60,'high')[int(3.4*SR):int(7.0*SR)])
+L={'Lfire':loop(813328,3,5),'Lwind':loop(675710,3,8,h=60),'Lroad':loop(685231,20,6,h=50),'Lsea':loop(829629,8,9,h=50,g=.8,x=1.6),'Lrain':loop(671409,4,5,h=80),'Lnight':loop(637083,6,6,h=200)}
 out=[];spr={};t=0
 for k,a in list(o.items())+list(L.items()):
     if k[0]=='L':a=np.concatenate([a[-int(.06*SR):],a,a[:int(.06*SR)]]);spr[k]=[round(t+.06,3),round(len(a)/SR-.12,3)]
     else:spr[k]=[round(t,3),round(len(a)/SR,3)]
     out.append(a);p=np.zeros(int(.07*SR));out.append(p);t+=(len(a)+len(p))/SR
 x=np.concatenate(out);print('len',t,'peak',np.abs(x).max());x=np.clip(x,-1,1)
-subprocess.run(['ffmpeg','-v','error','-y','-f','f32le','-ar',str(SR),'-ac','1','-i','-','-c:a','libmp3lame','-b:a','80k','/home/user/games/last-van/sfx.mp3'],input=x.astype(np.float32).tobytes())
+subprocess.run(['ffmpeg','-v','error','-y','-f','f32le','-ar',str(SR),'-ac','1','-i','-','-c:a','libmp3lame','-b:a','64k','/home/user/games/last-van/sfx.mp3'],input=x.astype(np.float32).tobytes())
 json.dump(spr,open('spr.json','w'),separators=(',',':'))
-r=np.load('ride.npy');s=np.load('storm.npy');n=len(r);P=int(.5*32000);m=np.concatenate([r[-P:],r,r[:P],s[-P:],s,s[:P]]);print('music',n/32000,len(m)/32000)
-subprocess.run(['ffmpeg','-v','error','-y','-f','f32le','-ar','32000','-ac','1','-i','-','-c:a','libmp3lame','-b:a','64k','/home/user/games/last-van/music.mp3'],input=(m*.9).astype(np.float32).tobytes())
+import sys
+if len(sys.argv)>1:
+    r=np.load('ride.npy');s=np.load('storm.npy');n=len(r);P=int(.5*32000);m=np.concatenate([r[-P:],r,r[:P],s[-P:],s,s[:P]]);print('music',n/32000,len(m)/32000)
+    subprocess.run(['ffmpeg','-v','error','-y','-f','f32le','-ar','32000','-ac','1','-i','-','-c:a','libmp3lame','-b:a','64k','/home/user/games/last-van/music.mp3'],input=(m*.9).astype(np.float32).tobytes())
