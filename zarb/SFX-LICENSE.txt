@@ -1,4 +1,4 @@
-Sounds, music and lettering of ZARB!
+Sounds, music and lettering of LAST CARD (called ZARB! until 2026-12-30)
 
 music.mp3: both loops are our own compositions, made with our own code for this game.
 sfx.mp3 is one mixed file (sounds cut, mixed and changed for this game). All parts are free to use:

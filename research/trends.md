@@ -93,7 +93,7 @@ Advice: FAKERS / CHAMELEON as a portal version; new game = used car trade with o
 - Owner's words: put a "Russian roulette" game inside ZARB!; the name of the game must not be Uzbek, it will be changed; the owner draws the cover picture.
 - Mode ROULETTE (idea, to be built after the car bazaar): the same table and heroes, bluffing with cards ("I put 2 suns" - believe or call the bluff); who is caught has to press the button of a machine with 6 chambers in the middle of the table, one of them is loaded; every press makes the next one more dangerous; last one at the table wins. 2-10 players, online and bots.
 - Clean for 12+/16+: no real gun and nobody aims at a head. The machine is a comic one (paint cannon / fireworks / trapdoor under the chair); who is hit flies off the chair in colour and smoke and watches as a ghost.
-- New name: owner chooses (not Uzbek); then change it in the page, hub card, bot invite texts, missions, share texts, `portal`, CLAUDE.md. The folder `zarb/` and the links `zb_<CODE>` stay, so old links go on working. New cover = owner's picture + our title.
+- **New name chosen and live (2026-12-30): LAST CARD.** Before: owner chooses (not Uzbek); then change it in the page, hub card, bot invite texts, missions, share texts, `portal`, CLAUDE.md. The folder `zarb/` and the links `zb_<CODE>` stay, so old links go on working. New cover = owner's picture + our title.
 
 ## PLAN: old classics, two games (owner, 2026-12-30)
 - Owner's words: make old games like Mario and Zuma, look and style like the originals.
