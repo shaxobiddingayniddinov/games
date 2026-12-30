@@ -1,0 +1,44 @@
+{
+ "slug": "last-van",
+ "emoji": "🚚",
+ "v": 3,
+ "head": "LAST VAN: new game!",
+ "tagline": "One old steam van, four friends and a huge storm behind you. Drive, feed the fire and burn your own cargo if you must!",
+ "features": [
+  "👥 1-4 friends online on one van",
+  "🗺 30 roads in 6 lands: desert, snow, sea",
+  "💰 Buy goods here, sell them dearer in the next town, upgrade the van",
+  "🐐 Goats eat your cargo, crows steal it, rocks fall on the road"
+ ],
+ "foot": "Free, right inside Telegram, no download!",
+ "games": [
+  {
+   "slug": "last-van",
+   "text": "🚚 Last Van"
+  }
+ ],
+ "tr": {
+  "uz": {
+   "head": "LAST VAN: yangi o'yin!",
+   "tagline": "Bitta eski bug' furgoni, to'rt do'st va orqada ulkan bo'ron. Hayda, o't yoq, kerak bo'lsa o'z yukingni ham yoq!",
+   "features": [
+    "👥 1-4 do'st onlayn bitta furgonda",
+    "🗺 6 o'lkada 30 ta yo'l: cho'l, qor, dengiz",
+    "💰 Molni arzon ol, keyingi shaharda qimmat sot, furgonni kuchaytir",
+    "🐐 Echkilar yukni yeydi, qarg'alar o'g'irlaydi, yo'lga tosh qulaydi"
+   ],
+   "foot": "Bepul, Telegram ichida, yuklab olish shart emas!"
+  },
+  "ru": {
+   "head": "LAST VAN: новая игра!",
+   "tagline": "Старый паровой фургон, четверо друзей и огромная буря позади. Рули, топи печь, а если надо, жги свой груз!",
+   "features": [
+    "👥 1-4 друга онлайн в одном фургоне",
+    "🗺 30 дорог в 6 краях: пустыня, снег, море",
+    "💰 Купи товар дёшево, продай дороже в другом городе, улучшай фургон",
+    "🐐 Козы едят груз, вороны воруют, на дорогу падают камни"
+   ],
+   "foot": "Бесплатно, прямо в Telegram, без скачивания!"
+  }
+ }
+}
