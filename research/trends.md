@@ -118,6 +118,7 @@ Faults to fix first:
 3. After buying and driving off the driver stays standing outside next to the car: the person must get in (door opens, sits down, hands on the wheel) and get out again.
 4. Minimap while driving (own place, road to the goal, garage, market, buyers), also a big map.
 5. All car models that do not work properly: check every one of the 28 inside, outside, wheels, lamps, mirrors.
+5b. Painting (owner's photo, small green-type car painted white over yellow): some parts never take the new colour and keep the old one: wing mirror, sills under the doors, edges of the wheel arches, roof edge and window frames, corner of the rear bumper; they also stay when the job is counted as done. Every painted part of all cars must be reachable by the spray (also small, hidden and downward-looking ones), what the gun cannot see gets the colour with its neighbour, and at the end of the job nothing of the old colour may be left. The spray edge should be soft, not torn. Check by script: after a full paint job 0 points of the old colour on every car. The same photo: front seats are missing, only one seat behind; look at the hub cap badges (no brand signs).
 World:
 6. Not an Uzbek world: town, cafe, car market, all signs, names of people, plates, food = English words, look of an American / European town. Own words only, no real brands.
 7. Many more American and European kinds of cars (muscle car, pickup, big sedan, SUV, hot hatch, wagon, roadster, van, supercar, classics), own names, no logos.
