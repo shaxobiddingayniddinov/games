@@ -1,0 +1,2 @@
+// cover: the owner's picture b.jpg + our title -> img/last-van.jpg (1280x720)
+const {chromium}=require('playwright');(async()=>{const b=await chromium.launch(),p=await b.newPage({viewport:{width:1280,height:720}});await p.goto('file://'+__dirname+'/c.html');await p.evaluate(()=>document.fonts.ready);await p.screenshot({path:__dirname+'/../../../img/last-van.jpg',type:'jpeg',quality:86});await b.close()})()

@@ -1,6 +1,6 @@
 // ================= WITH FRIENDS, 1-4 ON ONE VAN =================
 // the first phone counts the van, the things and the animals. every phone moves its own person and does its own jobs at once; the others come a moment later on a soft curve.
-const WS_URL=DEBUG&&QS.get('ws')||'wss://playrush-rooms.shaxobiddingayniddinov1234.workers.dev/gota',BOTL=0,BOT_LINK='https://t.me/PlayRushGames_bot?start=lv_',HIDS=['temirqal','boron','alanga','yelqanot'],GV=1;
+const WS_URL=DEBUG&&QS.get('ws')||'wss://playrush-rooms.shaxobiddingayniddinov1234.workers.dev/gota',BOTL=1,BOT_LINK='https://t.me/PlayRushGames_bot?start=lv_',HIDS=['temirqal','boron','alanga','yelqanot'],GV=1;
 const ACTS=['','burn','nut','puton','gate','bucket','fill','cool','saw'],CLMS=['','up','hop','in','out'],PHS=['go','fall','end'],ST_C=['stay','run','leap','come','dive','lift','away'],KID=Object.keys(KN),EMO=[['flame','More fire!'],['drop','Water!'],['wheel','The wheel!'],['steer','You drive!'],['hand','Help!'],['star','Well done!'],['goat','Ha-ha!'],['brake','Stop!']];
 const r1=v=>Math.round(v*10)/10,r2=v=>Math.round(v*100)/100,r3=v=>Math.round(v*1000)/1000,num=v=>typeof v==='number'&&isFinite(v)?v:0,FB={GetID:()=>0};
 // what I see at once myself does not come a second time from the host

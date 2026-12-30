@@ -12,6 +12,7 @@ const APP = 'https://shaxobiddingayniddinov.github.io/games/';
 const WELCOME_IMG = APP + 'img/welcome.jpg';
 
 const FEATURED = [
+  ['🚚', 'Last Van', 'last-van/'],
   ['🏓', 'Racket Rush', 'raketka/'], ['🎯', 'Black Sector', 'black-sector/'],
   ['🏅', 'Podium', 'podium/'], ['🃏', 'ZARB!', 'zarb/'], ['🏎', 'Silk Drift', 'silk-drift/'], ['🎭', 'Fakers', 'fakers/'], ['🔦', 'Dark Deck', 'dark-deck/'], ['⛓', 'Chain Crew', 'chain-crew/'],
   ['⚽', 'Rebound FC', 'rebound-fc/'], ['🏹', 'Stick Archer', 'stick-archer/'],
@@ -22,7 +23,7 @@ const FEATURED = [
   ['🏃', 'Obby Rush', 'obby-rush/'], ['🐍', 'Coil Clash', 'snake-arena/'],
   ['🧟', 'Zombie Lane', 'zombie-lane/']
 ];
-const ALL = ['arena-blitz','army-clash','black-sector','block-burst','bounce-brawl','combo-climb','feather-dash','hexa-pop','gobble-hole','horde-hero','jelly-brigade','mafia','maze-clash','melody-tap','merge-pets','mind-flip','neon-pulse','chain-crew','dark-deck','fakers','silk-drift','dune-drop','gota','sand-shuttle','toy-siege','obby-rush','penguin-plunge','pocket-tycoon','podium','raccoon-rise','raketka','rebound-fc','riftbow','snake-arena','stick-archer','stick-swing', 'storm-drop','terra-conquest','timber-blocks','tower-stack','turf-rush','wobble-royale','zarb','zombie-lane'];
+const ALL = ['arena-blitz','army-clash','black-sector','block-burst','bounce-brawl','combo-climb','feather-dash','hexa-pop','gobble-hole','horde-hero','jelly-brigade','last-van','mafia','maze-clash','melody-tap','merge-pets','mind-flip','neon-pulse','chain-crew','dark-deck','fakers','silk-drift','dune-drop','gota','sand-shuttle','toy-siege','obby-rush','penguin-plunge','pocket-tycoon','podium','raccoon-rise','raketka','rebound-fc','riftbow','snake-arena','stick-archer','stick-swing', 'storm-drop','terra-conquest','timber-blocks','tower-stack','turf-rush','wobble-royale','zarb','zombie-lane'];
 
 // ---------------- texts ----------------
 const L = {
@@ -156,7 +157,7 @@ async function secretFor(env) {
   const d = await crypto.subtle.digest('SHA-256', new TextEncoder().encode('playrush:' + env.BOT_TOKEN));
   return [...new Uint8Array(d)].slice(0, 20).map(b => b.toString(16).padStart(2, '0')).join('');
 }
-const APP_V = '20261229'; // bump to make phones load a fresh copy of the hub (Telegram caches the page)
+const APP_V = '20261230'; // bump to make phones load a fresh copy of the hub (Telegram caches the page)
 function appUrl(path, params) {
   const q = new URLSearchParams(Object.assign({}, params || {}, path ? {} : { v: APP_V })).toString();
   return APP + (path || '') + (q ? '?' + q : '');
@@ -396,6 +397,12 @@ async function onMessage(env, m) {
       await track(env, m.from, 'rk_invite');
       const code = rk[1].toUpperCase();
       return api(env, 'sendMessage', { chat_id: m.chat.id, text: `🏓 <b>RACKET RUSH</b>\n\nRoom / Xona: <code>${code}</code> 👇`, parse_mode: 'HTML', reply_markup: { inline_keyboard: [[{ text: t.play, web_app: { url: APP + 'raketka/?room=' + code } }]] } });
+    }
+    const lv = /^lv_([A-Za-z0-9]{5})$/.exec(p);
+    if (lv) { // friend invite to a Last Van crew (1-4 people on one van)
+      await track(env, m.from, 'lv_invite');
+      const code = lv[1].toUpperCase();
+      return api(env, 'sendMessage', { chat_id: m.chat.id, text: `🚚 <b>LAST VAN</b>\n\nRoom / Xona: <code>${code}</code> 👇`, parse_mode: 'HTML', reply_markup: { inline_keyboard: [[{ text: t.play, web_app: { url: APP + 'last-van/?room=' + code } }]] } });
     }
     const rf = /^rf_([A-Za-z0-9]{5})$/.exec(p);
     if (rf) { // friend invite to a Riftbow room
