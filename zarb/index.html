@@ -173,7 +173,7 @@ function envTex(A){LOOK=A;if(ENVR)ENVR.dispose();const s=new T3.Scene(),m=new T3
  for(let i=0;i<3;i++){const q=new T3.Mesh(new T3.PlaneGeometry(9,5),new T3.MeshBasicMaterial({color:col(A.sun[0]).multiplyScalar(7),side:T3.DoubleSide}));q.position.set(i&1?15:-15,15,i&2?14:-14);q.lookAt(0,0,0);s.add(q)}const g=new T3.PMREMGenerator(RD);ENVR=g.fromScene(s,.04);ENVT=ENVR.texture;g.dispose();SC.environment=ENVT;for(const q of s.children){q.geometry.dispose();q.material.dispose()}}
 // ================= CARD ART: every face is drawn once into one big sheet =================
 // colours: red, yellow, green, blue. [deep, main, light, glow]
-const SU=[['#a3151b','#dc2a2e','#ff6d66','#ff4a40'],['#c98a00','#f4b81a','#ffd75e','#ffc526'],['#0f6a34','#2a9d4e','#5fd085','#35d06c'],['#0f4a94','#1f6fd0','#62a6f6','#3f95ff']],GOLD='#f2c14e',CREAM='#ffffff',INK='#10161d',PAPER='#ffffff',DARK=['#2a3038','#181c22'];
+const SU=[['#a3151b','#dc2a2e','#ff6d66','#ff4a40'],['#c98a00','#f4b81a','#ffd75e','#ffc526'],['#0f6a34','#2a9d4e','#5fd085','#35d06c'],['#0f4a94','#1f6fd0','#62a6f6','#2a9df4']],GOLD='#f2c14e',CREAM='#ffffff',INK='#10161d',PAPER='#ffffff',DARK=['#2a3038','#181c22'];
 const mixc=(a,b,t)=>'#'+[1,3,5].map(i=>Math.round(parseInt(a.substr(i,2),16)*(1-t)+parseInt(b.substr(i,2),16)*t).toString(16).padStart(2,'0')).join('');
 const PA=s=>new Path2D(s),star8=(r,a,k)=>{const p=new Path2D();for(let i=0;i<16;i++){const q=i/16*TAU+(a||0),l=i%2?r*(k||.7654):r;p[i?'lineTo':'moveTo'](cos(q)*l,sin(q)*l)}p.closePath();return p},rrP=(x,y,w,h,r)=>{const p=new Path2D();p.roundRect(x,y,w,h,r);return p},circ=(x,y,r)=>{const p=new Path2D();p.arc(x,y,r,0,TAU);return p};
 // a small plain sign for each colour, for people who mix colours up: circle, diamond, triangle, square
