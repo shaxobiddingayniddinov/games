@@ -12,6 +12,7 @@ const APP = 'https://shaxobiddingayniddinov.github.io/games/';
 const WELCOME_IMG = APP + 'img/welcome.jpg';
 
 const FEATURED = [
+  ['🚗', 'Bazaar Motors', 'bazaar-motors/'],
   ['🚚', 'Last Van', 'last-van/'],
   ['🏓', 'Racket Rush', 'raketka/'], ['🎯', 'Black Sector', 'black-sector/'],
   ['🏅', 'Podium', 'podium/'], ['🃏', 'Last Card', 'zarb/'], ['🏎', 'Silk Drift', 'silk-drift/'], ['🎭', 'Fakers', 'fakers/'], ['🔦', 'Dark Deck', 'dark-deck/'], ['⛓', 'Chain Crew', 'chain-crew/'],
@@ -23,7 +24,7 @@ const FEATURED = [
   ['🏃', 'Obby Rush', 'obby-rush/'], ['🐍', 'Coil Clash', 'snake-arena/'],
   ['🧟', 'Zombie Lane', 'zombie-lane/']
 ];
-const ALL = ['arena-blitz','army-clash','black-sector','block-burst','bounce-brawl','combo-climb','feather-dash','hexa-pop','gobble-hole','horde-hero','jelly-brigade','last-van','mafia','maze-clash','melody-tap','merge-pets','mind-flip','neon-pulse','chain-crew','dark-deck','fakers','silk-drift','dune-drop','gota','sand-shuttle','toy-siege','obby-rush','penguin-plunge','pocket-tycoon','podium','raccoon-rise','raketka','rebound-fc','riftbow','snake-arena','stick-archer','stick-swing', 'storm-drop','terra-conquest','timber-blocks','tower-stack','turf-rush','wobble-royale','zarb','zombie-lane'];
+const ALL = ['arena-blitz','army-clash','bazaar-motors','black-sector','block-burst','bounce-brawl','combo-climb','feather-dash','hexa-pop','gobble-hole','horde-hero','jelly-brigade','last-van','mafia','maze-clash','melody-tap','merge-pets','mind-flip','neon-pulse','chain-crew','dark-deck','fakers','silk-drift','dune-drop','gota','sand-shuttle','toy-siege','obby-rush','penguin-plunge','pocket-tycoon','podium','raccoon-rise','raketka','rebound-fc','riftbow','snake-arena','stick-archer','stick-swing', 'storm-drop','terra-conquest','timber-blocks','tower-stack','turf-rush','wobble-royale','zarb','zombie-lane'];
 
 // ---------------- texts ----------------
 const L = {
