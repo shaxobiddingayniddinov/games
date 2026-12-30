@@ -14,7 +14,7 @@ const WELCOME_IMG = APP + 'img/welcome.jpg';
 const FEATURED = [
   ['🚚', 'Last Van', 'last-van/'],
   ['🏓', 'Racket Rush', 'raketka/'], ['🎯', 'Black Sector', 'black-sector/'],
-  ['🏅', 'Podium', 'podium/'], ['🃏', 'ZARB!', 'zarb/'], ['🏎', 'Silk Drift', 'silk-drift/'], ['🎭', 'Fakers', 'fakers/'], ['🔦', 'Dark Deck', 'dark-deck/'], ['⛓', 'Chain Crew', 'chain-crew/'],
+  ['🏅', 'Podium', 'podium/'], ['🃏', 'Last Card', 'zarb/'], ['🏎', 'Silk Drift', 'silk-drift/'], ['🎭', 'Fakers', 'fakers/'], ['🔦', 'Dark Deck', 'dark-deck/'], ['⛓', 'Chain Crew', 'chain-crew/'],
   ['⚽', 'Rebound FC', 'rebound-fc/'], ['🏹', 'Stick Archer', 'stick-archer/'],
   ['👑', 'Warcrown', 'gota/'], ['🧸', 'Toy Siege', 'toy-siege/'],
   ['🎹', 'Melody Tap', 'melody-tap/'], ['🗺', 'Turf Rush', 'turf-rush/'],
@@ -282,7 +282,7 @@ function mainKeyboard(t, env, params) {
   const share = `https://t.me/share/url?url=${encodeURIComponent('https://t.me/' + BOT + '?start=ref_' + params.uid)}&text=${encodeURIComponent(t.shareMsg)}`;
   const kb = [
     [{ text: t.play, web_app: { url: appUrl('', params.q) } }],
-    [{ text: `🏅 Podium · ${t.newTag}`, web_app: { url: appUrl('podium/', params.q) } }, { text: `🃏 ZARB! · ${t.newTag}`, web_app: { url: appUrl('zarb/', params.q) } }],
+    [{ text: `🏅 Podium · ${t.newTag}`, web_app: { url: appUrl('podium/', params.q) } }, { text: `🃏 Last Card · ${t.newTag}`, web_app: { url: appUrl('zarb/', params.q) } }],
     [{ text: `🏎 Silk Drift · ${t.newTag}`, web_app: { url: appUrl('silk-drift/', params.q) } }, { text: `🎭 Fakers · ${t.newTag}`, web_app: { url: appUrl('fakers/', params.q) } }],
     [{ text: t.random, web_app: { url: appUrl(rnd, params.q) } }, { text: t.games, callback_data: 'games' }],
     [{ text: t.invite, url: share }]
@@ -411,10 +411,10 @@ async function onMessage(env, m) {
       return api(env, 'sendMessage', { chat_id: m.chat.id, text: `🏹 <b>RIFTBOW</b>\n\nRoom / Xona: <code>${code}</code> 👇`, parse_mode: 'HTML', reply_markup: { inline_keyboard: [[{ text: t.play, web_app: { url: APP + 'riftbow/?room=' + code } }]] } });
     }
     const zb = /^zb_([A-Za-z0-9]{5})$/.exec(p);
-    if (zb) { // friend invite to a ZARB! table
+    if (zb) { // friend invite to a Last Card table
       await track(env, m.from, 'zb_invite');
       const code = zb[1].toUpperCase();
-      return api(env, 'sendMessage', { chat_id: m.chat.id, text: `🃏 <b>ZARB!</b>\n\nTable / Stol: <code>${code}</code> 👇`, parse_mode: 'HTML', reply_markup: { inline_keyboard: [[{ text: t.play, web_app: { url: APP + 'zarb/?room=' + code } }]] } });
+      return api(env, 'sendMessage', { chat_id: m.chat.id, text: `🃏 <b>Last Card</b>\n\nTable / Stol: <code>${code}</code> 👇`, parse_mode: 'HTML', reply_markup: { inline_keyboard: [[{ text: t.play, web_app: { url: APP + 'zarb/?room=' + code } }]] } });
     }
     const vm = /^vip_([A-Za-z0-9]{6,12})$/.exec(p);
     if (vm) return vipRedeem(env, m, vm[1]);
