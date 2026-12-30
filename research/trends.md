@@ -75,3 +75,28 @@ Fastest now (new plays a day, CrazyGames): Steal Eggs 127K, Blombo.io 119K, Airp
 Paint yourself and hide (our FAKERS, mode CHAMELEON): Paint to Hide 10.6M plays (90 %, 24K a day now), Crazy Chameleon 3.3M, Paint&Seek 2.1M; Hide and Paint on Poki 322K votes (79 %).
 Poki, most votes of the last 3 months: War The Knights 2 198K, TNT Sandbox 186K, Country Balls World War 152K (90 %), Liz World 131K, Voxel Wreck 83K.
 Advice: FAKERS / CHAMELEON as a portal version; new game = used car trade with our own cars.
+
+
+## BAZAAR MOTORS (2026-12-30, owner chose it: "Mashina bozor o'yini"), design brief
+- **Genre:** car dealer (buy, check, bargain, repair, sell). Why: "Cars & Trucks For Sale" 81K plays a day on CrazyGames since 7 December. Ours is an original game: own town, cars, people, rules.
+- **Fantasy + hook:** you start with one shabby car and a small yard in an eastern town and become its biggest dealer. It is like a dealer game, AND ALSO the bargain is the real handshake of the bazaar: hands are locked and pumped, a needle swings, you pull the price to your side, but pull too hard and the other one lets go.
+- **MDA:** Discovery (every car hides something), Challenge (bargain, repair by hand), a bit of Expression (colours, rims, own yard).
+- **Pillars:** 1. everything is done by hand (magnet, water jet, hammer, spray gun), never by a list of buttons; 2. every car has a secret, a careful eye makes the money; 3. the yard grows and one sees it.
+- **Anti-pillars:** not childish, no one-button clicker, no real brands, no walls of text.
+- **Loops:** 30 s = check a car / one repair / one handshake; 5-8 min = a day: buy one or two cars, drive them home, repair, sell to the buyers who come; session = new places in the yard, tools, helpers, auction, barn finds, rare cars, collection.
+- **Economy:** price = model x condition (body, paint, motor, tyres, km, honesty). Repairs cost less than they bring (x1.5-2.5) if the car was bought well. Sinks: yard, tools, helpers, rent; faucets: sales, orders, daily car.
+- **Built (2026-12-30).** Studio review: CD PASS (first 10 s: yellow car, "your first deal") · GD PASS (buy well / repair by hand / bargain work on each other) · ECON PASS (career sim, 12 careers x 30 days: cash day 8 about $9.9k, day 14 $25k, day 20 $53k, day 29 $160k, broke 0) · LVL PASS (7 levels open cars 6 to 28, orders from level 2, closed garage) · ART PASS (rust and dents redrawn after the review) · SFX PASS (25 sounds, own music, nothing throws) · UX PASS (real finger 390x844 and 740x360, keys, 360x640, 3 languages) · QA PASS (0 page errors, faults on 980 places of 28 cars) · PERF: 150 draw calls / 600K triangles at the full bazaar, 50-80 calls elsewhere (S3: more than our 100, about Silk Drift's level; real phone not measured).
+  Fixed during the review: lost taps on the main button, seller stood in front of the car, dents on faces that look inwards, torn wheel arches, wood-like rust, cut rows in the office.
+  Not in this version: auction, playing with friends.
+
+## PLAN: ZARB! gets a roulette mode and a new name (owner, 2026-12-30)
+- Owner's words: put a "Russian roulette" game inside ZARB!; the name of the game must not be Uzbek, it will be changed; the owner draws the cover picture.
+- Mode ROULETTE (idea, to be built after the car bazaar): the same table and heroes, bluffing with cards ("I put 2 suns" - believe or call the bluff); who is caught has to press the button of a machine with 6 chambers in the middle of the table, one of them is loaded; every press makes the next one more dangerous; last one at the table wins. 2-10 players, online and bots.
+- Clean for 12+/16+: no real gun and nobody aims at a head. The machine is a comic one (paint cannon / fireworks / trapdoor under the chair); who is hit flies off the chair in colour and smoke and watches as a ghost.
+- New name: owner chooses (not Uzbek); then change it in the page, hub card, bot invite texts, missions, share texts, `portal`, CLAUDE.md. The folder `zarb/` and the links `zb_<CODE>` stay, so old links go on working. New cover = owner's picture + our title.
+
+## PLAN: old classics, two games (owner, 2026-12-30)
+- Owner's words: make old games like Mario and Zuma, look and style like the originals.
+- 1) Side-scrolling jump platformer (genre of Mario), 2) marble chain shooter (genre of Zuma: a frog-like shooter in the middle, a chain of balls rolls along a path).
+- Our rule: same genre, same feel, same old-school mood (bright, chunky, exact jump, combos), but OWN hero, name, enemies, levels, pictures and music. No copy of characters, sprites, level maps or tunes (copyright; portals and Telegram would take it down).
+- Order: after the car bazaar and ZARB! roulette. Real depth: worlds, bosses, secrets, upgrades, level map with stars.
