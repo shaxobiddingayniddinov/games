@@ -1,0 +1,1 @@
+(async()=>{const D=DBG,o=[];window.DBG_MAN=1;D.run(.5);const P=(n,x,z,y)=>{D.ME.x=x;D.ME.z=z;D.CM.y=y;D.run(.6);D.CM.y=y;D.rf();o.push(n+' '+JSON.stringify(D.info()))};P('bazaar in',25,134,2.8);P('bazaar gate',8,120,0);P('street',0,60,Math.PI);P('street back',0,20,0);P('yard',-14,-8,Math.PI);P('yard out',-14,-14,0);return o.join('\n')})()

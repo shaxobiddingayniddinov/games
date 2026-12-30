@@ -85,6 +85,9 @@ Advice: FAKERS / CHAMELEON as a portal version; new game = used car trade with o
 - **Anti-pillars:** not childish, no one-button clicker, no real brands, no walls of text.
 - **Loops:** 30 s = check a car / one repair / one handshake; 5-8 min = a day: buy one or two cars, drive them home, repair, sell to the buyers who come; session = new places in the yard, tools, helpers, auction, barn finds, rare cars, collection.
 - **Economy:** price = model x condition (body, paint, motor, tyres, km, honesty). Repairs cost less than they bring (x1.5-2.5) if the car was bought well. Sinks: yard, tools, helpers, rent; faucets: sales, orders, daily car.
+- **Built (2026-12-30).** Studio review: CD PASS (first 10 s: yellow car, "your first deal") · GD PASS (buy well / repair by hand / bargain work on each other) · ECON PASS (career sim, 12 careers x 30 days: cash day 8 about $9.9k, day 14 $25k, day 20 $53k, day 29 $160k, broke 0) · LVL PASS (7 levels open cars 6 to 28, orders from level 2, closed garage) · ART PASS (rust and dents redrawn after the review) · SFX PASS (25 sounds, own music, nothing throws) · UX PASS (real finger 390x844 and 740x360, keys, 360x640, 3 languages) · QA PASS (0 page errors, faults on 980 places of 28 cars) · PERF: 150 draw calls / 600K triangles at the full bazaar, 50-80 calls elsewhere (S3: more than our 100, about Silk Drift's level; real phone not measured).
+  Fixed during the review: lost taps on the main button, seller stood in front of the car, dents on faces that look inwards, torn wheel arches, wood-like rust, cut rows in the office.
+  Not in this version: auction, playing with friends.
 
 ## PLAN: ZARB! gets a roulette mode and a new name (owner, 2026-12-30)
 - Owner's words: put a "Russian roulette" game inside ZARB!; the name of the game must not be Uzbek, it will be changed; the owner draws the cover picture.
