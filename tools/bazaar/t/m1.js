@@ -1,0 +1,1 @@
+(async()=>{const D=DBG,sl=ms=>new Promise(r=>setTimeout(r,ms));const c=await HOME(D,{dirt:0,fil:[],dn:[],ru:[]});c.mo.plg=0;c.mo.rad=0;c.mo.flt=0;D.openShop(c);await sl(600);D.run(.3);WK('w:motor');await sl(400);D.run(1.6);await shot('1');return ''})()

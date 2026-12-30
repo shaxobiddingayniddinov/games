@@ -6,7 +6,13 @@ function stk(u,v){$('knob').style.transform=u||v?`translate(${(u*44).toFixed(1)}
 function joyTo(x,y){const[a,b,r]=joyC();let u=(x-a)/(r*.74),v=(y-b)/(r*.74);const l=hyp(u,v);if(l>1){u/=l;v/=l}stk(u,v);const m=Math.min(1,l),d=m<.12?0:(m-.12)/.88/(m||1);IN.x=u*(l>1?1:d);IN.y=-v*(l>1?1:d)}
 function joyOff(){JID=null;IN.x=IN.y=0;stk(0,0)}
 function setPC(v){if(isPC===v)return;isPC=v;document.body.classList.toggle('pc',!!v)}
-function inputInit(){const c=$('c');$('bA').onclick=()=>canIn()&&act();$('bT').onclick=()=>canIn()&&(ME.car?SFX.horn():taxi());$('bB').onclick=()=>canIn()&&second();$('bPz').onclick=()=>{ac();SFX.click();paused?resume():pause()};
+function inputInit(){const c=$('c');$('bA').onclick=()=>canIn()&&act();$('bT').onclick=()=>canIn()&&(ME.car?SFX.horn():taxi());$('bB').onclick=()=>canIn()&&second();
+ // every button answers when the finger leaves it; the late click of the phone is thrown away (it could hit what opens under the finger, and some phones lose it)
+ {let nc=0,q=null;const bt=e=>e.target.closest&&e.target.closest('button,[data-a]'),en=()=>{if(q){q.b.classList.remove('dn');q=null}};
+  addEventListener('click',e=>{if(e.isTrusted&&performance.now()<nc){e.stopPropagation();e.preventDefault()}},true);
+  addEventListener('pointerdown',e=>{if(e.pointerType==='mouse')return;const b=bt(e);en();if(b&&!b.disabled){q={b,id:e.pointerId,x:e.clientX,y:e.clientY};b.classList.add('dn')}},true);addEventListener('pointercancel',en,true);
+  addEventListener('pointerup',e=>{const g=q;en();if(!g||g.id!==e.pointerId||hyp(e.clientX-g.x,e.clientY-g.y)>26||!g.b.isConnected)return;nc=performance.now()+450;g.b.click()},true)}
+ $('bPz').onclick=()=>{ac();SFX.click();paused?resume():pause()};
  c.addEventListener('pointerdown',e=>{ac();if(!canIn())return;const M=e.pointerType==='mouse';if(M)setPC(1);else setPC(0);try{c.setPointerCapture(e.pointerId)}catch(_){}if(!ACT&&!M){const[a,b,r]=joyC();if(JID==null&&hyp(e.clientX-a,e.clientY-b)<r*2.6){JID=e.pointerId;joyTo(e.clientX,e.clientY);return}}if(LID==null){LID=e.pointerId;lkx=e.clientX;lky=e.clientY;ACT&&ACT.down&&ACT.down(lkx,lky)}});
  c.addEventListener('pointermove',e=>{if(e.pointerId===JID)joyTo(e.clientX,e.clientY);else if(e.pointerId===LID){const dx=e.clientX-lkx,dy=e.clientY-lky;lkx=e.clientX;lky=e.clientY;if(ACT)ACT.move&&ACT.move(lkx,lky,dx,dy);else{const k=e.pointerType==='mouse'?.005:.0085;CM.look(dx*k,dy*k*.7)}}});
  const up=e=>{if(e.pointerId===JID)joyOff();if(e.pointerId===LID){LID=null;ACT&&ACT.up&&ACT.up(e.clientX,e.clientY)}};for(const k of['pointerup','pointercancel'])c.addEventListener(k,up);
