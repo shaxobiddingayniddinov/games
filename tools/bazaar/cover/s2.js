@@ -1,0 +1,2 @@
+// cover: the owner's picture (art.jpg) + our title -> img/bazaar-motors.jpg (1280x720)
+const {chromium}=require('playwright');(async()=>{const b=await chromium.launch(),p=await b.newPage({viewport:{width:1280,height:720}});await p.goto('file://'+__dirname+'/c2.html');await p.evaluate(()=>document.fonts.ready);await p.waitForTimeout(300);await p.screenshot({path:__dirname+'/../../../img/bazaar-motors.jpg',type:'jpeg',quality:86});await b.close()})()

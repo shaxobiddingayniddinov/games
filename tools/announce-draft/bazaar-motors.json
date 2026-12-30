@@ -1,0 +1,44 @@
+{
+ "slug": "bazaar-motors",
+ "emoji": "🚗",
+ "v": 2,
+ "head": "BAZAAR MOTORS: new game!",
+ "tagline": "Buy an old car at the bazaar, find its secret, shake hands on the price, repair it and sell it for much more!",
+ "features": [
+  "🔍 Every car hides something: magnet, scanner and a sharp eye",
+  "🤝 A real bazaar bargain: pull the price down with a handshake",
+  "🔨 Repair by hand: wash, dents, rust, paint, motor",
+  "💰 28 cars, orders and locked garages: from street trader to the biggest dealer"
+ ],
+ "foot": "Free, right inside Telegram, no download!",
+ "games": [
+  {
+   "slug": "bazaar-motors",
+   "text": "🚗 Bazaar Motors"
+  }
+ ],
+ "tr": {
+  "uz": {
+   "head": "BAZAAR MOTORS: yangi o'yin!",
+   "tagline": "Bozordan eski mashina ol, sirini top, qo'l tashlab savdolash, tuzat va ancha qimmatga sot!",
+   "features": [
+    "🔍 Har bir mashina nimanidir yashiradi: magnit, skaner va o'tkir ko'z",
+    "🤝 Haqiqiy bozor savdosi: qo'l tashlab narxni tushir",
+    "🔨 O'z qo'ling bilan tuzat: yuvish, pachoq, zang, bo'yoq, motor",
+    "💰 28 xil mashina, buyurtmalar va yopiq garajlar: oddiy savdogardan eng katta dilergacha"
+   ],
+   "foot": "Bepul, Telegram ichida, yuklab olish shart emas!"
+  },
+  "ru": {
+   "head": "BAZAAR MOTORS: новая игра!",
+   "tagline": "Купи старую машину на базаре, найди её секрет, ударь по рукам, почини и продай намного дороже!",
+   "features": [
+    "🔍 Каждая машина что-то скрывает: магнит, сканер и острый глаз",
+    "🤝 Настоящий базарный торг: сбивай цену рукопожатием",
+    "🔨 Чини своими руками: мойка, вмятины, ржавчина, краска, мотор",
+    "💰 28 машин, заказы и закрытые гаражи: от простого торговца до главного дилера"
+   ],
+   "foot": "Бесплатно, прямо в Telegram, без скачивания!"
+  }
+ }
+}
