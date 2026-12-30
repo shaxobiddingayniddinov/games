@@ -1,0 +1,2 @@
+// a save of the first version (one road) still works
+module.exports=async(p,shoot)=>{console.log(await p.evaluate(()=>JSON.stringify([DBG.mode,DBG.save])));await p.evaluate(()=>document.getElementById('mP').click());await p.waitForTimeout(1500);console.log(await p.evaluate(()=>DBG.mode+' '+document.getElementById('town').classList.contains('hidden')));const b=await p.$('#town>.big');if(b)await b.click();await p.waitForFunction("DBG.mode==='play'",null,{timeout:30000});await p.waitForTimeout(1500);console.log('t',await p.evaluate(()=>DBG.G.t))}
