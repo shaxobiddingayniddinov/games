@@ -125,4 +125,12 @@ World:
 7. Many more American and European kinds of cars (muscle car, pickup, big sedan, SUV, hot hatch, wagon, roadster, van, supercar, classics), own names, no logos.
 Quality: "10 times" better graphics, physics and small details (suspension, doors, sounds, reflections, crowds, light of the day).
 Goal of the game: only repairing gets boring, money must buy exciting things. Ideas: own collection hall with rare cars, own house and garage that grow, races and drag for money with the repaired car, auction with rivals, barn finds, special orders with a story, tuning, rival dealer, chapters with a big final car, town that changes with your fame.
+**Tuning shop (owner's idea, 2026-12-30):** a second place in the town, after the repair: a healthy car is driven there and becomes a beautiful or sporty one that sells for more.
+- Open only for a repaired car (a rusty one is sent back: first repair, then tuning), from level 3 or so.
+- Looks: body kits (bumpers, sills, wide arches, bonnet, spoiler, diffuser), rims, tyres, lowering, tinted glass, lamps, underglow, two-tone paint, pearl / matt / chrome, wrap with stripes and drawings, seats, wheel, sound system.
+- Power: motor, turbo, exhaust (own sound, flames), brakes, gearbox, suspension: really felt when driving and in races; dyno test with a needle as a small game.
+- Work by hand like the repair: take the old part off, hold the new one, bolts, wrap film smoothed without bubbles.
+- 5 styles: STREET, RACE, CLASSIC (as from the factory, chrome), LUXURY, OFF-ROAD. Parts of one style together = bonus; a mix of everything = lower price. So it is a choice, not "buy all".
+- Buyers have a taste: young racer wants RACE, collector wants CLASSIC original, family wants none of it. Right style for the right buyer = 1.5-2.5 times the price, wrong one = loses money. Orders: "build me a ... in ... style up to $...".
+- Use of a tuned car besides selling: races, car show (jury gives points for looks, cup and fame), own collection, photo of the car to share with friends.
 The owner offers to draw pictures or models when needed.
