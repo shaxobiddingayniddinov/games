@@ -65,7 +65,7 @@ function postSize(){const v=RD.getDrawingBufferSize(new T3.Vector2()),o={type:T3
  const s=new T3.WebGLRenderTarget(v.x,v.y,{type:T3.HalfFloatType,samples:q.ms});s.depthTexture=new T3.DepthTexture(v.x,v.y,T3.UnsignedIntType);const u=m.slice(0,4).map(q=>rtN(q.width,q.height)),sr=q.ssr?rtN(v.x/2,v.y/2):null;
  POST={w:v.x,h:v.y,q:QUAL,s,hf,sr,d:m,u,m:[hf,...m,...u,...(sr?[sr]:[])]};PM_.ssr=q.ssr?SSRF(q.ssr):null;const df={MB:q.mb};if(q.ssr){df.SSR=1;df.DROPS=1}PM_.fin=FINF(df);
  RD.setRenderTarget(s);const g=RD.getContext(),ok=g.checkFramebufferStatus(g.FRAMEBUFFER)===g.FRAMEBUFFER_COMPLETE;RD.setRenderTarget(null);if(!ok&&!g.isContextLost()){for(const t of TIER)t.post=0;postFree()}}
-const FXV={zoom:0,grey:0,ca:0,flash:0,mb:1,wet:0,rip:0,bloom:.55,lo:[-.15,-.05,.3],hi:[.25,.08,-.15],th:1.15,vgn:.62},PVM=new T3.Matrix4();let pvOk=0;
+const FXV={zoom:0,grey:0,ca:0,flash:0,mb:.5,wet:0,rip:0,bloom:.55,lo:[-.15,-.05,.3],hi:[.25,.08,-.15],th:1.15,vgn:.62},PVM=new T3.Matrix4();let pvOk=0;
 let glOff=false;CNV.addEventListener('webglcontextlost',e=>{e.preventDefault();glOff=true});CNV.addEventListener('webglcontextrestored',()=>{setTimeout(()=>{POST=null;ENVK='';layout();glOff=false},60)});
 let shF=0;function renderFrame(dt){if(glOff)return;if(SHD||++shF>=(TIER[QUAL].sv||1)){SHD=0;shF=0;RD.shadowMap.needsUpdate=true}RD.info.reset();/* every picture has its own number, or the bodies stay one picture behind their helmets and boards when the shadows rest */RD.info.render.frame++;if(!POST){RD.setRenderTarget(null);RD.render(SC,CAM);return}
  const p=POST,D=PM_.dn.uniforms,U=PM_.up.uniforms,Z=PM_.fin.uniforms;RD.setRenderTarget(p.s);RD.render(SC,CAM);RD.setRenderTarget(null);

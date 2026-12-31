@@ -1,7 +1,7 @@
 // ================= CARS: bodies made from curves, painted by code =================
 // car space: +z = forward, +x = left, y = up, metres. Everything our own design.
 const AW=6.8,AS=1.98,AH=AS*2+2; // picture of a car, in metres: left side, right side, top, front, back, plate
-const chUV={L:(x,y,z)=>[2.4-z,AS-y],R:(x,y,z)=>[z+2.4,AS*2-y],T:(x,y,z)=>[z+2.4,AS*2+1-x],F:(x,y)=>[5.8+x,AS-y],B:(x,y)=>[5.8-x,AS*2-y]};
+const chUV={L:(x,y,z)=>[2.4-z,AS-y],R:(x,y,z)=>[z+2.4,AS*2-y],T:(x,y,z)=>[z+2.4,AS*2+1-x],F:(x,y)=>[5.8+x,AS-y],B:(x,y)=>[5.8-x,AS*2-y],P:(x,y)=>[5.8+x,AS*2+1-y]};
 const cp=(v,e)=>sgn(v)*Math.pow(abs(v),e);
 // half outline of a slice (front middle -> back middle), n+1 points spread evenly
 function outl(zF,zR,W,o,n){const D=200,pts=[],zc=(zF+zR)/2,L=(zF-zR)/2;let s=0;const cs=[0];for(let i=0;i<=D;i++){const a=PI*i/D,e=2/(a<PI/2?o.nF:o.nR);let z=zc+L*cp(Math.cos(a),e),x=W*cp(Math.sin(a),2/(o.m||5));if(i===D||i===0)x=0;z-=(a<PI/2?o.bF||0:-(o.bR||0))*Math.pow(x/W,2)*Math.abs(Math.cos(a))**.3;x*=o.tp?o.tp(z):1;pts.push([x,z]);if(i){s+=hyp(x-pts[i-1][0],z-pts[i-1][1]);cs.push(s)}}
@@ -47,7 +47,7 @@ function lipG(G,sp,z0,z1,out,y,hh,c,q){const t=sp.tub,O=outl(crv(t.f)(0),crv(t.r
 function painter(res){const mk=(k)=>{const c=document.createElement('canvas');c.width=Math.round(AW*res*k);c.height=Math.round(AH*res*k);const x=c.getContext('2d',{willReadFrequently:false});x.scale(res*k,res*k);x.lineJoin='round';x.lineCap='round';return x};
  const C=mk(1),D=mk(1),E=mk(.5),rgb=a=>'rgb('+a.map(v=>Math.round(clamp(v,0,1)*255)).join()+')';
  const sides=ch=>ch==='S'?['L','R']:[ch],pt=(c,q)=>c==='L'||c==='R'?chUV[c](0,q[1],q[0]):c==='T'?chUV.T(q[1],0,q[0]):chUV[c](q[0],q[1]);
- const rect={L:[0,0,4.8,AS],R:[0,AS,4.8,AS],T:[0,AS*2,4.8,2],F:[4.8,0,2,AS],B:[4.8,AS,2,AS]};
+ const rect={L:[0,0,4.8,AS],R:[0,AS,4.8,AS],T:[0,AS*2,4.8,2],F:[4.8,0,2,AS],B:[4.8,AS,2,AS],P:[4.8,AS*2,2,2]};
  function path(x,c,s){x.beginPath();if(s.o){const p=pt(c,s.o);x.ellipse(p[0],p[1],s.R[0],s.R[1]==null?s.R[0]:s.R[1],(s.rot||0)*(c==='L'?-1:1)*(c==='B'?-1:1),0,TAU);return}
   let q=s.p.map(a=>pt(c,a));if(s.open){if(s.sm){x.moveTo(...q[0]);for(let i=1;i<q.length-1;i++){const m=i===q.length-2?q[i+1]:[(q[i][0]+q[i+1][0])/2,(q[i][1]+q[i+1][1])/2];x.quadraticCurveTo(q[i][0],q[i][1],m[0],m[1])}}else q.forEach((a,i)=>i?x.lineTo(...a):x.moveTo(...a));return}
   const r=s.rd||0,n=q.length;if(!r){q.forEach((a,i)=>i?x.lineTo(...a):x.moveTo(...a));x.closePath();return}const m=[(q[n-1][0]+q[0][0])/2,(q[n-1][1]+q[0][1])/2];x.moveTo(...m);for(let i=0;i<n;i++){const a=q[i],b=q[(i+1)%n],z=q[(i+n-1)%n];const rr=Math.min(Array.isArray(r)?r[i]:r,hyp(a[0]-b[0],a[1]-b[1])*.48,hyp(a[0]-z[0],a[1]-z[1])*.48);x.arcTo(a[0],a[1],b[0],b[1],rr)}x.closePath()}
@@ -71,4 +71,4 @@ const LGT={
   if(o.x)for(let x=x0-(y1-y0);x<x1+(y1-y0);x+=o.x){for(const s of[1,-1])P2.sh(ch,{p:[[x,y0],[x+s*(y1-y0),y1]],open:1,ln:o.w||.006,c:o.c||'#23272b',d:[.5,.3,.55],clip:q})}
   if(o.v)for(let x=x0+o.v/2;x<x1;x+=o.v)P2.sh(ch,{p:[[x,y0],[x,y1]],open:1,ln:o.w||.012,c:o.c||'#2a2e33',d:[.4,.4,.6],e:[0,0,o.mt||0],clip:q})},
  plate(P2,ch,at,t){const[x,y]=at,a=.26,b=.057;P2.sh(ch,{p:[[x-a-.012,y-b-.012],[x+a+.012,y-b-.012],[x+a+.012,y+b+.012],[x-a-.012,y+b+.012]],rd:.012,c:'#15181b',d:[.6,.3,.4]});P2.sh(ch,{p:[[x-a,y-b],[x+a,y-b],[x+a,y+b],[x-a,y+b]],rd:.01,c:'#eef0ee',d:[.45,.4,.58],e:[0,0,0]});P2.text(ch,t,[x,y-.003],.098,{c:'#15181c',st:'800',sx:.86})}};
-const plateT=s=>{const r=rng(s*97+13),L='ABCDEFGHKLMNPRSTUVXYZ',l=()=>L[r()*L.length|0];return'0'+(1+(r()*9|0))+' '+l()+' '+(100+(r()*899|0))+' '+l()+l()};
+const plateT=s=>{const r=rng(s*97+13),L='ABCDEFGHKLMNPRSTUVXYZ',l=()=>L[r()*L.length|0];return l()+l()+l()+' '+(1000+(r()*8999|0))};

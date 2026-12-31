@@ -1,5 +1,5 @@
 // ================= WORDS AND SIGNS =================
-const ICO={star:'M12 1.800l3.100 6.700 7.300.8-5.500 4.900 1.600 7.200L12 17.700l-6.500 3.700 1.600-7.200L1.600 9.300l7.300-.8z',
+const ICO={map:'M9 3l6 2.300L21 3v15.500L15 21l-6-2.300L3 21V5.500zM9.800 5.600v11.300l4.400 1.700V7.300z',flag:'M5 2h2v1.200c4-2.200 7 1.600 12 .2v10c-5 1.400-8-2.400-12-.2V22H5z',star:'M12 1.800l3.100 6.700 7.300.8-5.500 4.900 1.600 7.200L12 17.700l-6.500 3.700 1.600-7.200L1.600 9.300l7.300-.8z',
 pause:'M6 4h4.200v16H6zm7.800 0H18v16h-4.200z',
 coin:'M12 2.500a9.500 9.500 0 1 0 0 19 9.500 9.500 0 0 0 0-19zm0 3L13.900 10l4.600.4-3.500 3 1.100 4.500L12 15.500l-4.100 2.400L9 13.400l-3.500-3 4.600-.4z',
 back:'M15.500 3.500L18 6l-6 6 6 6-2.500 2.500L7 12z',
@@ -53,7 +53,7 @@ let LG=0;const MISS=new Set(),TR={
 "Known dealer":["Taniqli savdogar", "Известный торговец"],
 "Big dealer":["Katta savdogar", "Крупный дилер"],
 "Car baron":["Mashina baroni", "Автобарон"],
-"Legend of the bazaar":["Bozor afsonasi", "Легенда базара"],
+"Legend of the market":["Bozor afsonasi", "Легенда базара"],
 "Scanner":["Skaner", "Сканер"],
 "Strong water jet":["Kuchli suv purkagich", "Мощная мойка"],
 "Wide spray gun":["Keng bo‘yoq purkagich", "Широкий краскопульт"],
@@ -76,7 +76,7 @@ let LG=0;const MISS=new Set(),TR={
 "A buyer is coming: %1":["Xaridor kelmoqda: %1", "Идёт покупатель: %1"],
 "Good car. I tell you everything.":["Yaxshi mashina. Hammasini aytaman.", "Хорошая машина. Всё расскажу."],
 "Look as long as you like.":["Xohlagancha ko‘ring.", "Смотрите сколько хотите."],
-"Best car of the bazaar! Trust me!":["Bozordagi eng zo‘ri! Menga ishoning!", "Лучшая на базаре! Верьте мне!"],
+"Best car of the market! Trust me!":["Bozordagi eng zo‘ri! Menga ishoning!", "Лучшая на базаре! Верьте мне!"],
 "Like new! Only an old teacher drove it!":["Yap-yangi! Faqat keksa o‘qituvchi haydagan!", "Как новая! Ездил только старый учитель!"],
 "Take it quickly, I need the money!":["Tez oling, pul kerak!", "Берите скорее, деньги нужны!"],
 "I leave today. Make me an offer!":["Bugun ketaman. Narx ayting!", "Сегодня уезжаю. Предлагайте цену!"],
@@ -194,7 +194,7 @@ let LG=0;const MISS=new Set(),TR={
 "The salesman sold %1":["Sotuvchi sotdi: %1", "Продавец продал: %1"],
 "A buyer found what you did not tell":["Xaridor yashirganingizni topdi", "Покупатель нашёл, что вы скрыли"],
 "Rent and light":["Ijara va chiroq", "Аренда и свет"],
-"Dearer cars come to the bazaar. New things in the office.":["Bozorga qimmatroq mashinalar keladi. Ofisda yangi narsalar bor.", "На базар приедут машины дороже. В офисе новинки."],
+"Dearer cars come to the market. New things in the office.":["Bozorga qimmatroq mashinalar keladi. Ofisda yangi narsalar bor.", "На базар приедут машины дороже. В офисе новинки."],
 "Your uncle gave you his old car. Repair and sell it!":["Amakingiz eski mashinasini berdi. Tuzating va soting!", "Дядя отдал вам старую машину. Почините и продайте!"],
 "A closed garage is for sale today!":["Bugun yopiq garaj sotiladi!", "Сегодня продают закрытый гараж!"],
 "There are orders in your office":["Ofisda buyurtmalar bor", "В офисе есть заказы"],
@@ -216,8 +216,9 @@ let LG=0;const MISS=new Set(),TR={
 "Go to your car and <em>repair</em> it":["Mashinaga borib <em>tuzating</em>", "Идите к машине и <em>чините</em>"],
 "<em>Sell</em> the car to the buyer":["Mashinani xaridorga <em>soting</em>", "<em>Продайте</em> машину покупателю"],
 "A buyer is coming!":["Xaridor kelmoqda!", "Идёт покупатель!"],
-"Now go to the <em>bazaar</em> for the next car":["Endi keyingi mashinaga — <em>bozorga</em>", "Теперь на <em>базар</em> за следующей"],
-"Repair your cars and wait for buyers. The <em>office</em> is by the vines":["Tuzating va xaridor kuting. <em>Ofis</em> uzumzor yonida", "Чините и ждите покупателей. <em>Офис</em> у винограда"],
+"Now go to the <em>car market</em> for the next car":["Endi keyingi mashinaga — <em>bozorga</em>", "Теперь на <em>базар</em> за следующей"],
+"Repair your cars and wait for buyers. The <em>office</em> is the white house":["Tuzating va xaridor kuting. <em>Ofis</em> oq uyda", "Чините и ждите покупателей. <em>Офис</em> в белом доме"],
+"Map":["Xarita","Карта"],"Market":["Bozor","Рынок"],"My yard":["Mening hovlim","Мой двор"],"Car market":["Mashina bozori","Авторынок"],"Storage":["Omborlar","Склады"],"Choose where to drive":["Qayerga haydaysiz?","Куда поедем?"],"Choose where to go":["Qayerga borasiz? Taksi olib boradi","Куда? Такси отвезёт"],"You are here":["Siz shu yerdasiz","Вы здесь"],
 "A new dent!":["Yangi pachoq!", "Новая вмятина!"],
 "The motor is <em>too hot</em>: let it cool down":["Motor <em>qizib ketdi</em>: sovusin", "Мотор <em>перегрелся</em>: дайте остыть"],
 "Bazaar":["Bozor", "Базар"],
@@ -328,4 +329,4 @@ let LG=0;const MISS=new Set(),TR={
 };
 const L=s=>{if(!LG)return s;const t=TR[s];if(!t){MISS.add(s);return s}return t[LG-1]},LF=(s,...a)=>L(s).replace(/%(\d)/g,(m,i)=>a[i-1]);
 function pickLang(){if(save.lang>=0)return LG=save.lang;const c=((TG&&TG.initDataUnsafe&&TG.initDataUnsafe.user&&TG.initDataUnsafe.user.language_code)||navigator.language||'en').slice(0,2);return LG=c==='uz'?1:/ru|kk|ky|tg|be|uk/.test(c)?2:0}
-const $m=v=>'$'+Math.round(v).toString().replace(/\B(?=(\d{3})+$)/g,' ');
+const $m=v=>'$'+Math.round(v).toString().replace(/\B(?=(\d{3})+$)/g,'\u00a0');

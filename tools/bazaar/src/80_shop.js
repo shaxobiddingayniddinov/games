@@ -1,6 +1,6 @@
 // ================= THE WORKSHOP =================
 const cl=c=>JSON.parse(JSON.stringify(c)),gain=(c,f)=>{const q=cl(c);f(q);return Math.max(0,valOf(q,1)-valOf(c,1))};
-const RIMK=[1,2,3,4,5],RIMC=['#d9dde0','#16181b','#b8862c','#8d2a20'];
+const RIMK=[1,2,4,5,6,8,9,11,7,10,3],RIMC=['#d9dde0','#16181b','#b8862c','#8d2a20'];
 const rimCost=c=>r5(PRC[c.m]*.011+60);
 // what can be done with this car: [key, sign, name, cost, gain, why not]
 function works(c){const o=[],bt=c.wh.filter(w=>w<.5).length,bm=MPK.filter(k=>!c.mo[k]),rs=c.ru.some(q=>!q.f);

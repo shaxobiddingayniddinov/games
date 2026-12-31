@@ -8,7 +8,7 @@ const LIN={dark:['#1d1f23','#34383e','#17191c','#24272c','#8d8b86'],grey:['#4a4d
 const LINK={tulpor:'red',jigar:'grey',shamol:'red',bars:'dark',sarbon:'tan',lochin:'red',burgut:'red',qoplon:'dark',kapalak:'dark',yukchi:'dark',mitti:'grey',nasim:'grey',kumush:'dark',oqqush:'dark',toychoq:'grey',malika:'tank',sulton:'cream',sardor:'grey',uchqun:'dark',dengiz:'whitek',tolqin:'cream',marjon:'white',yulduz:'wine',fayz:'blue',karvon:'tan',dala:'grey',oila:'wine',dovul:'cream'};
 const linOf=sp=>LIN[sp.lin||LINK[sp.id]]||LIN.dark;
 // where a person sits: middle of the seat, height of the cushion, how far the back leans
-function seatOf(sp){const c=sp.cb||CABS[sp.id];if(!c)return sp.vn?{x:.33,y:.80,z:sp.id==='yukchi'?.72:.60,wx:.33,wy:1.12,wz:.98,roof:1.72,w:.60,belt:1.17}:null;const[y,z0,,w,my]=c,roof=my+.10,fl=(sp.fl||.2)+.07;return{x:w*.52,y:clamp(roof-.92,fl+.13,y-.30),z:z0-.50,wx:w*.52,wy:y+.055,wz:z0-.06,roof,w,belt:y,fl}}
+function seatOf(sp){const c=sp.cb||CABS[sp.id];if(!c)return sp.vn?{x:.33,y:.80,z:sp.id==='yukchi'?.72:.60,wx:.33,wy:1.12,wz:.98,roof:1.72,w:.60,belt:1.17}:null;const[y,z0,,w,my]=c,roof=my+.10,fl=(sp.fl||.2)+.07;return{x:w*.52,y:clamp(roof-.92,fl+.13,y-.30),z:z0-(sp.sd||.50),wx:w*.52,wy:y+.055,wz:z0-.06,roof,w,belt:y,fl}}
 function seatG(G,x,y,z,k,L,o){o=o||{};const q={q:[.82,0,0]},h=o.h||.56,t=-(o.t==null?.24:o.t),S=Math.sin(-t),C=Math.cos(t),B=(g,u,v,d,c,rx)=>add(G,g,TM(x+u,y+.02+v*C+d*S,z-.235-v*S+d*C,rx==null?t:rx),c,q);
  // cushion with side rolls
  add(G,rbox(.17*k,.055,.245,.035),TM(x,y-.055,z,-.05),L[1],q);for(const s of[-1,1])add(G,rbox(.045*k,.07,.25,.035),TM(x+s*.20*k,y-.045,z,-.05),L[0],q);add(G,rbox(.24*k,.05,.23,.03),TM(x,y-.13,z),L[0],q);add(G,bx(.36*k,.10,.34),TM(x,y-.22,z),'#0c0c0d',{q:[.7,.2,0]});
@@ -20,7 +20,7 @@ function cabinG(G,sp){const c=sp.cb||CABS[sp.id];if(!c)return;const P0=seatOf(sp
  // floor with carpets, tunnel in the middle
  A(bx(w*2.04,.02,z0-zb+1.1),TM(0,fl-.035,(z0+zb)/2+.1),mixc(L[3],'#000000',.55));for(const s of[-1,1])A(rbox(.20,.008,.26,.01),TM(s*sx,fl-.008,z0+.02),'#101113');A(rbox(.085,.10,(z0-zb)/2+.05,.03),TM(0,fl+.06,(z0+zb)/2+.05),L[2]);
  // front seats
- const bh=clamp(P0.roof-sy-.36,.46,.60);for(const s of[-1,1])seatG(G,s*sx,sy,sz,w>.56?1:.92,L,{h:bh});
+ const bh=clamp(P0.roof-sy-.36,.46,.60);for(const s of[-1,1])seatG(G,s*sx,sy,sz,w>.56?1:.92,L,{h:bh,t:one&&lug===2?.16:.24});
  // rear bench: one long seat with three places, its head rests end under the glass line
  if(!one){const ry=sy+.03,W=w*.90,rh=clamp(y-ry+.06,.34,.56),t=-.30,S=Math.sin(.30),C=Math.cos(.30),z=z1+.30,zz=z1+.06,B=(g,u,v,d,k)=>A(g,TM(u,ry+.01+v*C+d*S,zz-v*S*.62+d*C,t),k);A(rbox(W,.075,.235,.04),TM(0,ry-.075,z,-.05),L[0]);for(const u of[-.62,0,.62])A(rbox(W*(u?.26:.20),.012,.20,.01),TM(u*W,ry+.004,z,-.05),L[1]);B(rbox(W,rh/2,.055,.045),0,rh/2,0,L[0]);for(const u of[-.62,0,.62])B(rbox(W*(u?.26:.20),rh/2-.06,.012,.01),u*W,rh/2,.055,L[1]);for(const u of[-.62,.62])B(rbox(.12,.055,.035,.03),u*W,rh+.045,-.005,L[0])}
  // behind: a shelf under the rear window, an open boot or a wall

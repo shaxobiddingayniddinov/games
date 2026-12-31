@@ -1,0 +1,5 @@
+(async()=>{const D=DBG;window.DBG_MAN=1;D.ST.gd=9;D.ST.day=6;D.ST.h=+(new URLSearchParams(location.search).get('h')||10);D.sky(D.ST.h);if(D.mode!=='play')await D.play();document.getElementById('hud').style.display='none';
+const V=[[2,3,-34,-4,3,40],[1.5,1.8,8,-3,2.2,60],[4,14,-60,-18,1,-10],[12,2,-14,-9,2.5,-14],[-3,2,96,-2,3.4,130],[9,30,95,44,0,160],[0,1.7,135,16,3.4,152],[3,2,70,60,2,62],[134,2,-90,141,4,-40],[95,18,30,140,2,-40],[4,3,190,18,2.4,200],[8,4,72,24,2.5,84],[4,3,122,-30,2.6,131],[-4,3,-48,-32,2.4,-65],[6,5,18,-28,2,32],[40,110,-60,20,0,60]];
+const q=new URLSearchParams(location.search);const only=(q.get('v')||'').split(',').filter(Boolean).map(Number);
+for(let i=0;i<V.length;i++){if(only.length&&!only.includes(i))continue;const v=V[i];D.CM.m='fix';D.CM.ff=i===15?70:58;D.CM.p0.set(v[0],v[1],v[2]);D.CM.f0.set(v[3],v[4],v[5]);D.ME.n.on=0;D.homeStage(i%4);D.CM.snap();D.run(.2);const I=D.info();console.log(i,I.join(' '));await shot(i)}
+return D.info().join(' ')+' '+[...D.MISS].join('|')})()
