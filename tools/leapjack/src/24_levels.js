@@ -224,7 +224,7 @@ c8:`
 .
 ........-----
 .
-....-----...-----
+....------..------
 .
 .
 .
@@ -667,12 +667,12 @@ XXXXXXXXXXXXXXXXXXXXXXXX
 XXXXXXXXXXXXXXXXXXXXXXXX
 .
 .
-.....H.....H.....H
+.......H........H.......
 .
 .
 .
 ........................
-####LL####LL####LL#######`,
+##########LL#######LL####`,
 l6:`
 .
 .
@@ -749,7 +749,7 @@ const LV=[
  ['e1 e8 e2 e5 ck e4 e3+ f1 e6+ e7 a9+','fire',0],['e2 f2 e8 e6+ e9 ck f3 e1 e3+ e7 b6+','wing',0],['e4 e5 f1 e3+ e8 ck e9 e6+ f2 f3 b9+ e7','ram',1],['f3 e7 e3+ e2 e8 ck f2 f1 e6+ e4 d4+ e9','fire',2],['e9 f1 e6+ e8 f2 e3+ ck e4 d2 e7 e5 d1+ f3','wing',1],['bs','',1,3],
  ['g1 g2 g7 g3 g4+ ck g5 h3 h1 a9+ g6 b9+','fire',0],['h2 g6 g3 g7 b6+ ck g8 g4+ g2 g5 h1 d4+','wing',2],['g9 g5 g2 g4+ g7 ck h2 g3 g6 b9+ g8 a7+ h3','ram',0],['g6 h1 g8 g7 g4+ ck g9 g5 h2 d1+ g3 g2 b6+','wing',1],['g2 g9 h2 b9+ g7 g5 ck g6 g8 g4+ h1 g3 c6+ g1','fire',2],['bs','',2,4],
  ['i1 i3 d3 i6+ i2 ck i4 k2+ i5 i7 d4+','ram',0],['i8 i2 k1 d3 i6+ ck i9 i1 c6+ i3 i7 b9+','wing',2],['i7 i5 i4 k2+ d3 ck i2 i8 i6+ g8 k1 d1+','fire',1],['i9 k1 i3 g4+ d3 ck i5 g9 i2 k2+ i7 i6+ i8','wing',2],['i2 i7 i6+ i8 d3 i5 ck k1 i9 i4 d1+ i3 c6+ i1','ram',2],['bs','',2,5],
- ['l1 l9 l3 l2 d1+ ck l5 l4 k2+ l6 l7+','fire',2],['l6 l5 l7+ l9 i8 ck l2 m1 l8 d4+ l3 g4+','wing',1],['l4 l3 l9 l8 i6+ ck i9 l1 l7+ l5 c7 k2+','ram',2],['l2 i2 l7+ l6 l9 ck m1 l4 k1 b6+ l3 l5 i6+','wing',2],['l8 l5 l1 l9 l7+ i5 ck l2 l6 i9 d1+ l4 l3 c4+ m1','fire',2],['bs','',2,6]];
+ ['l1 l9 l3 l2 d1+ ck l5 l4 k2+ l6 l7+','fire',2],['l6 l5 l7+ l9 i8 ck l2 m1 ck l8 d4+ l3 g4+','wing',1],['l4 l3 l9 l8 i6+ ck i9 l1 ck l7+ l5 c7 k2+','ram',2],['l2 i2 l7+ l6 l9 ck m1 k1 ck l4 b6+ l3 l5 i6+','wing',2],['l8 l5 l1 l9 l7+ i5 ck l2 l6 i9 ck d1+ l4 l3 c4+ m1','fire',2],['bs','',2,6]];
 // what walks where: enemies set by themselves on long empty floors, coins over holes and on platforms
 const FOE=[['n','n','b','f'],['s','j','z','b'],['b','n','f','s'],['j','s','f','b'],['b','s','l','z'],['s','j','b','z']];
 function fill(R,o){const r=rng((R.sd||7)*3+11),w=R.w,h=R.h,A=(x,y)=>x<0||x>=w||y<0||y>=h?0:R.g[y*w+x],free=(x,y)=>!A(x,y)&&!R.q[y*w+x],used=new Set();for(const e of R.E)for(let i=-3;i<4;i++)used.add(e[1]+i);for(const m of R.M)for(let i=-3;i<4;i++)used.add(m[1]+i);for(const c of[...R.K_,...R.D.flat(),R.P,R.F||[0,0]])for(let i=-7;i<6;i++)used.add(c[0]+i);const co=new Set(R.C.map(c=>c[1]*w+c[0])),pc=(x,y)=>{if(y<h&&free(x,y)&&!co.has(y*w+x)&&!used.has(x+'c')){co.add(y*w+x);R.C.push([x,y])}};

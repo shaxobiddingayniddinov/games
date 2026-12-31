@@ -12,6 +12,7 @@ const APP = 'https://shaxobiddingayniddinov.github.io/games/';
 const WELCOME_IMG = APP + 'img/welcome.jpg';
 
 const FEATURED = [
+  ['🥾', 'Leapjack', 'leapjack/'],
   ['🐐', 'Bura Club', 'bura/'],
   ['🏹', 'Farshot', 'farshot/'],
   ['🧊', 'Dropstone', 'dropstone/'],
@@ -27,7 +28,7 @@ const FEATURED = [
   ['🏃', 'Obby Rush', 'obby-rush/'], ['🐍', 'Coil Clash', 'snake-arena/'],
   ['🧟', 'Zombie Lane', 'zombie-lane/']
 ];
-const ALL = ['arena-blitz','army-clash','bazaar-motors','black-sector','block-burst','bounce-brawl','bura','combo-climb','feather-dash','hexa-pop','gobble-hole','horde-hero','jelly-brigade','last-van','mafia','maze-clash','melody-tap','merge-pets','mind-flip','neon-pulse','chain-crew','dark-deck','dropstone','fakers','farshot','silk-drift','dune-drop','gota','sand-shuttle','toy-siege','obby-rush','penguin-plunge','pocket-tycoon','podium','raccoon-rise','raketka','rebound-fc','riftbow','snake-arena','stick-archer','stick-swing', 'storm-drop','terra-conquest','timber-blocks','tower-stack','turf-rush','wobble-royale','zarb','zombie-lane'];
+const ALL = ['arena-blitz','army-clash','bazaar-motors','black-sector','block-burst','bounce-brawl','bura','combo-climb','feather-dash','hexa-pop','gobble-hole','horde-hero','jelly-brigade','last-van','leapjack','mafia','maze-clash','melody-tap','merge-pets','mind-flip','neon-pulse','chain-crew','dark-deck','dropstone','fakers','farshot','silk-drift','dune-drop','gota','sand-shuttle','toy-siege','obby-rush','penguin-plunge','pocket-tycoon','podium','raccoon-rise','raketka','rebound-fc','riftbow','snake-arena','stick-archer','stick-swing', 'storm-drop','terra-conquest','timber-blocks','tower-stack','turf-rush','wobble-royale','zarb','zombie-lane'];
 
 // ---------------- texts ----------------
 const L = {
@@ -401,6 +402,12 @@ async function onMessage(env, m) {
       await track(env, m.from, 'rk_invite');
       const code = rk[1].toUpperCase();
       return api(env, 'sendMessage', { chat_id: m.chat.id, text: `🏓 <b>RACKET RUSH</b>\n\nRoom / Xona: <code>${code}</code> 👇`, parse_mode: 'HTML', reply_markup: { inline_keyboard: [[{ text: t.play, web_app: { url: APP + 'raketka/?room=' + code } }]] } });
+    }
+    const lj = /^lj_([A-Za-z0-9]{5})$/.exec(p);
+    if (lj) { // friend invite to a Leapjack race (2-4 people)
+      await track(env, m.from, 'lj_invite');
+      const code = lj[1].toUpperCase();
+      return api(env, 'sendMessage', { chat_id: m.chat.id, text: `🥾 <b>LEAPJACK</b>\n\nRoom / Xona: <code>${code}</code> 👇`, parse_mode: 'HTML', reply_markup: { inline_keyboard: [[{ text: t.play, web_app: { url: APP + 'leapjack/?room=' + code } }]] } });
     }
     const br = /^br_([A-Za-z0-9]{5})$/.exec(p);
     if (br) { // friend invite to a Bura Club table (2-6 people)
