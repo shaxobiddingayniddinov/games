@@ -1,0 +1,5 @@
+// where would a side way make sense: straight lines between two places of the road
+const G=require('./node.js');G.TRK.forEach((t,n)=>{const m=G.courseOf(n).m,R=[];for(let i=0;i<m.n;i+=6)for(let l=80;l<=230;l+=8){const j=(i+l)%m.n,c=Math.hypot(m.X[i]-m.X[j],m.Z[i]-m.Z[j]);if(c<38||c/l/m.ds>.8)continue;let ok=1;for(let k=.0;k<=1;k+=.05){const x=m.X[i]+(m.X[j]-m.X[i])*k,z=m.Z[i]+(m.Z[j]-m.Z[i])*k,y=m.Y[i]+(m.Y[j]-m.Y[i])*k;for(let q=0;q<m.n;q+=3){const d=Math.hypot(m.X[q]-x,m.Z[q]-z);const nr=Math.min(c*k,c*(1-k));if(d<14&&nr>24&&Math.abs(m.Y[q]-y)<7)ok=0;}}
+ // leaves the road at a soft angle
+ const ch=Math.atan2(m.X[j]-m.X[i],m.Z[j]-m.Z[i]),a1=G.wrap(ch-m.A[i]),a2=G.wrap(ch-m.A[j]);if(Math.abs(a1)>1||Math.abs(a2)>1)ok=0;if(ok)R.push([c/l/m.ds,`a:${(i/m.n).toFixed(3)} b:${(j/m.n).toFixed(3)} ${c|0}/${l*m.ds|0} side ${a1>0?'+':'-'}${a2>0?'-':'+'} [${(m.X[i]+m.X[j])/2|0},${(m.Z[i]+m.Z[j])/2|0},${(m.Y[i]+m.Y[j])/2|0}]`])}
+ R.sort((a,b)=>a[0]-b[0]);const o=[];for(const r of R){if(o.length<4&&!o.some(q=>q.slice(0,5)===r[1].slice(0,5)))o.push(r[1])}console.log(n,t.n,'\n  '+o.join('\n  '))})

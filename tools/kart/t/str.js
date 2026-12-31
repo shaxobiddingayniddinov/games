@@ -1,0 +1,3 @@
+const G=require('./node.js');G.TRK.forEach((t,n)=>{const m=G.courseOf(n).m,o=[];let a=-1;for(let i=0;i<=m.n;i++){const s=i<m.n&&Math.abs(m.K[i])<.016;if(s&&a<0)a=i;if(!s&&a>=0){if((i-a)*m.ds>34)o.push((a/m.n).toFixed(3)+'-'+(i/m.n).toFixed(3)+'('+((i-a)*m.ds|0)+')');a=-1}}
+const th=[];for(let i=0;i<m.n;i++)if(Math.abs(m.K[i])>1/12&&Math.abs(m.K[i])>=Math.abs(m.K[m.ix(i-1)])&&Math.abs(m.K[i])>=Math.abs(m.K[m.ix(i+1)]))th.push((i/m.n).toFixed(2)+':r'+(1/Math.abs(m.K[i])).toFixed(0)+' at '+[m.X[i]|0,m.Z[i]|0]);
+console.log(n,t.n,'\n  straight',o.join(' '),'\n  jumps',(t.j||[]).map(j=>j[0]+(j[3]?'H':'')+' k='+(m.K[m.ix(Math.round(j[0]*m.n)+12)]).toFixed(3)).join(' '),'\n  tight',th.join(' | '))})

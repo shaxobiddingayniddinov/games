@@ -1,0 +1,5 @@
+// whole races without pictures: bal.js <from> <to> <tries> <my skill> <rivals' skill>
+const G=require('./node.js');const[f,t,n,me,rv]=[2,3,4,5,6].map((i,k)=>+(process.argv[i]??[0,11,4,.6,.5][k]));
+for(let c=f;c<=t;c++){let W=0,T=[],P=[],hits=0,dea=0,sw=0,lt=[],ev={},spread=[],us=0;for(let s=0;s<n;s++){const K=[{auto:1,bot_:{q:me},n:'me'}];for(let i=0;i<7;i++)K.push({bot:{q:Math.max(0,Math.min(1,rv+(i-3)*.05))}});const o=K.splice(0,1)[0];K.splice(5,0,o);const R=new G.Race({trk:c,seed:s+1,karts:K});const M=R.K[5];let g=0,path=0;while(!M.fin&&R.t<260){R.step(1/60);for(const e of R.ev){ev[e.k]=(ev[e.k]||0)+1;if(e.k==='hit')ev['h_'+(e.sp||e.ty)]=(ev['h_'+(e.sp||e.ty)]||0)+1}R.ev.length=0;if(M.p&&!path)sw++;path=M.p}
+ P.push(M.pl);T.push(M.ft||999);hits+=M.hits;dea+=M.dea;us+=M.used||0;lt.push(M.be);spread.push(R.L[0].pr-R.L[7].pr)}
+ console.log(c,G.TRK[c].n.padEnd(15),'places',P.join(),'time',T.map(x=>x.toFixed(0)).join(),'lap',Math.min(...lt).toFixed(1),'hits',(hits/n).toFixed(1),'falls',(dea/n).toFixed(1),'side',(sw/n).toFixed(1),'spells',(us/n).toFixed(1),'spread',spread.map(x=>x|0).join());if(process.env.V)console.log(JSON.stringify(ev))}

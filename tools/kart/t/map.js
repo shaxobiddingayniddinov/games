@@ -1,0 +1,10 @@
+// all courses from above -> svg/png; and what is wrong with them
+const G=require('./node.js'),fs=require('fs');const O='/tmp/claude-0/s/174674653635/scratchpad/kart/';let S='';const W=300;
+G.TRK.forEach((t,n)=>{const C=G.courseOf(n),m=C.m,ox=(n%4)*W+W/2,oy=(n/4|0)*W+W/2;let bad=[];let rmin=1e9,ri=0;for(let i=0;i<m.n;i++){const r=1/Math.max(1e-6,Math.abs(m.K[i]));if(r<rmin){rmin=r;ri=i}}
+ let cl=1e9,ci='';for(let i=0;i<m.n;i+=2)for(let j=i+30;j<m.n;j+=2){if(m.n-j+i<30)continue;const d=Math.hypot(m.X[i]-m.X[j],m.Z[i]-m.Z[j]);if(d<cl&&Math.abs(m.Y[i]-m.Y[j])<6){cl=d;ci=(i/m.n).toFixed(2)+'/'+(j/m.n).toFixed(2)}}
+ let gr=0;for(let i=0;i<m.n;i++)gr=Math.max(gr,Math.abs(m.Y[m.ix(i+1)]-m.Y[i])/m.ds);
+ console.log(n,t.n,'len',m.L.toFixed(0),'min radius',rmin.toFixed(1),'@'+(ri/m.n).toFixed(2),'closest',cl.toFixed(0),ci,'slope',gr.toFixed(2),'side',C.P.slice(1).map(p=>p.L.toFixed(0)+' instead of '+(p.ml*m.ds).toFixed(0)).join());
+ for(const p of C.P)for(let i=0;i<p.n;i++){const h=p.Y[i]*7,c=p.gap[i]?'#f00':p.ice[i]?'#8df':p.op[i]?'#fa0':p.br[i]?'#a6f':`rgb(${120+h},${120+h*.6},110)`;S+=`<circle cx="${ox+p.X[i]}" cy="${oy+p.Z[i]}" r="${p.H[i]}" fill="${c}"/>`}
+ for(const b of C.box)S+=`<rect x="${ox+b.x-1}" y="${oy+b.z-1}" width="2" height="2" fill="#ff0"/>`;for(const b of C.coin)S+=`<circle cx="${ox+b.x}" cy="${oy+b.z}" r="1" fill="#fd0"/>`;for(const b of C.pad)S+=`<circle cx="${ox+b.x}" cy="${oy+b.z}" r="2" fill="#0f8"/>`;for(const b of C.brk)S+=`<circle cx="${ox+b.x}" cy="${oy+b.z}" r="1.2" fill="#630"/>`;for(const b of C.haz)S+=`<text x="${ox+b.x}" y="${oy+b.z}" font-size="9" fill="#fff">${b.k}</text>`;S+=`<text x="${ox-140}" y="${oy-135}" font-size="12" fill="#fff">${n} ${t.n}</text><circle cx="${ox+m.X[0]}" cy="${oy+m.Z[0]}" r="4" fill="#fff"/>`});
+fs.writeFileSync(O+'map.html',`<body style="margin:0;background:#222"><svg width="1200" height="900">${S}</svg>`);
+require('playwright').chromium.launch().then(async b=>{const p=await b.newPage({viewport:{width:1200,height:900}});await p.goto('file://'+O+'map.html');await p.screenshot({path:O+'map.png'});await b.close()});
