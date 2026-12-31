@@ -16,7 +16,7 @@ function openTable(v,o){clearTable();G.v=v;G.me=v.me;G.n=v.n;G.H=v.H;G.on=true;G
  G.myBack=G.P[B].b;syncAll(v);U.hud.classList.add('on');U.plates.className=G.n>4?'many':'';hudFit();SHD=2;
  // the cards wait (3 s at most) until everybody sits at the table, then everything is drawn once: nothing stops later
  const k=G.ldk=(G.ldk||0)+1,ok=()=>{if(G.ldk===k)G.ld=0};G.ld=1;warm3D(null,ok)}
-function warm3D(wait,ok){if(!window.PR_prep){ok();return}const ms=THRW.map(n=>thing(n));for(const m of ms){m.scale.setScalar(.01);SC.add(m)}const l=new T3.Mesh(loserGeo(),PMAT);l.scale.setScalar(.01);SC.add(l);ms.push(l);SHD=2;PR_prep({wait,scene:SC,draw:()=>renderFrame(),small:()=>[POST&&POST.s],RD,lang:lang(),name:'BURA CLUB',color:'#e9bd5b',q:QUAL,setQ:setQ_,done(){for(const m of ms)SC.remove(m);SHD=2;ok()}})}
+function warm3D(wait,ok){if(!window.PR_prep){ok();return}const ms=THRW.map(n=>thing(n));for(const m of ms){m.scale.setScalar(.01);SC.add(m)}const l=new T3.Mesh(loserGeo(),PMAT);l.scale.setScalar(.01);SC.add(l);ms.push(l);SHD=2;PR_prep({wait,pre:THRW.map(n=>()=>thPic(n)),scene:SC,draw:()=>renderFrame(),small:()=>[POST&&POST.s],RD,lang:lang(),name:'BURA CLUB',color:'#e9bd5b',q:QUAL,setQ:setQ_,done(){for(const m of ms)SC.remove(m);SHD=2;ok()}})}
 function namePl(i){const q=G.P[i];if(!q||!q.el)return;const p=G.v.P[i];q.el.querySelector('b').textContent=q.nm;q.el.classList.toggle('bot',!!p.bot);q.el.classList.toggle('fr',!!G.v.o.team&&friend(i));scorePl(i)}
 // bura: a dot for every deal won; burkozel: penalty points of 12
 const pips=(k,to)=>Array.from({length:to},(_,j)=>`<i class="${j<k?'on':''}"></i>`).join(''),scoreH=i=>{const o=G.v.o,s=G.P[i].sc|0;return o.mode==='kozel'?`<em>${s}/${o.to}</em>`:pips(s,o.to)};

@@ -1,0 +1,12 @@
+// node road.js [matches] [from] [to]: how often a middle player wins every table of the road, first try and after lost tries, and which stars he gets
+const fs=require('fs'),E=require('../../../server/bura-engine.js'),src=fs.readFileSync(__dirname+'/../src/84_road.js','utf8');
+const ROAD=eval(src.match(/const ROAD=(\[[\s\S]*?\]\]);/)[1]+';0'.slice(0,0)),SLIP=eval(src.match(/const SLIP=(\[.*?\]);/)[1]);
+const headGo=eval('(()=>{'+src.match(/const HS=[\s\S]*?return k\}/)[0]+';return headGo})()');
+const N=+process.argv[2]||60,A=+process.argv[3]||0,B=+process.argv[4]||30,ME=+(process.env.ME||1),MS=+(process.env.MS||.06);
+const slip=(i,f)=>Math.min(.75,(SLIP[i]||0)+f*.13);
+function play(i,f,seed){const R=ROAD[i],n=R[0],seats=[{id:0,name:'me',bot:1,lv:ME,sl:MS}];for(let j=0;j<n-1;j++)seats.push({id:j+1,name:'b'+j,bot:1,sl:R[3].team&&j===1?0:slip(i,f),lv:Math.max(0,R[2]-(f>2?1:0)+(R[3].team&&j===1?1:0))});
+ const T=E.create(seats,Object.assign({mode:R[1],turn:25},R[3]),seed);T.fast=1;headGo(T,i,f);E.startRound(T);const s={open:0,top:0,beat:0,pts:0,trk:0,lost:0,pen:0,cur:0};let t=0,tr=[],mv=0;
+ for(;;){t+=60;E.tick(T,t);for(const e of T.ev.splice(0)){if(e.k==='round'){s.cur=0;tr=[]}else if(e.k==='lead'||e.k==='beat'||e.k==='drop'){if(e.k==='beat'&&e.p===0)s.beat++;if(e.p===0)mv++;tr.push(e)}else if(e.k==='take'){if(e.p===0){s.cur++;s.trk=Math.max(s.trk,s.cur);s.top=Math.max(s.top,tr.reduce((a,q)=>a+(q.k!=='drop'||q.p===0?E.sum(q.c):0),0))}tr=[]}else if(e.k==='open'&&E.side(T,e.p)===E.side(T,0)&&e.ok){s.open++;s.pts=Math.max(s.pts,e.pts)}}
+  if(T.ph==='over'){const Q=T.res,q=E.side(T,0);if(T.o.mode==='kozel'){s.pen=Q.sc[q];if(Q.add[q])s.lost++}else if(Q.win>=0&&Q.win!==q)s.lost++;if(Q.last){const g=(k,v)=>k==='lost'?s.lost<=v:k==='pen'?s.pen<=v:s[k]>=v;return{w:T.o.mode==='kozel'?Q.goat!==q:Q.champ===q,g2:g(R[4],R[5]),g3:g(R[6],R[7]),mv,d:T.round}}E.startRound(T)}}}
+for(let i=A;i<B;i++){const r=[];let mv=0,d=0;for(const f of[0,2,4]){let w=0,a=0,b=0;for(let k=0;k<N;k++){const q=play(i,f,k*7919+i*131+f);if(q.w){w++;a+=q.g2;b+=q.g3}if(!f){mv+=q.mv;d+=q.d}}r.push(Math.round(w/N*100)+(f?'':'  stars '+Math.round(a/Math.max(1,w)*100)+' '+Math.round(b/Math.max(1,w)*100)))}
+ console.log((i+1+'').padStart(2),ROAD[i].slice(0,4).map(x=>JSON.stringify(x)).join(' ').padEnd(52),'win % first try',r[0].padEnd(20),'after 2 losses',r[1],' 4 losses',r[2],' moves',(mv/N).toFixed(0),'deals',(d/N).toFixed(1))}

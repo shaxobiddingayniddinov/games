@@ -2,7 +2,7 @@
 const{chromium}=require('playwright');const[,,out,wh,lg,what]=process.argv,[W,H]=wh.split('x').map(Number);
 (async()=>{const b=await chromium.launch({args:['--use-gl=swiftshader','--enable-webgl','--ignore-gpu-blocklist']});const c=await b.newContext({viewport:{width:W,height:H},deviceScaleFactor:+process.env.DS||1,hasTouch:W<1000,isMobile:W<1000});const p=await c.newPage();const er=[];p.on('pageerror',e=>er.push('PAGE '+(e.stack||e.message).slice(0,400)));p.on('console',m=>{if(m.type()==='error'&&!/ERR_|Failed to load/.test(m.text()))er.push(m.text().slice(0,300))});
 await p.route(/telegram\.org|adsgram/,r=>r.fulfill({body:'',contentType:'text/javascript'}));
-await p.addInitScript(`if(!localStorage.getItem('x1')){localStorage.setItem('x1',1);window.__s=1}window.PR_NOLOAD=1`);if(process.env.IOS)await p.addInitScript({path:'/home/user/games/tools/ios-gl.js'});
+await p.addInitScript(`if(!localStorage.getItem('x1')){localStorage.setItem('x1',1);window.__s=1}window.PR_NOLOAD=1`);if(process.env.IOS)await p.addInitScript(require('/home/user/games/tools/ios-gl.js'));
 await p.goto(`http://localhost:8791/bura/?debug&q=${process.env.Q||1}${process.env.P?'&p='+process.env.P:''}`);await p.waitForFunction('window.READY',{timeout:40000}).catch(e=>er.push('NOT READY'));if(er.length){console.log(er.join('\n'));await b.close();return}
 await p.evaluate(l=>{window.HOLD=1;DBG.save.lang=l;DBG.mainMenu()},+lg).catch(e=>er.push(e.message));
 const shot=async n=>{await p.waitForTimeout(500);await p.screenshot({path:`${out}/${n}_${W}_${lg}.png`});L.push(`${out}/${n}_${W}_${lg}.png`)};const L=[];

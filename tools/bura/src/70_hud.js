@@ -1,9 +1,9 @@
 // ================= WHAT THE PLAYER SEES AND TOUCHES =================
 const SVG={suit:s=>`<svg viewBox="-54 -54 108 108"><path d="${ISVG[s]}" fill="currentColor"/></svg>`};
-const popN=()=>U.pop;function pop(t,c,k,big){const e=document.createElement('div');e.className='pp'+(big?' big':'');e.style.cssText=`--c:${c||GOLD};--k:${k||1}`;e.innerHTML='<b>'+esc(t)+'</b>';while(U.pop.children.length>1)U.pop.firstChild.remove();U.pop.appendChild(e);setTimeout(()=>e.remove(),1500)}
+const popN=()=>U.pop;function pop(t,c,k,big){const e=document.createElement('div');e.className='pp'+(big?' big':'');e.style.cssText=`--c:${c||GOLD};--k:${k||1}`;e.innerHTML='<b>'+esc(t)+'</b>';while(U.pop.children.length>(big?0:1))U.pop.firstChild.remove();U.pop.appendChild(e);setTimeout(()=>e.remove(),1500)}
 function scr(p,o){V2.copy(p).project(CAM);o.x=(V2.x*.5+.5)*w;o.y=(.5-V2.y*.5)*h;return o}
 const S0={x:0,y:0};
-function num(i,t,c){const e=document.createElement('div');e.className='nm';e.style.color=c;e.textContent=t;const p=isMe(i)?{x:w*.5,y:h*(HAND.port?.66:.56)}:scr(headOf(i),S0);e.style.left=p.x+'px';e.style.top=p.y+'px';U.plates.appendChild(e);setTimeout(()=>e.remove(),1300)}
+function num(i,t,c){const e=document.createElement('div');e.className='nm';e.style.color=c;e.textContent=t;const p=isMe(i)?(r=>({x:clamp(r.left+r.width/2,30,w-34),y:r.top-46}))(U.coin.getBoundingClientRect()):scr(headOf(i),S0);e.style.left=p.x+'px';e.style.top=p.y+'px';U.plates.appendChild(e);setTimeout(()=>e.remove(),1300)}
 function bubble(i,t){const q=G.P[i];if(!q)return;if(q.bb)q.bb.remove();const e=document.createElement('div');e.className='bb'+(isMe(i)?' mine':'');e.textContent=t;(isMe(i)?U.hud:q.el).appendChild(e);q.bb=e;setTimeout(()=>{e.remove();if(q.bb===e)q.bb=null},2100)}
 function feed(t,s){const e=document.createElement('div');e.className='fd';e.innerHTML=t;U.feed.innerHTML='';U.feed.appendChild(e);clearTimeout(feed.t);feed.t=setTimeout(()=>e.remove(),(s||3.6)*1000)}
 // ---- small lessons, each one only once

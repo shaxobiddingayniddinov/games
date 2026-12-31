@@ -5,7 +5,7 @@ function applyV(v){G.v=v;G.ph=v.ph;G.turn=v.ph==='play'?v.turn:v.ph==='call'?-1:
  v.P.forEach((p,i)=>{G.P[i].g=p.g;G.P[i].sc=p.sc;namePl(i);if(!G.over||v.ph!=='over')if(!isMe(i)){const h=G.hands[i];while(h.length>p.n)dropCard(h.pop());while(h.length<p.n)h.push(newBack(i))}wonLook(i,p.g)});if(v.ph!=='deal'){deckLook(v.dn);setTc(v)}
  if(v.me>=0){const want=new Set(v.hand);G.my=G.my.filter(c=>{if(want.has(c.id)){want.delete(c.id);return true}dropCard(c);return false});for(const a of want)addMine(a);G.sel=G.sel.filter(c=>G.my.includes(c))}
  // the sets on the table: only when something was missed on the way
- if(v.ph!=='over'&&(G.tr.length!==v.tr.length||v.tr.some((t,i)=>G.tr[i].p!==t.p))){for(const t of G.tr)for(const c of t.cs)dropCard(c);G.tr=[];for(const t of v.tr)layTrick(t,1)}G.best=v.best;useful();hud()}
+ if(v.ph!=='over'&&(G.tr.length!==v.tr.length||v.tr.some((t,i)=>G.tr[i].p!==t.p))){for(const t of G.tr)for(const c of t.cs)dropCard(c);G.tr=[];for(const t of v.tr)layTrick(t,1)}G.best=v.best;autoSel();useful();hud()}
 const PLP=()=>({x:PILE.x,y:.03,z:PILE.z});
 function land(c,big,cl){const p=c.gp;sfx(big?'slam':'slap');shake(big?.2:.07);ring({x:p.x,y:.01,z:p.z},cl||'#f3dfb4',big?1.0:.7,.4);burst({x:p.x,y:.05,z:p.z},big?14:6,{c:[cl||'#f3dfb4','#fff6dc'],sp:big?1.7:1,s:.07,t:.45,sh:1,hemi:1,g:2.4});for(let i=0;i<4;i++)pt({x:p.x+(rnd()-.5)*.25,y:.03,z:p.z+(rnd()-.5)*.2,vx:(rnd()-.5)*.8,vz:(rnd()-.5)*.8,vy:.12,s:.1,s1:.24,t:.5,c:'#e8dcc0',a:.2,sh:2,add:0,dr:3})}
 // cards leave a hand and go on the table. kind: lead, beat, drop
