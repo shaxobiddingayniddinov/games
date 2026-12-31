@@ -10,7 +10,7 @@ class Sim{
   for(const c of lv.C)this.C.push({x:c[0]+.5,y:c[1]+.5,i:this.C.length});for(const e of lv.E)this.spawn(e[0],e[1]+.5,e[2]);this.M=lv.M.map((m,i)=>this.mach(m,i));
   this.p=this.mkP(lv.P[0]+.5,lv.P[1]);this.mc=new Map();this.sf={x:this.p.x,y:this.p.y};if(lv.boss)this.boss=mkBoss(this,lv.boss)}
  rnd(){this.sd=(this.sd*16807)%2147483647;return(this.sd&0xffffff)/0x1000000}
- mkP(x,y){return{x,y,vx:0,vy:0,f:1,gr:0,gt:-99,jt:-99,wl:0,wt:-99,wd:0,wj:0,ds:0,dc:0,da:0,pd:0,hp:this.o.hp||2,mx:3,pw:this.o.pw||'',iv:0,cb:0,aj:0,gl:0,wa:0,jh:0,rd:-1,slo:0,frz:0,hic:0,bst:0,sq:0,dead:0,at:0,ea:0,sl:0,mv:0,tr:0}}
+ mkP(x,y){return{x,y,vx:0,vy:0,f:1,gr:0,gt:-99,jt:-99,wl:0,wt:-99,wd:0,wj:0,ds:0,dc:0,da:0,pd:0,hp:this.o.hp||3,mx:this.o.hp||3,pw:this.o.pw||'',iv:0,cb:0,aj:0,gl:0,wa:0,jh:0,rd:-1,slo:0,frz:0,hic:0,bst:0,sq:0,dead:0,at:0,ea:0,sl:0,mv:0,tr:0}}
  T(x,y){if(x<0||x>=this.w)return 2;if(y<0||y>=this.h)return 0;return this.g[y*this.w+x]}set(x,y,v){this.g[y*this.w+x]=v}Q(x,y){x=Math.floor(x);y=Math.floor(y);if(x<0||x>=this.w||y>=this.h)return 0;if(y<0)y=0;return this.q[y*this.w+x]}
  sol(x,y){const k=this.T(x,y);if(k===13)return this.sw===0;if(k===14)return this.sw===1;if(k===19){const c=this.cr.get(y*this.w+x);return!(c&&this.t-c>28)}return SOL[k]===1}
  em(k,o){const e=o||{};e.k=k;this.ev.push(e)}
@@ -151,6 +151,6 @@ class Sim{
  finish(){if(this.fin)return;this.fin=1;this.ft=this.t;const p=this.p,F=this.lv.F,u=clamp((p.y-F[1])/6.5,0,1);this.fh=u;const c=u>.93?50:u>.7?30:u>.45?20:u>.2?10:5;this.cn+=c;this.em('fin',{x:F[0]+.5,y:p.y,u,c});p.vx=p.vy=0;p.ds=p.pd=p.lo=0;p.f=1;p.iv=0;this.fy=Math.max(p.y,F[1]+.4)}
  stepF(p){const F=this.lv.F,k=this.t-this.ft;p.at++;if(!F){p.vy=p.gr?0:Math.max(p.vy-PH.gd*ST,-19);this.moveY(p,p.vy*ST,PH.h,{});return}p.x=damp(p.x,F[0]+.5,14,ST);p.y=damp(p.y,Math.max(this.fy,F[1]+2.2),4,ST)+Math.max(0,k-46)*Math.max(0,k-46)*.00075;p.hg=1}
  // start again from the last flag: everything alive again, coins and gems stay
- respawn(){const lv=this.lv,c=this.ck>=0?lv.K_[this.ck]:lv.P,p=this.p=this.mkP(c[0]+.5,c[1]);p.iv=70;this.sf={x:p.x,y:p.y};this.E=[];this.S=[];this.I=[];for(const e of lv.E)if(!this.boss)this.spawn(e[0],e[1]+.5,e[2]);this.cr.clear();for(const m of this.M){if(m.k==='H'){m.s=0;m.y=m.y0}if(m.k==='N'){m.s=0;m.y=m.y0}}if(this.dn>=2||this.eas){p.hp=3}if(lv.boss){this.boss=mkBoss(this,lv.boss);this.lock=0}this.em('re',{x:p.x,y:p.y})}
+ respawn(){const lv=this.lv,c=this.ck>=0?lv.K_[this.ck]:lv.P,p=this.p=this.mkP(c[0]+.5,c[1]);p.iv=70;this.sf={x:p.x,y:p.y};this.E=[];this.S=[];this.I=[];for(const e of lv.E)if(!this.boss)this.spawn(e[0],e[1]+.5,e[2]);this.cr.clear();for(const m of this.M){if(m.k==='H'){m.s=0;m.y=m.y0}if(m.k==='N'){m.s=0;m.y=m.y0}}if(lv.boss){this.boss=mkBoss(this,lv.boss);this.lock=0}this.em('re',{x:p.x,y:p.y})}
 }
 const p_w=PH.w*.85;

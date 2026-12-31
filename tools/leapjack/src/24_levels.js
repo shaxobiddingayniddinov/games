@@ -222,9 +222,9 @@ c7:`
 ########################`,
 c8:`
 .
-.........---
+........-----
 .
-....----.....----
+....-----...-----
 .
 .
 .
@@ -444,11 +444,11 @@ g4:`
 #####.................#####`,
 g5:`
 ...........
-......!.........
+.............!.........
 .
 .
 ......................
-#####..1111..2222..######`,
+#####..1111..XX..2222..######`,
 g6:`
 .
 .
@@ -536,10 +536,10 @@ XXXXXXXXXXXXXXXXXXXXXXXXXX
 ##>>>>>>>>>>>>>>>>>>>>####`,
 i3:`
 .............
-.....!..........
+..!.............
 .
-.............2222
-.........XXXX.......
+.............22222
+........XXXXXX......
 .
 #####...................######
 `,
@@ -757,7 +757,7 @@ function fill(R,o){const r=rng((R.sd||7)*3+11),w=R.w,h=R.h,A=(x,y)=>x<0||x>=w||y
  const df=o.df==null?.5:o.df,K=FOE[o.land|0];let a=14;while(a<w-16){let b=a;while(b<w-16&&F[b]===F[a]&&F[a]>0)b++;const L=b-a;if(L>=6){let x=a+3+(r()*(L-5)|0);if(!used.has(x)&&r()<.35+df*.6){const k=K[Math.min(3,r()*(2+df*2.2)|0)],y=F[a]+(k==='f'?2:k==='z'?2:0);if(free(x,y)&&free(x,y+1)){R.E.push([k,x,y]);for(let i=-4;i<5;i++)used.add(x+i)}}else if(r()<.7){const n=3+(r()*3|0),s=a+1+(r()*(L-n-1)|0);for(let i=0;i<n;i++)if(free(s+i,F[a]+1))pc(s+i,F[a]+1)}}
   // over a hole: an arc that shows the way
   if(b<w-16&&F[b]<0||b===a){let c=Math.max(b,a);while(c<w-16&&F[c]<0)c++;const g=c-b;if(g>=2&&g<=5&&F[a]>0&&c<w-16){for(let i=0;i<g;i++){const u=(i+.5)/g;pc(b+i,Math.round(F[a]+1.6+u*(1-u)*6))}}if(c===a)c++;a=c}else a=b}}
-const PARS=[];
+const PARS=[45,50,55,55,55,30,65,45,45,50,55,35,45,45,55,55,55,35,70,65,70,60,70,35,75,65,80,80,75,45,60,65,70,65,80,40];
 const rowsOf=s=>{const r=s.replace(/^\n/,'').split('\n');return r};
 const CKR={};for(const k in CK){const r=rowsOf(CK[k]),w=Math.max(...r.map(a=>a.length));CKR[k]={r:r.filter(a=>a.length).map(a=>a.padEnd(w,'.')),w}}
 // joins pieces -> a level: tiles, water, list of things. Every piece begins as high as the last one ended
