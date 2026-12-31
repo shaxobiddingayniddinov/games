@@ -1,0 +1,44 @@
+{
+ "slug": "black-sector",
+ "img": "ch-black-sector",
+ "emoji": "🎯",
+ "v": 1,
+ "only": "channel",
+ "force": true,
+ "head": "BLACK SECTOR: eshikmi yoki chiroq?",
+ "tagline": "Bank. 5 ga 5. Raqiblar ichkarida kutyapti. Jamoang sendan buyruq kutyapti.",
+ "features": [
+  "🚪 A: eshikni buzib kiramiz",
+  "💡 B: avval chiroqni o'chiramiz",
+  "👥 Do'stlar bilan onlayn yoki botlar bilan",
+  "❓ A yoki B? Izohga yoz!"
+ ],
+ "foot": "Bepul, Telegram ichida",
+ "tags": [
+  "blacksector"
+ ],
+ "tr": {
+  "uz": {
+   "head": "BLACK SECTOR: eshikmi yoki chiroq?",
+   "tagline": "Bank. 5 ga 5. Raqiblar ichkarida kutyapti. Jamoang sendan buyruq kutyapti.",
+   "features": [
+    "🚪 A: eshikni buzib kiramiz",
+    "💡 B: avval chiroqni o'chiramiz",
+    "👥 Do'stlar bilan onlayn yoki botlar bilan",
+    "❓ A yoki B? Izohga yoz!"
+   ],
+   "foot": "Bepul, Telegram ichida"
+  },
+  "ru": {
+   "head": "BLACK SECTOR: дверь или свет?",
+   "tagline": "Банк. 5 на 5. Соперники ждут внутри. Команда ждёт твоего приказа.",
+   "features": [
+    "🚪 A: выбиваем дверь",
+    "💡 B: сначала гасим свет",
+    "👥 Онлайн с друзьями или с ботами",
+    "❓ A или B? Пиши в комментариях!"
+   ],
+   "foot": "Бесплатно, прямо в Telegram"
+  }
+ }
+}

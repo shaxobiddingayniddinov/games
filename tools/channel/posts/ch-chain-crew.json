@@ -1,0 +1,44 @@
+{
+ "slug": "chain-crew",
+ "img": "ch-chain-crew",
+ "emoji": "⛓",
+ "v": 1,
+ "only": "channel",
+ "force": true,
+ "head": "CHAIN CREW: bir zanjirda to'rt do'st",
+ "tagline": "Biri sakraydi, biri ushlab turadi, biri hammani pastga tortadi. Pastdan esa lava ko'tarilyapti.",
+ "features": [
+  "👥 2-4 kishi: do'stlar yoki botlar bilan",
+  "🌋 10 dunyo, 100 bosqich, har dunyo oxirida dev",
+  "🥧 Do'stingga tort ot, shlyapasini o'g'irla",
+  "❓ Zanjirga kimni bog'laysan? Do'stingni belgila!"
+ ],
+ "foot": "Bepul, Telegram ichida",
+ "tags": [
+  "chaincrew"
+ ],
+ "tr": {
+  "uz": {
+   "head": "CHAIN CREW: bir zanjirda to'rt do'st",
+   "tagline": "Biri sakraydi, biri ushlab turadi, biri hammani pastga tortadi. Pastdan esa lava ko'tarilyapti.",
+   "features": [
+    "👥 2-4 kishi: do'stlar yoki botlar bilan",
+    "🌋 10 dunyo, 100 bosqich, har dunyo oxirida dev",
+    "🥧 Do'stingga tort ot, shlyapasini o'g'irla",
+    "❓ Zanjirga kimni bog'laysan? Do'stingni belgila!"
+   ],
+   "foot": "Bepul, Telegram ichida"
+  },
+  "ru": {
+   "head": "CHAIN CREW: четверо на одной цепи",
+   "tagline": "Один прыгает, другой держит, третий тянет всех вниз. А снизу поднимается лава.",
+   "features": [
+    "👥 2-4 игрока: с друзьями или с ботами",
+    "🌋 10 миров, 100 уровней, в конце мира — гигант",
+    "🥧 Кинь в друга торт, стащи его шляпу",
+    "❓ Кого возьмёшь на цепь? Отметь друга!"
+   ],
+   "foot": "Бесплатно, прямо в Telegram"
+  }
+ }
+}

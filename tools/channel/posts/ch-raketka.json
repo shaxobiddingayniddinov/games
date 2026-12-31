@@ -1,0 +1,44 @@
+{
+ "slug": "raketka",
+ "img": "ch-raketka",
+ "emoji": "🏓",
+ "v": 1,
+ "only": "channel",
+ "force": true,
+ "head": "RACKET RUSH: telefoning raketka bo'ladi",
+ "tagline": "O'yinni kompyuterda och, QR kodni telefoning bilan skaner qil va telefonni raketkadek silkit.",
+ "features": [
+  "🎾 Stol tennisi, tennis, badminton",
+  "📱 Kompyuter yo'qmi? Telefonda barmoq bilan urasan",
+  "👥 Do'sting bilan onlayn 1 ga 1",
+  "❓ Qaysi sportda kuchlisan? Izohga yoz!"
+ ],
+ "foot": "Bepul, Telegram ichida",
+ "tags": [
+  "racketrush"
+ ],
+ "tr": {
+  "uz": {
+   "head": "RACKET RUSH: telefoning raketka bo'ladi",
+   "tagline": "O'yinni kompyuterda och, QR kodni telefoning bilan skaner qil va telefonni raketkadek silkit.",
+   "features": [
+    "🎾 Stol tennisi, tennis, badminton",
+    "📱 Kompyuter yo'qmi? Telefonda barmoq bilan urasan",
+    "👥 Do'sting bilan onlayn 1 ga 1",
+    "❓ Qaysi sportda kuchlisan? Izohga yoz!"
+   ],
+   "foot": "Bepul, Telegram ichida"
+  },
+  "ru": {
+   "head": "RACKET RUSH: твой телефон — ракетка",
+   "tagline": "Открой игру на компьютере, отсканируй QR-код телефоном и маши им, как ракеткой.",
+   "features": [
+    "🎾 Настольный теннис, теннис, бадминтон",
+    "📱 Нет компьютера? Играй свайпами на телефоне",
+    "👥 Онлайн 1 на 1 с другом",
+    "❓ В каком спорте ты сильнее? Пиши!"
+   ],
+   "foot": "Бесплатно, прямо в Telegram"
+  }
+ }
+}

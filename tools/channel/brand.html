@@ -1,0 +1,15 @@
+<!doctype html><meta charset=utf8><style>*{margin:0;box-sizing:border-box}body{font-family:"Inter Display",Inter;color:#fff}
+.av{width:1024px;height:1024px;position:absolute;overflow:hidden}
+#a1{left:0;top:0;background:#ffb81f}#a2{left:1024px;top:0;background:#140c2b}#a3{left:2048px;top:0;background:#3c1bb0}
+#bn{position:absolute;left:0;top:1024px;width:1280px;height:720px;background:#140c2b;overflow:hidden}
+#bn .st{position:absolute;top:0;height:720px;overflow:hidden}#bn img{position:absolute;height:720px;top:0}
+.w{position:absolute;left:60px;top:150px;font-weight:900;font-style:italic;font-size:152px;line-height:.9;letter-spacing:-.045em}.w b{color:#ffb81f}
+.x{position:absolute;left:64px;top:470px;font-weight:700;font-size:37px;line-height:1.35}.x span{color:#c9bfe6}
+</style>
+<svg style="display:none"><symbol id=tri viewBox="0 0 100 100"><path d="M34 12Q34 4 41 8L92 44Q98 50 92 56L41 92Q34 96 34 88Z"/><rect x="2" y="26" width="24" height="9" rx="4.5"/><rect x="-6" y="45.500" width="32" height="9" rx="4.500"/><rect x="6" y="65" width="20" height="9" rx="4.500"/></symbol></svg>
+<div class=av id=a1><svg viewBox="0 0 1024 1024"><g fill="#140c2b"><path d="M402 262Q402 206 450 234L828 476Q872 512 828 548L450 790Q402 818 402 762Z"/><rect x="190" y="342" width="156" height="60" rx="30"/><rect x="120" y="482" width="226" height="60" rx="30"/><rect x="220" y="622" width="126" height="60" rx="30"/></g></svg></div>
+<div class=av id=a2><svg viewBox="0 0 1024 1024"><g transform="translate(83 74) scale(.855) skewX(-9)"><g transform="translate(10 0)"><path fill="#fff" d="M210 270H400a150 150 0 0 1 0 300H310V750H210Z"/><path fill="#140c2b" d="M325 350L442 420L325 490Z"/><path fill="#ffb81f" d="M590 270H780a146 146 0 0 1 58 280L930 750H812L735 570H690V750H590ZM690 362V478H770a58 58 0 0 0 0-116Z"/></g></g></svg></div>
+<div class=av id=a3><svg viewBox="0 0 1024 1024"><defs><clipPath id=c><path d="M300 200Q300 140 352 170L868 470Q912 512 868 554L352 854Q300 884 300 824Z"/></clipPath></defs><g clip-path="url(#c)"><image href="../../img/last-van.jpg" x="150" y="120" width="1400" height="788"/></g><path d="M300 200Q300 140 352 170L868 470Q912 512 868 554L352 854Q300 884 300 824Z" fill="none" stroke="#ffb81f" stroke-width="36"/></svg></div>
+<div id=bn></div><script>
+const L=[['last-van',-330],['raketka',-520],['black-sector',-560],['silk-drift',-740]];let h='';L.forEach(([s,o],i)=>{const x=590+i*175;h+=`<div class=st style="left:0;width:1280px;clip-path:polygon(${x+110}px 0,${x+277}px 0,${x+167}px 720px,${x}px 720px)"><img src="../../img/${s}.jpg" style="left:${x+o}px"></div>`});
+bn.innerHTML=h+'<div class=w>PLAY<br><b>RUSH</b></div><div class=x>Yangi o‘yinlar, sirlar, bahslar<br><span>Новые игры, фишки, вызовы</span></div>'</script>
