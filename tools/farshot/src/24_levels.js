@@ -17,8 +17,8 @@ const LV=[
  {g:'duel',d:38,h:[[0,6,7,1]],a:'w1 c1*',b:'w1 c2*',f:[[B_,0,76]],w:1.6},
  {g:'apple',d:32,h:[[0,2,5,1]],a:'s1*',ap:[[.1,'s1*'],[.5,'s3*'],[-.3,'c1*'],[.8,'t2*']],n:12,w:-1.2},
  {g:'duel',d:42,h:[[0,-7,11,1]],e:[0,1],a:'w2 t2* c1*',b:'W2 t2* b c1*',f:[[B_,0,76],[X_,0,80]],m:1},
- {g:'raid',d:42,h:[[.1,3,8,1]],a:'W1 _ s2* c1*',m:1,wv:[[2,0],[9,1],[20,0],[23,0],[33,1],[44,0],[46,1]],w:.8},
- {g:'gong',d:44,h:[[-.35,8,4.5,1],[.3,10,5,1]],a:'c1*',go:[[0,2],[-.35,9.6],[.3,12,1.4],[.68,2],[1,6]],n:16,w:1},
+ {g:'raid',d:42,h:[[.1,3,8,1]],a:'W1 _ s2* c1*',m:1,wv:[[2,0],[10,1],[22,0],[26,0],[37,1],[49,0]],w:.8},
+ {g:'gong',d:44,h:[[-.35,8,4.5,1],[.3,10,5,1]],a:'c1*',go:[[0,2],[-.35,9.6],[.3,12,1.4],[.68,3.5],[1,6]],n:16,w:1},
  {g:'duel',d:42,h:[[0,7,7,1]],a:'w2 c1* s1',b:'W2 r* _ b c1',f:[[S_,1,90]]},
  {g:'duel',d:44,h:[[-.2,6,6,1],[.4,3,4]],a:'W2 t2* h1',b:'c2* w1 T*',f:[[B_,1,72],[B_,0,72]],w:-2.6},
  {g:'apple',d:38,h:[[0,6.5,7,1]],a:'c2*',ap:[[.55,'s1*'],[.75,'t2*'],[1,'s3*'],[.2,'c1*']],n:14,w:1.8},
@@ -49,9 +49,9 @@ const LV=[
 
  {g:'duel',d:44,h:[[0,9,8,2]],a:'W1 c1* b',b:'b W2 T* b',f:[[B_,2,110],[S_,1,110]],m:1},
  {g:'raid',d:48,h:[[-.1,4,8,2],[.4,5,7,2]],a:'W2 _ s3* c1*',m:2,wv:[[2,0],[4,0],[11,1],[21,2],[33,0],[36,1],[49,2],[62,0],[64,1],[76,2]],w:-1},
- {g:'gong',d:52,h:[[-.4,10,6,2],[.1,14,7,2],[.55,9,6,2]],a:'c1*',go:[[-.4,12,1],[-.16,3],[.1,16],[.34,3],[.55,11],[.82,3],[1.05,9,2.4]],n:22,w:2.2},
+ {g:'gong',d:52,h:[[-.4,10,6,2],[.1,14,7,2],[.55,9,6,2]],a:'c1*',go:[[-.4,12,1],[-.16,4.5],[.1,16],[.34,6.5],[.55,11],[.82,4],[1.05,7,1.2]],n:26,w:2.2},
  {g:'duel',d:46,h:[[0,13,9,2]],a:'W2 g* c1*',b:'W3 r* b r*',f:[[S_,2,116],[X_,2,116]],m:1,w:-2.2},
- {g:'apple',d:50,h:[[0,11,9,2]],a:'s2*',ap:[[.7,'s2*'],[1,'t3*'],[.85,'s1*'],[1,'s3*'],[.95,'T*']],n:18,w:-2.6},
+ {g:'apple',d:50,h:[[0,11,9,2]],a:'s2*',ap:[[.7,'s2*'],[1,'t3*'],[.85,'s1*'],[1,'s3*'],[.95,'T*']],n:24,w:-2.6},
  {g:'duel',d:50,h:[[-.25,8,6,2],[.35,10,7,2]],e:[0,7],a:'W2 T* h1',b:'W2 T* b s2* b',f:[[B_,2,110],[B_,2,110]],m:1,w:1.4},
  {g:'duel',d:48,h:[[0,8,8,2]],a:'W3 r* s1* c1*',b:'c1* b c1* b c1* W2',f:[[B_,1,84],[B_,2,84],[X_,1,92]],m:2,w:3},
  {g:'duel',d:56,h:[[-.4,9,6,2],[.05,6,5],[.5,10,6,2]],a:'W2 T* c1*',b:'W3 T* b t3*',f:[[S_,2,124],[B_,3,112]],m:1,w:-1.6},
@@ -76,7 +76,7 @@ function mkLevel(n,ME,kd){const q=LV[n],w=n/10|0,W=new World({seed:900+n*17+(kd|
 function spot(W,tm){const c=W.bc[tm],s=tm?-1:1;for(const u of[-2,-3.2,2.2,-4.4,3.4,-5.6,4.6,5.8]){const x=c+u*s;if(W.B.every(b=>b.gone||abs(b.x-x)>b.w/2+.45||b.y-b.h/2>W.hAt(x)+2.2)&&W.P.every(p=>abs(p.x-x)>1))return[x,W.hAt(x)]}return[c+(W.R()-.5)*8,W.hAt(c)+6]}
 // the friend with the apple goes to the next place
 function nextApple(W){const q=W.q;W.ai++;if(W.fr){W.fr.dead=1;W.fr.off=1;W.dead.push(W.fr.bd);for(const b of W.fb)if(!b.gone){b.gone=1;W.dead.push(b.bd)}}if(W.ai>=q.ap.length)return;const[u,s]=q.ap[W.ai],T=mkBase(s,W.R),x=u*q.d/2,g=W.hAt(x);W.fb=T.b.map(([m,a,y,w,h])=>{const b=W.block(m,x+a,g+y+.02,w,h,0);b.hp=b.mx=9999;return b});const p=W.fr=W.man({k:3,tm:0,f:-1,x:x+T.s[0][0],y:g+T.s[0][1]+.03,hp:100,hid:'pal'});W.apple(p);W.em('napp',{p:p.id})}
-const OUCH=W=>(W.lv>5?4:3)+(W.kd>0?1:0);
+const OUCH=W=>(W.lv>20?6:W.lv>5?4:3)+(W.kd>0?1:0);
 // ---- who has won? called after every step. me = number of the person who plays here
 function judge(W){if(W.over||!W.q)return;const g=W.q.g,me=W.P[0],fl=W.A.some(a=>!a.st&&a.ow===0),end=(w,t)=>{W.over=1;W.win=w;W.em('end',{win:w,tm:0,why:t||''})};
  if(g==='duel'||g==='boss'){if(!W.alive(1).length)end(1);else if(!W.alive(0).length)end(0)}
