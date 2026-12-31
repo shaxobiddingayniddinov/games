@@ -1,0 +1,16 @@
+// node play.js <out.png> <WxH> <players> <mode> <lang> <first shot> <shots> [t=team] : a film of a match, one picture at every step, on one sheet
+const{chromium}=require('playwright');const fs=require('fs');const[,,out,wh,n,mode,lg,from,cnt,tm]=process.argv,[W,H]=wh.split('x').map(Number);
+(async()=>{const b=await chromium.launch({args:['--use-gl=swiftshader','--enable-webgl','--ignore-gpu-blocklist']});const c=await b.newContext({viewport:{width:W,height:H},hasTouch:W<1000,isMobile:W<1000});const p=await c.newPage();const er=[];p.on('pageerror',e=>er.push('PAGE '+(e.stack||e.message).slice(0,400)));p.on('console',m=>{if(m.type()==='error'&&!/ERR_|Failed to load/.test(m.text()))er.push(m.text().slice(0,300))});
+await p.route(/telegram\.org|adsgram/,r=>r.fulfill({body:'',contentType:'text/javascript'}));
+await p.goto(`http://localhost:8791/bura/?debug&q=${process.env.Q||1}${process.env.P?'&p='+process.env.P:''}`);await p.waitForFunction('window.READY',{timeout:40000});
+await p.evaluate(([n,m,l,t,sd,to])=>{window.HOLD=1;DBG.save.lang=l;Math.random=(()=>{let s=sd;return()=>{s=(s*16807)%2147483647;return s/2147483647}})();for(const k of['lead','beat','many','drop','count','kozel','combo'])DBG.save.hn[k]=1;DBG.test(n,m,Object.assign(t?{team:1}:{},to?{to}:{}),1);DBG.G.ld=0},[+n,mode,+lg,tm==='t',+(process.env.SEED||77),+process.env.TO||0]);await p.waitForTimeout(2500);if(process.env.ROAD)await p.evaluate(i=>{DBG.save.les=0;DBG.startRoad(i);DBG.G.ld=0},+process.env.ROAD);if(process.env.DO)await p.evaluate(process.env.DO);
+const f=[];let k=0;const T0=Date.now();const shot=async t=>{if(k++<+from||f.length>=+cnt)return;await p.evaluate(()=>{for(const a of document.getAnimations())if(a.effect.getTiming().iterations===1&&!/nmu|ppi|spl|bb|flh/.test(a.animationName||''))a.finish()});await p.waitForTimeout(60);const q=out.replace('.png','_'+f.length+'.png');await p.screenshot({path:q});f.push(q);console.log(f.length,t)};
+const run=(t,d)=>p.evaluate(([t,d])=>{DBG.G.ld=0;if(DBG.G.cap==null)DBG.G.cap=0;DBG.run(t,.04)},[t]);const cap=()=>f.length<+cnt&&k>=+from;
+while(f.length<+cnt&&Date.now()-T0<80000){const s=await p.evaluate(()=>{DBG.G.ld=0;return DBG.mine(25)});if(s==='over'){await shot('over');await run(3.2);await p.waitForTimeout(250);await shot('result');const l=await p.evaluate(()=>{const b=document.querySelector('[data-r=next]');if(b){b.click();return 1}return 0});if(!l)break;if(cap()){await run(2.2);await shot('dealing')}continue}
+ const m=await p.evaluate(()=>{const m=DBG.pick();DBG.run(.4);return JSON.stringify(m)});await shot('my pick '+m);await p.evaluate(m=>{DBG.go(m)},JSON.parse(m));if(cap()){await run(.55);await shot('after '+m);if(/open/.test(m)){await run(1.6);await shot('open film');await run(1);await shot('open end')}}}
+console.log(er.length?[...new Set(er)].slice(0,8).join('\n'):'no errors',await p.evaluate(()=>[...(DBG.L.miss||[])].join('|')));await b.close();
+const{execFileSync}=require('child_process');if(f.length){execFileSync('python3',['-c',`import sys
+from PIL import Image
+f=sys.argv[2:];im=[Image.open(x).convert('RGB') for x in f];w,h=im[0].size;c=min(len(f),${W>H?2:4});r=-(-len(f)//c);o=Image.new('RGB',(c*(w+6),r*(h+6)))
+for i,m in enumerate(im):o.paste(m,(i%c*(w+6),i//c*(h+6)))
+o.save(sys.argv[1])`,out,...f]);f.forEach(x=>fs.unlinkSync(x))}})();

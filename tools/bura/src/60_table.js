@@ -1,5 +1,5 @@
 // ================= THE GAME ON THE SCREEN =================
-const E=window.BURAE,U={};['hud','plates','stat','tbar','acts','coin','bemo','emo','pick','pop','feed','cnt','bar','spl','pausep','bmenu'].forEach(i=>U[i]=$(i));
+const E=window.BURAE,U={};['hud','plates','stat','tbar','acts','coin','bemo','emo','pick','pop','feed','cnt','spl','pausep','bmenu'].forEach(i=>U[i]=$(i));
 // my = cards in my hand, tr = the sets on the table, won = the piles of won cards, sel = my picked cards
 const G={on:false,v:null,me:0,n:0,H:3,T:null,net:false,Q:[],hold:0,P:[],hands:[],my:[],deck:[],tc:null,tr:[],best:-1,won:[],show:[],turn:-1,lead:0,trump:0,stake:1,left:0,full:15,sel:[],use:new Set,ask:'',combo:'',open:0,kn:{v:0,m:0},paused:false,clock:0,cfg:null,ph:'',over:null,dn:0,les:null};
 const dsp=i=>(i-(G.me<0?0:G.me)+G.n)%G.n,isMe=i=>i===G.me,man=i=>G.P[i]&&G.P[i].man,HP=new T3.Vector3(),V3=()=>new T3.Vector3(),kozel=()=>G.v&&G.v.o.mode==='kozel';

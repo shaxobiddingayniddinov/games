@@ -15,4 +15,4 @@ function menuStep(dt){if(!M.on)return;M.t+=dt;M.k=damp(M.k,M.kt,6,dt);menuCB();c
  M.orb.forEach((c,i)=>{const a=M.t*.42+i/M.orb.length*TAU,f=cos(a);c.gp.set(sin(a)*R,.6-f*.5+sin(M.t*1.3+i*2)*.03,z+.1+f*.55);HE.set(-.1+sin(M.t+i)*.1,sin(M.t*.7+i*1.7)*.4,sin(M.t*.9+i)*.16);c.gq.setFromEuler(HE);c.gs=.5;c.k=9})}
 const headM=(m,o)=>m.head(o);
 // pictures of the heroes
-const heroPic=id=>'h/'+(HERO[id]?id:'robo')+'p.webp?v=6';
+const heroPic=id=>'h/'+(HERO[id]?id:'goat')+'p.webp?v=1';
