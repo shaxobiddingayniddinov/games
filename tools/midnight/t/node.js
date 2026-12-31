@@ -1,0 +1,2 @@
+// loads the rules without a browser
+const fs=require('fs'),D=__dirname+'/../src/';module.exports=new Function('const window={},hyp=Math.hypot,abs=Math.abs,PI=Math.PI,TAU=PI*2,sgn=Math.sign,clamp=(v,a,b)=>v<a?a:v>b?b:v,lerp=(a,b,t)=>a+(b-a)*t,ease=t=>t*t*(3-2*t),rnd=Math.random;function rng(s){s=(s|0)||7;s=Math.abs(s)%2147483646+1;return()=>{s=(s*16807)%2147483647;return(s&0xfffffff)/0x10000000}}'+fs.readFileSync(D+'20_sim.js','utf8')+fs.readFileSync(D+'24_levels.js','utf8')+';return{Path,Sim,Brain,TRK,LVS,lvInfo,trackOf,RB,DB,WRL}')();
