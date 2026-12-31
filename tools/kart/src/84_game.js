@@ -5,14 +5,14 @@ const TOUR=[];for(let w=0;w<6;w++)for(const[m,b,l]of[['race',0,w?3:2],['time',0,
 const NEV=TOUR.length,EVN={race:'Race',time:'Against the clock',ko:'Knockout',box:'Crate smash',duel:'Boss duel'},EVI={race:'flag',time:'clock',ko:'skull',box:'crate',duel:'boss'};
 const HST=()=>{let n=0;while(n<NEV&&(save.st[n]|0)>0)n++;return n},STARS=()=>save.st.reduce((a,b)=>a+(b|0),0),OPEN=n=>n<=HST()||n%6>0&&(save.st[n-1]|0)>0||n%6===0&&(save.st[n-3]|0)>0&&STARS()>=n*1.6;
 // three times for the clock (two laps), numbers of crates in 60 seconds
-const PAR=[[52,47,43.5],[69,62.5,58],[60,54.5,51],[78,71,66.5],[73,66,62],[70,63.5,59.5],[78,71,67],[73,66,62],[76,69,64.5],[86,78,73],[65,59,55],[78,71,66.5]],BXG=[16,28,40];
+const PAR=[[52,47,43.5],[69,62.5,58],[60,54.5,51],[78,71,66.5],[73,66,62],[70,63.5,59.5],[78,71,67],[73,66,62],[74,66,60.5],[86,78,73],[63,55.5,50.5],[78,71,66.5]],BXG=[20,38,55];
 const UPG=[{i:'bolt',n:'Engine',t:'Higher top speed'},{i:'turbo',n:'Pull',t:'Faster back to full speed'},{i:'wheel',n:'Tyres',t:'Turns better'},{i:'spark',n:'Drift',t:'The drift turbo fills faster'}],UPC=[150,350,700,1200,2000];
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()},daySeed=()=>{const d=new Date();return d.getFullYear()*372+d.getMonth()*31+d.getDate()};
 const myStats=()=>{const k=KART[save.kart]||KART.brick,u=save.up;return{vm:k.vm*(1+.008*(u[0]|0)),ac:k.ac*(1+.05*(u[1]|0)),tn:k.tn*(1+.02*(u[2]|0)),dcm:k.dc*(1+.07*(u[3]|0)),ms:k.ms}},myLook=()=>({k:save.kart,p:save.pnt,h:save.hat,s:save.sk,sh:SHR[save.sh]||SHR[0],t:save.trl});
 const SHR=['#2478e8','#e8432b','#ffc21f','#35b04a','#8a3df0','#26263c','#f04f96','#fff3e0'];
 const rivK=(r,q)=>({n:r.n,vm:1+(KART[r.k].vm-1)*.35,ac:KART[r.k].ac,tn:KART[r.k].tn,ms:KART[r.k].ms,bot:{q},lk:{k:r.k,p:r.p,h:r.h,s:r.s,sh:r.sh,t:0}});
 const ORD=(n,s)=>{s=s||'';if(LG===0){const t=n%100,o=n%10;return n+(t>10&&t<14?'th':o===1?'st':o===2?'nd':o===3?'rd':'th')}return n+(LG===2?'':'-')};
-const GM={W:null,o:null,acc:0,al:1,end:0,quiet:1,auto:null,
+const GM={stats:()=>myStats(),W:null,o:null,acc:0,al:1,end:0,quiet:1,auto:null,
  get me(){return this.W&&this.W.me!=null?this.W.K[this.W.me]:null},
  scene(o){LAND.build(o.trk);const W=this.W=new Race(o);W.me=o.me==null?null:o.me;VW_.reset(W);this.acc=0;this.al=1;this.end=0;return W},
  async menu(pg,a){online=0;this.o=null;mode='load';this.quiet=1;document.body.classList.remove('play');const t=TOUR[Math.min(NEV-1,HST())].t;this.scene({trk:t,karts:[{lk:myLook()}],laps:9,mode:'show',seed:3});const W=this.W,k=W.K[0];W.t=0;k.lk=myLook();W.put(k,0,10,0);k.px=k.x;k.py=k.y;k.pz=k.z;k.pa=k.a;this.pod(k);UI.show(pg||'main',a);muSet('men');await this.ready();mode='menu';UI.re()},
@@ -22,7 +22,7 @@ const GM={W:null,o:null,acc:0,al:1,end:0,quiet:1,auto:null,
  // o: k = ev (tour event n), quick, day, net
  async start(o){const tk=this.tk=(this.tk||0)+1,old=mode;mode='load';UI.hide();if(old!=='load')await HUD.wipe(0);if(tk!==this.tk)return;this.o=o;CTL.reset();this.res=null;online=o.k==='net'?1:0;this.quiet=0;this.cdN=9;this.end=0;this.slow=0;this.bx=0;this.fs=0;
   let r,E;const me={...myStats(),n:'me',lk:myLook(),as:save.as};
-  if(o.k==='ev'){E=TOUR[o.n];const f=Math.min(4,save.fl[o.n]|0),q=clamp(.10+.82*Math.pow(o.n/35,.9)-f*.09,.02,.96);r=this.field(E.m,E.t,E.l,q,o.n+f*7,me,7,E.w);if(o.n===0&&!save.st[0])r.karts.forEach(k=>{if(k.bot)k.bot.q=.05-f*.02})}
+  if(o.k==='ev'){E=TOUR[o.n];const f=Math.min(4,save.fl[o.n]|0),q=clamp(.10+.85*Math.pow(o.n/35,.72)-f*.09,.02,.96);r=this.field(E.m,E.t,E.l,q,o.n+f*7,me,7,E.w);if(o.n===0&&!save.st[0])r.karts.forEach(k=>{if(k.bot){k.bot.q=.05-f*.02;k.vm*=.978-f*.008}})}
   else if(o.k==='day'){const s=daySeed(),t=s*7%12,m=['race','ko','race'][s%3];r=this.field(m,t,3,.55,s,me,7,t>>1)}
   else if(o.k==='net')r=NET.field(me);else{o.trk=o.trk==null?(save.qt<0?rnd()*12|0:save.qt):o.trk;r=this.field(save.qm||'race',o.trk,save.ql||3,[.15,.5,.85][save.qd]??.5,rnd()*1e6|0,me,save.qn||7,o.trk>>1)}
   this.m=r.mode;const W=this.scene(r);for(const k of W.K)k.itA0=-9;if(r.mode==='box')this.crates(W);

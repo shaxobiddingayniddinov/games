@@ -1,0 +1,4 @@
+# modes.sh <WxH> : the other kinds of games: middle and end
+D=$(cd "$(dirname "$0")" && pwd);S=/tmp/claude-0/s/174674653635/scratchpad/tk;R="await new Promise(r=>setTimeout(r,250))"
+one(){ NB=1 bash $D/../go.sh md_$1_ $2 "&np&menu" "DBG_MAN=1;DBG.lang(${LG:-0});await DBG.GM.start({k:'ev',n:$3});DBG.auto(.95);DBG.run($4);$R;await shot('a');for(let i=0;i<260&&DBG.mode==='play';i++)DBG.run(1,1/30);const E=DBG.mode;$R;await new Promise(r=>setTimeout(r,1300));await shot('b');return ['$1',E,DBG.UI.pg,DBG.W.t.toFixed(1),JSON.stringify(DBG.save.st)]" | grep -v "^ready\|404\|warning";}
+(one time $1 1 12 & one ko $1 3 14 & one box $1 4 14 & wait -n; one duel $1 5 14 & wait -n; one race $1 0 40 & wait);python3 $D/../../farshot/sheet.py $S/md.jpg ${C:-5} $S/md_{race,time,ko,box,duel}_a.jpg $S/md_{race,time,ko,box,duel}_b.jpg

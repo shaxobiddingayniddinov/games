@@ -1,0 +1,1 @@
+D=$(cd "$(dirname "$0")" && pwd);T=/tmp/claude-0/s/174674653635/scratchpad/tk/it;mkdir -p $T;export NODE_PATH=$(npm root -g);cd $D;node items.js $T && python3 items.py $T;du -ch $D/../../../tumble-karts/i/*.webp|tail -1
