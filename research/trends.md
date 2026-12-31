@@ -150,3 +150,16 @@ Left for later (ideas): car show with a jury, photo to share, cracked windscreen
 Owner's words: a bit round, two big eyes, a round mouth, minimalistic, sweet; first a sample, after his yes go on. **Not live.** Code: `tools/zarb/soft/` on the work branch (`soft.js` = class `Soft` with the same doors as `Person`; `build.py` puts it into a copy of `zarb/index.html`; `line.js`, `game.js`, `film.js` = pictures and film). 8 of 16 heroes are ready; one skinned mesh, one draw call per hero, no files to download (the old ones load about 6 files each).
 After the yes: the other 8 (EMMA is a sprout here; SPIKE, MERLIN, NOVA, SHADOW, ALICE, CAMILLA, STELLA, LUNA), portraits `h/<id>p.webp`, take out the old bodies, checks of `tools/zarb/t`, publish without announcement; the cover then no longer fits the heroes.
 Ruflo (reel DhktC-jICrA, `ruvnet/ruflo`): not installed. It runs many agents at once (uses up the owner's limit much faster), adds hooks, a server and an install script of its own; it does not make games look better.
+
+## PLAN: archers, team against team (owner's idea, 2026-12-31)
+Owner's words, in short: seen from far away, slanted 2D view; people shoot at each other with bows or throw spears, for example 2 against 2, the distance is long.
+- **Drawing the bow:** pull with the finger: the length of the pull = power, the direction = angle, both are shown at once while pulling (as in archer games). Let go = the arrow flies.
+- **Camera:** follows the arrow until it hits something. The next shot is possible only when the own last arrow has landed.
+- **No turns:** everybody shoots in their own time, nobody waits for the rivals.
+- **Ground:** hills and ridges between the teams, every map must reckon with them (high arcs, wind over the ridge).
+- **Bases:** each side has its own base of blocks. A person can turn, move a little to another place, climb on the blocks and shoot from the top.
+- **People:** simple, minimalistic, like a stickman (own look).
+- To add by us: bow and spear as different weapons, blocks that break and fall, hits by body part, wounds without gore, bots for empty places, 1v1 / 2v2 / 3v3, friends online (`/gota` rooms, relay), upgrades and arrows (fire, rope, heavy, triple), 3 languages, hub card. Own name, not a copy.
+
+## ORDER OF WORK (owner, 2026-12-31: "start with all the planned games too")
+1. Bazaar Motors: driver's view (hands, gears, back seats) - DONE and live 2026-12-31. 2. 3D falling blocks. 3. Archers. 4. Last Card roulette. 5. Two old classics (jump platformer, marble chain). 6. Kozel and Bura (house rules needed from the owner). Black Sector stage 3 and the new heroes of Last Card wait for the owner's yes. Every game is shown to the owner first, announced only after a yes.
