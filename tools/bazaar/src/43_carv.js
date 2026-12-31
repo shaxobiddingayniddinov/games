@@ -67,7 +67,7 @@ let WHM=null;
 const srgb=(h,o)=>{const c=typeof h==='string'?h:'#ffffff';return o.set(parseInt(c.slice(1,3),16)/255,parseInt(c.slice(3,5),16)/255,parseInt(c.slice(5,7),16)/255)};
 // all soft shadows under the cars in one draw
 const UND={N:64,m:null,init(){const t=cvTex(64,128,x=>{const f=x.createImageData(64,128);for(let y=0;y<128;y++)for(let a=0;a<64;a++){const u=abs(a-31.5)/32,v=abs(y-63.5)/64,d=Math.pow(Math.pow(u,3.2)+Math.pow(v,3.6),.3);f.data[(y*64+a)*4+3]=(1-sst(.42,1,d))*255}x.putImageData(f,0,0)},{lin:1});const m=new T3.MeshBasicMaterial({map:t,color:'#000',opacity:.62,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-3,polygonOffsetUnits:-3});m.blending=T3.CustomBlending;m.blendSrc=T3.SrcAlphaFactor;m.blendDst=T3.OneMinusSrcAlphaFactor;m.blendSrcAlpha=T3.ZeroFactor;m.blendDstAlpha=T3.OneFactor;this.m=new T3.InstancedMesh(new T3.PlaneGeometry(1,1).rotateX(-PI/2),m,this.N);this.m.frustumCulled=false;this.m.renderOrder=2;SC.add(this.m)},
- upd(){let n=0;for(const v of CVS){if(!v.root.visible||n>=this.N)continue;const p=v.root.position,s=v.sp;this.m.setMatrixAt(n++,TM(p.x,.025,p.z,0,v.root.rotation.y,0,s.W*2.65,1,(v.zf-v.zr)*1.14))}this.m.count=n;this.m.instanceMatrix.needsUpdate=true}};
+ upd(){let n=0;for(const v of CVS){if(!v.root.visible||n>=this.N)continue;const p=v.root.position,s=v.sp;this.m.setMatrixAt(n++,TM(p.x,p.y+.025,p.z,0,v.root.rotation.y,0,s.W*2.65,1,(v.zf-v.zr)*1.14))}this.m.count=n;this.m.instanceMatrix.needsUpdate=true}};
 const CVS=[];
 // ---- a small picture of a car, made once and kept
 const CPIC=new Map();let PICQ=[],PICT=null,PICC=null;
@@ -97,7 +97,7 @@ class CarV{// c = the car itself (see 36_cars)
  spin(d){this.wa+=d/this.sp.R;const sp=this.sp,c=this.c;for(let i=0;i<4;i++){const s=i%2?-1:1,fr=i<2,zw=sp.ax[fr?0:1],on=c.wh[i]>0&&this.whc[i];V1.set(s*(sp.tw+(c.up&&c.up.a===2?.030:0)),sp.R-(c.wh[i]>0&&c.wh[i]<.3?.03:0),zw);E3.set((s>0?1:-1)*this.wa,(s<0?PI:0)+(fr?this.st:0),0,'YXZ');QT4.setFromEuler(E3);M4.compose(V1,QT4,V2.setScalar(on?1:.0001));this.wh.setMatrixAt(i,M4)}this.wh.instanceMatrix.needsUpdate=true}
  // springs: a = push along, b = sideways
  springs(dt,a,b,v){this.t=(this.t||rnd()*9)+dt;const n=Math.max(1,Math.ceil(dt/.017)),d=dt/n,bump=Math.min(abs(v),16)*.0016*(noise(this.t*9,3)+noise(this.t*17,this.c.m*3));for(let e=0;e<n;e++){this.pv+=((-a*.0060-this.p)*150-this.pv*10)*d;this.p+=this.pv*d;this.rv+=((b*.0070-this.r)*140-this.rv*9)*d;this.r+=this.rv*d;this.hvv+=((bump-this.hv)*200-this.hvv*10)*d;this.hv+=this.hvv*d}this.bod.position.y=clamp(this.hv,-.12,.12)+(this.hoc=this.hoc==null?this.ho:damp(this.hoc,this.ho,3.2,dt));this.bod.rotation.set(this.p,0,this.r+(this.lean||0))}
- put(x,z,a){this.root.position.set(x,0,z);this.root.rotation.y=a;this.root.updateMatrixWorld(true)}
+ put(x,z,a){this.root.position.set(x,this.gy||0,z);this.root.rotation.y=a;this.root.updateMatrixWorld(true)}
  at(x,y,z,o){return(o||new T3.Vector3()).set(x,y,z).applyMatrix4(this.root.matrixWorld)}
  free(){VG.remove(this.root);const i=CVS.indexOf(this);if(i>=0)CVS.splice(i,1);for(const q of this.own)q.dispose();this.mt.dispose();this.m.dispose();this.pm.dispose();this.gm.dispose();this.wh.dispose();this.km&&this.km.geometry.dispose();this.pt&&this.pt.dispose()}}
 // push the metal in: every dent has a place, a direction and how much of it is still there

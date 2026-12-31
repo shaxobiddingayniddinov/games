@@ -32,5 +32,5 @@ class Ride{constructor(n,v,out,cb){this.n=n;this.v=v;this.S=seatOf(v.sp);const b
   const w=this.w;for(const s of['L','R']){const m=s==='L'?1:-1;let g=w;const st=this.st*1.5,fi=(m>0?.42:PI-.42)+st;const x=S.wx+Math.cos(fi)*.172,r=Math.sin(fi)*.172;this.to(x,S.wy+r*.913,S.wz+r*.408,Y1);
    if(s==='L'&&this.pl>.01&&!this.out){const q=this.d*1.12,L2=vx.a[1]-vx.a[0]-.42,hx2=vx.b[0]-.09;this.to(hx2+Math.sin(q)*L2,S.belt-.12,vx.a[1]-Math.cos(q)*L2,Y4);if(this.w<.99){Y1.lerp(Y4,this.pl);g=Math.max(w,this.pl)}}
    if(g<=.01){if(k>.02&&!(s==='L'&&this.h>.02)){/* a hand on the leg on the way */const c=duck*.6;Y1.set(m*.20,(S.y+.30)*1,.26);n.arm(P2,s,Y1.x,Y1.y,Y1.z,.8,-.6,-.4,c)}continue}
-   Y1.z-=.062;Y1.y-=.012;Y1.x+=m*.012;n.arm(P2,s,Y1.x,Y1.y,Y1.z,.72,-.95,-.15,g);n.hand(P2,s,-.22,.34,1,-.85,-.3,.25,g);const I=m>0?0:1;a.grip[I]=.86*g;a.hg=1}
+   Y1.z-=.050;Y1.y-=.034;Y1.x+=m*.052;n.arm(P2,s,Y1.x,Y1.y,Y1.z,.72,-.95,-.15,g);n.hand(P2,s,-.22,.34,1,-.85,-.3,.25,g);const I=m>0?0:1;a.grip[I]=.86*g;a.hg=1}
   if(this.ph==='sit'||k>.5){a.run(P2);const y=clamp(-this.st*1.1,-.5,.5)*-1+(n.look||0);for(const[b,q]of[['neck',.5],['head',1]]){AQ[6].copy(R.G[BI[b]]).slerp(AQ[7].setFromEuler(E3.set(.02,y,0,'YXZ')),e*q);a.turn(P2,b,AQ[6]);a.run(P2)}}}}

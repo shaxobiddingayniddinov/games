@@ -115,6 +115,7 @@ vWp=(modelMatrix*vec4(transformed,1.)).xyz;
 #endif
 ${o.lm?'vLm=lm;':''}${o.v||''}`);if(o.vb)s.vertexShader=s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n'+o.vb);
   s.fragmentShader='varying vec3 vWp;'+(o.lm?'varying vec3 vLm;':'')+'uniform float uT,uWet,uRain,uSnow;uniform sampler2D uCrk;\n'+HLF+(o.fp||'')+'\n'+s.fragmentShader;for(const[a,b]of o.r||[])s.fragmentShader=s.fragmentShader.replace(a,b);
+  /* shadows of the clouds wander over the land */s.fragmentShader=s.fragmentShader.replace('#include <lights_fragment_begin>','float cS=mix(.50,1.,smoothstep(.27,.38,texture2D(uCrk,vWp.xz*.0042+uT*vec2(.0075,.0048)).b));\n'+T3.ShaderChunk.lights_fragment_begin.replace(/getDirectionalLightInfo\([^;]*;/,m=>m+'\ndirectLight.color*=cS;'));
   s.fragmentShader=s.fragmentShader.replace('#include <opaque_fragment>',`${m.isMeshBasicMaterial?'':`{vec3 wNn=inverseTransformDirection(normal,viewMatrix);vec3 XL=headL(vWp,wNn)${o.lm?'+vLm':''};outgoingLight+=diffuseColor.rgb*XL;}`}
 ${o.o||''}
 #include <opaque_fragment>
