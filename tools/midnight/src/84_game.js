@@ -4,7 +4,7 @@ const pwOpen=i=>HST()>=PLV[i],today=()=>new Date().toISOString().slice(0,10),day
 const RLV=[{n:'Easy',th:2.1,er:.07,no:.55,c:15},{n:'Normal',th:1.35,er:.045,no:.35,c:25},{n:'Hard',th:.85,er:.025,no:.18,c:40},{n:'Master',th:.5,er:.012,no:.06,c:60},{n:'Legend',th:.26,er:.005,no:0,c:80}],RNM=['Milo','Nova','Rusk','Vera','Otto','Iris','Bolt','Juno'];
 // what a toy does better (not in duels)
 const PERK={tock:{},moss:{chN:35},nib:{pwE:.72},brine:{sv:33},puck:{intro:.72},ember:{br:.55},hoot:{hop:1},regal:{coin:1.25}},PKT={tock:'Knows everything about clocks',moss:'The power fills 20% faster',nib:'Finds more marbles with powers',brine:'Shoots much faster',puck:'The chain starts further back',ember:'Bombs burst wider',hoot:'Shows where the marble will lie',regal:'25% more coins'};
-const SET_W={1:'gem',2:'wood',3:'steel',5:'planet'},SF=[1.45,1.95],PARB=[80,95,110,120,130,150];
+const SET_W={1:'gem',2:'wood',3:'steel',5:'planet'},SF=[1.2,1.42],PARB=[45,65,65,85,90,110];
 const TRKS=Object.keys(TRK).filter(k=>!/^b\d$/.test(k)),DOPT={duel:{n:4,v:.62,inf:1,up:110,pwE:9,pk:['bomb','back','slow'],pair:.42,tri:.12}};
 const GM={k:'',S:null,T:null,w:0,o:null,cdn:0,auto:null,R:[],end:0,PR_:{},base:0,
  async prep(){const k='q'+QUAL+(this.S&&this.S.boss?'b':'');if(this.PR_[k]||!window.PR_prep||QS.has('np')){SHD=1;return}this.PR_[k]=1;await PR_prep({scene:SC,draw:()=>renderFrame(0),RD,wait:WLP,lang:LG+1,name:'MIDNIGHT MARBLES',color:VW.wo.ui,q:QUAL,setQ:q=>{QUAL=q;layout()}});if(!this.ms){this.ms=1;measure()}SHD=1},
@@ -52,7 +52,7 @@ const GM={k:'',S:null,T:null,w:0,o:null,cdn:0,auto:null,R:[],end:0,PR_:{},base:0
   case'open':HUD.hint('open',L('The heart is open: shoot at it!'),3);break;case'core':P.hap('heavy');break;case'atk':if(this.k==='duel'){if(online&&!NET.host)NET.send({k:'a',n:e.n});else this.attack('me',e.n)}break;
   case'hop':break;case'won':this.finish(1);break;case'lost':P.hap('error');if(this.k==='duel'){this.place=this.alive().length+1;if(online)NET.dead()}this.finish(0);break}
   if(S.o.pow>=0&&S.ch>=1&&!this.pr){this.pr=1;SFX.ready();HUD.hint('pw'+S.o.pow,touchy?L('The power is ready: tap the round button'):L('The power is ready: press V'),4)}else if(S.ch<1)this.pr=0},
- finish(w_){if(this.fin)return;this.fin=1;this.win=w_;CTL.clear();const S=this.S;if(w_){S.won=1;SFX.win();P.hap('success');if(this.k==='duel')this.place=1}else{SFX.lose();if(this.k==='lv')save.fl[this.o.n]=(save.fl[this.o.n]|0)+1}muSet('');if(online&&!NET.over())return;this.end=w_?S.boss?2.4:1.7:2.5},
+ finish(w_){if(this.fin)return;this.fin=1;this.win=w_;CTL.clear();const S=this.S;if(w_){S.won=1;if((this.k==='lv'||this.k==='night')&&!S.boss){const b=Math.max(0,Math.round(20+S.o.goal*.04-S.t))*15;if(b){S.score+=b;HUD.fly(S.S0[0],S.S0[1]+1.6,L('QUICK'),'+'+b)}}SFX.win();P.hap('success');if(this.k==='duel')this.place=1}else{SFX.lose();if(this.k==='lv')save.fl[this.o.n]=(save.fl[this.o.n]|0)+1}muSet('');if(online&&!NET.over())return;this.end=w_?S.boss?2.4:1.7:2.5},
  // an hour of the endless night is over
  async after(){if(this.k!=='night'){this.result();return}const S=this.S;this.mc=Math.max(this.mc,S.maxc);if(this.win){this.base+=S.score;if(this.hour>=12){this.result();return}this.hour++;SFX.bell(this.hour)}else{this.lives--;if(this.lives<=0){this.base+=S.score;this.hour--;this.result();return}}mode='load';await this.table()},
  result(){mode='over';const S=this.S,k=this.k,w_=this.win,R={k,win:w_};let c=0;

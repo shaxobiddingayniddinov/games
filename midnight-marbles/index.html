@@ -292,21 +292,21 @@ const WRL=[{n:'Clockmaker',b:'THE CUCKOO'},{n:'Sundial garden',b:'OLD MOSSBACK'}
 // goal = points until no more marbles come, n colours, v speed, st stones, se shells, o: t track, f mirror, k covers
 const LVS=[
  // 1 workshop
- [['hook',3,.50,400],['ring',3,.52,600],['snake',4,.50,700],['swirl',4,.60,900],['horse',4,.60,950],['wave',4,.58,1000],['twoway',4,.62,1100],['hook',4,.66,1100,{f:1}],['heart',4,.64,1250],['b1',4,.60,0,{hp:85,at:['stone','rush']}]],
+ [['hook',3,.50,400],['ring',3,.52,600],['snake',4,.50,700],['swirl',4,.60,900],['horse',4,.60,950],['wave',4,.58,1000],['twoway',4,.62,1100],['hook',4,.66,1100,{f:1}],['heart',4,.64,1250],['b1',4,.60,0,{hp:130,at:['stone','rush']}]],
  // 2 garden: covered pieces, moss
- [['tunnel',4,.60,1200],['stairs',4,.62,1250,{se:.10}],['ring',4,.70,1300,{f:1,se:.08}],['eight',4,.66,1400],['pearl',4,.68,1500,{se:.08}],['snake',5,.52,1300,{f:1}],['flower',4,.68,1500,{se:.12}],['tunnel',5,.62,1500,{f:1,se:.06}],['maze',5,.62,1600],['b2',4,.62,0,{hp:110,at:['shell','stone','shell']}]],
+ [['tunnel',4,.60,1200],['stairs',4,.62,1250,{se:.10}],['ring',4,.70,1300,{f:1,se:.08}],['eight',4,.66,1400],['pearl',4,.68,1500,{se:.08}],['snake',5,.46,1200,{f:1}],['flower',4,.68,1500,{se:.12}],['tunnel',5,.62,1500,{f:1,se:.06}],['maze',5,.62,1600],['b2',4,.62,0,{hp:190,at:['shell','stone','shell']}]],
  // 3 harbour: two chains, bumpers
- [['twin',4,.46,1500],['pin',4,.66,1500],['wave',5,.60,1500,{f:1}],['rails',4,.50,1700],['diamond',5,.62,1600,{se:.08}],['orbit',5,.62,1700],['twin',5,.46,1700,{f:1}],['twoway',5,.64,1700,{se:.10}],['gate',4,.48,1900],['b3',4,.46,0,{hp:130,at:['more','stone','mix']}]],
+ [['twin',4,.46,1500],['pin',4,.66,1500],['wave',4,.60,1500,{f:1}],['rails',4,.50,1700],['diamond',5,.62,1600,{se:.08}],['orbit',5,.62,1700],['twin',5,.43,1600,{f:1}],['twoway',5,.64,1700,{se:.10}],['gate',4,.43,1700],['b3',4,.42,0,{hp:190,at:['more','stone','mix']}]],
  // 4 frost: more ice, long slides back
- [['swirl',5,.68,1800,{se:.18}],['stairs',5,.62,1800,{f:1,se:.12}],['rails',5,.46,1800],['heart',5,.64,1900,{f:1,se:.12}],['pin',5,.68,1900,{se:.12}],['eight',5,.68,2000,{f:1,se:.10}],['flower',5,.66,2000,{f:1,se:.16}],['gate',5,.46,2100,{f:1}],['pearl',5,.72,2200,{f:1,se:.12}],['b4',5,.64,0,{hp:150,at:['shell','rush','dark']}]],
+ [['swirl',5,.68,1800,{se:.18}],['stairs',5,.62,1800,{f:1,se:.12}],['rails',5,.46,1800],['heart',5,.64,1900,{f:1,se:.12}],['pin',4,.66,1900,{se:.10}],['eight',5,.68,2000,{f:1,se:.10}],['flower',5,.66,2000,{f:1,se:.16}],['gate',5,.40,1700,{f:1}],['pearl',5,.72,2200,{f:1,se:.12}],['b4',5,.64,0,{hp:270,at:['shell','rush','dark']}]],
  // 5 foundry: stones, six colours
- [['maze',5,.66,2000,{f:1,st:.04}],['horse',5,.70,2000,{st:.05}],['twin',5,.48,2100,{st:.04}],['tunnel',5,.68,2100,{st:.05}],['orbit',5,.68,2200,{f:1,st:.04}],['snake',6,.54,2000,{st:.03}],['diamond',5,.68,2300,{f:1,st:.05}],['rails',5,.52,2400,{f:1,st:.04}],['stairs',6,.62,2300,{st:.04}],['b5',5,.62,0,{hp:175,at:['stone','rush','mix','stone']}]],
+ [['maze',5,.66,2000,{f:1,st:.04}],['horse',5,.70,2000,{st:.05}],['twin',5,.42,1900,{st:.03}],['tunnel',5,.68,2100,{st:.05}],['orbit',5,.68,2200,{f:1,st:.04}],['snake',5,.47,1700,{st:.03}],['diamond',5,.68,2300,{f:1,st:.05}],['rails',5,.41,1900,{f:1,st:.02}],['stairs',6,.62,2300,{st:.04}],['b5',5,.56,0,{hp:260,at:['stone','rush','mix','stone']}]],
  // 6 midnight: everything
- [['swirl',6,.70,2400,{f:1,st:.03}],['gate',5,.52,2500,{se:.08}],['pin',6,.66,2400,{f:1,se:.08}],['heart',6,.64,2500,{st:.04}],['twoway',6,.64,2600,{f:1,se:.08}],['twin',6,.46,2600,{se:.08}],['eight',6,.70,2700,{st:.04,se:.06}],['maze',6,.68,2800,{se:.10}],['pearl',6,.74,3000,{st:.04,se:.08}],['b6',6,.64,0,{hp:210,at:['dark','stone','mix','rush','shell']}]]];
+ [['swirl',6,.70,2400,{f:1,st:.03}],['gate',5,.40,1900,{se:.05}],['pin',5,.62,2000,{f:1,se:.06}],['heart',6,.64,2500,{st:.04}],['twoway',6,.64,2600,{f:1,se:.08}],['twin',5,.40,2000,{se:.07}],['eight',6,.64,2400,{st:.04,se:.05}],['maze',6,.62,2500,{se:.08}],['pearl',6,.74,3000,{st:.04,se:.08}],['b6',5,.58,0,{hp:320,at:['dark','stone','mix','rush','shell']}]]];
 const PKW=[['bomb','back'],['bomb','back','slow'],['bomb','back','slow','zap'],['bomb','back','slow','zap'],['bomb','back','slow','zap','fire'],['bomb','back','slow','zap','fire']];
 const mir=(P,f)=>f?P.map(p=>[-p[0],...p.slice(1)]):P;
 const trackOf=(t,f)=>{const T=TRK[t],o={r:T.r,tu:T.tu};return{paths:[new Path(mir(T.p,f),o)].concat(T.p2?[new Path(mir(T.p2,f),{r:T.r})]:[]),sh:mir(T.sh,f),bmp:mir(T.b||[],f),itp:mir(T.it||[],f),bs:T.bs?mir([T.bs],f)[0]:null}};
-function lvInfo(n){const w=n/10|0,i=n%10,q=LVS[w][i],o=q[4]||{},T=trackOf(q[0],o.f);return{n,w,i,t:q[0],T,boss:q[0][0]==='b'&&q[0].length===2,o:{paths:T.paths,sh:T.sh,bmp:T.bmp,itp:T.itp,n:q[1],v:q[2],goal:Math.round(q[3]*(1.55+w*.06)/50)*50,stone:o.st||0,shell:o.se||0,pk:n<2?[]:PKW[w],pwE:n<6?8:9.5,seed:n*131+17,pair:.44-w*.015,tri:n<4?.18:.10,intro:T.paths.length>1?.30:.34,boss:o.hp?{hp:o.hp,at:o.at,x:T.bs[0],y:T.bs[1],w,cd0:9,cdn:11-w*.5}:null}}}
+function lvInfo(n){const w=n/10|0,i=n%10,q=LVS[w][i],o=q[4]||{},T=trackOf(q[0],o.f);return{n,w,i,t:q[0],T,boss:q[0][0]==='b'&&q[0].length===2,o:{paths:T.paths,sh:T.sh,bmp:T.bmp,itp:T.itp,n:q[1],v:q[2],goal:Math.round(q[3]*(1.55+w*.02)/50)*50,stone:o.st||0,shell:o.se||0,pk:n<2?[]:PKW[w],pwE:n<6?8:9.5,seed:n*131+17,pair:.44-w*.015,tri:n<4?.18:.10,intro:T.paths.length>1?.30:.34,boss:o.hp?{hp:o.hp,at:o.at,x:T.bs[0],y:T.bs[1],w,cd0:9,cdn:11-w*.5}:null}}}
 
 // ================= MARBLES: real glass balls, every colour has its own drawing inside (also for people who mix up colours) =================
 const MC=['#d8101c','#f2a408','#0f9440','#1358e8','#8a26dc','#e9e4da'],ML=MC.map(c=>{const k=new T3.Color(c);return[k.r,k.g,k.b]});
@@ -610,10 +610,216 @@ const VW={wo:WO[0],w:-1,land:0,aim:PI/2,aimT:PI/2,B:new Map(),gh:[],q:[],shk:0,k
   case'bdie':this.q.push([.95,()=>{const b=S.boss;for(let i=0;i<34;i++)SK.burst(b.x+(rnd()-.5)*1.6,b.y+(rnd()-.5)*1.6,[0,1,5][i%3],i%2,1,1.6);dust(b.x,b.y,20,2.2);flare(b.x,b.y,[1,.8,.5],10,.4);this.shk=1}]);break}},
  bolt(x0,y0,x1,y1){const l=hyp(x1-x0,y1-y0),n=Math.max(2,Math.min(12,l/.5|0));let px=x0,py=y0;for(let i=1;i<=n;i++){const f=i/n,j=i<n?.32:0,x=lerp(x0,x1,f)+(rnd()-.5)*j,y=lerp(y0,y1,f)+(rnd()-.5)*j;const d=hyp(x-px,y-py);PF.add({x:(x+px)/2,y:(y+py)/2,z:.6,s:d*1.7,s2:d*1.5,sx:1,sy:.16/Math.max(.2,d),r:Math.atan2(y-py,x-px),c:[.7,.85,1],T:.2});px=x;py=y}}};
 
-// placeholder
-const SFX={on(){},click(){},err(){},coin(){},star(){},win(){},lose(){},link(){},tick(){},ko(){},warn(){},ready(){},bell(){}};const ac=()=>{},muSet=()=>{},muRate=()=>{},muVol=()=>{},sndSet=()=>{},sndNow=()=>2,sp=()=>{};
+// ================= SOUND: real glass marbles, clock bells, ticks (CC0 recordings, see SFX-LICENSE.txt) + our own tunes =================
+const SPR={"clk0":[0.064,0.13],"clk1":[0.254,0.13],"clk2":[0.444,0.13],"clk3":[0.634,0.13],"clk4":[0.824,0.13],"hit0":[1.014,0.2],"hit1":[1.274,0.2],"hit2":[1.534,0.166],"pop0":[1.76,0.41],"pop1":[2.23,0.42],"pop2":[2.71,0.41],"pop3":[3.18,0.41],"crk":[3.65,0.198],"slam0":[3.908,0.25],"slam1":[4.218,0.25],"pull":[4.528,0.5],"roll":[5.088,1.6],"shot0":[6.748,0.13],"shot1":[6.938,0.13],"swap":[7.128,0.2],"hop":[7.388,0.24],"land":[7.688,0.16],"click":[7.908,0.08],"tick":[8.048,0.05],"tock":[8.158,0.06],"bump0":[8.278,0.35],"bump1":[8.688,0.35],"item":[9.098,0.94],"iton":[10.098,0.75],"ready":[10.908,1.12],"bomb":[12.088,1.1],"back":[13.248,0.6],"slow":[13.908,1.0],"zap":[14.968,0.35],"fire":[15.378,0.7],"frost":[16.138,1.1],"joker":[17.298,0.82],"paint":[18.178,0.7],"stone":[18.938,0.37],"shell":[19.368,0.5],"atk":[19.928,0.4],"whsh":[20.388,0.34],"gulp":[20.788,0.2],"bell":[21.048,2.6],"belf":[23.708,1.5],"lost":[25.268,1.0],"win":[26.328,1.55],"heart":[27.938,0.44],"open":[28.438,0.99],"shut":[29.488,0.25],"core":[29.798,0.8],"cling":[30.658,0.35],"g0":[31.068,0.54],"g1":[31.668,1.0],"g2":[32.728,0.7],"g3":[33.488,0.8],"g4":[34.348,1.1],"g5":[35.508,1.8],"bdie":[37.368,1.75]};
+const MUL={men:[0,1]},MUV={men:.36,run:.30,bos:.34};
+let AC=null,MG=null,MUG=null,SPB=null,SPO=0,SPL=0,NS=0,muN=null,muC='',muR=1,MUBS={};
+const lite=()=>{const c=navigator.connection;return!!(c&&(c.saveData||/2g/.test(c.effectiveType||'')))};
+function ac(){if(AC){if(AC.state==='suspended')AC.resume();return}try{AC=new(window.AudioContext||window.webkitAudioContext)({latencyHint:'interactive'})}catch(e){return}const cp=AC.createDynamicsCompressor();cp.threshold.value=-11;cp.ratio.value=5;cp.connect(AC.destination);MG=AC.createGain();MG.gain.value=save.snd?1:0;MG.connect(cp);MUG=AC.createGain();MUG.gain.value=1;MUG.connect(MG);spLoad()}
+// the mark at the beginning: every browser adds its own little silence in front of an mp3
+const mark0=b=>{const a=b.getChannelData(0),r=b.sampleRate;let m=0;const N=Math.min(a.length,r*.15|0);for(let i=0;i<N;i++)m=Math.max(m,abs(a[i]));let i=0;while(i<N&&abs(a[i])<m*.25)i++;return i/r};
+const getS=(u,f)=>fetch(u).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(b=>new Promise((y,n)=>{let c=AC;try{const O=window.OfflineAudioContext||window.webkitOfflineAudioContext;if(O)c=new O(1,1,32000)}catch(e){}c.decodeAudioData(b,y,n)})).then(f);
+function spLoad(){if(SPL||!AC)return;SPL=1;getS('sfx.mp3?v=1',b=>{SPO=mark0(b);SPB=b;muSet()}).catch(()=>{SPL=0;setTimeout(spLoad,15000)})}
+// v loud, r speed, d delay, p left-right, lp dull, mx shorter, fix = no change of tone
+function sp(n,o){o=o||{};const q=SPR[n];if(!q||!AC||!save.snd||!SPB||NS>22)return;const v=o.v==null?1:o.v;if(v<.012)return;const t=AC.currentTime+(o.d||0),s=AC.createBufferSource(),g=AC.createGain(),k=(o.r||1)*(o.fix?1:.95+rnd()*.10);s.buffer=SPB;s.playbackRate.value=k;g.gain.setValueAtTime(v,t);let x=s;if(o.lp){const f=AC.createBiquadFilter();f.type='lowpass';f.frequency.value=o.lp;x.connect(f);x=f}x.connect(g);x=g;if(o.p&&AC.createStereoPanner){const p=AC.createStereoPanner();p.pan.value=clamp(o.p,-1,1);x.connect(p);x=p}x.connect(MG);const L=Math.min(q[1]/k,o.mx||9);s.start(t,SPO+q[0],q[1]);if(o.mx)s.stop(t+L);NS++;s.onended=()=>{NS--;try{x.disconnect()}catch(e){}}}
+const anyN=(b,n,o)=>{const q=anyN.l||(anyN.l={});let i=rnd()*n|0;if(n>1&&q[b]===i)i=(i+1)%n;q[b]=i;sp(b+i,o)};
+function low(f,v,d){if(!AC||!save.snd)return;const t=AC.currentTime,o=AC.createOscillator(),g=AC.createGain();o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(f*.4,t+d);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g);g.connect(MG);o.start(t);o.stop(t+d+.02)}
+function tone(m,d,v,l){if(!AC||!save.snd)return;const t=AC.currentTime+(d||0),o=AC.createOscillator(),q=AC.createOscillator(),g=AC.createGain(),h=AC.createGain(),f=440*Math.pow(2,(m-69)/12);o.frequency.value=f;q.frequency.value=f*2.76;h.gain.setValueAtTime(.35,t);h.gain.exponentialRampToValueAtTime(.001,t+.16);g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(v||.12,t+.006);g.gain.exponentialRampToValueAtTime(.0006,t+(l||.45));o.connect(g);q.connect(h);h.connect(g);g.connect(MG);o.start(t);q.start(t);o.stop(t+(l||.45)+.05);q.stop(t+.2)}
+const SFX={
+ n(b,n,o){anyN(b,n,o)},px(e){return e&&e.x!=null?clamp(e.x/9,-.6,.6):0},
+ click(){sp('click',{v:.4})},err(){tone(50,0,.12,.2);tone(46,.09,.12,.25)},coin(){tone(88,0,.08,.2);tone(93,.07,.08,.4)},star(i){tone([76,79,84][i]||84,0,.13,.6);tone([88,91,96][i]||96,.05,.06,.5);sp('clk'+i,{v:.6})},
+ win(){sp('win',{v:.7,fix:1})},lose(){sp('bell',{v:.8,fix:1});sp('lost',{v:.6})},link(){tone(74,0,.12,.3);tone(81,.09,.12,.5)},tick(n){sp('tick',{v:.7,fix:1});if(!n)tone(86,0,.12,.4)},ko(){sp('belf',{v:.5});sp('bomb',{v:.3,lp:1400})},
+ warn(d){this.w=!this.w;sp(this.w?'tick':'tock',{v:.25+d*.4,fix:1});if(d>.82)sp('heart',{v:.6})},ready(){sp('ready',{v:.55,fix:1})},bell(n){for(let i=0;i<Math.min(3,n);i++)sp('belf',{v:.45,d:i*.42,fix:1})},
+ on(e,S){const p=this.px(e);switch(e.k){
+  case'in':sp('roll',{v:.6});break;case'ready':break;case'shot':this.n('shot',2,{v:e.f?.4:.42});if(e.f)sp('fire',{v:.7});break;case'swap':sp('swap',{v:.4});break;case'hop':sp('hop',{v:.55});sp('land',{v:.4,d:.26});break;
+  case'hit':this.n('hit',3,{v:.55,p});break;case'clack':if(rt-(this.ct||0)>.045){this.ct=rt;this.n('clk',5,{v:.20,p})}break;case'miss':sp('whsh',{v:.12});break;case'bump':this.n('bump',2,{v:.45,p});break;
+  case'pull':sp('pull',{v:.34,p});break;case'slam':this.n('slam',2,{v:.25+.55*e.v,p});break;case'nomatch':break;
+  // the burst: every step of a chain rings one note higher
+  case'pop':{const c=e.combo,n=e.L.length;this.n('pop',4,{v:.62+.05*Math.min(6,n),p,r:1+Math.min(.25,(c-1)*.06)});if(n>4)this.n('pop',4,{v:.4,p,d:.05,r:.9});const m=[62,65,69,72,74,77,81,84,86,89][Math.min(9,c-1)];tone(m,.01,.10,.5);tone(m+7,.06,.06,.45);if(c>2)tone(m+12,.11,.07,.6);if(e.gapb)[74,77,81].forEach((q,i)=>tone(q,.05+i*.06,.07,.5));break}
+  case'crack':this.n('crk',1,{v:.5,p});sp('crk',{v:.5,p});break;case'recol':case'paint':if(rt-(this.rc||0)>.1){this.rc=rt;sp('paint',{v:.45,p})}break;
+  case'blast':sp('bomb',{v:e.why==='end'?.9:.75,p});break;case'pw':if(SPR[e.p]&&e.p!=='bomb')sp(e.p,{v:.65,fix:1});break;case'zap':sp('zap',{v:.7,p});break;case'cast':sp(e.p===0?'fire':['fire','joker','frost','paint'][e.p]||'joker',{v:.7,fix:1});break;
+  case'pwon':sp('iton',{v:.3,p});break;case'iton':sp('iton',{v:.35,p});break;case'item':sp('item',{v:.6,fix:1});break;case'full':sp('belf',{v:.5,fix:1});break;
+  case'lost':sp('gulp',{v:.6});break;case'gulp':if(rt-(this.gt||0)>.07){this.gt=rt;sp('gulp',{v:.4})}break;case'stone':if(rt-(this.st||0)>.05){this.st=rt;sp('stone',{v:.55,p})}break;case'atk':sp('atk',{v:.5});break;
+  case'atkb':sp('g'+GM.w,{v:.7});if(e.a==='shell')sp('shell',{v:.6,d:.25});if(e.a==='dark')sp('bell',{v:.4,d:.1});break;case'open':sp('open',{v:.6,fix:1});break;case'shut':sp('shut',{v:.4});break;case'core':sp('core',{v:.9});break;case'cling':sp('cling',{v:.45});break;case'hurt':if(rt-(this.ht||0)>.8){this.ht=rt;sp('g'+GM.w,{v:.35,r:1.15})}break;case'bdie':sp('bdie',{v:1});break}}};
+// ---- the tune: one file each, only the one that is needed; it gets quicker with the level and when the well is nearly full
+function muSet(n){if(n!=null)muC=n;const on=save.snd&&!save.nm&&muC?muC:'';if((muN?muN.n:'')===on)return;if(muN){const o=muN;muN=null;o.g.gain.setTargetAtTime(0,AC.currentTime,.25);setTimeout(()=>{try{o.s.stop()}catch(e){}},1400)}if(!on||!AC||!SPB)return;const B=MUBS[on];if(!B){if(MUBS['_'+on]||lite())return;MUBS['_'+on]=1;getS('m_'+on+'.mp3?v=1',b=>{for(const k in MUBS)if(k[0]!=='_'){delete MUBS[k];delete MUBS['_'+k]}MUBS[on]={b,o:mark0(b)-.05};muSet()}).catch(()=>{delete MUBS['_'+on]});return}
+ const q=MUL[on],s=AC.createBufferSource(),g=AC.createGain(),t=AC.currentTime;s.buffer=B.b;s.loop=true;s.loopStart=B.o+q[0];s.loopEnd=B.o+q[0]+q[1];s.playbackRate.value=muR;g.gain.value=0;g.gain.setTargetAtTime(MUV[on],t,.4);s.connect(g);g.connect(MUG);s.start(t,s.loopStart);muN={s,g,n:on}}
+function muRate(r){if(abs(r-muR)<.004)return;muR=r;if(muN)muN.s.playbackRate.setTargetAtTime(r,AC.currentTime,.6)}
+function muVol(v,t){if(MUG)MUG.gain.setTargetAtTime(v,AC.currentTime,t||.1)}
+function sndSet(k){save.snd=k>0?1:0;save.nm=k===1?1:0;sv();ac();if(MG)MG.gain.setTargetAtTime(save.snd,AC.currentTime,.03);muSet()}
+const sndNow=()=>save.snd?save.nm?1:2:0;
 
-let LG=-1;const MISS={};const TR={};
+// ================= THREE LANGUAGES: [Uzbek, Russian] =================
+let LG=-1;const MISS={};const TR={"12 hours":["12 soat","12 часов"],
+"12 hours, 12 tables, 3 candles. Every hour is harder.":["12 soat, 12 stol, 3 sham. Har soat qiyinroq.","12 часов, 12 столов, 3 свечи. Каждый час труднее."],
+"2 to 4 players, everybody on the own phone.":["2 dan 4 gacha o‘yinchi, har kim o‘z telefonida.","От 2 до 4 игроков, каждый на своём телефоне."],
+"3 minutes, the same table for everybody. How many points?":["3 daqiqa, stol hammaga bir xil. Necha ochko?","3 минуты, стол у всех один. Сколько очков?"],
+"A rival threw stones: burst the marbles beside them":["Raqib tosh tashladi: yonidagi sharlarni portlating","Соперник бросил камни: взорвите шары рядом"],
+"Aiming line":["Mo‘ljal chizig‘i","Линия прицела"],
+"BIG ONE":["ZO‘R","КРУПНО"],
+"Bar filled to {n}%":["Chiziq {n}% to‘ldi","Шкала заполнена на {n}%"],
+"Burst marbles to fill the power":["Kuch to‘lishi uchun sharlarni portlating","Взрывайте шары, чтобы накопить силу"],
+"Burst marbles to hurt it. When its heart opens, shoot at the heart!":["Sharlarni portlating: u zarar oladi. Yuragi ochilganda yuragiga oting!","Взрывайте шары, это ранит его. Когда откроется сердце, стреляйте в сердце!"],
+"CHAIN":["ZANJIR","СЕРИЯ"],
+"Clear the rest!":["Qolganini tozalang!","Уберите остальные!"],
+"Endless night":["Cheksiz tun","Бесконечная ночь"],
+"Everybody has the same chain. Chains and gaps throw stones at the others. The last one standing wins.":["Hammada bir xil zanjir. Ketma-ket portlashlar raqiblarga tosh tashlaydi. Oxirgi qolgan yutadi.","Цепь у всех одинаковая. Серии и выстрелы в просвет бросают камни соперникам. Побеждает последний."],
+"Fill the bar, then clear the groove before the bell strikes":["Chiziqni to‘ldiring, keyin bong urilguncha yo‘lakni tozalang","Заполните шкалу, затем очистите желоб до удара колокола"],
+"Hour {n}":["{n} soat","Час {n}"],
+"In use":["Tanlangan","Выбрано"],
+"Leave a gap between two equal colours: they pull together":["Bir xil ranglar orasini oching: ular o‘zi birlashadi","Сделайте разрыв между одинаковыми цветами: они притянутся"],
+"Marbles":["Sharlar","Шары"],
+"Marbles bounce off the round bumpers":["Sharlar yumaloq to‘siqdan qaytadi","Шары отскакивают от круглых бамперов"],
+"Midnight struck":["Yarim tun bo‘ldi","Пробила полночь"],
+"Mouse: aim and shoot · right button: swap":["Sichqoncha: mo‘ljal va otish · o‘ng tugma: almashtirish","Мышь: прицел и выстрел · правая кнопка: замена"],
+"New marbles":["Yangi sharlar","Новые шары"],
+"No more marbles come: clear the rest!":["Yangi shar kelmaydi: qolganini tozalang!","Новых шаров не будет: уберите остальные!"],
+"Play MIDNIGHT MARBLES with me!":["Men bilan MIDNIGHT MARBLES o‘yna!","Сыграй со мной в MIDNIGHT MARBLES!"],
+"Right button or S: takes the other marble":["O‘ng tugma yoki S: boshqa sharni oladi","Правая кнопка или S: берёт другой шар"],
+"Shoot at marbles of the same colour: three together burst":["Bir xil rangga oting: uchtasi yonma-yon bo‘lsa portlaydi","Стреляйте в шары того же цвета: три рядом взрываются"],
+"Survive the others":["Raqiblardan uzoqroq chidang","Продержитесь дольше других"],
+"THROUGH THE GAP":["ORASIDAN O‘TDI","СКВОЗЬ ПРОСВЕТ"],
+"Table of the day":["Kun stoli","Стол дня"],
+"Take":["Olish","Взять"],
+"Tap = shoot · hold = aim · tap the toy = swap":["Bosish = otish · ushlab turish = mo‘ljal · o‘yinchoqni bosish = almashtirish","Касание = выстрел · удержание = прицел · касание игрушки = замена"],
+"Tap the empty plate: the toy jumps there":["Bo‘sh likopchani bosing: o‘yinchoq o‘sha yerga sakraydi","Коснитесь пустой площадки: игрушка прыгнет туда"],
+"Tap the toy: it takes the other marble":["O‘yinchoqni bosing: u boshqa sharni oladi","Коснитесь игрушки: она возьмёт другой шар"],
+"The heart is open: shoot at it!":["Yuragi ochildi: unga oting!","Сердце открыто: стреляйте в него!"],
+"The night is over: you kept the time!":["Tun tugadi: vaqtni saqlab qoldingiz!","Ночь прошла: вы сберегли время!"],
+"Toys":["O‘yinchoqlar","Игрушки"],
+"Today":["Bugun","Сегодня"],
+"best hour":["eng yaxshi soat","лучший час"],
+"best today":["bugungi eng yaxshi","лучший сегодня"],
+"days in a row":["kun ketma-ket","дней подряд"],
+"hours kept":["soat saqlandi","часов пройдено"],
+"{n}% of its strength left":["Kuchining {n}% qoldi","Осталось {n}% его силы"],
+"← → aim · SPACE shoot · S swap · V power · C jump · R again":["← → mo‘ljal · SPACE otish · S almashtirish · V kuch · C sakrash · R qaytadan","← → прицел · ПРОБЕЛ выстрел · S замена · V сила · C прыжок · R заново"],
+"Clockmaker":["Soatsoz","Часовщик"],
+"Sundial garden":["Quyosh soati bog‘i","Сад солнечных часов"],
+"Harbour":["Port","Гавань"],
+"Frost observatory":["Muz rasadxonasi","Ледяная обсерватория"],
+"Foundry":["Quyuv sexi","Литейный цех"],
+"Midnight tower":["Yarim tun minorasi","Полуночная башня"],
+"THE CUCKOO":["KAKKU","КУКУШКА"],
+"OLD MOSSBACK":["QARI YO‘SINBOY","СТАРЫЙ МШИСТ"],
+"CAPTAIN CLAW":["KAPITAN QISQICH","КАПИТАН КЛЕШНЯ"],
+"THE WHITE EYE":["OQ KO‘Z","БЕЛЫЙ ГЛАЗ"],
+"IRONJAW":["TEMIRJAG‘","ЖЕЛЕЗНАЯ ПАСТЬ"],
+"LORD MIDNIGHT":["YARIM TUN SHOHI","ЛОРД ПОЛНОЧЬ"],
+"Glass":["Shisha","Стекло"],
+"Gems":["Javohirlar","Самоцветы"],
+"Enamel":["Emal","Эмаль"],
+"Painted wood":["Bo‘yalgan yog‘och","Крашеное дерево"],
+"Planets":["Sayyoralar","Планеты"],
+"Tock":["Tok","Ток"],
+"Moss":["Moss","Мосс"],
+"Nib":["Nib","Ниб"],
+"Brine":["Brayn","Брайн"],
+"Puck":["Pak","Пак"],
+"Ember":["Ember","Эмбер"],
+"Hoot":["Hut","Хут"],
+"Regal":["Regal","Регал"],
+"Fireball":["Olov shar","Огненный шар"],
+"Joker":["Joker","Джокер"],
+"Frost":["Ayoz","Мороз"],
+"Paint":["Bo‘yoq","Краска"],
+"Burns a hole through everything on its way":["Yo‘lidagi hamma narsani kuydirib o‘tadi","Прожигает всё на своём пути"],
+"Three marbles that fit every colour":["Har qanday rangga mos uchta shar","Три шара, подходящие к любому цвету"],
+"The chain stands still for 6 seconds":["Zanjir 6 soniya to‘xtab turadi","Цепь стоит 6 секунд"],
+"Paints 7 marbles in your colour":["7 ta sharni sizning rangingizga bo‘yaydi","Красит 7 шаров в ваш цвет"],
+"Knows everything about clocks":["Soatlar haqida hammasini biladi","Знает о часах всё"],
+"The power fills 20% faster":["Kuch 20% tezroq to‘ladi","Сила копится на 20% быстрее"],
+"Finds more marbles with powers":["Kuchli sharlar ko‘proq chiqadi","Чаще попадаются шары с силой"],
+"Shoots much faster":["Ancha tez otadi","Стреляет намного быстрее"],
+"The chain starts further back":["Zanjir orqaroqdan boshlanadi","Цепь начинает дальше"],
+"Bombs burst wider":["Bombalar kengroq portlaydi","Бомбы взрываются шире"],
+"Shows where the marble will lie":["Shar qayerga tushishini ko‘rsatadi","Показывает, куда ляжет шар"],
+"25% more coins":["25% ko‘proq tanga","На 25% больше монет"],
+"Easy":["Oson","Легко"],
+"Normal":["O‘rtacha","Обычно"],
+"Hard":["Qiyin","Трудно"],
+"Master":["Usta","Мастер"],
+"Legend":["Afsona","Легенда"],
+"Burst the marble with the bomb: it blows up its neighbours":["Bombali sharni portlating: qo‘shnilarini ham uchiradi","Взорвите шар с бомбой: он снесёт соседей"],
+"The arrow rolls the chain back":["Strelka zanjirni orqaga suradi","Стрелка откатывает цепь назад"],
+"The hourglass makes the chain slow":["Qum soat zanjirni sekinlatadi","Песочные часы замедляют цепь"],
+"The lightning removes every marble of its colour":["Chaqmoq o‘z rangidagi hamma sharni yo‘qotadi","Молния убирает все шары своего цвета"],
+"The flame gives you a fireball":["Alanga sizga olov shar beradi","Пламя даёт вам огненный шар"],
+"It throws stones: burst the marbles beside them":["U tosh tashlaydi: yonidagi sharlarni portlating","Он бросает камни: взорвите шары рядом"],
+"It covers marbles: burst them twice":["U sharlarni qoplaydi: ikki marta portlating","Он покрывает шары коркой: взорвите их дважды"],
+"It makes the chain run":["U zanjirni tezlatadi","Он подгоняет цепь"],
+"It puts out the light":["U chiroqni o‘chiradi","Он гасит свет"],
+"It mixes up the colours":["U ranglarni aralashtiradi","Он перемешивает цвета"],
+"It throws in more marbles":["U yana shar qo‘shadi","Он добавляет шары"],
+"time":["vaqt","время"],
+"best chain":["eng uzun zanjir","лучшая серия"],
+"coins":["tanga","монеты"],
+"Map":["Xarita","Карта"],
+"Off":["O‘chiq","Выкл"],
+"On":["Yoqiq","Вкл"],
+"No music":["Musiqasiz","Без музыки"],
+"All":["Hammasi","Всё"],
+"Auto":["Avto","Авто"],
+"Beauty":["Chiroyli","Красиво"],
+"Saver":["Tejash","Экономно"],
+"QUICK":["TEZKOR","БЫСТРО"],
+"Again":["Yana","Ещё раз"],
+"Beat the one before first":["Avval oldingisini yenging","Сначала победите предыдущего"],
+"Best":["Rekord","Рекорд"],
+"Bots":["Botlar","Боты"],
+"Connecting…":["Ulanmoqda…","Подключаемся…"],
+"Continue":["Davom etish","Продолжить"],
+"Copied":["Nusxa olindi","Скопировано"],
+"Create a room":["Xona ochish","Создать комнату"],
+"Different versions. Close the game and open it again.":["Versiyalar har xil. O‘yinni yopib, qayta oching.","Разные версии. Закройте игру и откройте снова."],
+"Duel":["Duel","Дуэль"],
+"Free when you beat {n}":["{n} ni yengsangiz — tekin","Бесплатно за победу: {n}"],
+"Graphics":["Grafika","Графика"],
+"Invite friends":["Do‘stlarni chaqirish","Позвать друзей"],
+"It is a little easier this time":["Bu safar biroz osonroq","В этот раз чуть легче"],
+"Join":["Kirish","Войти"],
+"Journey":["Sayohat","Поход"],
+"Language":["Til","Язык"],
+"Level":["Daraja","Уровень"],
+"Level {n} done":["{n} daraja o‘tildi","Уровень {n} пройден"],
+"Menu":["Menyu","Меню"],
+"New best!":["Yangi rekord!","Новый рекорд!"],
+"New power":["Yangi kuch","Новая сила"],
+"New strength is open":["Yangi daraja ochildi","Открыта новая сила"],
+"Next":["Keyingisi","Дальше"],
+"No connection. Check the internet.":["Aloqa yo‘q. Internetni tekshiring.","Нет связи. Проверьте интернет."],
+"PLAY":["O‘YNA","ИГРАТЬ"],
+"Pause":["Pauza","Пауза"],
+"Place {n}":["{n}-o‘rin","Место: {n}"],
+"Player":["O‘yinchi","Игрок"],
+"Restart":["Boshidan","Заново"],
+"Rivals":["Raqiblar","Соперники"],
+"Room code":["Xona kodi","Код комнаты"],
+"Room not found. Check the code.":["Xona topilmadi. Kodni tekshiring.","Комната не найдена. Проверьте код."],
+"Server is busy. Try again soon.":["Server band. Birozdan keyin urinib ko‘ring.","Сервер занят. Попробуйте позже."],
+"Settings":["Sozlamalar","Настройки"],
+"Shaking":["Silkinish","Тряска"],
+"Something went wrong.":["Nimadir xato ketdi.","Что-то пошло не так."],
+"Sound":["Ovoz","Звук"],
+"Strength":["Kuchi","Сила"],
+"Tap once more to leave":["Chiqish uchun yana bosing","Нажмите ещё раз, чтобы выйти"],
+"That game already started. Ask for a new room.":["O‘yin boshlanib ketgan. Yangi xona so‘rang.","Игра уже идёт. Попросите новую комнату."],
+"The host closed the room.":["Xona egasi xonani yopdi.","Хозяин закрыл комнату."],
+"The host starts the game":["O‘yinni xona egasi boshlaydi","Игру начинает хозяин комнаты"],
+"The host starts the next round":["Keyingi o‘yinni xona egasi boshlaydi","Следующий раунд начинает хозяин"],
+"The power is ready: press V":["Kuch tayyor: V ni bosing","Сила готова: нажмите V"],
+"The power is ready: tap the round button":["Kuch tayyor: dumaloq tugmani bosing","Сила готова: нажмите круглую кнопку"],
+"This room is full.":["Bu xona to‘la.","Комната заполнена."],
+"Try again":["Yana urinish","Ещё раз"],
+"Waiting for friends…":["Do‘stlarni kutyapmiz…","Ждём друзей…"],
+"With friends":["Do‘stlar bilan","С друзьями"],
+"You win!":["Yutdingiz!","Победа!"],
+"bots, friends":["botlar, do‘stlar","боты, друзья"],
+"host":["xona egasi","хозяин"],
+"left the game":["o‘yindan chiqdi","вышел из игры"],
+"points":["ochko","очки"],
+"you":["siz","вы"],
+"{n} is beaten":["{n} yengildi","Побеждён: {n}"]};
 function pickLang(){let c=save.lang;if(c==null||c<0){let l='';try{l=(TG&&TG.initDataUnsafe&&TG.initDataUnsafe.user&&TG.initDataUnsafe.user.language_code)||navigator.language||''}catch(e){}c=/^uz/i.test(l)?1:/^(ru|be|kk|ky|tg|uk)/i.test(l)?2:0}LG=c-1;document.documentElement.lang=['en','uz','ru'][c]}
 const L=(t,v)=>{let s=t;if(LG>=0){const r=TR[t];if(r)s=r[LG];else MISS[t]=1}return v==null?s:s.replace('{n}',v)};
 
@@ -670,7 +876,7 @@ const pwOpen=i=>HST()>=PLV[i],today=()=>new Date().toISOString().slice(0,10),day
 const RLV=[{n:'Easy',th:2.1,er:.07,no:.55,c:15},{n:'Normal',th:1.35,er:.045,no:.35,c:25},{n:'Hard',th:.85,er:.025,no:.18,c:40},{n:'Master',th:.5,er:.012,no:.06,c:60},{n:'Legend',th:.26,er:.005,no:0,c:80}],RNM=['Milo','Nova','Rusk','Vera','Otto','Iris','Bolt','Juno'];
 // what a toy does better (not in duels)
 const PERK={tock:{},moss:{chN:35},nib:{pwE:.72},brine:{sv:33},puck:{intro:.72},ember:{br:.55},hoot:{hop:1},regal:{coin:1.25}},PKT={tock:'Knows everything about clocks',moss:'The power fills 20% faster',nib:'Finds more marbles with powers',brine:'Shoots much faster',puck:'The chain starts further back',ember:'Bombs burst wider',hoot:'Shows where the marble will lie',regal:'25% more coins'};
-const SET_W={1:'gem',2:'wood',3:'steel',5:'planet'},SF=[1.45,1.95],PARB=[80,95,110,120,130,150];
+const SET_W={1:'gem',2:'wood',3:'steel',5:'planet'},SF=[1.2,1.42],PARB=[45,65,65,85,90,110];
 const TRKS=Object.keys(TRK).filter(k=>!/^b\d$/.test(k)),DOPT={duel:{n:4,v:.62,inf:1,up:110,pwE:9,pk:['bomb','back','slow'],pair:.42,tri:.12}};
 const GM={k:'',S:null,T:null,w:0,o:null,cdn:0,auto:null,R:[],end:0,PR_:{},base:0,
  async prep(){const k='q'+QUAL+(this.S&&this.S.boss?'b':'');if(this.PR_[k]||!window.PR_prep||QS.has('np')){SHD=1;return}this.PR_[k]=1;await PR_prep({scene:SC,draw:()=>renderFrame(0),RD,wait:WLP,lang:LG+1,name:'MIDNIGHT MARBLES',color:VW.wo.ui,q:QUAL,setQ:q=>{QUAL=q;layout()}});if(!this.ms){this.ms=1;measure()}SHD=1},
@@ -718,7 +924,7 @@ const GM={k:'',S:null,T:null,w:0,o:null,cdn:0,auto:null,R:[],end:0,PR_:{},base:0
   case'open':HUD.hint('open',L('The heart is open: shoot at it!'),3);break;case'core':P.hap('heavy');break;case'atk':if(this.k==='duel'){if(online&&!NET.host)NET.send({k:'a',n:e.n});else this.attack('me',e.n)}break;
   case'hop':break;case'won':this.finish(1);break;case'lost':P.hap('error');if(this.k==='duel'){this.place=this.alive().length+1;if(online)NET.dead()}this.finish(0);break}
   if(S.o.pow>=0&&S.ch>=1&&!this.pr){this.pr=1;SFX.ready();HUD.hint('pw'+S.o.pow,touchy?L('The power is ready: tap the round button'):L('The power is ready: press V'),4)}else if(S.ch<1)this.pr=0},
- finish(w_){if(this.fin)return;this.fin=1;this.win=w_;CTL.clear();const S=this.S;if(w_){S.won=1;SFX.win();P.hap('success');if(this.k==='duel')this.place=1}else{SFX.lose();if(this.k==='lv')save.fl[this.o.n]=(save.fl[this.o.n]|0)+1}muSet('');if(online&&!NET.over())return;this.end=w_?S.boss?2.4:1.7:2.5},
+ finish(w_){if(this.fin)return;this.fin=1;this.win=w_;CTL.clear();const S=this.S;if(w_){S.won=1;if((this.k==='lv'||this.k==='night')&&!S.boss){const b=Math.max(0,Math.round(20+S.o.goal*.04-S.t))*15;if(b){S.score+=b;HUD.fly(S.S0[0],S.S0[1]+1.6,L('QUICK'),'+'+b)}}SFX.win();P.hap('success');if(this.k==='duel')this.place=1}else{SFX.lose();if(this.k==='lv')save.fl[this.o.n]=(save.fl[this.o.n]|0)+1}muSet('');if(online&&!NET.over())return;this.end=w_?S.boss?2.4:1.7:2.5},
  // an hour of the endless night is over
  async after(){if(this.k!=='night'){this.result();return}const S=this.S;this.mc=Math.max(this.mc,S.maxc);if(this.win){this.base+=S.score;if(this.hour>=12){this.result();return}this.hour++;SFX.bell(this.hour)}else{this.lives--;if(this.lives<=0){this.base+=S.score;this.hour--;this.result();return}}mode='load';await this.table()},
  result(){mode='over';const S=this.S,k=this.k,w_=this.win,R={k,win:w_};let c=0;
