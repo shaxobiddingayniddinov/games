@@ -1,0 +1,5 @@
+# all kinds of finger moves on the well with exact times: bash t/flick.sh (look: hold after "up", stones +1 after "down", x after "diag", turn after "tap")
+cd $(dirname $0)/..; bash q.sh fl 390x750x1 "" "$(cat <<'E'
+await DBG.GM.start({k:'classic'});DBG.run(.4);const F=(pts,ms)=>{const c=document.querySelector('canvas'),t0=1e6,n=pts.length;pts.forEach((q,i)=>{const v=new PointerEvent(i===0?'pointerdown':i===n-1?'pointerup':'pointermove',{pointerId:5,clientX:q[0],clientY:q[1],bubbles:true,button:0});Object.defineProperty(v,'timeStamp',{value:t0+ms*i/(n-1)});c.dispatchEvent(v)})};const st=()=>JSON.stringify([DBG.GM.W.hold&&DBG.GM.W.hold.s,DBG.GM.W.p&&[DBG.GM.W.p.s,DBG.GM.W.p.x,DBG.GM.W.p.r],DBG.GM.W.n]);const L=(d,ms,dx,n)=>Array.from({length:n},(_,i)=>[195+dx*i/(n-1),400+d*i/(n-1)]);for(const[k,d,ms,dx,n]of[['up fast',-110,90,6,6],['up mid',-120,180,10,10],['up short',-50,80,4,5],['up slow drag',-120,700,5,30],['down fast',120,90,6,6],['down mid',130,190,10,10],['down short',45,60,4,5],['slow down',150,900,5,40],['diag right',30,160,90,9],['tap',2,80,2,3]]){let a=st();F(L(d,ms,dx,n),ms);let b=st();DBG.run(.7);console.log(k,a,'->',b)}
+E
+)"

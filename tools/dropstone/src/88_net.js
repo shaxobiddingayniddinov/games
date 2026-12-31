@@ -1,6 +1,6 @@
 // ================= WITH FRIENDS, 2-4 =================
 // every phone runs its own well (all get the same stones) and tells the others how it looks. The host passes attacks on, runs the bots and counts who is out.
-const BOTL=0,BOT_LINK='https://t.me/PlayRushGames_bot?start=ds_',HID=['temirqal','boron','alanga','yelqanot','soya'],GV=1,WS_URL=DEBUG&&QS.get('ws')?QS.get('ws')+'/gota':'wss://playrush-rooms.shaxobiddingayniddinov1234.workers.dev/gota';
+const BOTL=1,BOT_LINK='https://t.me/PlayRushGames_bot?start=ds_',HID=['temirqal','boron','alanga','yelqanot','soya'],GV=1,WS_URL=DEBUG&&QS.get('ws')?QS.get('ws')+'/gota':'wss://playrush-rooms.shaxobiddingayniddinov1234.workers.dev/gota';
 const clean_=s=>String(s||'').replace(/[<>&"'\\]/g,'').trim().slice(0,14);
 const NET={ws:null,st:'idle',code:'',you:0,hostId:0,seats:[],hb:0,lv:0,nb:0,er:'',mine:0,snd_:0,ob:{},sl:{},ordr:[],n0:0,
  get host(){return this.you===this.hostId},

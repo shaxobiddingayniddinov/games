@@ -13,7 +13,7 @@ function gfxMode(){const B=window.PR_battery||{},g=save.gq|0;B.free=g===1;B.heav
 let rzT=0;const reFit=()=>{if(mode==='load'||!GM.W)return;if(UI.pg==='main')UI.mainFit();else if(mode==='menu')stageFit(VW.fo);else{GM.fit();if(GM.k==='duel')GM.rivals()}if(save.old)OLD.d=1;SHD=1};
 addEventListener('resize',()=>{reFit();clearTimeout(rzT);rzT=setTimeout(reFit,260)});
 (async()=>{addEventListener('pointerdown',()=>{ac();muSet()},{capture:true,passive:true});addEventListener('keydown',()=>{ac();muSet()},{once:true});try{pickLang();VW.init();gfxMode();CTL.init();if(TG)try{TG.ready();TG.expand();TG.disableVerticalSwipes&&TG.disableVerticalSwipes();TG.setHeaderColor&&TG.setHeaderColor('#0c0a09')}catch(e){}
- if(!save.own[save.mat])save.mat='wood';cls(document.body,'old',save.old);try{await Promise.race([document.fonts.load('16px '+(save.old?'Px':'De')),new Promise(r=>setTimeout(r,1500))])}catch(e){}
+ if(!save.own[save.mat])save.mat='wood';cls(document.body,'old',save.old);try{await(save.old?pxFont():Promise.race([document.fonts.load('16px De'),new Promise(r=>setTimeout(r,1500))]))}catch(e){}
  MAT=MBY[save.mat];layout();const code=(QS.get('room')||(TG&&TG.initDataUnsafe&&/^ds_([A-Z0-9]{3,6})/i.exec(TG.initDataUnsafe.start_param||'')||[])[1]||'').toUpperCase();
  await GM.menu();if(code)NET.join(code);
  if(navigator.getBattery)navigator.getBattery().then(b=>{const f=()=>{const l=!b.charging&&b.level<.2;if(l!==!!batLow){batLow=l?1:0;gfxMode()}};f();b.onlevelchange=b.onchargingchange=f}).catch(()=>{});
