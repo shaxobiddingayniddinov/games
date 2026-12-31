@@ -117,7 +117,8 @@
   function known(T, i) { let v = 0, m = 0; for (const p of T.P) if (side(T, p.i) === side(T, i)) for (const g of p.got) if (!g.d || g.d - 1 === i) v += pt(g.c); else m++; return { v, m }; }
   // ---- bots: guess the hands of the others many times and see how one trick ends
   function botMove(T, i) {
-    const p = T.P[i], lv = p.lv == null ? 1 : p.lv, w0 = w_ = p.w || (lv > 1 ? W[T.o.mode] : lv ? W.mid : W.easy), h = p.hand, tr = T.trump, r = T.r, k = T.tr.length ? T.tr[0].c.length : 0, B = bestSet(T); if (p.sl && r() < p.sl) { const L = k ? choose(h, k) : leads(T, h).filter(a => a.length < 3); return { t: 'play', c: L[Math.floor(r() * L.length)] }; }
+    const p = T.P[i]; if (p.scr && p.scr.length) { const m = p.scr.shift(); if ((m.c || []).every(c => p.hand.includes(c))) return m; } // the first lesson is a small play
+    const lv = p.lv == null ? 1 : p.lv, w0 = w_ = p.w || (lv > 1 ? W[T.o.mode] : lv ? W.mid : W.easy), h = p.hand, tr = T.trump, r = T.r, k = T.tr.length ? T.tr[0].c.length : 0, B = bestSet(T); if (p.sl && r() < p.sl) { const L = k ? choose(h, k) : leads(T, h).filter(a => a.length < 3); return { t: 'play', c: L[Math.floor(r() * L.length)] }; }
     const all = T.deck.length + T.P.reduce((a, q) => a + q.hand.length, 0), end = Math.max(.12, Math.min(1, T.deck.length / 12)), un = []; for (let c = 0; c < 36; c++) if (!h.includes(c) && (lv ? !T.seen[c] || c === T.tc && T.deck.length : r() < all / 36 || !T.seen[c])) un.push(c); if (T.deck.length) { const j = un.indexOf(T.tc); if (j >= 0) un.splice(j, 1); }
     const mine = known(T, i), base = T.o.mode === 'bura';
     if (!k) { // lead

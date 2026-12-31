@@ -38,9 +38,6 @@ function camStep(dt){CK.t+=dt;CK.tr=Math.max(0,CK.tr-dt*1.9);CK.zv+=(-CK.z*150-C
 const noise1=x=>sin(x)*.6+sin(x*1.73+1.3)*.4;
 // ---- small things: built once, drawn when needed
 const TG_={};const TGM={
- bomb(G){add(G,sph(.16,24,18),TM(0,0,0),'#1d252f',{q:[.22,.35]});add(G,cyl(.05,.06,.06,14),TM(0,.165,0),'#4a5c70',{q:MET});add(G,tor(.16,.012,6,30),TM(0,0,0,PI/2),GOLD,{q:MET});for(let i=0;i<4;i++)add(G,star3(.045),TM(sin(i*PI/2)*.148,0.02,cos(i*PI/2)*.148,0,i*PI/2),SU[i][3],{q:GLW});for(let i=0;i<5;i++)add(G,cap(.012,.03,6),TM(.012*i*i*.35,.2+i*.027,0,0,0,-i*.18),'#d8c090',{q:CLO})},
- ice(G){const R=rng(5);for(let i=0;i<16;i++){const a=i/16*TAU+R()*.3,r=.3+R()*.12,hh=.45+R()*.7;add(G,new T3.CylinderGeometry(.0,.1+R()*.06,hh,5),TM(sin(a)*r,-.25+hh/2,cos(a)*r,cos(a)*.32,R()*3,-sin(a)*.32),['#c8f2ff','#8adcff','#e8fbff'][i%3],{q:[.08,.1,.25]})}},
- gift(G){add(G,rbox(.15,.12,.15,.02),TM(0,0,0),'#d8283c',{q:[.4,.05]});add(G,rbox(.165,.035,.165,.015),TM(0,.12,0),'#f03a50',{q:[.4,.05]});add(G,bx(.05,.29,.32),TM(0,.015,0),GOLD,{q:MET});add(G,bx(.32,.29,.05),TM(0,.015,0),GOLD,{q:MET});for(const s of[-1,1])add(G,tor(.05,.017,8,18),TM(s*.05,.2,0,0,.3*s,s*.5,1.2,.8,1),GOLD,{q:MET})},
  tomato(G){add(G,sph(.13,20,14),TM(0,0,0,0,0,0,1,.86,1),'#e8281c',{q:[.18,0]});for(let i=0;i<5;i++)add(G,cone_(.022,.09,5),TM(sin(i*1.26)*.045,.105,cos(i*1.26)*.045,cos(i*1.26)*1.25,0,-sin(i*1.26)*1.25),'#2a8a2a',{q:CLO});add(G,cyl(.01,.013,.05,6),TM(0,.13,0),'#2a6a1a',{q:CLO})},
  slipper(G){add(G,rbox(.075,.016,.17,.016),TM(0,0,0),'#324152',{q:CLO});add(G,rbox(.07,.014,.162,.014),TM(0,.022,0),'#f0c85a',{q:CLO});add(G,new T3.SphereGeometry(.09,18,10,0,TAU,0,PI/2),TM(0,.02,.075,0,0,0,.86,.85,1),'#d8283c',{q:CLO});add(G,cone_(.028,.09,8),TM(0,.055,.185,.6),'#d8283c',{q:CLO});add(G,sph(.02,8,6),TM(0,.09,.215),GOLD,{q:MET});add(G,star3(.035),TM(0,.095,.09,-1.1),GOLD,{q:MET})},
  pie(G){add(G,cyl(.17,.13,.05,24),TM(0,0,0),'#c8803a',{q:CLO});for(let i=0;i<14;i++)add(G,sph(.03,8,6),TM(sin(i/14*TAU)*.155,.028,cos(i/14*TAU)*.155),'#e09a50',{q:CLO});add(G,sph(.14,20,10),TM(0,.03,0,0,0,0,1,.45,1),'#fff6ec',{q:[.5,0]});for(let i=0;i<6;i++)add(G,sph(.035,10,8),TM(sin(i*1.05)*.085,.075,cos(i*1.05)*.085),'#ffffff',{q:[.5,0]});add(G,sph(.035,12,8),TM(0,.115,0),'#e0203a',{q:[.15,0]})},
@@ -50,7 +47,6 @@ const TG_={};const TGM={
  rocket(G){add(G,cyl(.045,.045,.22,14),TM(0,0,0),'#f5f7fa',{q:SHN});add(G,cone_(.05,.1,14),TM(0,.16,0),'#ff3a5a',{q:SHN});for(let i=0;i<3;i++)add(G,bx(.012,.09,.07),TM(sin(i*2.09)*.06,-.09,cos(i*2.09)*.06,0,i*2.09),'#ff3a5a',{q:SHN});add(G,cyl(.047,.047,.03,14),TM(0,.04,0),'#5a7aff',{q:SHN})}};
 const THRW=['tomato','slipper','pie','rose','snow','egg','rocket'];
 const thing=n=>{if(!TG_[n]){const G=Geo();TGM[n](G);TG_[n]=bake(G)}const m=new T3.Mesh(TG_[n],PMAT);m.castShadow=true;return m};
-const iceM=new T3.MeshPhysicalMaterial({vertexColors:true,transparent:true,opacity:.62,roughness:.06,metalness:.05,envMapIntensity:2.4,emissive:'#3a8acc',emissiveIntensity:.35,depthWrite:false});
 // flying things: {m mesh, a, b, t, up, hit}
 const FLY=[];function fling(n,a,b,o){const m=thing(n);m.position.copy(a);SC.add(m);FLY.push(Object.assign({m,a:a.clone(),b:b.clone(),t:.55,e:-(o.dly||0),up:.55,vr:9,n},o));m.visible=!(o.dly>0)}
 const JOB=[];const later=(t,f)=>JOB.push({t,f});
