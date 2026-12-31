@@ -1,0 +1,25 @@
+Sounds and lettering of BURA CLUB
+
+The game has no music.
+sfx.mp3 and amb.mp3 are mixed files (sounds cut, mixed and changed for this game). All parts are free to use:
+1. Card sounds, bells and most of the big moments: made with our own code.
+2. Sounds of "SFX Kit by Wyzowl" (https://github.com/wyzowl/sfx-kit), taken from the npm package @fastmotion/sfx 0.7.0, CC0 1.0 Universal (public domain).
+3. Sounds from freesound.org published by their authors under Creative Commons 0 (thank you!):
+
+   326848  Sword_Clash (40).wav  -  JohnBuhr  (https://freesound.org/s/326848/)
+   326853  Sword_Clash (45).wav  -  JohnBuhr  (https://freesound.org/s/326853/)
+   744723  Thunder 08  -  Emulius  (https://freesound.org/s/744723/)
+   802456  Stick - Whoosh 14 (disappear)  -  Sadiquecat  (https://freesound.org/s/802456/)
+   802462  Stick - Whoosh 4 (typical stick swing)  -  Sadiquecat  (https://freesound.org/s/802462/)
+   581240  Single Goat Bleating 2x  -  Kinoton  (https://freesound.org/s/581240/)
+   683259  goat.mp3  -  saha213131  (https://freesound.org/s/683259/)
+   691476  goat2.mp3  -  saha213131  (https://freesound.org/s/691476/)
+   525058  Riding Train interior recording  -  gecop  (https://freesound.org/s/525058/)
+   746365  Southern Summer Evening Ambience with Crickets 4  -  RyanKingArt  (https://freesound.org/s/746365/)
+   724213  Chickens_being_fed_spreading_feed...  -  nickmaysoundmusic  (https://freesound.org/s/724213/)
+   758858  Small Boat Wake on River lapping under Wooden Boardwalk  -  Alex_hears_things  (https://freesound.org/s/758858/)
+   766655  murmuring café  -  blaastaal  (https://freesound.org/s/766655/)
+   211192  small clock in room  -  Yuval  (https://freesound.org/s/211192/)
+
+Lettering (fnt/): a subset of the typeface Bitter, Copyright 2011 The Bitter Project Authors (https://github.com/solmatas/BitterPro),
+licensed under the SIL Open Font License, Version 1.1 (https://openfontlicense.org).
