@@ -19,7 +19,7 @@ const WD={lot:[],my:new Map(),buy:[],bt:6,tr:[],inYard:1,skT:0,
  bye(o,k){const i=this.buy.indexOf(o);if(i>=0)this.buy.splice(i,1);o.n.mood=k?{joy:1,smile:1}:{sad:.5};o.n.shk=0;o.n.go([[-10.5,-14],[-3,-14],[-2,-60]]);o.n.leave=14;this.lv=this.lv||[];this.lv.push(o.n)},
  clearPeople(){for(const o of this.buy)o.n.kill();this.buy=[];for(const n of this.lv||[])n.kill();this.lv=[]},
  // cars that only drive by
- async traffic(){const L=[[9,'#e6e2d6'],[10,'#5d7288'],[8,'#d8d4c8']];await this.models([9,10,8]);L.forEach(([m,col],i)=>{const c=mkCar(m,900+i,.15,{dirt:.15,col,ru:[],dn:[]}),v=new CarV(c);this.tr.push({v,z:-60+i*110,d:i%2?1:-1,s:9+i,v0:9+i})})},
+ async traffic(){const L=[[9,'#e6e2d6'],[10,'#5d7288'],[8,'#d8d4c8']];await this.models([9,10,8]);L.forEach(([m,col],i)=>{const c=mkCar(m,900+i,.15,{dirt:.15,col,ru:[],dn:[],up:{tint:1}}),v=new CarV(c);this.tr.push({v,z:-60+i*110,d:i%2?1:-1,s:9+i,v0:9+i})})},
  trafficStep(dt){for(const t of this.tr){const x=t.d>0?-2.55:2.55;let go=t.v0;for(const o of[ME,...this.tr]){if(o===t)continue;const ox=o===ME?ME.x:o.d>0?-2.55:2.55,oz=o.z,dz=(oz-t.z)*t.d;if(abs(ox-x)<1.9&&dz>0&&dz<13)go=Math.min(go,Math.max(0,(dz-6)*1.6))}t.s=damp(t.s,go,go<t.s?4:.8,dt);if(go<1&&t.s<.6&&(t.hn=(t.hn||0)+dt)>1.6){t.hn=-3;if(hyp(t.z-ME.z,x-ME.x)<30)SFX.horn()}t.z+=t.d*t.s*dt;if(t.z>210)t.z=-120;if(t.z<-120)t.z=210;t.v.put(x,t.z,t.d>0?0:PI);t.v.spin(t.s*dt);t.v.springs(dt,0,0,t.s);t.v.U.uBr.value=go<t.s-1?1:0}},
  // who is far is not drawn
  see(){const cx=CAM.position.x,cz=CAM.position.z;for(const v of CVS){const p=v.root.position,d=hyp(p.x-cx,p.z-cz);v.root.visible=!v.hide&&d<95;if(v.root.visible)v.setLod(d<8.5&&QUAL<3?0:d<30?1:2)}},
@@ -34,7 +34,14 @@ function first(L){const c=mkCar(9,4242,.5);c.col='#e2a21a';c.age=.5;c.dirt=.78;c
 function money(v,why){ST.cash+=v;if(v>0)ST.d.in+=v;else ST.d.out-=v;HD.cash(v)}
 function rep(k){ST.rep=clamp(ST.rep+k,0,100);ST.d.rep+=k}
 function xp(n){const l=ST.lv;ST.x+=n;ST.lv=lvOf(ST.x);if(ST.lv>l){ST.lvUp=1;HD.word(L('New level!')+' '+L(LVLS[ST.lv].n),'g');SFX.win()}}
-function soldCar(c,pr,o){money(pr);const p=pr-(c.bt||0)-(c.sp||0);ST.sold++;ST.prof+=p;ST.d.sold++;ST.d.prof=(ST.d.prof||0)+p;ST.best=Math.max(ST.best,p);const q=condOf(c)>.93;ST.book[c.m]=Math.max(ST.book[c.m]||0,q?2:1);ST.cars.splice(ST.cars.indexOf(c),1);xp(q?2:1);P.track&&P.track('bazaar-motors','sell',1);if(p>0)P.track&&P.track('bazaar-motors','profit',p);if(q)P.track&&P.track('bazaar-motors','perfect',1);return p}
+// what a car has cost: one line per kind of work. old saves know only the sum
+const CKN={buy:'Bought for',tow:'Transport',rust:'Rust',paint:'Paint',polish:'Polish',motor:'Motor parts',tyre:'Tyres',rim:'Rims',tune:'Tuning',body:'Body master',old:'Repairs'};
+function spend(c,k,p){if(!p)return;c.sp=(c.sp||0)+p;if(!c.cl)c.cl=c.sp-p>0?[['old',c.sp-p]]:[];const q=c.cl.find(q=>q[0]===k);if(q)q[1]+=p;else c.cl.push([k,p])}
+const costOf=c=>(c.bt||0)+(c.sp||0),linesOf=c=>[['buy',c.bt||0],...(c.cl||(c.sp?[['old',c.sp]]:[]))];
+const sgnM=v=>(v<0?'−':'+')+$m(abs(v)),pct=(p,k)=>k>0?` <small>${p<0?'−':'+'}${Math.round(abs(p)/k*100)}%</small>`:'';
+// the money sheet: every line, the sum, and what stays
+const moneyH=(c,pr,nm)=>{const s=costOf(c),p=pr-s,R=(a,b,k)=>`<div class="${k||''}"><span>${a}</span><b>${b}</b></div>`;return`<div class="mny">${linesOf(c).map(([k,v])=>R(L(CKN[k]||k),$m(v))).join('')}${R(L('Spent in all'),$m(s),'sm')}${R(L(nm),$m(pr))}${R(L(p<0?'Loss':'Profit'),sgnM(p)+pct(p,s),'tt '+(p<0?'neg':'pos'))}</div>`};
+function soldCar(c,pr,o){money(pr);const p=pr-(c.bt||0)-(c.sp||0);(ST.hist=ST.hist||[]).unshift({m:c.m,col:c.nc||c.col,pd:c.pd|0,rim:c.rim,rc:c.rc,up:c.up,bt:c.bt||0,sp:c.sp||0,cl:c.cl,pr,day:ST.day,to:o||''});if(ST.hist.length>60)ST.hist.length=60;ST.sold++;ST.prof+=p;ST.d.sold++;ST.d.prof=(ST.d.prof||0)+p;ST.best=Math.max(ST.best,p);const q=condOf(c)>.93;ST.book[c.m]=Math.max(ST.book[c.m]||0,q?2:1);ST.cars.splice(ST.cars.indexOf(c),1);xp(q?2:1);P.track&&P.track('bazaar-motors','sell',1);if(p>0)P.track&&P.track('bazaar-motors','profit',p);if(q)P.track&&P.track('bazaar-motors','perfect',1);return p}
 const CN=c=>CARS[c.m].nm;
 // ---- orders by phone
 function newOrders(){ST.ord=ST.ord.filter(o=>o.till>=ST.day);if(ST.lv<1)return;const r=rng(ST.sid+ST.day*331);if(ST.ord.length<3&&r()<.8){const mx=LVLS[ST.lv].m,j=clamp(Math.floor(r()*mx),Math.max(0,mx-9),mx-1),m=ORDB[j],one=r()<.5,id=pick2(WHO.filter(k=>k!==save.me),r);const o={id,nm:nameOf(id,r),till:ST.day+3,k:.65+r()*.25};if(one)o.m=m;else o.w=pick2(TAG[m],r);if(r()<.35)o.col=pick2(['#f1f2f0','#15171b','#c31f1a','#1b5fd0'],r);o.pay=1.18+r()*.17+(o.col?.05:0);ST.ord.push(o)}}

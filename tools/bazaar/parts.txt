@@ -1,1 +1,1 @@
-10_base 20_gfx 30_people 31_person 34_gear_a 32_ath 33_moves 34_gear 40_carshape 41_carmat 42_cars 44_inside 36_biz 43_carv 50_fx 51_land 52_town 60_people 64_job 70_lang 72_sound 74_world 76_hud 78_acts 80_shop 84_input 87_pages 90_main 95_boot
+10_base 20_gfx 30_people 31_person 34_gear_a 32_ath 33_moves 34_gear 40_carshape 41_carmat 42_cars 44_inside 36_biz 43_carv 50_fx 51_land 52_town 60_people 62_ride 64_job 70_lang 72_sound 74_world 76_hud 78_acts 80_shop 84_input 87_pages 90_main 95_boot

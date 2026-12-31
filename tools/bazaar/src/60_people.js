@@ -10,7 +10,7 @@ class Npc{constructor(id){this.id=id;this.x=this.z=0;this.y=0;this.a=null;this.m
  face(x,z){this.fy=Math.atan2(x-this.x,z-this.z)}
  play(n,k){this.do_=n;this.doT=k||2.4}
  upd(dt){this.t+=dt;let v=0;if(this.path.length){const[x,z]=this.path[0],dx=x-this.x,dz=z-this.z,d=hyp(dx,dz);if(d<.35){this.path.shift();if(!this.path.length&&this.cb){const f=this.cb;this.cb=null;f()}}else{v=this.run?3.8:1.35;this.fy=Math.atan2(dx,dz);const s=Math.min(d,v*dt);this.x+=dx/d*s;this.z+=dz/d*s}}else if(this.v)v=this.v;
-  if(this.fy!=null)this.y+=clamp(wrap(this.fy-this.y),-7*dt,7*dt);if(!this.a)return;const a=this.a;this.sync();const far=hyp(this.x-CAM.position.x,this.z-CAM.position.z);a.g.visible=this.on&&far<70;if(!a.g.visible)return;a.setLod&&a.setLod(far>14?1:0);
+  if(this.ridP){this.ridP.step(dt);if(this.ridP&&this.ridP.ph!=='walk'&&!this.ride)this.ridP=null}const rd=this.ride;if(this.fy!=null&&!rd)this.y+=clamp(wrap(this.fy-this.y),-7*dt,7*dt);if(!this.a)return;const a=this.a;if(rd){v=0;rd.place(a.g)}else this.sync();const far=hyp(this.x-CAM.position.x,this.z-CAM.position.z);a.g.visible=this.on&&far<70;if(!a.g.visible)return;a.setLod&&a.setLod(far>14?1:0);
   this.cv=damp(this.cv||0,v,12,dt);let n='idle',sp=1;if(this.doT>0){this.doT-=dt;n=this.do_}else if(this.cv>.25){if(this.cv<2.1){n='walk';sp=clamp(this.cv/1.25,.5,1.8)}else{n='run';sp=clamp(this.cv/4.0,.7,1.4)}}
   a.play(n,{f:.2});if(a.cur)a.cur.sp=sp;if((n==='walk'||n==='run')&&this.me){this.ph=(this.ph||0)+dt*sp/(a.cur.c.dur/2);if(this.ph>1){this.ph%=1;SFX.step&&SFX.step(n==='run'?1:.6)}}
   a.feel(this.mood);a.lookY=this.look||0;if(far>26&&!this.me){this.sk2=(this.sk2||0)+dt;if(this.sk2<.05)return;dt=this.sk2;this.sk2=0}a.step(dt)}
@@ -18,7 +18,7 @@ class Npc{constructor(id){this.id=id;this.x=this.z=0;this.y=0;this.a=null;this.m
  arm(P2,S,x,y,z,ex,ey,ez,k){const s=S==='L'?1:-1;this.a.rig.reach(P2.q,S,'a',Y5.set(x,y,z),Y6.set(ex*s,ey,ez),k==null?1:k)}
  hand(P2,S,fx,fy,fz,nx,ny,nz,k){const s=S==='L'?1:-1;this.a.rig.hand(P2.q,S,Y5.set(fx*s,fy,fz).normalize(),Y6.set(nx*s,ny,nz).normalize(),k==null?1:k)}
  bend(P2,x,y,z){const k=[.30,.36,.34];['sp1','sp2','sp3'].forEach((b,i)=>P2.q[BI[b]].multiply(SQ.setFromEuler(TE.set(x*k[i],y*k[i],z*k[i]))))}
- pose(a,P2){const dt=a.dtt||.016,W=a.D.b.h.h/1.85,K=(n,v,s)=>a.k(n,v,s,dt),R=a.rig;
+ pose(a,P2){if(this.ride){this.ride.pose(a,P2);return}const dt=a.dtt||.016,W=a.D.b.h.h/1.85,K=(n,v,s)=>a.k(n,v,s,dt),R=a.rig;
   // the handshake: SHK.p = where the hands meet
   const s=K('shk',this.shk?1:0,9);if(s>.02&&SHK.on){this.loc(SHK.p,Y1);const c=Y1.clone();this.bend(P2,.10*s+.05*SHK.v*s,-.16*s,0);a.run(P2);this.arm(P2,'R',c.x-.015,c.y,c.z-.085,.75,-.75,-.25,s);this.hand(P2,'R',.14,.12,1,-1,.05,.0,s);a.grip[1]=.55*s;a.hg=1;
    if(this.boss){/* the other hand talks */const q=this.t*3.1,w=K('lh',this.talk>0?1:.35,5);this.arm(P2,'L',.30+.07*Math.sin(q),(1.02+.12*Math.sin(q*1.3))*W,.30+.08*Math.cos(q),.9,-.6,-.4,s*w);this.hand(P2,'L',-.2,.5,.8,-.2,.7,-.6,s*w)}else{const w=s*.85;this.arm(P2,'L',.21,.98*W,.24,.9,-.6,-.4,w*.0+0)}a.run(P2);return}
@@ -34,7 +34,7 @@ const inBox=(b,x,z,r)=>x>b[0]-r&&x<b[2]+r&&z>b[1]-r&&z<b[3]+r;
 function pushOut(o,r,skip){let s=0;for(const b of SOLB){if(!inBox(b,o.x,o.z,r))continue;const cx=clamp(o.x,b[0],b[2]),cz=clamp(o.z,b[1],b[3]);let dx=o.x-cx,dz=o.z-cz,d=hyp(dx,dz);if(d>r)continue;if(d<1e-4){const e=[o.x-b[0],b[2]-o.x,o.z-b[1],b[3]-o.z],m=Math.min(...e),i=e.indexOf(m);o.x+=i===0?-m-r:i===1?m+r:0;o.z+=i===2?-m-r:i===3?m+r:0;s+=m+r;continue}const p=r-d;o.x+=dx/d*p;o.z+=dz/d*p;s+=p}
  for(const c of SOLC){const dx=o.x-c[0],dz=o.z-c[1],q=r+c[2],d=dx*dx+dz*dz;if(d<q*q&&d>1e-8){const l=Math.sqrt(d);o.x+=dx/l*(q-l);o.z+=dz/l*(q-l);s+=q-l}}
  for(const v of CVS){if(v===skip||!v.root.visible||v.ghost)continue;const p=v.root.position,a=v.root.rotation.y,dx=o.x-p.x,dz=o.z-p.z;if(abs(dx)>5||abs(dz)>5)continue;const c=Math.cos(a),n=Math.sin(a),lx=dx*c-dz*n,lz=dx*n+dz*c,hx=v.sp.W+.02,z0=v.zr,z1=v.zf;const cx=clamp(lx,-hx,hx),cz=clamp(lz,z0,z1);let ex=lx-cx,ez=lz-cz,d=hyp(ex,ez);if(d>r)continue;let qx,qz;if(d<1e-4){const m=hx-abs(lx);qx=sgn(lx||1)*(m+r);qz=0}else{qx=ex/d*(r-d);qz=ez/d*(r-d)}o.x+=qx*c+qz*n;o.z+=-qx*n+qz*c;s+=hyp(qx,qz)}
- for(const m of NPS){if(m===ME.n||m.shk||!m.on)continue;const dx=o.x-m.x,dz=o.z-m.z,q=r+.26,d=dx*dx+dz*dz;if(d<q*q&&d>1e-8){const l=Math.sqrt(d);o.x+=dx/l*(q-l);o.z+=dz/l*(q-l)}}
+ for(const m of NPS){if(m===ME.n||m.shk||!m.on||m.ride)continue;const dx=o.x-m.x,dz=o.z-m.z,q=r+.26,d=dx*dx+dz*dz;if(d<q*q&&d>1e-8){const l=Math.sqrt(d);o.x+=dx/l*(q-l);o.z+=dz/l*(q-l)}}
  return s}
 function walk(dt){const l=Math.min(1,hyp(IN.x,IN.y)),a=Math.atan2(-IN.x,IN.y)+CM.y;const v=l<.06?0:l<.55?1.7:l<.9?3.4:4.9,tx=Math.sin(a)*v,tz=Math.cos(a)*v;ME.vx=damp(ME.vx,tx,v?11:15,dt);ME.vz=damp(ME.vz,tz,v?11:15,dt);ME.x+=ME.vx*dt;ME.z+=ME.vz*dt;for(let i=0;i<2;i++)pushOut(ME,.30);ME.x=clamp(ME.x,-60,90);ME.z=clamp(ME.z,-120,300);const s=hyp(ME.vx,ME.vz);if(s>.3)ME.y+=clamp(wrap(Math.atan2(ME.vx,ME.vz)-ME.y),-11*dt,11*dt);const n=ME.n;if(n){n.x=ME.x;n.z=ME.z;n.y=ME.y;n.fy=null;n.v=s}}
 // ---- my car on the road. faults of the motor and the brakes are felt
