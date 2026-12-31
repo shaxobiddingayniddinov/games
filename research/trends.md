@@ -161,8 +161,17 @@ Owner's words, in short: seen from far away, slanted 2D view; people shoot at ea
 - **People:** simple, minimalistic, like a stickman (own look).
 - To add by us: bow and spear as different weapons, blocks that break and fall, hits by body part, wounds without gore, bots for empty places, 1v1 / 2v2 / 3v3, friends online (`/gota` rooms, relay), upgrades and arrows (fire, rope, heavy, triple), 3 languages, hub card. Own name, not a copy.
 
+## PLAN: blocky kart racing with obstacles (owner's idea, 2026-12-31)
+Owner's words: "a game like this is needed, the style should be similar too" (example: "Obby Kart Racing" on CrazyGames, rated 8.8, HTML5, both ways of holding the phone). We make an ORIGINAL game of this genre: own name, karts, people, tracks and signs, never a copy.
+- **What the example has (from its page):** race against 7 rivals, 4 themed worlds (crystal cave, candy land, royal castle, desert canyon); lucky blocks give spells (fireball, lightning, bomb, ice mine, whirlwind, shield, turbo); a big hit throws the driver out of the kart; secret shortcuts, fences and crate stacks to crash through; swinging axes, cannonballs, tumbleweeds, falling rocks, dust devils; drift = mini-turbo, boost pads, ramps; coins for upgrades, new karts, paints, hats, trails, daily gifts, missions.
+- **Controls there:** A / D or arrows, or hold the mouse and drag; Shift = drift, Space = spell; phone: swipe anywhere to steer + one spell button.
+- **Style:** toy-like, blocky people, bright big shapes, strong colours. For us: own blocky drivers, clean and lively, not baby-like.
+- **Ours on top:** friends online 2-8 (`/gota` rooms, relay, each phone drives its own kart, bots fill up), tour with cups and bosses, 3 languages, no ads in Uzbekistan, hub card, portal build (driving is 40 % hits on CrazyGames).
+- Reuse: road, rails, hidden parts and net code of Silk Drift; explosions and splinters of DROPSTONE and Chain Crew.
+- Asked the owner: friends online from the first version? place in the order of work? The picture of the example could not be seen (host imgs.crazygames.com is closed here).
+
 ## ORDER OF WORK (owner, 2026-12-31: "start with all the planned games too")
-1. Bazaar Motors: driver's view (hands, gears, back seats) - DONE and live 2026-12-31. 2. 3D falling blocks. 3. Archers. 4. Last Card roulette. 5. Two old classics (jump platformer, marble chain). 6. Kozel and Bura (house rules needed from the owner). Black Sector stage 3 and the new heroes of Last Card wait for the owner's yes. Every game is shown to the owner first, announced only after a yes.
+1. Bazaar Motors: driver's view (hands, gears, back seats) - DONE and live 2026-12-31. 2. 3D falling blocks. 3. Archers. 4. Last Card roulette. 5. Two old classics (jump platformer, marble chain). 6. Kozel and Bura (house rules needed from the owner). New 2026-12-31: blocky kart racing with obstacles (place in the order: ask the owner). Black Sector stage 3 and the new heroes of Last Card wait for the owner's yes. Every game is shown to the owner first, announced only after a yes.
 
 ### DROPSTONE = the 3D falling blocks (design brief, 2026-12-31)
 - **Fantasy / hook:** you build and break with real materials. "It is like the classic falling blocks, AND ALSO every block is a piece of real wood, crystal or black stone that knocks, cracks and shatters". Old-school pocket screen with one tap.
