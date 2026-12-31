@@ -110,6 +110,7 @@
     { id: 'zb_act', game: 'zarb', ev: 'act', goal: 12, text: 'Play 12 action cards in Last Card', reward: 100 },
     { id: 'zb_zarb', game: 'zarb', ev: 'zarb', goal: 3, text: 'Call LAST CARD! 3 times in time', reward: 120 },
     { id: 'zb_duel', game: 'zarb', ev: 'duel', goal: 1, text: 'Win a duel in Last Card (CHAOS mode)', reward: 120 },
+    { id: 'zb_roul', game: 'zarb', ev: 'roul', goal: 1, text: 'Win the ROULETTE in Last Card', reward: 150 },
     { id: 'zb_online', game: 'zarb', ev: 'online', goal: 1, text: 'Play Last Card with a friend', reward: 150 },
     { id: 'fk_round', game: 'fakers', ev: 'round', goal: 3, text: 'Play 3 rounds of Fakers', reward: 100 },
     { id: 'fk_win', game: 'fakers', ev: 'win', goal: 2, text: 'Win 2 rounds in Fakers', reward: 150 },
