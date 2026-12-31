@@ -45,11 +45,11 @@ class World{
  apple(p){this.AP.push({p:p.id,on:1})}
  alive(tm){return this.P.filter(p=>!p.dead&&p.tm===tm&&p.k!==3)}
  // ---- a pull: a = angle of the shot, tp = wanted power
- aim(p,a,tp){if(p.dead||p.frz>0||p.sh||p.cool>0||this.over){p.aim.on=0;return}const A=p.aim;if(!A.on){A.on=1;A.p=0;A.t=0;this.em('pull',{p:p.id})}A.a=a;A.tp=tp;const f=Math.cos(a);if(abs(f)>.05)p.f=sgn(f)}
+ aim(p,a,tp){if(p.dead||p.frz>0||p.sh||p.cool>0||this.over||p.id===0&&this.left&&this.shots>=this.left){p.aim.on=0;return}const A=p.aim;if(!A.on){A.on=1;A.p=0;A.t=0;this.em('pull',{p:p.id})}A.a=a;A.tp=tp;const f=Math.cos(a);if(abs(f)>.05)p.f=sgn(f)}
  drop(p){p.aim.on=0;p.aim.p=0}
  muzzle(p,a){return[p.x+Math.cos(a)*.55*p.s,p.y+.42*p.s+Math.sin(a)*.55*p.s]}
  vel(p,pw){const W=WPN[p.wp];return lerp(W.v0,W.v1,pw)*(p.sp||1)}
- shoot(p){const A=p.aim;if(!A.on||p.dead||p.frz>0||p.sh)return null;A.on=0;const pw=A.p;A.p=0;if(pw<.12)return null;const v=this.vel(p,pw),[x,y]=this.muzzle(p,A.a);let sp=p.sel;if(sp>=0){const i=p.ld.indexOf(sp);if(i<0||p.ch[i]<1)sp=-1;else p.ch[i]=0}p.sel=-1;if(sp<0)for(let i=0;i<2;i++)if(p.ld[i]>=0)p.ch[i]=Math.min(1,p.ch[i]+.6*(p.cg||1)/SPC[p.ld[i]].c);p.cool=WPN[p.wp].rest;p.n0=(p.n0||0)+1;if(!p.tm&&!p.bot)this.shots++;
+ shoot(p){const A=p.aim;if(!A.on||p.dead||p.frz>0||p.sh)return null;A.on=0;const pw=A.p;A.p=0;if(pw<.12)return null;const v=this.vel(p,pw),[x,y]=this.muzzle(p,A.a);let sp=p.sel;if(sp>=0){const i=p.ld.indexOf(sp);if(i<0||p.ch[i]<1)sp=-1;else p.ch[i]=0}p.sel=-1;if(sp<0)for(let i=0;i<2;i++)if(p.ld[i]>=0)p.ch[i]=Math.min(1,p.ch[i]+.6*(p.cg||1)/SPC[p.ld[i]].c);p.cool=WPN[p.wp].rest;p.n0=(p.n0||0)+1;if(p.id===0)this.shots++;
   const a=this.arrow({ow:p.id,tm:p.tm,wp:p.wp,x,y,vx:Math.cos(A.a)*v,vy:Math.sin(A.a)*v,pw,sp,dm:p.dm});p.sh=a.id;if(p.tri>0){p.tri--;for(const d of[-.06,.06]){const q=this.arrow({ow:p.id,tm:p.tm,wp:p.wp,x,y,vx:Math.cos(A.a+d)*v,vy:Math.sin(A.a+d)*v,pw,sp:-1,dm:p.dm*.7,sub:1})}}this.em('shot',{p:p.id,a:a.id,sp,pw});return a}
  arrow(o){const a=Object.assign({id:this.id++,t:0,st:0,sp:-1,sub:0,rot:0,used:0,pc:0,dig:0,rk:0},o);a.wp=a.wp||'bow';a.px=a.x;a.py=a.y;a.a=a.pa=Math.atan2(a.vy,a.vx);if(WPN[a.wp]&&a.wp==='spear'||a.sp===5)a.pc=1;if(a.sp===5)a.pc=3;this.A.push(a);if(this.A.length>90)this.A.splice(this.A.findIndex(q=>q.st&&!q.live),1);return a}
  // the screen is touched while my arrow flies
@@ -66,8 +66,8 @@ class World{
   const n=Math.max(2,Math.ceil(L/.12));for(const p of this.P){if(p.dead&&!p.lie||p.dead)continue;if(p.tm===a.tm&&!(p.k===3))continue;if(a.hp_&&a.hp_.includes(p.id))continue;const s=p.s;if(abs(p.x-x0)>L+1.2*s+r||abs(p.y-y0)>L+1.4*s+r)continue;
    if(p.shd>0){const sx=p.x+p.f*.52*s,y_=p.y+(p.shu?.25:-.05)*s;if((x0-sx)*(x1-sx)<=0&&abs(dx)>1e-6){const t=(sx-x0)/dx,yy=y0+dy*t;if(abs(yy-y_)<.72*s+r)put(t,{k:'shd',p})}}
    for(let i=0;i<=n;i++){const t=i/n;if(best&&t>=best.t)break;const x=(x0+dx*t-p.x)/s,y=(y0+dy*t-p.y)/s,q=r/s,lx=x-p.f*(p.ln||0)*clamp(y,0,1);if(hyp(lx,y-.68)<.29+q){put(t,{k:'man',p,part:0});break}if(abs(lx)<.25+q&&y<.5&&y>-.12){put(t,{k:'man',p,part:1});break}if(abs(x)<.21+q&&y<=-.12&&y>-.92){put(t,{k:'man',p,part:2});break}}}
-  for(const g of this.G)if(!g.hit){const t=clamp(((g.x-x0)*dx+(g.y-y0)*dy)/(L*L),0,1);if(hyp(x0+dx*t-g.x,y0+dy*t-g.y)<.66+r)put(t,{k:'gong',g})}
-  for(const q of this.AP)if(q.on){const p=this.P[q.p],ax=p.x,ay=p.y+1.3*p.s,t=clamp(((ax-x0)*dx+(ay-y0)*dy)/(L*L),0,1);if(hyp(x0+dx*t-ax,y0+dy*t-ay)<.46+r)put(Math.max(0,t-.01),{k:'app',q})}
+  for(const g of this.G)if(!g.hit){const t=clamp(((g.x-x0)*dx+(g.y-y0)*dy)/(L*L),0,1);if(hyp(x0+dx*t-g.x,y0+dy*t-g.y)<.76+r)put(t,{k:'gong',g})}
+  for(const q of this.AP)if(q.on){const p=this.P[q.p],ax=p.x,ay=p.y+1.3*p.s,t=clamp(((ax-x0)*dx+(ay-y0)*dy)/(L*L),0,1);if(hyp(x0+dx*t-ax,y0+dy*t-ay)<.56+r)put(Math.max(0,t-.01),{k:'app',q})}
   const l=this.bl;if(l&&!l.hit){const t=clamp(((l.x-x0)*dx+(l.y-y0)*dy)/(L*L),0,1),X=x0+dx*t-l.x,Y=y0+dy*t-l.y;if(hyp(X,Y)<.95+r||abs(X)<.4&&Y<-.9&&Y>-2)put(t,{k:'bal'})}
   return best}
  // ---- the arrow has met something

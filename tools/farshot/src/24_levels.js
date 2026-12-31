@@ -4,62 +4,62 @@ const LANDS=[{n:'Green Hills',b:'Mossback'},{n:'Red Canyon',b:'Brass Wall'},{n:'
 const B_='bow',S_='spear',X_='axe';
 const LV=[
  {g:'duel',d:27,h:[[0,2.2,6]],a:'*g',b:'*g _ c1',f:[[B_,-1,40]],tr:.62},
- {g:'gong',d:32,h:[[0,3.5,7]],a:'*g',go:[[-.1,5.2],[.45,1.6],[1,2.6]],n:8,tr:.4},
+ {g:'gong',d:32,h:[[0,3.5,7]],a:'*g',go:[[-.1,5.2],[.45,1.6],[1,2.6]],n:10,tr:.4},
  {g:'duel',d:32,h:[[0,4,8]],a:'w1 *c1',b:'t2* b _ h1',f:[[B_,0,64]],tr:.3},
- {g:'apple',d:26,h:[[0,1.5,6]],a:'c1*',ap:[[0,'c1*'],[.35,'c2*'],[-.3,'c1*']],n:8,tr:.3},
+ {g:'apple',d:26,h:[[0,1.5,6]],a:'c1*',ap:[[0,'c1*'],[.35,'c2*'],[-.3,'c1*']],n:10,tr:.3},
  {g:'duel',d:36,h:[[-.1,5,9]],a:'w2 c1* c2*',b:'w1 c1* t2*',f:[[B_,0,64],[S_,0,64]],m:1},
  {g:'raid',d:40,h:[[.1,2.5,9]],a:'w1 _ c2*',wv:[[1.8,0],[8.8,0],[14.0,0],[22.8,0],[25.4,0],[33.2,0],[35.9,0]]},
  {g:'duel',d:36,h:[[0,9.5,9]],a:'w1 c1* h1',b:'w2 g* s1',f:[[S_,0,70]]},
- {g:'gong',d:40,h:[[.2,6,8]],a:'c1*',go:[[-.35,7,1.6],[.2,9,1.2],[.62,3.2],[1.05,5,2]],n:9},
+ {g:'gong',d:40,h:[[.2,6,8]],a:'c1*',go:[[-.35,7,1.6],[.2,9,1.2],[.62,3.2],[1.05,5,2]],n:13},
  {g:'duel',d:40,h:[[-.3,4,6],[.35,5,6]],a:'W1 t2* h1',b:'c1* b T* g*',f:[[B_,0,50],[B_,0,50],[S_,0,50]],m:1},
  {g:'boss',d:42,h:[[0,4,9]],a:'W1 c1* _ c2*',b:'',gi:0,hp:430,m:1},
 
  {g:'duel',d:38,h:[[0,6,7,1]],a:'w1 c1*',b:'w1 c2*',f:[[B_,0,76]],w:1.6},
- {g:'apple',d:32,h:[[0,2,5,1]],a:'s1*',ap:[[.1,'s1*'],[.5,'s3*'],[-.3,'c1*'],[.8,'t2*']],n:9,w:-1.2},
+ {g:'apple',d:32,h:[[0,2,5,1]],a:'s1*',ap:[[.1,'s1*'],[.5,'s3*'],[-.3,'c1*'],[.8,'t2*']],n:12,w:-1.2},
  {g:'duel',d:42,h:[[0,-7,11,1]],e:[0,1],a:'w2 t2* c1*',b:'W2 t2* b c1*',f:[[B_,0,76],[X_,0,80]],m:1},
- {g:'raid',d:42,h:[[.1,3,8,1]],a:'W1 _ s2* c1',wv:[[1.8,0],[7.0,1],[15.8,0],[17.5,0],[24.5,1],[31.5,1],[33.2,0],[42.0,1],[43.8,0]],w:.8},
- {g:'gong',d:44,h:[[-.35,8,4.5,1],[.3,10,5,1]],a:'c1*',go:[[0,2],[-.35,9.6],[.3,12,1.4],[.68,2],[1,6]],n:10,w:1},
+ {g:'raid',d:42,h:[[.1,3,8,1]],a:'W1 _ s2* c1*',m:1,wv:[[2,0],[9,1],[20,0],[23,0],[33,1],[44,0],[46,1]],w:.8},
+ {g:'gong',d:44,h:[[-.35,8,4.5,1],[.3,10,5,1]],a:'c1*',go:[[0,2],[-.35,9.6],[.3,12,1.4],[.68,2],[1,6]],n:16,w:1},
  {g:'duel',d:42,h:[[0,7,7,1]],a:'w2 c1* s1',b:'W2 r* _ b c1',f:[[S_,1,90]]},
  {g:'duel',d:44,h:[[-.2,6,6,1],[.4,3,4]],a:'W2 t2* h1',b:'c2* w1 T*',f:[[B_,1,72],[B_,0,72]],w:-2.6},
- {g:'apple',d:38,h:[[0,6.5,7,1]],a:'c2*',ap:[[.55,'s1*'],[.75,'t2*'],[1,'s3*'],[.2,'c1*']],n:9,w:1.8},
+ {g:'apple',d:38,h:[[0,6.5,7,1]],a:'c2*',ap:[[.55,'s1*'],[.75,'t2*'],[1,'s3*'],[.2,'c1*']],n:14,w:1.8},
  {g:'duel',d:46,h:[[-.32,6,5,1],[.32,6,5,1]],a:'W1 c1* t2* s2*',b:'W1 c1* t2* s2*',f:[[B_,1,76],[S_,0,80],[X_,1,80]],m:2,w:1},
- {g:'boss',d:42,h:[[0,3,8,1]],a:'W2 c1* _ s2*',b:'',gi:1,hp:560,m:1,w:.8},
+ {g:'boss',d:42,h:[[0,3,8,1]],a:'W2 c1* _ s2*',b:'',gi:1,hp:470,m:2,w:.8},
 
  {g:'duel',d:40,h:[[0,6,9]],a:'i1 c1*',b:'i2 c2*',f:[[B_,1,88]],w:.8},
- {g:'raid',d:44,h:[[.1,4,9]],a:'i2 _ s2* c1*',m:1,wv:[[1.8,0],[3.5,0],[10.5,1],[17.5,0],[19.2,0],[21.0,0],[29.8,1],[31.5,1],[40.2,0],[42.0,0],[43.8,1],[45.5,0]]},
+ {g:'raid',d:44,h:[[.1,4,9]],a:'i2 _ s2* c1*',m:1,wv:[[2,0],[6,0],[17,1],[29,0],[32,0],[45,1],[58,0],[62,0]]},
  {g:'duel',d:44,h:[[0,12,10,2]],a:'w2 c1* g*',b:'W2 g* i1 t2*',f:[[S_,1,90],[B_,1,84]],m:1},
- {g:'gong',d:46,h:[[-.2,8,7,2],[.45,6,6,2]],a:'s1*',go:[[-.2,10,2.2],[.12,2],[.45,8.5,1.6],[.75,2.5],[1.05,7,2]],n:10,w:-1.6},
+ {g:'gong',d:46,h:[[-.2,8,7,2],[.45,6,6,2]],a:'s1*',go:[[-.2,10,2.2],[.12,2],[.45,8.5,1.6],[.75,2.5],[1.05,7,2]],n:18,w:-1.6},
  {g:'duel',d:42,h:[[0,5,8]],e:[0,6],a:'W2 c1* h1',b:'i1 i2* b s1*',f:[[B_,1,88],[X_,1,92]],m:1},
- {g:'apple',d:40,h:[[0,8,8]],a:'s2*',ap:[[.6,'i1*'],[.85,'i3*'],[-.2,'i1*'],[1,'t2*'],[.4,'s1*']],n:10,w:-1.8},
+ {g:'apple',d:40,h:[[0,8,8]],a:'s2*',ap:[[.6,'i1*'],[.85,'i3*'],[-.2,'i1*'],[1,'t2*'],[.4,'s1*']],n:16,w:-1.8},
  {g:'duel',d:46,h:[[0,8,8]],a:'i2 T* h1',b:'W2 T* _ i2* b g*',f:[[B_,1,80],[B_,1,80],[S_,1,90]],m:1,w:2.4},
- {g:'duel',d:40,h:[[0,10,8]],a:'W1 c1*',b:'r* i3 r*',f:[[X_,1,100],[S_,1,100]],w:-1},
+ {g:'duel',d:40,h:[[0,10,8]],a:'W1 c1* t2*',b:'r* i3 r*',f:[[X_,1,84],[S_,1,84]],m:1,w:-1},
  {g:'duel',d:50,h:[[-.4,6,6],[.1,9,7],[.55,5,5]],a:'W2 t2* i1* s2*',b:'W2 t2* i1* s2*',f:[[B_,1,92],[S_,1,92],[B_,1,92]],m:2,w:1.6},
  {g:'boss',d:44,h:[[0,5,9]],a:'W2 c1* _ s2* g*',b:'',gi:2,hp:700,m:2},
 
  {g:'duel',d:42,sea:-2.4,h:[[0,-11,15,1]],a:'w1 c1*',b:'h1 t2*',f:[[B_,1,96]],w:2},
- {g:'gong',d:46,sea:-2.4,h:[[0,-9,18,1],[0,9,4,1]],a:'c1*',go:[[-.4,4,2.4],[0,8,1.5],[.35,3,2.4],[.7,5.5,1],[1,3],[1.1,8]],n:11,w:-1.6},
+ {g:'gong',d:46,sea:-2.4,h:[[0,-9,18,1],[0,9,4,1]],a:'c1*',go:[[-.4,4,2.4],[0,8,1.5],[.35,3,2.4],[.7,5.5,1],[1,3],[1.1,8]],n:18,w:-1.6},
  {g:'duel',d:40,sea:-2.4,h:[[0,-11,14,1]],a:'W1 c2* h1',b:'t3* h1 t3*',f:[[S_,1,100],[B_,1,92]],m:1,w:-2.8},
- {g:'raid',d:46,h:[[0,-1.5,9]],a:'W2 _ T* s1*',m:1,wv:[[1.8,0],[3.5,1],[10.5,2],[19.2,0],[21.0,0],[22.8,1],[31.5,2],[38.5,1],[40.2,1],[42.0,0],[49.0,2],[50.8,0]],w:1.4},
+ {g:'raid',d:46,h:[[0,-1.5,9]],a:'W2 _ T* s1*',m:1,wv:[[2,0],[5,0],[14,2],[27,0],[30,1],[41,0],[44,0],[54,2],[58,0]],w:1.4},
  {g:'duel',d:48,sea:-2.4,h:[[0,-12,18,1],[0,12,5,1]],a:'c1* W2 g*',b:'W2 c1* b s2*',f:[[S_,2,100],[B_,1,96]],m:1,w:1.6},
- {g:'apple',d:44,sea:-2.4,h:[[-.35,-9,7,1],[.45,-9,7,1]],a:'s1*',ap:[[.05,'c1*'],[.95,'t3*'],[-.02,'s2*'],[1,'c1*'],[.9,'s3*']],n:10,w:2.4},
- {g:'duel',d:50,sea:-2.4,h:[[0,-12,18,1]],e:[0,5],a:'W2 t2* s1',b:'W1 T* b c2* g*',f:[[B_,2,92],[B_,1,92],[X_,1,110]],m:1,w:-2},
- {g:'duel',d:44,sea:-2.4,h:[[0,-11,15,1],[0,10,4.5,1]],a:'r* h1',b:'W3 r* h2*',f:[[S_,2,110],[S_,1,110]],w:1},
+ {g:'apple',d:44,sea:-2.4,h:[[-.35,-9,7,1],[.45,-9,7,1]],a:'s1*',ap:[[.05,'c1*'],[.95,'t3*'],[-.02,'s2*'],[.9,'s3*']],n:16,w:2.4},
+ {g:'duel',d:50,sea:-2.4,h:[[0,-12,18,1]],e:[0,5],a:'W2 t2* s1 c1*',b:'W1 T* b c2* g*',f:[[B_,1,84],[B_,1,80],[X_,1,92]],m:2,w:-2},
+ {g:'duel',d:44,sea:-2.4,h:[[0,-11,15,1],[0,10,4.5,1]],a:'r* h1 t2*',b:'W3 r* h2*',f:[[S_,1,100],[S_,1,96]],m:1,w:1},
  {g:'duel',d:54,sea:-2.4,h:[[-.45,-10,8,1],[.45,-10,8,1],[0,4,6]],a:'W2 T* t2* g*',b:'W2 T* t2* g*',f:[[B_,2,104],[S_,1,104],[X_,2,104]],m:2,w:2.6},
  {g:'boss',d:46,sea:-2.4,h:[[0,-12,17,1]],a:'W3 c1* _ s2* g*',b:'',gi:3,hp:840,m:2,w:-1.4},
 
  {g:'duel',d:44,h:[[0,9,8,2]],a:'W1 c1* b',b:'b W2 T* b',f:[[B_,2,110],[S_,1,110]],m:1},
- {g:'raid',d:48,h:[[-.1,4,8,2],[.4,5,7,2]],a:'W2 _ s3* c1*',m:1,wv:[[1.8,1],[3.5,0],[5.2,0],[14.0,2],[15.8,0],[24.5,1],[26.2,1],[28.0,0],[36.8,2],[38.5,2],[47.2,0],[49.0,0],[50.8,1],[52.5,1],[59.5,2]],w:-1},
- {g:'gong',d:52,h:[[-.4,10,6,2],[.1,14,7,2],[.55,9,6,2]],a:'c1*',go:[[-.4,12,1.5],[-.16,3],[.1,16,2],[.34,3],[.55,11,1.6],[.82,3],[1.05,9,2.4]],n:12,w:2.2},
+ {g:'raid',d:48,h:[[-.1,4,8,2],[.4,5,7,2]],a:'W2 _ s3* c1*',m:2,wv:[[2,0],[4,0],[11,1],[21,2],[33,0],[36,1],[49,2],[62,0],[64,1],[76,2]],w:-1},
+ {g:'gong',d:52,h:[[-.4,10,6,2],[.1,14,7,2],[.55,9,6,2]],a:'c1*',go:[[-.4,12,1],[-.16,3],[.1,16],[.34,3],[.55,11],[.82,3],[1.05,9,2.4]],n:22,w:2.2},
  {g:'duel',d:46,h:[[0,13,9,2]],a:'W2 g* c1*',b:'W3 r* b r*',f:[[S_,2,116],[X_,2,116]],m:1,w:-2.2},
- {g:'apple',d:50,h:[[0,11,9,2]],a:'s2*',ap:[[.7,'s2*'],[1,'t3*'],[.85,'s1*'],[1,'s3*'],[-.45,'c1*'],[.95,'T*']],n:11,w:-2.6},
+ {g:'apple',d:50,h:[[0,11,9,2]],a:'s2*',ap:[[.7,'s2*'],[1,'t3*'],[.85,'s1*'],[1,'s3*'],[.95,'T*']],n:18,w:-2.6},
  {g:'duel',d:50,h:[[-.25,8,6,2],[.35,10,7,2]],e:[0,7],a:'W2 T* h1',b:'W2 T* b s2* b',f:[[B_,2,110],[B_,2,110]],m:1,w:1.4},
- {g:'duel',d:48,h:[[0,8,8,2]],a:'W3 r* s1*',b:'c1* b c1* b c1* W2',f:[[B_,2,90],[B_,2,90],[X_,1,100]],w:3},
+ {g:'duel',d:48,h:[[0,8,8,2]],a:'W3 r* s1* c1*',b:'c1* b c1* b c1* W2',f:[[B_,1,84],[B_,2,84],[X_,1,92]],m:2,w:3},
  {g:'duel',d:56,h:[[-.4,9,6,2],[.05,6,5],[.5,10,6,2]],a:'W2 T* c1*',b:'W3 T* b t3*',f:[[S_,2,124],[B_,3,112]],m:1,w:-1.6},
- {g:'duel',d:56,h:[[-.35,10,7,2],[.35,10,7,2]],a:'W3 T* s2* c1*',b:'W3 T* s2* c1*',f:[[B_,3,118],[S_,2,124],[X_,2,124]],m:2,w:2.2},
- {g:'boss',d:46,h:[[0,6,9,2]],a:'W3 c1* b s2* W1 g*',b:'',gi:4,hp:1080,m:2,w:1}];
+ {g:'duel',d:56,h:[[-.35,10,7,2],[.35,10,7,2]],a:'W3 T* s2* c1*',b:'W3 T* s2* c1*',f:[[B_,2,100],[S_,1,104],[X_,1,104]],m:2,w:2.2},
+ {g:'boss',d:46,h:[[0,6,9,2]],a:'W3 c1* b s2* W1 g*',b:'',gi:4,hp:660,m:2,w:1}];
 const NLV=LV.length;
 // shots for 3 and 2 stars
-const PAR=n=>{const q=LV[n];if(q.par)return q.par;const k=q.g==='gong'?[q.go.length+1,q.go.length+3]:q.g==='apple'?[q.ap.length+1,q.ap.length+3]:q.g==='boss'?[16+4*(n/10|0),26+5*(n/10|0)]:q.g==='raid'?[.7,.35]:[2+q.f.length*2+(q.m?-(q.m):0),5+q.f.length*3+(q.m?-(q.m):0)];return k};
+const PAR=n=>{const q=LV[n];if(q.par)return q.par;const k=q.g==='gong'?[q.go.length*2,q.go.length*3]:q.g==='apple'?[q.ap.length+2,q.ap.length+5]:q.g==='boss'?[14+2*(n/10|0),22+3*(n/10|0)]:q.g==='raid'?[.7,.35]:[3+q.f.length*2-(q.m||0),7+q.f.length*3-(q.m||0)];return k};
 const NAMES=['Reed','Flint','Wren','Boulder','Quill','Thorn','Piper','Gale','Moss','Ember','Fern','Slate'];
 const PAD_={d:8.2};
 // ---- builds the world of a level. ME = {wp, dm, sp, dr, hp, ld, hid, bk (strength of my blocks)}, kd = kindness after losses 0..4
@@ -70,17 +70,18 @@ function mkLevel(n,ME,kd){const q=LV[n],w=n/10|0,W=new World({seed:900+n*17+(kd|
  if(q.g==='gong'){for(const[u,y,mv]of q.go){const x=u*q.d/2;W.gong(x,Math.max(W.hAt(x),W.sea)+y,mv||0)}W.left=q.n+(kd>1?2:kd>0?1:0)}
  if(q.g==='apple'){W.ai=-1;W.left=q.n+(kd>1?2:kd>0?1:0);nextApple(W)}
  if(q.g==='raid'){W.wv=q.wv.map(v=>v.slice());W.wn=q.wv.length;W.kl=0}
- if(q.g==='boss'){const x=W.bc[1];W.man({k:2,g:q.gi,tm:1,s:2.5,x,y:W.hAt(x)+.05,bot:1,hp:Math.round(q.hp*K),dm:pw*Math.pow(.9,kd||0),helm:90+w*25,shd:GIANT[q.gi].sh?1:0,shh:GIANT[q.gi].sh?220+w*30:0,wp:'spear',hid:'g'+q.gi,n:LANDS[w].b})}
+ if(q.g==='boss'){const x=W.bc[1];W.man({k:2,g:q.gi,tm:1,s:2.5,x,y:W.hAt(x)+.05,bot:1,hp:Math.round(q.hp*K),dm:pw*[.86,.78,.8,.76,.58][q.gi]*Math.pow(.88,kd||0),helm:90+w*25,shd:GIANT[q.gi].sh?1:0,shh:GIANT[q.gi].sh?220+w*30:0,wp:'spear',hid:'g'+q.gi,n:LANDS[w].b})}
  return W}
 // a free place on the ground of a base for one more person
 function spot(W,tm){const c=W.bc[tm],s=tm?-1:1;for(const u of[-2,-3.2,2.2,-4.4,3.4,-5.6,4.6,5.8]){const x=c+u*s;if(W.B.every(b=>b.gone||abs(b.x-x)>b.w/2+.45||b.y-b.h/2>W.hAt(x)+2.2)&&W.P.every(p=>abs(p.x-x)>1))return[x,W.hAt(x)]}return[c+(W.R()-.5)*8,W.hAt(c)+6]}
 // the friend with the apple goes to the next place
 function nextApple(W){const q=W.q;W.ai++;if(W.fr){W.fr.dead=1;W.fr.off=1;W.dead.push(W.fr.bd);for(const b of W.fb)if(!b.gone){b.gone=1;W.dead.push(b.bd)}}if(W.ai>=q.ap.length)return;const[u,s]=q.ap[W.ai],T=mkBase(s,W.R),x=u*q.d/2,g=W.hAt(x);W.fb=T.b.map(([m,a,y,w,h])=>{const b=W.block(m,x+a,g+y+.02,w,h,0);b.hp=b.mx=9999;return b});const p=W.fr=W.man({k:3,tm:0,f:-1,x:x+T.s[0][0],y:g+T.s[0][1]+.03,hp:100,hid:'pal'});W.apple(p);W.em('napp',{p:p.id})}
+const OUCH=W=>(W.lv>5?4:3)+(W.kd>0?1:0);
 // ---- who has won? called after every step. me = number of the person who plays here
 function judge(W){if(W.over||!W.q)return;const g=W.q.g,me=W.P[0],fl=W.A.some(a=>!a.st&&a.ow===0),end=(w,t)=>{W.over=1;W.win=w;W.em('end',{win:w,tm:0,why:t||''})};
  if(g==='duel'||g==='boss'){if(!W.alive(1).length)end(1);else if(!W.alive(0).length)end(0)}
  else if(g==='gong'){if(W.G.every(q=>q.hit))end(1);else if(W.shots>=W.left&&!fl&&!me.sh)end(0,'arrows')}
- else if(g==='apple'){if(!W.AP[W.AP.length-1].on){if(W.apT==null)W.apT=W.t+1.1;if(W.t>W.apT){W.apT=null;if(W.ai+1>=W.q.ap.length)end(1);else nextApple(W)}}else if(W.P.some(p=>(p.ouch||0)>0)&&W.P.reduce((s,p)=>s+(p.ouch||0),0)>=3)end(0,'ouch');else if(W.shots>=W.left&&!fl&&!me.sh)end(0,'arrows')}
+ else if(g==='apple'){if(!W.AP[W.AP.length-1].on){if(W.apT==null)W.apT=W.t+1.1;if(W.t>W.apT){W.apT=null;if(W.ai+1>=W.q.ap.length)end(1);else nextApple(W)}}else if(W.P.some(p=>(p.ouch||0)>0)&&W.P.reduce((s,p)=>s+(p.ouch||0),0)>=OUCH(W))end(0,'ouch');else if(W.shots>=W.left&&!fl&&!me.sh)end(0,'arrows')}
  else if(g==='raid'){while(W.wv.length&&W.t>W.wv[0][0]+1){const k=W.wv.shift()[1],n=W.lv,x=W.bc[1]-2+W.R()*3,K=Math.pow(.86,W.kd||0);W.man({k:1,tm:1,f:-1,x,y:Math.max(W.hAt(x),0)+.1,s:k===2?1.45:1,hp:Math.round((k===2?130:k===1?44:34)*(1+n*.012)*K),bot:1,rs:k===2?1.15:k===1?1.45:1.8+W.R()*.45,md:(k===2?30:15)*(1+n*.008)*K,shd:k===1?80+n*2:0,wp:'axe',hid:k===2?'brute':'rag'})}
   if(!W.wv.length&&!W.alive(1).length)end(1);else if(me.dead)end(0)}}
 // ---- battles 1v1 - 3v3 on a made-up field; both sides get the same base

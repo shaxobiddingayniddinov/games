@@ -2,8 +2,8 @@
 let last=0,fS=0,fN=0,slow2=0,fps=60,batLow=0,pzT=0;
 function tick(dt){rt+=dt;U.t.value=rt;if(mode==='play'||mode==='over'){if(mode==='play'||!online)GM.step(dt);else if(GM.W){GM.acc+=dt;let n=0;while(GM.acc>=ST&&n++<4){GM.acc-=ST;GM.W.step();GM.W.ev.length=0}GM.al=clamp(GM.acc/ST,0,1)}}else if(mode==='menu'){const W=GM.W;GM.demo(dt);GM.acc+=dt;let n=0;while(GM.acc>=ST&&n++<4){GM.acc-=ST;W.step();const e=W.ev;W.ev=[];for(const q of e){if(q.k==='shot'){const p=W.P[0],v=VW_.v_(p);v.tS=W.t;v.aS=GM.da?GM.da[0]:.6}else if(q.k==='gnd')FX.dust(q.x,q.y,6,WHT,2)}}GM.al=clamp(GM.acc/ST,0,1)}
  const W=GM.W;if(!W)return;U.wind.value=damp(U.wind.value,W.wind||0,2,dt);VW_.cam(dt);VW_.draw(GM.al,GM.slow>0?dt*.32:dt)}
-function frame(now){requestAnimationFrame(frame);const n=now/1000;let dt=n-last;const B=window.PR_battery;if(B)B.busy=mode==='play';if(!last){last=n;return}last=n;if(dt<=0||B&&B.hold)return;const real=dt;dt=Math.min(dt,.05);if(glOff||window.DBG_MAN||mode==='load')return;if(mode==='pause'){if((pzT+=dt)<.4)return;pzT=0;renderFrame();return}
- tick(dt);renderFrame();
+function frame(now){requestAnimationFrame(frame);const n=now/1000;let dt=n-last;const B=window.PR_battery;if(B)B.busy=mode==='play';if(!last){last=n;return}last=n;if(dt<=0||B&&B.hold)return;const real=dt;dt=Math.min(dt,.05);if(glOff||window.DBG_MAN||mode==='load')return;if(mode==='pause'){if((pzT+=dt)<.4)return;ambTick(pzT);pzT=0;renderFrame();return}
+ tick(dt);ambTick(dt);renderFrame();
  if(real<.5&&mode==='play'&&B){fS+=real;fN++;if(fS>1.6){fps=fN/fS;fS=0;fN=0;if(save.gq!==1&&B.slow(fps,50)){if(++slow2>=2){slow2=0;less()}}else slow2=0}}}
 function less(){const d=dprOf();if(QUAL===0){setQ(1);save.qa=1}else if(d>1.16){DPS=Math.max(1.15,d*.80);save.dp=save.lo=DPS;layout()}else if(QUAL<3){setQ(3);save.qa=3}sv()}
 // how fast is this graphics chip really? a few pictures at the full sharpness, each one waited for
