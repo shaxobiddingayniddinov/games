@@ -1,0 +1,11 @@
+#!/bin/bash
+# pages.sh <WxH> [lang 0|1|2] : every page in one picture (scratchpad mm/pg_<size>.jpg), and what does not fit
+D=$(cd "$(dirname "$0")" && pwd); S=/tmp/claude-0/s/174674653635/scratchpad/mm
+LG=${2:-0} timeout 100 node $D/run.js $S/p$1_ $1x1 "&np&menu" "DBG_MAN=1;const D=DBG,w=ms=>new Promise(r=>setTimeout(r,ms));D.save.st=Array.from({length:37},(_,i)=>1+i%3);D.save.best={e:7,es:15320,d:4210};D.save.fl[7]=2;D.save.own.moss=1;D.lang(${2:-0});await D.GM.menu();const P=[['main'],['trip'],['lev',7],['lev',19],['night'],['day'],['duel'],['toys'],['sets'],['set'],['pause']];let i=0;for(const p of P){D.UI.show(...p);D.run(.1);await w(80);await shot(i++)}D.GM.k='lv';D.GM.o={k:'lv',n:9};D.GM.res={k:'lv',win:1,n:9,s:3,c:140,mc:5,pw:1,set:'gem',new:1};D.UI.show('over');await w(1300);await shot(i++);D.GM.res={k:'night',win:0,h:7,s:15320,best:15320,bh:7,new:1,c:49,mc:4};D.UI.show('over');await shot(i++);D.GM.res={k:'duel',win:1,pl:1,of:4,c:90,mc:3,up:1};D.save.rt=2;D.UI.show('over');await shot(i++);const bad=[];const ck=n=>{for(const e of document.querySelectorAll('#ui button,#ui h2,#ui h1,#ui p,#ui .gl,#ui b')){const r=e.getBoundingClientRect();if(r.width&&(r.right>innerWidth+1||r.left<-1||(!e.closest('.sc')&&(r.bottom>innerHeight+1||r.top<-1))||e.scrollWidth>e.clientWidth+2&&e.tagName!=='B'))bad.push(n+': '+e.textContent.slice(0,24)+' '+[r.left,r.top,r.right,r.bottom].map(Math.round))}};ck('over');for(const p of P){D.UI.show(...p);ck(p[0]);if(p[0]==='main'){const Q=[...document.querySelectorAll('#ui .gl,#ui .go,#logo,#mco,#bSt')].map(e=>[e.id||'play',e.getBoundingClientRect()]);for(let a=0;a<Q.length;a++)for(let b=a+1;b<Q.length;b++){const x=Q[a][1],y=Q[b][1],o=Math.min(x.right,y.right)-Math.max(x.left,y.left),v=Math.min(x.bottom,y.bottom)-Math.max(x.top,y.top);if(o>14&&v>10)bad.push('OVER '+Q[a][0]+'/'+Q[b][0]+' '+Math.round(o)+'x'+Math.round(v))}}}return JSON.stringify(bad)+Object.keys(D.MISS)" | grep -v Scripts
+python3 - $S $1 <<'P'
+import sys;from PIL import Image
+S,s=sys.argv[1:];w,h=map(int,s.split('x'));n=14;c=7 if h>w else 3;k=min(1,(2000/c)/w);W,H=int(w*k),int(h*k)
+o=Image.new('RGB',(W*c,H*((n+c-1)//c)))
+for i in range(n):o.paste(Image.open(f'{S}/p{s}_{i}.jpg').resize((W,H)),((i%c)*W,(i//c)*H))
+o.save(f'{S}/pg_{s}.jpg',quality=85)
+P

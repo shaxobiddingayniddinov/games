@@ -1,7 +1,7 @@
 // ================= THE PICTURE =================
 const VG=new T3.Group();SC.add(VG);const NB=230;
 const VW={wo:WO[0],w:-1,land:0,aim:PI/2,aimT:PI/2,B:new Map(),gh:[],q:[],shk:0,kx:0,ky:0,dn:0,ext:[],hop:1,rc:0,run:-1,mo:null,trc:null,sw:0,
- init(){this.tb=new T3.Mesh(new T3.PlaneGeometry(64,64),TMAT);this.tb.receiveShadow=true;VG.add(this.tb);const g=new T3.SphereGeometry(RB,PHONE?20:28,PHONE?14:20);this.bm=inst(g,BMAT,NB,1);VG.add(this.bm);PF.init();SK.init();
+ init(){this.tb=new T3.Mesh(new T3.PlaneGeometry(180,180),TMAT);this.tb.receiveShadow=true;VG.add(this.tb);const g=new T3.SphereGeometry(RB,PHONE?20:28,PHONE?14:20);this.bm=inst(g,BMAT,NB,1);VG.add(this.bm);PF.init();SK.init();
   // dots of the aiming line
   const dm=new T3.ShaderMaterial({transparent:true,depthWrite:false,uniforms:{c:{value:col('#fff')}},vertexShader:'attribute vec4 ia;varying vec2 v;varying float a;void main(){v=uv*2.-1.;a=ia.w;gl_Position=projectionMatrix*modelViewMatrix*vec4(vec3(ia.xy+position.xy*ia.z,.42),1.);}',fragmentShader:'varying vec2 v;varying float a;uniform vec3 c;void main(){float d=length(v);gl_FragColor=vec4(c,a*smoothstep(1.,.6,d));\n#include <colorspace_fragment>\n}'}),dg=new T3.InstancedBufferGeometry(),pq=new T3.PlaneGeometry(1,1);dg.index=pq.index;dg.setAttribute('position',pq.attributes.position);dg.setAttribute('uv',pq.attributes.uv);this.da=new T3.InstancedBufferAttribute(new Float32Array(80*4),4);this.da.setUsage(T3.DynamicDrawUsage);dg.setAttribute('ia',this.da);this.dots=new T3.Mesh(dg,dm);this.dots.frustumCulled=false;this.dots.renderOrder=5;VG.add(this.dots);
   // signs over marbles with a power
