@@ -1,0 +1,41 @@
+// ================= 3D: ONE SIMPLE, SHARP PICTURE (straight to the glass, no last passes) =================
+const T3=THREE,CNV=$('c');
+T3.ShaderChunk.tonemapping_pars_fragment=T3.ShaderChunk.tonemapping_pars_fragment.replace('vec3 CustomToneMapping( vec3 color ) { return color; }','vec3 CustomToneMapping(vec3 c){c*=toneMappingExposure*1.12;float p=max(c.r,max(c.g,c.b));c=mix(c,vec3(p),smoothstep(1.6,9.,p)*.6);c=clamp((c*(2.51*c+.03))/(c*(2.43*c+.59)+.14),0.,1.);float l=dot(c,vec3(.3,.59,.11));c=mix(c,c*c*(3.-2.*c),.16);return clamp(mix(vec3(l),c,1.12),0.,1.);}');
+const RD=(()=>{const q={canvas:CNV,antialias:true,powerPreference:'default',alpha:false};try{const c=CNV.getContext('webgl2',{alpha:false,depth:true,stencil:false,antialias:true,premultipliedAlpha:true,preserveDrawingBuffer:false,powerPreference:'default'});if(c)q.context=c}catch(e){}return new T3.WebGLRenderer(q)})();
+RD.outputColorSpace=T3.SRGBColorSpace;RD.shadowMap.enabled=true;RD.shadowMap.type=T3.PCFSoftShadowMap;RD.shadowMap.autoUpdate=false;RD.toneMapping=T3.CustomToneMapping;RD.toneMappingExposure=1;RD.info.autoReset=false;
+let w=0,h=0,QUAL=0,rt=0,FT=0,DPS=9,SHD=1,shF=0;
+// 0 best .. 3 simplest: d = sharpness, sh = shadow map, sv = a new shadow every n pictures, n = how many splinters
+const TIER=[{d:2.5,sh:2048,sv:1,n:520},{d:2.2,sh:1024,sv:1,n:360},{d:1.7,sh:1024,sv:2,n:240},{d:1.25,sh:512,sv:2,n:140}];
+const dprOf=()=>Math.max(1,Math.min(TIER[QUAL].d,DPS,window.devicePixelRatio||1));
+const SC=new T3.Scene(),CAM=new T3.PerspectiveCamera(26,1,.5,400);SC.add(CAM);
+const col=c=>new T3.Color(c),V1=new T3.Vector3(),V2=new T3.Vector3(),M4=new T3.Matrix4(),QT=new T3.Quaternion(),E3=new T3.Euler(),C1=new T3.Color();
+const HEMI=new T3.HemisphereLight('#cfe2ff','#3a3030',.3),SUN=new T3.DirectionalLight('#fff4de',2.4);SUN.castShadow=true;{const c=SUN.shadow.camera;c.near=1;c.far=70;c.left=-13;c.right=13;c.top=15;c.bottom=-15;SUN.shadow.bias=-.0012;SUN.shadow.normalBias=.03;SUN.shadow.radius=3}
+SUN.position.set(-9,20,17);SC.add(HEMI,SUN,SUN.target);
+function layout(){w=innerWidth;h=innerHeight;const q=TIER[QUAL];RD.setPixelRatio(dprOf());RD.setSize(w,h,false);CAM.aspect=w/h;if(SUN.shadow.mapSize.x!==q.sh){SUN.shadow.mapSize.set(q.sh,q.sh);if(SUN.shadow.map){SUN.shadow.map.dispose();SUN.shadow.map=null}}SHD=1;if(window.VW_fit)VW_fit()}
+function setQ(q){QUAL=clamp(q,0,3);layout()}
+let glOff=false;CNV.addEventListener('webglcontextlost',e=>{e.preventDefault();glOff=true});CNV.addEventListener('webglcontextrestored',()=>{setTimeout(()=>{ENVK='';envSet(MAT.id);layout();glOff=false},60)});
+function renderFrame(dt){if(glOff)return;if(SHD||++shF>=TIER[QUAL].sv){SHD=0;shF=0;RD.shadowMap.needsUpdate=true}RD.info.reset();RD.info.render.frame++;RD.setRenderTarget(null);RD.render(SC,CAM)}
+// ---- light from around: real rooms (jpg of c/(1+c)); half floats, an iPhone cannot smooth full ones
+let ENVK='',ENVR=null;const HDRI={},ENVC={};
+function loadHdr(k){return HDRI[k]||(HDRI[k]=new Promise(res=>{const i=new Image();i.onload=()=>{const c=document.createElement('canvas');c.width=512;c.height=256;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(i,0,0,512,256);const a=x.getImageData(0,0,512,256).data,f=new Uint16Array(512*256*4),hf=T3.DataUtils.toHalfFloat;for(let y=0;y<256;y++)for(let z=0;z<512;z++){const s=(y*512+z)*4,d=((255-y)*512+z)*4;for(let k=0;k<3;k++){const v=Math.pow(a[s+k]/255,2);f[d+k]=hf(Math.min(40,v/(1.0045-v)))}f[d+3]=15360}const t=new T3.DataTexture(f,512,256,T3.RGBAFormat,T3.HalfFloatType);t.mapping=T3.EquirectangularReflectionMapping;t.magFilter=t.minFilter=T3.LinearFilter;t.colorSpace=T3.LinearSRGBColorSpace;t.needsUpdate=true;res(t)};i.onerror=()=>{delete HDRI[k];res(null)};i.src='env/'+k+'.jpg?v=1'}))}
+async function envSet(k){if(ENVK===k)return;const t=await loadHdr(k);if(!t)return;ENVK=k;const pm=new T3.PMREMGenerator(RD),r=pm.fromEquirectangular(t);if(ENVR)ENVR.dispose();ENVR=r;SC.environment=r.texture;pm.dispose()}
+// ---- small shapes
+const TM=(x,y,z,rx,ry,rz,sx,sy,sz)=>new T3.Matrix4().compose(new T3.Vector3(x,y,z),new T3.Quaternion().setFromEuler(new T3.Euler(rx||0,ry||0,rz||0)),new T3.Vector3(sx==null?1:sx,sy==null?(sx==null?1:sx):sy,sz==null?(sx==null?1:sx):sz));
+// a box with cut (n=1) or round edges; keeps what the material needs to grow neighbours together: ai = inner point, ad = direction to the skin
+function blockGeo(r,n,dz){const s=2*n+1,B=new T3.BoxGeometry(1,1,1,s,s,s).toNonIndexed(),p=B.attributes.position,N=p.count,q=.5-r,qz=dz/2-r,A=new Float32Array(N*3),D=new Float32Array(N*3),NN=new Float32Array(N*3),Q=new Float32Array(N*3);
+ const mp=(v,k,L,qq)=>{const i=Math.round((v+.5)*s);/* 0..s */return i<=n?{c:-qq,d:-(1-i/n)}:{c:qq,d:(i-n-1)/n}};
+ for(let t=0;t<N;t+=3){const F=[];for(let j=0;j<3;j++){const i=t+j,v=[p.getX(i),p.getY(i),p.getZ(i)],f=v.map(a=>abs(a)>.499?sgn(a):0),e=v.map((a,k)=>mp(a,k,0,k===2?qz:q));let d=[0,0,0];
+   // the face the point lies on decides the main direction
+   const nx=B.attributes.normal.getX(i),ny=B.attributes.normal.getY(i),nz=B.attributes.normal.getZ(i),m=abs(nx)>.5?0:abs(ny)>.5?1:2;for(let k=0;k<3;k++)d[k]=k===m?sgn([nx,ny,nz][k]):Math.tan(e[k].d*PI/4);const l=hyp(...d);d=d.map(a=>a/l);F.push({c:e.map(a=>a.c),d})}
+  let fn=null;if(n===1){const P0=F.map(a=>a.c.map((c,k)=>c+a.d[k]*r));const u=P0[1].map((a,k)=>a-P0[0][k]),v=P0[2].map((a,k)=>a-P0[0][k]);fn=[u[1]*v[2]-u[2]*v[1],u[2]*v[0]-u[0]*v[2],u[0]*v[1]-u[1]*v[0]];const l=hyp(...fn)||1;fn=fn.map(a=>a/l)}
+  F.forEach((a,j)=>{const i=(t+j)*3;for(let k=0;k<3;k++){A[i+k]=a.c[k];D[i+k]=a.d[k];Q[i+k]=a.c[k]+a.d[k]*r;NN[i+k]=(fn||a.d)[k]}})}
+ const g=new T3.BufferGeometry();g.setAttribute('position',new T3.BufferAttribute(Q,3));g.setAttribute('normal',new T3.BufferAttribute(NN,3));g.setAttribute('ai',new T3.BufferAttribute(A,3));g.setAttribute('ad',new T3.BufferAttribute(D,3));return g}
+// collector for things that stand still: all of them in one mesh. k = colour of the material, sd = look seed, gl = glow
+class Heap{constructor(){this.p=[];this.n=[];this.a=[];this.b=[]}
+ add(g,m,k,sd,gl){if(g.index)g=g.toNonIndexed();const P0=g.attributes.position,N0=g.attributes.normal,nm=new T3.Matrix3().getNormalMatrix(m);for(let i=0;i<P0.count;i++){V1.fromBufferAttribute(P0,i).applyMatrix4(m);V2.fromBufferAttribute(N0,i).applyMatrix3(nm).normalize();this.p.push(V1.x,V1.y,V1.z);this.n.push(V2.x,V2.y,V2.z);this.a.push(16,k==null?8:k,sd||0,0);this.b.push(0,0,0,gl||0)}return this}
+ geo(){const g=new T3.BufferGeometry(),f=(n,a,k)=>g.setAttribute(n,new T3.Float32BufferAttribute(a,k));f('position',this.p,3);f('normal',this.n,3);f('ia',this.a,4);f('ib',this.b,4);const z=new Float32Array(this.p.length);g.setAttribute('ai',new T3.BufferAttribute(z,3));g.setAttribute('ad',new T3.BufferAttribute(z,3));return g}}
+const rbox=(x,y,z,r)=>{r=Math.min(r==null?.06:r,x*.48,y*.48,z*.48);const g=new T3.BoxGeometry(2,2,2,3,3,3),p=g.attributes.position,n=g.attributes.normal,H=[x/2,y/2,z/2];for(let i=0;i<p.count;i++){const v=[p.getX(i),p.getY(i),p.getZ(i)],q=[],d=[];for(let a=0;a<3;a++){q[a]=sgn(v[a])*(H[a]-r);d[a]=abs(v[a])>.9?sgn(v[a]):0}const l=hyp(...d)||1;p.setXYZ(i,q[0]+d[0]/l*r,q[1]+d[1]/l*r,q[2]+d[2]/l*r);n.setXYZ(i,d[0]/l,d[1]/l,d[2]/l)}return g};
+const cyl=(a,b,hh,s,o)=>new T3.CylinderGeometry(a,b,hh,s||14,1,!!o),sph=(r,a,b)=>new T3.SphereGeometry(r,a||14,b||10),flat=g=>{g=g.index?g.toNonIndexed():g;g.computeVertexNormals();return g};
+// a crystal: six sides and a point
+const gemst=(r,l,s)=>{const R=rng(s||1),tp=r*(1.3+R()),g=new T3.CylinderGeometry(r*.86,r,l,6,1).translate(0,l/2,0),t=new T3.ConeGeometry(r*.86,tp,6).translate(0,l+tp/2,0),a=flat(g),b=flat(t),n=new T3.BufferGeometry(),j=k=>{const x=a.attributes[k].array,y=b.attributes[k].array,z=new Float32Array(x.length+y.length);z.set(x);z.set(y,x.length);return new T3.BufferAttribute(z,3)};n.setAttribute('position',j('position'));n.setAttribute('normal',j('normal'));return n};
+const rock=(r,s,q)=>{const R=rng(s),g=new T3.IcosahedronGeometry(r,q==null?1:q),p=g.attributes.position,M={};for(let i=0;i<p.count;i++){const k=[p.getX(i),p.getY(i),p.getZ(i)].map(a=>a.toFixed(3)).join(),f=M[k]||(M[k]=.72+R()*.5);p.setXYZ(i,p.getX(i)*f,p.getY(i)*f*.8,p.getZ(i)*f)}return flat(g)};

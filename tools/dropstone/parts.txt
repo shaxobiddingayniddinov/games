@@ -1,0 +1,1 @@
+10_base 15_gfx 20_core 24_levels 30_mats 34_fx 40_rooms 45_boss 50_view 60_sound 95_boot
