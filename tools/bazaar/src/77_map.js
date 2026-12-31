@@ -1,6 +1,6 @@
 // ================= THE MAP: a small one in the corner, a big one to choose where to go =================
 const atLot=()=>ME.x>-6&&ME.x<96&&ME.z>100&&ME.z<202,atYard=()=>ME.x<14&&ME.z<16&&ME.z>-44;
-const PLC=[{k:'yard',n:'My yard',ic:'home',c:'#38b76a',x:-12,z:-14,a:-PI/2,p:[-9,-14]},{k:'lot',n:'Car market',ic:'car',c:'#ff7a1c',x:14,z:150.5,a:PI/2,p:[9,150.5]},{k:'gar',n:'Storage',ic:'gar',c:'#8d9aab',x:-10.5,z:87,a:-PI/2,p:[-12,87],on:()=>!!ST.gar}];
+const PLC=[{k:'yard',n:'My yard',ic:'home',c:'#38b76a',x:-12,z:-14,a:-PI/2,p:[-9,-14]},{k:'lot',n:'Car market',ic:'car',c:'#ff7a1c',x:14,z:150.5,a:PI/2,p:[9,150.5]},{k:'gar',n:'Storage',ic:'gar',c:'#8d9aab',x:-10.5,z:87,a:-PI/2,p:[-12,87],on:()=>!!ST.gar},{k:'tun',n:'Tuning',ic:'tune',c:'#ff3fa4',x:14,z:-2.4,a:PI/2,p:[14.5,-2.4],on:()=>tunOn()}];
 // what the roads look like from above, painted once
 const MAPS={s:1.6,c:null,make(){const s=this.s,W2=(XMAX-XMIN+40)*s,H2=(ZMAX-ZMIN+40)*s,c=this.c=document.createElement('canvas');c.width=W2;c.height=H2;const x=c.getContext('2d'),X=v=>(XMAX+20-v)*s,Y=v=>(ZMAX+20-v)*s,R=(a,b,p,q,k)=>{x.fillStyle=k;x.fillRect(Math.min(X(a),X(p)),Math.min(Y(b),Y(q)),abs(p-a)*s,abs(q-b)*s)};x.fillStyle='#3c5236';x.fillRect(0,0,W2,H2);
   for(const t of TREES)if(t[2]>.7){x.fillStyle='#2f442c';x.beginPath();x.arc(X(t[0]),Y(t[1]),3.0*s*t[2]*.9,0,TAU);x.fill()}

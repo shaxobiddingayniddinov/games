@@ -33,7 +33,7 @@ function first(L){const c=mkCar(9,4242,.5);c.col='#e2a21a';c.age=.5;c.dirt=.78;c
 // ---- money
 function money(v,why){ST.cash+=v;if(v>0)ST.d.in+=v;else ST.d.out-=v;HD.cash(v)}
 function rep(k){ST.rep=clamp(ST.rep+k,0,100);ST.d.rep+=k}
-function xp(n){const l=ST.lv;ST.x+=n;ST.lv=lvOf(ST.x);if(ST.lv>l){ST.lvUp=1;HD.word(L('New level!')+' '+L(LVLS[ST.lv].n),'g');SFX.win()}}
+function xp(n){const l=ST.lv;ST.x+=n;ST.lv=lvOf(ST.x);if(ST.lv>l){ST.lvUp=1;HD.word(L('New level!')+' '+L(LVLS[ST.lv].n),'g');SFX.win();if(l<TNL&&tunOn())setTimeout(()=>HD.hint('The <b>tuning shop</b> is open: across the street',6),2600)}}
 // what a car has cost: one line per kind of work. old saves know only the sum
 const CKN={buy:'Bought for',tow:'Transport',rust:'Rust',paint:'Paint',polish:'Polish',motor:'Motor parts',tyre:'Tyres',rim:'Rims',tune:'Tuning',body:'Body master',old:'Repairs'};
 function spend(c,k,p){if(!p)return;c.sp=(c.sp||0)+p;if(!c.cl)c.cl=c.sp-p>0?[['old',c.sp-p]]:[];const q=c.cl.find(q=>q[0]===k);if(q)q[1]+=p;else c.cl.push([k,p])}
@@ -44,8 +44,8 @@ const moneyH=(c,pr,nm)=>{const s=costOf(c),p=pr-s,R=(a,b,k)=>`<div class="${k||'
 function soldCar(c,pr,o){money(pr);const p=pr-(c.bt||0)-(c.sp||0);(ST.hist=ST.hist||[]).unshift({m:c.m,col:c.nc||c.col,pd:c.pd|0,rim:c.rim,rc:c.rc,up:c.up,bt:c.bt||0,sp:c.sp||0,cl:c.cl,pr,day:ST.day,to:o||''});if(ST.hist.length>60)ST.hist.length=60;ST.sold++;ST.prof+=p;ST.d.sold++;ST.d.prof=(ST.d.prof||0)+p;ST.best=Math.max(ST.best,p);const q=condOf(c)>.93;ST.book[c.m]=Math.max(ST.book[c.m]||0,q?2:1);ST.cars.splice(ST.cars.indexOf(c),1);xp(q?2:1);P.track&&P.track('bazaar-motors','sell',1);if(p>0)P.track&&P.track('bazaar-motors','profit',p);if(q)P.track&&P.track('bazaar-motors','perfect',1);return p}
 const CN=c=>CARS[c.m].nm;
 // ---- orders by phone
-function newOrders(){ST.ord=ST.ord.filter(o=>o.till>=ST.day);if(ST.lv<1)return;const r=rng(ST.sid+ST.day*331);if(ST.ord.length<3&&r()<.8){const mx=LVLS[ST.lv].m,j=clamp(Math.floor(r()*mx),Math.max(0,mx-9),mx-1),m=ORDB[j],one=r()<.5,id=pick2(WHO.filter(k=>k!==save.me),r);const o={id,nm:nameOf(id,r),till:ST.day+3,k:.65+r()*.25};if(one)o.m=m;else o.w=pick2(TAG[m],r);if(r()<.35)o.col=pick2(['#f1f2f0','#15171b','#c31f1a','#1b5fd0'],r);o.pay=1.18+r()*.17+(o.col?.05:0);ST.ord.push(o)}}
-const ordOk=(o,c)=>(o.m!=null?c.m===o.m:TAG[c.m].includes(o.w))&&condOf(c)>=o.k&&(!o.col||(c.pd&&c.nc===o.col));
-const ordTxt=o=>(o.m!=null?CARS[o.m].nm:L(WANT[o.w]))+' · '+LF('condition %1% or better',Math.round(o.k*100))+(o.col?` · <i style="display:inline-block;width:14px;height:14px;border-radius:4px;vertical-align:-2px;background:${o.col};box-shadow:0 0 0 1px #fff8"></i>`:'');
+function newOrders(){ST.ord=ST.ord.filter(o=>o.till>=ST.day);if(ST.lv<1)return;const r=rng(ST.sid+ST.day*331);if(ST.ord.length<3&&r()<.8){const mx=LVLS[ST.lv].m,j=clamp(Math.floor(r()*mx),Math.max(0,mx-9),mx-1),m=ORDB[j],one=r()<.5,id=pick2(WHO.filter(k=>k!==save.me),r);const o={id,nm:nameOf(id,r),till:ST.day+3,k:.65+r()*.25};if(one)o.m=m;else o.w=pick2(TAG[m],r);if(r()<.35)o.col=pick2(['#f1f2f0','#15171b','#c31f1a','#1b5fd0'],r);o.pay=1.18+r()*.17+(o.col?.05:0);if(ST.lv>=3&&r()<.5){o.st=r()*5|0;delete o.col;o.sl=ST.lv>4?2:1;o.pay=1.45+r()*.35+(o.sl>1?.2:0);o.till=ST.day+4}ST.ord.push(o)}}
+const ordOk=(o,c)=>(o.m!=null?c.m===o.m:TAG[c.m].includes(o.w))&&condOf(c)>=o.k&&(o.st==null||(q=>q.k===o.st&&q.l>=o.sl)(styOf(c)))&&(!o.col||(c.pd&&c.nc===o.col));
+const ordTxt=o=>(o.m!=null?CARS[o.m].nm:L(WANT[o.w]))+' · '+LF('condition %1% or better',Math.round(o.k*100))+(o.st!=null?` · <b style="color:${STC[o.st]}">${L(STY[o.st])}</b> (${L(STL[o.sl])})`:'')+(o.col?` · <i style="display:inline-block;width:14px;height:14px;border-radius:4px;vertical-align:-2px;background:${o.col};box-shadow:0 0 0 1px #fff8"></i>`:'');
 // ---- a closed garage: buy it blind
 function newGarage(){ST.gar=null;if(ST.day<2||ST.day%2)return;const r=rng(ST.sid*3+ST.day*17),mx=LVLS[ST.lv].m,j=clamp(mx-2+Math.floor(r()*r()*8)-(r()*4|0),0,ORDB.length-1),m=ORDB[j];ST.gar={i:1+(r()*5|0),m,s:(ST.sid+ST.day*71)%99991,q:.55+r()*.42,pr:r5(PRC[ORDB[Math.max(0,mx-3)]]*(.16+r()*.10))}}
