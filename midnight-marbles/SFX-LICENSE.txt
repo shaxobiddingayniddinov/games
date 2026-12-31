@@ -1,0 +1,32 @@
+MIDNIGHT MARBLES sounds and music
+
+Music (m_*.mp3): our own tunes, written and played by code (tools/midnight/snd/mus.py).
+
+Sounds (sfx.mp3): our own bells, ticks and pops mixed with recordings under Creative Commons 0 (https://creativecommons.org/publicdomain/zero/1.0/) from freesound.org:
+
+Steam Whistle.mp3  -  Bidone  (https://freesound.org/s/71778/)
+Didgeridoo Monster Roar  -  Noxdl  (https://freesound.org/s/204912/)
+Wood block hit  -  thomasjaunism  (https://freesound.org/s/218460/)
+Glass Break 3  -  unfa  (https://freesound.org/s/221531/)
+Tiny Splash  -  dslrguide  (https://freesound.org/s/321490/)
+Glass Shattering and Falling  -  221Beimesche  (https://freesound.org/s/336425/)
+small-metal-hit-07.wav  -  newagesoup  (https://freesound.org/s/337868/)
+small-metal-hit-08.wav  -  newagesoup  (https://freesound.org/s/337871/)
+Wood_Bones_Break_Quick_Dry - 02.wav  -  LamaMakesMusic  (https://freesound.org/s/403644/)
+Big Roar.wav  -  AnusProductions  (https://freesound.org/s/429083/)
+Fireball Explosion.wav  -  Blankened  (https://freesound.org/s/431174/)
+explosion10.wav  -  V-ktor  (https://freesound.org/s/435415/)
+Thud / Falling on wooden floor / Snapping, breaking neck  -  Breviceps  (https://freesound.org/s/447922/)
+Stone Impact Rubble Debris 2  -  Sheyvan  (https://freesound.org/s/569498/)
+S_O_1_Rocks_Falling_02.wav  -  Tim_Verberne  (https://freesound.org/s/576105/)
+Marble hitting marble.wav  -  Scottrex05  (https://freesound.org/s/593486/)
+flame burst ignite bbq barbecue.flac  -  kyles  (https://freesound.org/s/637533/)
+Metallic Clank 1.wav  -  HenKonen  (https://freesound.org/s/682148/)
+Iceball  -  NearTheAtmoshphere  (https://freesound.org/s/683180/)
+metdoorshut.wav  -  Mihacappy  (https://freesound.org/s/828134/)
+ROCK_IMPACT_GALETS_OUTDOORS_260128 05  -  kevinklang  (https://freesound.org/s/843524/)
+ROCK_IMPACT_GALETS_OUTDOORS_260128 17  -  kevinklang  (https://freesound.org/s/843533/)
+Ice Spell Freeze  -  Qvantor  (https://freesound.org/s/880760/)
+
+Pictures of the tables (t/*.webp): made from Creative Commons 0 textures of Poly Haven (polyhaven.com).
+Fonts (fnt/): Yeseva One and Alegreya Sans, SIL Open Font License 1.1.
