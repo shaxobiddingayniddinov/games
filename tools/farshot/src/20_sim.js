@@ -11,8 +11,9 @@ const SPC=[{id:'split',tap:1,c:3},{id:'fire',c:3},{id:'bomb',tap:1,c:4},{id:'rop
 const GIANT=[{thr:'rock',n:1,dmg:46,sum:2,cd:3.2},{thr:'spear',n:3,dmg:30,sh:1,sum:0,cd:3.4},{thr:'ice',n:1,dmg:32,wall:1,sum:2,cd:3},{thr:'bomb',n:1,dmg:40,raft:1,sum:0,cd:3},{thr:'mix',n:2,dmg:38,sh:1,sum:2,wall:1,cd:2.9}];
 const wrapA=a=>{while(a>PI)a-=TAU;while(a<-PI)a+=TAU;return a};
 // ---- bases: small words, from the front (towards the rival) to the back. * = somebody stands on it
-// cN crates, sN stone tower, wN thin wooden wall, WN thin stone wall, tN table N high, T two floors, p pyramid, hN hay, b barrel, r roof over a place, g place on the ground, _ gap, iN ice
-function mkBase(str,R){const it=[];let u=0;for(const tk of str.split(' ')){const st=tk.includes('*'),k=tk.replace('*',''),c=k[0],n=+(k.slice(1)||1);let W=0,T=0,B=[];
+// BIG pieces: PN pillar with a flag, DN double pillar with a beam, KN keep of bricks with battlements, EN house on legs N storeys high, A gate (+ = somebody stands below), CN big crates, IN big ice, HN big hay, Q powder store. ** = two people
+// small: cN crates, sN stone tower, wN thin wooden wall, WN thin stone wall, tN table N high, T two floors, p pyramid, hN hay, b barrel, r roof over a place, g place on the ground, _ gap, iN ice
+function mkBase(str,R){const it=[];let u=0;for(const tk of str.split(' ')){const st=tk.split('*').length-1,lo=tk.includes('+'),k=tk.replace(/[*+]/g,''),c=k[0],n=+(k.slice(1)||1);let W=0,T=0,B=[];
   const col=(m,x,ww,hh,q)=>{for(let i=0;i<q;i++)B.push([m,x+ww/2,i*hh,ww,hh])};
   if(c==='c'){W=1.05;col(0,0,1.05,1,n);T=n}else if(c==='s'){W=1.3;col(1,0,1.3,1,n);T=n}else if(c==='w'){W=.55;col(0,0,.55,1,n);T=n}else if(c==='W'){W=.6;col(1,0,.6,1,n);T=n}else if(c==='i'){W=1.1;col(4,0,1.1,1,n);T=n}
   else if(c==='h'){W=1.3;col(2,0,1.3,.9,n);T=n*.9}else if(c==='b'){W=.75;B.push([3,.375,0,.7,.95]);T=.95}
@@ -20,9 +21,16 @@ function mkBase(str,R){const it=[];let u=0;for(const tk of str.split(' ')){const
   else if(c==='T'){W=2.6;for(const x of[.05,2.1]){B.push([1,x+.225,0,.45,1.7])}B.push([0,1.3,1.7,2.6,.3]);for(const x of[.2,1.95])B.push([0,x+.225,2,.45,1.3]);B.push([0,1.3,3.3,2.4,.3]);T=3.6}
   else if(c==='p'){W=3.2;for(let i=0;i<3;i++)B.push([0,.55+i*1.05,0,1.05,1]);for(let i=0;i<2;i++)B.push([0,1.07+i*1.05,1,1.05,1]);B.push([1,1.6,2,1.05,.9]);T=2.9}
   else if(c==='r'){W=2.7;col(1,.02,.45,1.15,2);col(1,2.23,.45,1.15,2);B.push([0,1.35,2.3,2.7,.3]);B.push([1,1.35,2.6,1.1,.7]);T=0}
+  else if(c==='P'){W=1.5;for(let i=0;i<n;i++)B.push([1,.75,i*1.2,1,1.2]);B.push([1,.75,n*1.2,1.5,.36,n>1?1:0]);T=n*1.2+.36}
+  else if(c==='D'){W=3.5;for(const x of[.55,2.95])for(let i=0;i<n;i++)B.push([1,x,i*1.3,.85,1.3]);B.push([1,1.75,n*1.3,3.5,.42]);for(const x of[.28,3.22])B.push([1,x,n*1.3+.42,.52,.55]);T=n*1.3+.42}
+  else if(c==='K'){W=3.6;for(let i=0;i<n;i++)if(i&1)B.push([1,.3,i,.6,1],[1,1.2,i,1.2,1],[1,2.4,i,1.2,1],[1,3.3,i,.6,1]);else B.push([1,.6,i,1.2,1],[1,1.8,i,1.2,1],[1,3,i,1.2,1]);for(const x of[.3,3.3])B.push([1,x,n,.56,.62]);T=n}
+  else if(c==='E'){W=3.6;for(let i=0;i<n;i++){const y=i*2;for(const x of[.35,1.8,3.25])B.push([i?0:1,x,y,.5,1.68]);B.push([0,1.8,y+1.68,i&1?3.3:3.6,.32])}B.push([0,.32,n*2,.42,.7]);T=n*2}
+  else if(c==='A'){W=4.5;for(const x of[.6,3.9])for(let i=0;i<2;i++)B.push([1,x,i*1.35,1.1,1.35]);B.push([1,2.25,2.7,4.5,.6]);for(const x of[.35,4.15])B.push([1,x,3.3,.6,.62]);T=3.3}
+  else if(c==='C'){W=1.5;col(0,0,1.45,1.4,n);T=n*1.4}else if(c==='I'){W=1.45;col(4,0,1.4,1.35,n);T=n*1.35}else if(c==='H'){W=1.75;col(2,0,1.7,1.2,n);T=n*1.2}
+  else if(c==='Q'){W=3.4;B.push([0,.5,0,.95,1],[3,1.35,0,.7,.95],[3,2.08,0,.7,.95],[0,2.92,0,.9,1],[0,1.7,1,3.4,.32],[2,1.7,1.32,1.7,.9]);T=2.22}
   else if(c==='g'){W=1.2;T=0}else if(c==='_'){W=n===1?.8:n;T=0}
-  it.push({u,W,T,B,st,g:c==='g'});u+=W+.12}
- const o={b:[],s:[]},m=u/2;for(const q of it){for(const b of q.B)o.b.push([b[0],m-(q.u+b[1]),b[2],b[3],b[4]]);if(q.st||q.g)o.s.push([m-(q.u+q.W/2),q.T])}return o}
+  it.push({u,W,T,B,st,lo,g:c==='g'});u+=W+.12}
+ const o={b:[],s:[]},m=u/2;for(const q of it){for(const b of q.B)o.b.push([b[0],m-(q.u+b[1]),b[2],b[3],b[4],b[5]|0]);if(q.lo)o.s.push([m-(q.u+q.W/2),0]);if(q.st>1)o.s.push([m-(q.u+q.W/2-.65),q.T],[m-(q.u+q.W/2+.65),q.T]);else if(q.st||q.g)o.s.push([m-(q.u+q.W/2),q.T])}return o}
 class World{
  constructor(o){this.o=o;this.R=rng(o.seed||1);this.live=o.live!==0;this.t=0;this.n=0;this.ev=[];this.P=[];this.A=[];this.B=[];this.Q=[];this.G=[];this.AP=[];this.bl=null;this.blT=o.gift?6+this.R()*6:1e9;this.id=1;this.over=0;this.wind=o.wind||0;this.pull=[];this.dead=[];this.shots=0;
   this.w=new PL.World({gravity:PL.Vec2(0,-GR),allowSleep:true});this.field(o.f||{});this.w.on('post-solve',(c,i)=>this.bump(c,i));this.hurtQ=[]}
@@ -35,8 +43,8 @@ class World{
  hAt(x){const u=clamp((x+this.L)*2,0,this.nH-1.001),i=u|0;return lerp(this.H[i],this.H[i+1],u-i)}
  sl(x){return(this.hAt(x+.3)-this.hAt(x-.3))/.6}
  // ---- blocks
- block(m,x,y,w,h,tm,hp){const M=MT[m],b={id:this.id++,m,w,h,tm,x,y:y+h/2,a:0,px:x,py:y+h/2,pa:0,hp:hp||M.hp*clamp(w*h,.45,1.5),fire:0,sd:this.R()*999|0};b.mx=b.hp;b.bd=this.w.createBody({type:this.live?'dynamic':'kinematic',position:PL.Vec2(x,b.y),userData:b,angularDamping:.4});b.bd.createFixture(new PL.Box(w/2-.005,h/2-.005),{density:M.d,friction:M.f,restitution:.02});this.B.push(b);return b}
- base(tm,str,hpk){const T=mkBase(str,this.R),c=this.bc[tm],s=tm?-1:1,sl=[];for(const[m,u,y,w,h]of T.b){const x=c+u*s,b=this.block(m,x,this.hAt(c)+y+.01,w,h,tm);b.hp=b.mx*=hpk||1}for(const[u,y]of T.s)sl.push([c+u*s,this.hAt(c)+y]);return sl}
+ block(m,x,y,w,h,tm,hp){const M=MT[m],b={id:this.id++,m,w,h,tm,x,y:y+h/2,a:0,px:x,py:y+h/2,pa:0,hp:hp||M.hp*clamp(w*h,.45,1.5),fire:0,sd:this.R()*999|0};b.mx=b.hp;b.bd=this.w.createBody({type:this.live?'dynamic':'kinematic',position:PL.Vec2(x,b.y),userData:b,angularDamping:.4});b.bd.createFixture(new PL.Box(w/2-.005,h/2-.005),{density:m===1&&w*h>.9?1.15:M.d,friction:M.f,restitution:.02});this.B.push(b);return b}
+ base(tm,str,hpk){const T=mkBase(str,this.R),c=this.bc[tm],s=tm?-1:1,sl=[];for(const[m,u,y,w,h,fg]of T.b){const x=c+u*s,b=this.block(m,x,this.hAt(c)+y+.01,w,h,tm);if(fg)b.fg=1;b.hp=b.mx*=hpk||1}for(const[u,y]of T.s)sl.push([c+u*s,this.hAt(c)+y]);return sl}
  // ---- people. k: 0 fighter, 1 runner, 2 giant, 3 friend with an apple
  man(o){const s=o.s||1,p=Object.assign({id:this.P.length,k:0,tm:0,x:0,y:0,vx:0,vy:0,hp:100,wp:'bow',dm:1,sp:1,dr:1,f:o.tm?-1:1,mv:0,jp:0,gr:0,air:0,cool:0,sh:0,sel:-1,ld:[],ch:[0,0],frz:0,burn:0,stun:0,arm:0,tri:0,dead:0,aim:{on:0,a:o.tm?PI-.7:.7,p:0,tp:0,t:0},n:'',sk:1,bot:0},o);p.s=s;p.mx=p.mx||p.hp;p.y=o.y+.9*s;p.px=p.x;p.py=p.y;p.hx=p.x;p.R=rng((this.o.seed||1)*7+p.id*131+5);
   p.bd=this.w.createBody({type:this.live?'dynamic':'kinematic',position:PL.Vec2(p.x,p.y+.02),fixedRotation:true,userData:p,allowSleep:false});const v=(a,b)=>PL.Vec2(a*s,b*s);p.bd.createFixture(new PL.Polygon([v(-.12,-.9),v(.12,-.9),v(.25,-.7),v(.25,.75),v(-.25,.75),v(-.25,-.7)]),{density:s>1?1.4:.85,friction:.5,filterGroupIndex:-1});this.P.push(p);return p}
@@ -96,7 +104,7 @@ class World{
  boom(x,y,r,k,by){this.em('boom',{x,y,r});for(const b of this.B)if(!b.gone){const d=hyp(b.x-x,b.y-y);if(d<r+.6){const q=1-d/(r+.7);this.harm(b,150*q*k,by);if(this.live&&!b.gone){b.bd.setAwake(true);const m=b.bd.getMass();b.bd.applyLinearImpulse(PL.Vec2((b.x-x)/(d+.1)*9*q*Math.min(m,1.6),((b.y-y)/(d+.1)+.5)*9*q*Math.min(m,1.6)),b.bd.getWorldCenter(),true)}}}for(const p of this.P)if(!p.dead&&p.k!==3){const d=hyp(p.x-x,p.y-y);if(d<r+.5*p.s){const q=1-d/(r+.9*p.s),ow=this.P[by];if(this.live&&p.k!==2){p.bd.setLinearVelocity(PL.Vec2((p.x-x)/(d+.1)*8*q,5*q+1))}if(!ow||ow.tm!==p.tm||ow===p)this.hurt(p,62*q*k*(ow===p?.5:1),1,by,{x:p.x,y:p.y})}}}
  quake(x,y,r,d,by){this.em('quake',{x,y,r});const ow=this.P[by];for(const b of this.B)if(!b.gone){const q=1-hyp(b.x-x,b.y-y)/(r+.6);if(q>0){this.harm(b,d*q,by);if(this.live&&!b.gone){b.bd.setAwake(true);b.bd.applyLinearImpulse(PL.Vec2((this.R()-.5)*3*q,2.5*q),b.bd.getWorldCenter(),true)}}}for(const p of this.P)if(!p.dead&&p.k!==3&&ow&&p.tm!==ow.tm){const q=1-hyp(p.x-x,p.y-y)/(r+.6*p.s);if(q>0){this.hurt(p,d*.4*q,1,by,{x:p.x,y:p.y});if(this.live&&p.k!==2&&!p.dead)p.bd.setLinearVelocity(PL.Vec2((p.x-x)*2,5*q))}}}
  // blocks that fall hard hurt what is below and themselves
- bump(c,i){if(this.t<.9||!this.live)return;const n=Math.max(...i.normalImpulses.slice(0,2));if(n<1.5)return;const A=c.getFixtureA().getBody().getUserData(),B=c.getFixtureB().getBody().getUserData();for(const[a,b]of[[A,B],[B,A]]){if(a&&a.mx&&a.s&&b&&b.w&&b.y>a.y&&a.k!==3&&!a.dead&&n>1.9)this.hurtQ.push([a,(n-1.5)*13/a.s,b]);if(a&&a.w&&a.m!=null&&n>2.2)this.hurtQ.push([a,(n-2)*(a.m===4?22:a.m===3?9:7),null])}}
+ bump(c,i){if(this.t<.9||!this.live)return;const n=Math.max(...i.normalImpulses.slice(0,2));if(n<1.5)return;const A=c.getFixtureA().getBody().getUserData(),B=c.getFixtureB().getBody().getUserData();for(const[a,b]of[[A,B],[B,A]]){if(a&&a.mx&&a.s&&b&&b.w&&b.y>a.y&&a.k!==3&&!a.dead&&n>1.9)this.hurtQ.push([a,Math.min((n-1.5)*13/a.s,18+34*b.w*b.h),b]);if(a&&a.w&&a.m!=null&&n>3.1&&(a.th||0)<this.t&&a.y>=(b&&b.w?b.y:-1e9)){a.th=this.t+.6;this.em('thud',{x:a.x,y:a.y-Math.min(a.w,a.h)/2,w:Math.max(a.w,a.h),n:Math.min(9,n),m:a.m})}if(a&&a.w&&a.m!=null&&n>2.2)this.hurtQ.push([a,(n-2)*(a.m===4?22:a.m===3?9:7),null])}}
  // ---- a whole step
  step(){this.t+=ST;this.n++;const L=this.live;for(const b of this.B){b.px=b.x;b.py=b.y;b.pa=b.a}for(const p of this.P){p.px=p.x;p.py=p.y}
   if(L){for(const p of this.P)if(!p.dead){if(p.bot&&!this.over)p.k===1?this.run(p):p.k===2?this.giant(p):this.think(p);this.walk(p)}

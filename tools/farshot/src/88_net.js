@@ -1,6 +1,6 @@
 // ================= WITH FRIENDS, 2-6 =================
 // the host's phone runs the world; everybody pulls and shoots on the own phone at once, the host says what the arrow has hit
-const BOTL=1,BOT_LINK='https://t.me/PlayRushGames_bot?start=fa_',HIDS=['temirqal','boron','alanga','yelqanot','soya','qoyatosh','chaqin','ovchi','muzbek','tabib'],GV=1,WS_URL=DEBUG&&QS.get('ws')?QS.get('ws')+'/gota':'wss://playrush-rooms.shaxobiddingayniddinov1234.workers.dev/gota';
+const BOTL=1,BOT_LINK='https://t.me/PlayRushGames_bot?start=fa_',HIDS=['temirqal','boron','alanga','yelqanot','soya','qoyatosh','chaqin','ovchi','muzbek','tabib'],GV=2,WS_URL=DEBUG&&QS.get('ws')?QS.get('ws')+'/gota':'wss://playrush-rooms.shaxobiddingayniddinov1234.workers.dev/gota';
 const clean_=s=>String(s||'').replace(/[<>&"'\\]/g,'').trim().slice(0,14),R2=(k,v)=>typeof v==='number'&&v%1?Math.round(v*100)/100:v,N_=(v,a,b)=>{v=+v;return v===v?clamp(v,a,b):0};
 const NET={ws:null,st:'idle',code:'',you:0,hostId:0,seats:[],hb:0,lv:0,nz:1,er:'',me:0,look:{},sl:{},sc:[0,0],n:0,z:null,
  get host(){return this.you===this.hostId},

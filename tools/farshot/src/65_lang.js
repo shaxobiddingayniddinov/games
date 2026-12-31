@@ -126,7 +126,7 @@ const TR={"10 arrows, one range":["10 ta o'q, bitta maydon","10 стрел, од
 "Sound":["Ovoz","Звук"],
 "Language":["Til","Язык"],
 "Graphics":["Grafika","Графика"],
-"Shaking":["Silkinish","Тряска"],
+"Shaking":["Silkinish","Тряска"],"Blood":["Qon","Кровь"],
 "Calm":["Oson","Легко"],
 "Fair":["O'rta","Средне"],
 "Sharp":["Qiyin","Сложно"],
