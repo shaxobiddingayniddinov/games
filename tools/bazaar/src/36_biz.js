@@ -12,7 +12,7 @@ const FREEC=[0,1,2,3];
 const r5=v=>{const k=v<5000?10:v<20000?50:v<60000?100:500;return Math.max(k,Math.round(v/k)*k)};
 let CID=1;
 // a used car. q = how bad it is, 0..1
-function mkCar(m,seed,q,o){const r=rng(seed*7919+13),b=q==null?.3+r()*.5:q,c={id:0,m,s:seed,yr:2026-Math.round(3+b*16+r()*4),kmr:Math.round((20+b*230+r()*60))*1000,col:pick2(COLS,r),age:clamp(b*.75+(r()-.5)*.35,.05,.95),dirt:clamp(.10+b*.50+(r()-.5)*.4,.08,.92),ru:[],dn:[],wh:[0,0,0,0].map(()=>clamp(1-b*.7-r()*.35,0,1)),mo:{},pd:0,sh:0,fil:[],pl:'',kn:{},up:{}};
+function mkCar(m,seed,q,o){const r=rng(seed*7919+13),b=q==null?.3+r()*.5:q,c={id:0,m,s:seed,yr:+(/ (\d\d)$/.exec(CARS[m].nm)||[])[1]>25?1900+ +/(\d\d)$/.exec(CARS[m].nm)[1]:2026-Math.round(3+b*16+r()*4),kmr:Math.round((20+b*230+r()*60))*1000,col:pick2(COLS,r),age:clamp(b*.75+(r()-.5)*.35,.05,.95),dirt:clamp(.10+b*.50+(r()-.5)*.4,.08,.92),ru:[],dn:[],wh:[0,0,0,0].map(()=>clamp(1-b*.7-r()*.35,0,1)),mo:{},pd:0,sh:0,fil:[],pl:'',kn:{},up:{}};
  c.km=c.kmr;if(r()<.10+b*.22){c.km=Math.round(c.kmr*(.35+r()*.25)/1000)*1000;c.rol=1}
  const nr=b<.18?0:Math.round(b*5*r()+b*2.2),nd=b<.12?0:Math.round(b*4*r()+b*1.6);for(let i=0;i<nr;i++)c.ru.push({q:r(),w:'l',r:.12+r()*.20*(.6+b),h:1});for(let i=0;i<nr*.6;i++)c.ru.push({q:r(),w:'s',k:1,r:.016+r()*.012,h:1});for(let i=0;i<nd;i++)c.dn.push({q:r(),w:'b',f:3+r()*5*(.5+b),h:1});
  if(r()<.12+b*.35){const n=1+(r()<.35?1:0);for(let i=0;i<n;i++)c.fil.push({q:r(),w:'b'})}

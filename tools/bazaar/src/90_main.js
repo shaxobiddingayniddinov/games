@@ -2,12 +2,13 @@
 const cur=on=>new Promise(r=>{cls($('cur'),'on',on);setTimeout(r,on?270:30)});
 // what stands near: the big button says what it does
 const boxD=(v,x,z)=>{const p=v.root.position,a=v.root.rotation.y,dx=x-p.x,dz=z-p.z,c=Math.cos(a),s=Math.sin(a),lx=dx*c-dz*s,lz=dx*s+dz*c;return hyp(Math.max(0,abs(lx)-v.sp.W),Math.max(0,lz-v.zf,v.zr-lz))};
-function ctx(){const x=ME.x,z=ME.z,d=ME.car;if(d){if(tunOn()&&abs(d.s)<6&&inTun(x,z))return{ic:'tune',t:L('Tuning'),f:()=>openTune(d.c),go:1};if(inYard(x,z)&&abs(d.s)<5)return{ic:'home',t:L('Park'),f:parkCar,go:1};if(abs(d.s)<2)return{ic:'exit',t:L('Get out'),f:leaveCar};return null}
+function ctx(){const x=ME.x,z=ME.z,d=ME.car;if(d){if(tunOn()&&abs(d.s)<6&&inTun(x,z))return{ic:'tune',t:L('Tuning'),f:()=>openTune(d.c),go:1};if(inYard(x,z)&&abs(d.s)<5)return{ic:'home',t:L('Park'),f:parkCar,go:1};{let r=null;lifeCtx(q=>r=q,x,z,d);if(r)return r}if(abs(d.s)<2)return{ic:'exit',t:L('Get out'),f:leaveCar};return null}
  let b=null,bd=1.7;const T=(q,dd)=>{if(dd<bd){bd=dd;b=q}};
  for(const o of WD.buy)if(o.k===1)T({ic:'shake',t:L('Sell'),go:1,f:()=>startTalk(o)},hyp(o.n.x-x,o.n.z-z)-1.1);
  if(ME.far!==0)for(const q of WD.lot){const e=boxD(q.v,x,z);if(e<bd)T(q.shut>ST.h?{ic:'lock',t:L('Later'),f(){SFX.no();HD.speak(q.n,'Come back later!',1.6)}}:{ic:'eye',t:L('Look'),go:ST.gd<2,f:()=>{ME.n.on=0;if(ST.gd<2)ST.gd=1;SFX.click();ACT=new Check(q)}},e)}
  for(const c of ST.cars){const v=WD.car(c);T(c.xy?{ic:'key',t:L('Drive'),f:()=>sit(c)}:{ic:'ham',t:L('Repair'),go:ST.gd===4,f:()=>openShop(c)},boxD(v,x,z)+.05)}
  if(hyp(x-OFFICE[0],z-OFFICE[1])<2.6)T({ic:'list',t:L('Office'),f:()=>{SFX.door();Office.open()}},.4);
+ lifeCtx(T,x,z,null);
  if(ST.gar){const g=GAR[ST.gar.i];if(g&&hyp(x-g[0]-.6,z-g[1])<2.4)T({ic:'gar',t:L('Garage'),f:garAsk},.4)}
  return b}
 const inTun=(x,z)=>x>TUN.x0-11&&x<TUN.x1&&z>TUN.z0&&z<TUN.z1;
@@ -21,7 +22,7 @@ function marks(){const o=[],A=(k,x,y,z,c,t)=>{const p=MKP[o.length];if(p&&o.leng
  for(const b of WD.buy)if(b.k===1)A('shake',b.n.x,2.15,b.n.z,'g');
  if(g===4){const c=ST.cars[0];if(c){const p=WD.car(c).root.position;A('ham',p.x,2,p.z,'')}}
  if(atLot())for(const q of WD.lot){const p=q.v.root.position,d=hyp(p.x-x,p.z-z);if(d<26&&d>1.2)A('car',p.x,q.v.hh+.35,p.z,'b',$m(q.s.ask))}
- if(ST.gar&&g>6){const G=GAR[ST.gar.i];if(hyp(G[0]-x,G[1]-z)<70||ST.d.sold)A('gar',G[0]+.4,3.2,G[1],'')}
+ lifeMarks(A);if(ST.gar&&g>6){const G=GAR[ST.gar.i];if(hyp(G[0]-x,G[1]-z)<70||ST.d.sold)A('gar',G[0]+.4,3.2,G[1],'')}
  return o}
 function guide(dt){const g=ST.gd;if(ACT)return;if(g<2)HD.hint('Go to the <em>yellow car</em>. It is your first deal',1.5,1);else if(g===3&&ME.car)HD.hint('Drive to <em>your yard</em>',1.5,1);else if(g===3){const c=ST.cars[0];if(c&&c.xy)HD.hint('Sit in your car',1.5,1)}else if(g===4)HD.hint('Go to your car and <em>repair</em> it',1.5,1);else if(g===5&&WD.buy.length)HD.hint(WD.buy[0].k?'<em>Sell</em> the car to the buyer':'A buyer is coming!',1.5,1);else if(g===7){HD.hint('Now go to the <em>car market</em> for the next car',1.5,1);if(atLot())ST.gd=8}else if(g>=8&&ST.cars.some(c=>!c.xy)&&atYard())HD.hint('Repair your cars and wait for buyers. The <em>office</em> is the white house',5)}
 let skyT=0;
@@ -33,7 +34,7 @@ function carFx(d,dt){const v=d.v,mo=d.c.mo,V=abs(d.s);if(d.hit){const k=clamp(d.
  if(d.br&&V>9&&rnd()<dt*30){for(const s of[-1,1]){v.at(s*v.sp.tw,.05,v.sp.ax[1],Y1);PF.add(Y1.x,.08,Y1.z,0,.4,0,.8,.14,.9,.20,.85,.84,.82,{})}}}
 function tick(dt){rt+=dt;if(mode==='load')return;if(mode==='wait'){step3D(dt);return}
  if(mode==='play'){feed();if(ACT){ACT.step&&ACT.step(dt);ACT&&ACT.still&&ACT.still(dt)}else if(ME.car){ME.car.step(dt,IN.x,IN.y);carFx(ME.car,dt)}else walk(dt);if(!ACT||ACT.k==='shop'||ACT.k==='tune'||ACT.k==='check')if(ST.gd>6||ST.h<13)ST.h+=dt*11.8/DAYL*(ACT?.55:1);if(ST.h>=20){ST.h=20;if(!ACT){evening()}}}
- if(mode==='menu')ME.n&&(ME.n.v=0);if(mode==='play'||mode==='menu'){WD.step(dt);awayStep(dt)}step3D(dt);if(mode==='play'){if(!ACT)guide(dt);HD.upd(dt);if((HD.ct=(HD.ct||0)-dt)<0||ME.car){HD.ct=.12;CX=ACT?null:ctx();HD.btn(CX);const t=ACT||ST.gd<7?null:ME.car?null:ST.gd>7?'Map':atLot()?'Home':'Market';if(!ME.car)html('bT',ic(t==='Home'?'home':t==='Map'?'map':'taxi')+`<span>${t?L(t):''}</span><span class="key">T</span>`);cls($('bT'),'hidden',!t&&!ME.car);cls($('bT'),'go',ST.gd===7);html('bB',ic('list'));cls($('bB'),'hidden',!!ME.car||atLot()||ST.gd<7)}HD.marks(marks())}MINI.step(dt)
+ if(mode==='menu')ME.n&&(ME.n.v=0);if(mode==='play'||mode==='menu'){WD.step(dt);awayStep(dt)}step3D(dt);if(mode==='play'){if(!ACT)guide(dt);HD.upd(dt);if((HD.ct=(HD.ct||0)-dt)<0||ME.car){HD.ct=.12;CX=ACT?null:ctx();HD.btn(CX);const t=ACT||ST.gd<7?null:ME.car?null:ST.gd>7?'Map':atLot()?'Home':'Market';if(!ME.car)html('bT',ic(t==='Home'?'home':t==='Map'?'map':'taxi')+`<span>${t?L(t):''}</span><span class="key">T</span>`);cls($('bT'),'hidden',!t&&!ME.car);cls($('bT'),'go',ST.gd===7);html('bB',ic('list'));cls($('bB'),'hidden',!!ME.car||atLot()||ST.gd<7)}HD.marks(marks())}MINI.step(dt);if(mode==='play')lifeStep(dt);CF.step(dt)
  if(PICQ.length)picStep();if((ST.svT=(ST.svT||0)+dt)>20){ST.svT=0;nowSave()}if((muT-=dt)<0){muT=.7;muSet()}}
 let muT=0,mnA=0;
 function menuCam(dt){mnA+=dt;const P2=h>w,a=.5+Math.sin(mnA*.12)*.22,D=P2?8.8:6.2,n=ME.n;const c=MNC;Y1.set(c.x,1.05+(P2?.15:0),c.z);const y=c.a+a;Y2.set(c.x+Math.sin(y)*D,1.5+.15*Math.sin(mnA*.2),c.z+Math.cos(y)*D);CAM.position.copy(Y2);if(!P2){Y1.x-=Math.cos(y)*1.25;Y1.z+=Math.sin(y)*1.25}CAM.lookAt(Y1);if(CAM.fov!==46){CAM.fov=46;CAM.updateProjectionMatrix()}CAM.updateMatrixWorld();CAM.matrixWorldInverse.copy(CAM.matrixWorld).invert()}
@@ -41,8 +42,8 @@ const MNC={x:-20,z:-14,a:-.35};
 function setMe(){if(ME.n&&ME.n.id===save.me)return;const o=ME.n;if(o)o.kill();const n=ME.n=new Npc(save.me);n.me=1;n.mood={smile:.5};if(mode==='menu')menuSet();else n.at(ME.x,ME.z,ME.y)}
 function menuSet(){const c=MNC;ME.x=c.x+Math.sin(c.a)*.8+Math.cos(c.a)*1.42;ME.z=c.z+Math.cos(c.a)*.8-Math.sin(c.a)*1.42;ME.y=c.a+.35;ME.n.at(ME.x,ME.z,ME.y);ME.n.fy=null;ME.n.on=1}
 let MCAR=null;
-async function showMenu(){mode='menu';WD.clearPeople();WD.lotPeople(0);WD.far=null;if(!MCAR){const c=mkCar(12,31,.1,{dirt:0,col:'#c31f1a',ru:[],dn:[],sh:1,age:.05,fil:[],wh:[1,1,1,1]});MCAR=new CarV(c)}MCAR.put(MNC.x,MNC.z,MNC.a);MCAR.hide=0;MCAR.ghost=1;setMe();menuSet();HOF=VOF=0;vOff();menu()}
+async function showMenu(){mode='menu';if(ST)hallCars(2);WD.clearPeople();WD.lotPeople(0);WD.far=null;if(!MCAR){const c=mkCar(12,31,.1,{dirt:0,col:'#c31f1a',ru:[],dn:[],sh:1,age:.05,fil:[],wh:[1,1,1,1]});MCAR=new CarV(c)}MCAR.put(MNC.x,MNC.z,MNC.a);MCAR.hide=0;MCAR.ghost=1;setMe();menuSet();HOF=VOF=0;vOff();menu()}
 async function toMenu(){if(mode==='wait')return;SFX.click();paused=false;await cur(1);pageOff();if(ACT){if(ACT&&ACT.leave)ACT.leave();if(ACT.k==='deal')SHK.off();if(ACT.c&&(ACT.k==='shop'||ACT.k==='tune'))WD.park(ACT.c);closeAct()}if(ME.car)leaveCar(1);nowSave();await showMenu();step3D(.016);await cur(0)}
 async function play(){if(mode!=='menu')return;mode='wait';ac();SFX.click();await cur(1);cls($('menu'),'hidden',1);pageOff();MCAR.hide=1;if(!save.st){ST=save.st=newState();await WD.makeLot()}await begin();mode='play';await cur(0)}
 // a day goes on (or begins)
-async function begin(){ST=save.st;WD.far=null;for(const n of WD.lv||[])n.kill();WD.lv=[];WD.syncYard();setMe();ME.car=null;ME.n.on=1;ME.n.shk=0;ME.n.ride=ME.n.ridP=null;CM.m='walk';if(ST.gd<3){const q=WD.lot.find(q=>q.i===0)||WD.lot[0],p=q.v.root.position,a=q.v.root.rotation.y;ME.x=p.x+Math.sin(a)*6.5-2.4;ME.z=p.z+Math.cos(a)*6.5;ME.y=Math.atan2(p.x-ME.x,p.z-ME.z);CM.y=ME.y;CM.x=.12;CM.snap()}else{const c=ST.cars.find(c=>c.xy);if(c){ME.x=c.xy[0]+2;ME.z=c.xy[1]+2;pushOut(ME,.4);CM.y=ME.y=PI;CM.snap()}else home()}ME.vx=ME.vz=0;ACT=null;cls($('hud'),'hidden',0);cls($('ctl'),'hidden',0);HD.cash();HD.ut=0;WD.step(.001);step3D(.016)}
+async function begin(){ST=save.st;lifeSync();WD.far=null;for(const n of WD.lv||[])n.kill();WD.lv=[];WD.syncYard();setMe();ME.car=null;ME.n.on=1;ME.n.shk=0;ME.n.ride=ME.n.ridP=null;CM.m='walk';if(ST.gd<3){const q=WD.lot.find(q=>q.i===0)||WD.lot[0],p=q.v.root.position,a=q.v.root.rotation.y;ME.x=p.x+Math.sin(a)*6.5-2.4;ME.z=p.z+Math.cos(a)*6.5;ME.y=Math.atan2(p.x-ME.x,p.z-ME.z);CM.y=ME.y;CM.x=.12;CM.snap()}else{const c=ST.cars.find(c=>c.xy);if(c){ME.x=c.xy[0]+2;ME.z=c.xy[1]+2;pushOut(ME,.4);CM.y=ME.y=PI;CM.snap()}else home()}ME.vx=ME.vz=0;ACT=null;cls($('hud'),'hidden',0);cls($('ctl'),'hidden',0);HD.cash();HD.ut=0;WD.step(.001);step3D(.016)}
