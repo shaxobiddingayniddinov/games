@@ -1,0 +1,2 @@
+# w.sh <name> <WxHxD> <level list> : one quiet picture per level
+D=$(cd "$(dirname "$0")/.." && pwd); [ -n "$NB" ] || bash $D/build.sh || exit 1; NB=1 bash $D/go.sh "$1" "$2" "&np&menu${Q}" "DBG_MAN=1;DBG.save.st=Array(60).fill(2);for(const n of [$3]){await DBG.GM.start({k:'lv',n});DBG.auto({th:.7});DBG.run(${S:-8});DBG.GM.auto=null;DBG.CTL.on=1;DBG.run(.4);await shot('_'+n)};return DBG.info()" 2>&1 | grep -v "Scripts\|^ready"

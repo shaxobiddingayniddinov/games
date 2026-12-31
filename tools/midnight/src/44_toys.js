@@ -39,7 +39,7 @@ function mouseMesh(){const H=new Heap();H.add(sph(.34,18,14),TM(0,0,.10,0,0,0,1.
 // mouth of a tunnel
 function mouthGeo(H,x,y,a,w){const me=WO[w].me,q=new Heap();q.add(tor(.50,.10,8,22,PI).rotateX(PI/2),TM(0,0,-.04,0,0,PI/2),me,'br').add(sph(.50,18,12),TM(-.02,0,-.06,0,0,0,.9,.98,.96),['#6a3a1c','#7c7f6a','#5c7382','#a9cbe4','#5a3a30','#27316e'][w],w===3?'en':'wo').add(cyl(.42,.42,.02,22).rotateY(PI/2),TM(.05-.0,0,-.03),'#050404','ma');H.put(q,TM(x,y,0,0,0,a))}
 // ---- guardians: a round head of a big machine. look 0..5
-function bossMesh(w){const G=new T3.Group(),B=new Heap(),me=WO[w].me;const C=['#b5472a','#6f8f3a','#d8402e','#e9f2fb','#4a4a50','#2a2f6a'][w],D=['#f0c070','#c9c39a','#ffd9a8','#8fc4ea','#d9743a','#ffce6a'][w];
+function bossMesh(w){const G=new T3.Group(),B=new Heap(),me=WO[w].me;const C=['#b5472a','#6f8f3a','#d8402e','#e9f2fb','#8d8f98','#2f3aa0'][w],D=['#f0c070','#c9c39a','#ffd9a8','#8fc4ea','#d9743a','#ffce6a'][w];
  B.add(disc(1.35,.2,.06,52),TM(0,0,.10),me,'br').add(tor(1.2,.06,8,50),TM(0,0,.2),D,'br');for(let i=0;i<12;i++){const a=i/12*TAU;B.add(sph(.07,8,6),TM(Math.cos(a)*1.28,Math.sin(a)*1.28,.2),me,'br')}
  G.add(B.mesh());const F=new T3.Group();G.add(F);G.face=F;const H=new Heap();H.add(sph(.98,34,24),TM(0,0,.62,0,0,0,1,1,.92),C,w===1?'ma':w===4?'ir':'en');
  if(w===0){H.add(new T3.ConeGeometry(.20,.55,4).rotateX(PI),TM(0,-.30,1.42,.95,0,0),'#f3a62c','en');for(let i=0;i<5;i++)H.add(sph(.16,8,6),TM((i-2)*.17,.86+(i%2)*.10,1.0-abs(i-2)*.05,-.5,0,(i-2)*-.3,.5,1.9,.35),'#e8743a','wo')}
