@@ -1,0 +1,7 @@
+// all 60 levels played by stand-ins: node road.js [par]  -> par = write the numbers for the stars
+const{Well,Brain,lvInfo,Trip}=require('./core.js'),fs=require('fs');const P=process.argv[2]==='par',N=P?14:12;
+const play=(n,a,ease)=>{const I=lvInfo(n),T=new Trip(I,{pow:n<3?-1:n<10?0:n<20?1:n<30?2:3,ease}),B=new Brain(T.W,{goal:1,...a});let t=0;for(;t<600&&!T.W.dead&&!T.won;t+=1/60){B.step(1/60);T.W.step(1/60);T.step(1/60);const E=T.W.ev;T.W.ev=[];for(const e of E)T.on(e)}return{w:T.won,n:T.W.n,l:T.W.lines,t,s:T.stars|0}};
+const med=a=>a.sort((x,y)=>x-y)[a.length>>1],out=[];
+const A=P?0:+(process.argv[2]||0),Z=P?60:+(process.argv[3]||60);for(let n=A;n<Z;n++){const I=lvInfo(n),r=[],q=[],u=[];for(let i=0;i<N;i++){r.push(play(n,{sp:.13,no:.8},0));if(!P){q.push(play(n,{sp:.19,no:2.2,mis:.02},0));u.push(play(n,{sp:.19,no:2.2,mis:.02},2))}}const w=r.filter(x=>x.w);out.push(I.g==='hold'?Math.round(med(w.map(x=>x.l).concat(0))*.95):Math.round(med((w.length?w:r).map(x=>x.n))*1.12));
+ if(!P){const f=a=>Math.round(a.filter(x=>x.w).length/a.length*100);console.log(String(n+1).padStart(2),I.g.padEnd(6),String(I.k).padStart(3),'good',f(r)+'%','stars',(w.reduce((a,x)=>a+x.s,0)/w.length||0).toFixed(1),'| middle',f(q)+'%','stones',med(q.map(x=>x.n)),'sec',Math.round(med(q.map(x=>x.t))),'| after 2 losses',f(u)+'%')}}
+if(P){const f=__dirname+'/../src/24_levels.js';fs.writeFileSync(f,fs.readFileSync(f,'utf8').replace(/const PAR=\[[^\]]*\];/,'const PAR=['+out.join(',')+'];'));console.log(out.join(','))}

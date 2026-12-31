@@ -163,3 +163,10 @@ Owner's words, in short: seen from far away, slanted 2D view; people shoot at ea
 
 ## ORDER OF WORK (owner, 2026-12-31: "start with all the planned games too")
 1. Bazaar Motors: driver's view (hands, gears, back seats) - DONE and live 2026-12-31. 2. 3D falling blocks. 3. Archers. 4. Last Card roulette. 5. Two old classics (jump platformer, marble chain). 6. Kozel and Bura (house rules needed from the owner). Black Sector stage 3 and the new heroes of Last Card wait for the owner's yes. Every game is shown to the owner first, announced only after a yes.
+
+### DROPSTONE = the 3D falling blocks (design brief, 2026-12-31)
+- **Fantasy / hook:** you build and break with real materials. "It is like the classic falling blocks, AND ALSO every block is a piece of real wood, crystal or black stone that knocks, cracks and shatters". Old-school pocket screen with one tap.
+- Feelings: Sensation (materials, light, sound) + Challenge. Pillars: exact hands (nothing ever feels late), every material sounds and breaks like itself, always one more try. Not: pastel, big words over the picture, copy of the famous one (own name, 10 x 18 well, own colours, frame, music, own extra pieces and rules).
+- Loops: 2 s = place a stone; 1-3 min = level with a goal, stars, guardian; reasons to come back = 60 levels in 6 worlds, 6 guardians, 9 materials, daily well, records, duel with friends.
+- Modes: JOURNEY (goals, powers, guardians), CLASSIC (endless, pure), 40 LINES (time), DAILY (3 minutes, the same for everybody), DUEL (bots or friends, 2-4).
+- Powers (journey, duel): hammer, quake, sand, hourglass; filled by sparks inside the stones.
