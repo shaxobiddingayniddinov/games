@@ -149,7 +149,7 @@ class Sim{
   if(p.dead&&p.at>0){p.dt=(p.dt||0)+1;if(p.dt===70)this.em('dead',{})}}
  // the balloon: the higher you catch the rope, the more it pays
  finish(){if(this.fin)return;this.fin=1;this.ft=this.t;const p=this.p,F=this.lv.F,u=clamp((p.y-F[1])/6.5,0,1);this.fh=u;const c=u>.93?50:u>.7?30:u>.45?20:u>.2?10:5;this.cn+=c;this.em('fin',{x:F[0]+.5,y:p.y,u,c});p.vx=p.vy=0;p.ds=p.pd=p.lo=0;p.f=1;p.iv=0;this.fy=Math.max(p.y,F[1]+.4)}
- stepF(p){const F=this.lv.F,k=this.t-this.ft;p.at++;if(!F){p.vy=p.gr?0:Math.max(p.vy-PH.gd*ST,-19);this.moveY(p,p.vy*ST,PH.h,{});return}p.x=damp(p.x,F[0]+.5,14,ST);p.y=damp(p.y,Math.max(this.fy,F[1]+2.2),4,ST)+Math.max(0,k-46)*Math.max(0,k-46)*.00075;p.hg=1}
+ stepF(p){const F=this.lv.F,k=this.t-this.ft;p.at++;if(!F){p.vy=p.gr?0:Math.max(p.vy-PH.gd*ST,-19);this.moveY(p,p.vy*ST,PH.h,{});return}p.x=damp(p.x,F[0]+.5,14,ST);p.y=damp(p.y,Math.max(this.fy,F[1]+2.2),4,ST)+clamp(k-46,0,150)*clamp(k-46,0,150)*.00075;p.hg=1}
  // start again from the last flag: everything alive again, coins and gems stay
  respawn(){const lv=this.lv,c=this.ck>=0?lv.K_[this.ck]:lv.P,p=this.p=this.mkP(c[0]+.5,c[1]);p.iv=70;this.sf={x:p.x,y:p.y};this.E=[];this.S=[];this.I=[];for(const e of lv.E)if(!this.boss)this.spawn(e[0],e[1]+.5,e[2]);this.cr.clear();for(const m of this.M){if(m.k==='H'){m.s=0;m.y=m.y0}if(m.k==='N'){m.s=0;m.y=m.y0}}if(lv.boss){this.boss=mkBoss(this,lv.boss);this.lock=0}this.em('re',{x:p.x,y:p.y})}
 }

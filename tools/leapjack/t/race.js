@@ -1,0 +1,3 @@
+(async()=>{DBG_MAN=1;const D=DBG,G=D.GM,w=ms=>new Promise(r=>setTimeout(r,ms)),o=[];D.save.bn=3;D.save.bsz=1;const land=+(window.LAND_||0);
+for(const ld of (location.hash.slice(1)||'0').split(',').map(Number)){D.save.land=ld;await G.start({k:'race'});D.run(1);await w(500);await shot('_'+ld+'a');D.run(3.2);D.auto(.6);D.run(5);G.item='frz';D.HUD.item();G.use();D.run(.4);await w(200);await shot('_'+ld+'b');let t=0;while(D.mode==='play'&&t<120){D.run(1);t++;await w(0)}o.push([ld,Math.round(G.time()),G.riv.map(r=>[r.n,r.fin?Math.round(r.ft):'-'+Math.round(r.p.x*100/G.W.lv.F[0])].join(':'))])}
+return JSON.stringify(o)})()
