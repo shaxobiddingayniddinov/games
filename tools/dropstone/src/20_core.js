@@ -60,7 +60,7 @@ class Well{
  atk(a){if(!a)return;while(a&&this.in.length){const q=this.in[0],u=Math.min(q.n,a);q.n-=u;a-=u;if(!q.n)this.in.shift()}if(a){this.sent+=a;this.em('atk',{n:a})}}
  // stones pushed in from below. hole<0: a new place
  take(){let n=0;while(this.in.length&&n<8){const q=this.in[0];const u=Math.min(q.n,8-n);this.rise(u,q.hole);q.n-=u;n+=u;if(!q.n)this.in.shift()}if(n)this.em('rise',{n})}
- rise(n,hole,o){o=o||{};for(let i=0;i<n;i++){if(this.g[BT-1].some(Boolean)){this.die('top');return}if(hole==null||hole<0||this.Rg()<.25)hole=this.Rg()*BW|0;const r=[];for(let x=0;x<BW;x++)r.push(x===hole?null:this.old(o.iron&&this.Rg()<o.iron?2:o.bomb&&this.Rg()<o.bomb?3:0));this.join(r);this.g.pop();this.g.unshift(r)}if(this.p&&!this.ok(this.p))while(this.p.y<BT+2&&!this.ok(this.p))this.p.y++;this.shiftd=(this.shiftd||0)+n}
+ rise(n,hole,o){o=o||{};for(let i=0;i<n;i++){if(this.g[BT-1].some(Boolean)){this.die('top');return}if(hole==null||hole<0||this.Rg()<(o.ch||.25))hole=this.Rg()*BW|0;const r=[];for(let x=0;x<BW;x++)r.push(x===hole?null:this.old(o.iron&&this.Rg()<o.iron?2:o.bomb&&this.Rg()<o.bomb?3:0));this.join(r);this.g.pop();this.g.unshift(r)}if(this.p&&!this.ok(this.p))while(this.p.y<BT+2&&!this.ok(this.p))this.p.y++;this.shiftd=(this.shiftd||0)+n}
  old(t){return{k:7,t:t||0,m:0,s:this.Rg(),x:0,y:0,r:0}}
  // old stones grow together in twos and threes, so that a row does not look like a net
  join(r){for(let x=0;x<BW-1;x++){const a=r[x],b=r[x+1];if(a&&b&&!a.t&&!b.t&&!(a.m&4&&this.Rg()<.7)&&this.Rg()<.6){a.m|=1;b.m|=4;b.s=a.s;b.x=a.x+1;b.r=0}}}

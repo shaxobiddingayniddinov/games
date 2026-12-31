@@ -6,7 +6,7 @@ const BGM=new T3.ShaderMaterial({depthTest:false,depthWrite:false,uniforms:{t:{v
 #include <colorspace_fragment>
 }`});
 {const m=new T3.Mesh(new T3.PlaneGeometry(2,2),BGM);m.frustumCulled=false;m.renderOrder=-10;SC.add(m);ROOM.bg=m}
-const BGT={};function bgSet(k){if(!BGT[k]){const t=new T3.TextureLoader().load('bg/'+k+'.jpg?v=1',()=>{SHD=1});t.minFilter=T3.LinearFilter;t.generateMipmaps=false;BGT[k]=t}BGM.uniforms.t.value=BGT[k]}
+const BGT={},BGP={};function bgSet(k){if(!BGT[k]){let ok;BGP[k]=new Promise(r=>ok=r);const t=new T3.TextureLoader().load('bg/'+k+'.jpg?v=1',()=>{SHD=1;ok()},undefined,()=>ok());t.minFilter=T3.LinearFilter;t.generateMipmaps=false;BGT[k]=t}BGM.uniforms.t.value=BGT[k];return BGP[k]}
 const WALL=new T3.Mesh(new T3.PlaneGeometry(10,18.4),wallMat());WALL.position.set(0,9.1,ZB);WALL.receiveShadow=true;SC.add(WALL);
 // one quiet fire or lamp: a soft light that lives
 const FIRE=[];

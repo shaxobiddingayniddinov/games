@@ -98,7 +98,9 @@ def fin(x,l,g=0,r=.7,lo=34):
     if g:x=room(x,r,g)
     N=len(x);x=flt(np.tile(x,2),lo,'high')[N:];x=x/np.sqrt((x**2).mean())*l;return np.tanh(x*1.2)/1.2
 X={'wood':fin(W.o,.13,.14,.6),'crys':fin(C.o,.12,.30,1.8),'ston':fin(G.o,.14,.20,1.3),'neon':fin(E.o,.14,.13,.9),'old':fin(flt(O.o,6500,'low'),.10,0,0,90)}
-out=[np.zeros(int(.05*SR)),np.ones(40)*.9,np.zeros(int(.12*SR))];p=sum(map(len,out))/SR;T={}
+T={}
 for k,x in X.items():
-    a=np.concatenate([x[-int(.05*SR):],x,x[:int(.08*SR)]]);T[k]=[round(p,4),round(len(x)/SR,4)];out.append(a);out.append(np.zeros(int(.12*SR)));p+=len(a)/SR+.12;print(k,round(len(x)/SR,1),'peak %.2f'%abs(x).max())
-subprocess.run(['ffmpeg','-v','error','-y','-f','f32le','-ar',str(SR),'-ac','1','-i','-','-c:a','libmp3lame','-b:a','72k',sys.argv[1]],input=np.concatenate(out).astype('<f4').tobytes());print(json.dumps(T))
+    # own file for every tune: silence, a mark, the loop with a little of its end before and of its start after it
+    h=[np.zeros(int(.05*SR)),np.ones(40)*.9,np.zeros(int(.12*SR))];p=sum(map(len,h))/SR+.05;T[k]=[round(p,4),round(len(x)/SR,4)];a=np.concatenate(h+[x[-int(.05*SR):],x,x[:int(.1*SR)]]);print(k,'peak %.2f'%abs(x).max())
+    subprocess.run(['ffmpeg','-v','error','-y','-f','f32le','-ar',str(SR),'-ac','1','-i','-','-c:a','libmp3lame','-b:a','72k',sys.argv[1]+'/m_'+k+'.mp3'],input=a.astype('<f4').tobytes())
+print(json.dumps(T))

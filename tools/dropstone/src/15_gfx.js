@@ -11,7 +11,7 @@ const SC=new T3.Scene(),CAM=new T3.PerspectiveCamera(26,1,.5,400);SC.add(CAM);
 const col=c=>new T3.Color(c),V1=new T3.Vector3(),V2=new T3.Vector3(),M4=new T3.Matrix4(),QT=new T3.Quaternion(),E3=new T3.Euler(),C1=new T3.Color();
 const HEMI=new T3.HemisphereLight('#cfe2ff','#3a3030',.3),SUN=new T3.DirectionalLight('#fff4de',2.4);SUN.castShadow=true;{const c=SUN.shadow.camera;c.near=1;c.far=70;c.left=-13;c.right=13;c.top=15;c.bottom=-15;SUN.shadow.bias=-.0012;SUN.shadow.normalBias=.03;SUN.shadow.radius=3}
 SUN.position.set(-9,20,17);SC.add(HEMI,SUN,SUN.target);
-function layout(){w=innerWidth;h=innerHeight;const q=TIER[QUAL];RD.setPixelRatio(dprOf());RD.setSize(w,h,false);CAM.aspect=w/h;if(SUN.shadow.mapSize.x!==q.sh){SUN.shadow.mapSize.set(q.sh,q.sh);if(SUN.shadow.map){SUN.shadow.map.dispose();SUN.shadow.map=null}}SHD=1;if(window.VW_fit)VW_fit()}
+function layout(){w=innerWidth;h=innerHeight;const q=TIER[QUAL];RD.setPixelRatio(dprOf());RD.setSize(w,h,false);CAM.aspect=w/h;if(SUN.shadow.mapSize.x!==q.sh){SUN.shadow.mapSize.set(q.sh,q.sh);if(SUN.shadow.map){SUN.shadow.map.dispose();SUN.shadow.map=null}}SHD=1;if(window.VW_fit&&!save.old)VW_fit()}
 function setQ(q){QUAL=clamp(q,0,3);layout()}
 let glOff=false;CNV.addEventListener('webglcontextlost',e=>{e.preventDefault();glOff=true});CNV.addEventListener('webglcontextrestored',()=>{setTimeout(()=>{ENVK='';envSet(MAT.id);layout();glOff=false},60)});
 function renderFrame(dt){if(glOff)return;if(SHD||++shF>=TIER[QUAL].sv){SHD=0;shF=0;RD.shadowMap.needsUpdate=true}RD.info.reset();RD.info.render.frame++;RD.setRenderTarget(null);RD.render(SC,CAM)}

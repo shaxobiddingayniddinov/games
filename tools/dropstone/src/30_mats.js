@@ -24,7 +24,7 @@ vec4 bd(vec2 p){return texture2D(uB,(p+vec2(5.,0.))/vec2(10.,22.));}
 // the net of cracks on the side we look at
 vec4 crk(vec3 q,vec3 n,float s){vec3 a=abs(n);vec2 u=a.z>.6?q.xy:a.y>a.x?q.xz+vec2(.37,.11):q.zy+vec2(.71,.43);return texture2D(uV,u*s+vec2(q.z*.03));}
 // distance from the outline of the whole stone, 0 at its edge
-float outl(){float m=vA.x,d=9.;if(m>15.)return .5;vec2 p=vP.xy;float r=mod(m,2.),u=mod(floor(m/2.),2.),l=mod(floor(m/4.),2.),b=floor(m/8.);if(r<.5)d=min(d,.5-p.x);if(u<.5)d=min(d,.5-p.y);if(l<.5)d=min(d,.5+p.x);if(b<.5)d=min(d,.5+p.y);return d;}
+float outl(){float m=floor(vA.x+.5),d=9.;if(m>15.)return .5;vec2 p=vP.xy;float r=mod(m,2.),u=mod(floor(m/2.),2.),l=mod(floor(m/4.),2.),b=floor(m/8.);if(r<.5)d=min(d,.5-p.x);if(u<.5)d=min(d,.5-p.y);if(l<.5)d=min(d,.5+p.x);if(b<.5)d=min(d,.5+p.y);return d;}
 `;
 // per material: base colour b, roughness ro, metal me, own light em, bump height hh (from solid point q, side no, colour k)
 const BODY={
@@ -61,7 +61,7 @@ function matOf(M){if(MC[M.id])return MC[M.id];const m=new T3.MeshStandardMateria
 attribute vec4 ia,ib;attribute vec3 ai,ad;varying vec3 vO,vNo,vP,vW;varying vec4 vA,vI;uniform float uRd;
 vec3 rt(vec3 p,float r){return r<.5?p:r<1.5?vec3(-p.y,p.x,p.z):r<2.5?vec3(-p.xy,p.z):vec3(p.y,-p.x,p.z);}`)
   .replace('#include <beginnormal_vertex>',`vec3 objectNormal=normal,pp=position;
-if(ia.x<15.5){float m=ia.x;vec4 c=vec4(mod(m,2.),mod(floor(m/2.),2.),mod(floor(m/4.),2.),floor(m/8.));vec3 I=ai,D=ad,Nn=normal;if(c.x>.5&&ai.x>0.){D.x=0.;Nn.x=0.;I.x=.5;}if(c.z>.5&&ai.x<0.){D.x=0.;Nn.x=0.;I.x=-.5;}if(c.y>.5&&ai.y>0.){D.y=0.;Nn.y=0.;I.y=.5;}if(c.w>.5&&ai.y<0.){D.y=0.;Nn.y=0.;I.y=-.5;}float l=length(D);pp=I+(l>.01?D/l:vec3(0.))*uRd;l=length(Nn);if(l>.05)objectNormal=Nn/l;}`)
+if(ia.x<15.5){float m=floor(ia.x+.5);vec4 c=vec4(mod(m,2.),mod(floor(m/2.),2.),mod(floor(m/4.),2.),floor(m/8.));vec3 I=ai,D=ad,Nn=normal;if(c.x>.5&&ai.x>0.){D.x=0.;Nn.x=0.;I.x=.5;}if(c.z>.5&&ai.x<0.){D.x=0.;Nn.x=0.;I.x=-.5;}if(c.y>.5&&ai.y>0.){D.y=0.;Nn.y=0.;I.y=.5;}if(c.w>.5&&ai.y<0.){D.y=0.;Nn.y=0.;I.y=-.5;}float l=length(D);pp=I+(l>.01?D/l:vec3(0.))*uRd;l=length(Nn);if(l>.05)objectNormal=Nn/l;}`)
   .replace('#include <begin_vertex>',`vec3 transformed=pp;vP=pp;vA=ia;vI=ib;vNo=ia.x<15.5?rt(objectNormal,ib.z):objectNormal;
 if(ia.x<15.5)vO=rt(pp,ib.z)+vec3(ib.xy,0.);else if(ia.x<16.5)vO=position;else vO=position*vec3(length(instMat()[0].xyz),length(instMat()[1].xyz),length(instMat()[2].xyz))+vec3(ib.xy,0.);`)
   .replace('#include <worldpos_vertex>',`#include <worldpos_vertex>
@@ -111,7 +111,7 @@ const WU={uBg:{value:col('#222')},uCo:{value:col('#fff')},uGr:{value:1},uCw:{val
 // where the stone would land: only its outline
 const GHOST=new T3.ShaderMaterial({transparent:true,depthWrite:false,uniforms:{uC:GU.uC,uA:{value:.8},uT:GU.uT},vertexShader:'attribute vec4 ia,ib;varying vec3 vP,vN;varying vec4 vA;void main(){vP=position;vA=ia;vN=normal;gl_Position=projectionMatrix*modelViewMatrix*instanceMatrix*vec4(position,1.);}',
  fragmentShader:`uniform vec3 uC[9];uniform float uA,uT;varying vec3 vP,vN;varying vec4 vA;
-void main(){if(vN.z<.5)discard;float m=vA.x,d=9.;vec2 p=vP.xy;float r=mod(m,2.),u=mod(floor(m/2.),2.),l=mod(floor(m/4.),2.),b=floor(m/8.);if(r<.5)d=min(d,.5-p.x);if(u<.5)d=min(d,.5-p.y);if(l<.5)d=min(d,.5+p.x);if(b<.5)d=min(d,.5+p.y);int ki=int(vA.y+.5);vec3 k=ki==0?uC[0]:ki==1?uC[1]:ki==2?uC[2]:ki==3?uC[3]:ki==4?uC[4]:ki==5?uC[5]:ki==6?uC[6]:uC[7];
+void main(){if(vN.z<.5)discard;float m=floor(vA.x+.5),d=9.;vec2 p=vP.xy;float r=mod(m,2.),u=mod(floor(m/2.),2.),l=mod(floor(m/4.),2.),b=floor(m/8.);if(r<.5)d=min(d,.5-p.x);if(u<.5)d=min(d,.5-p.y);if(l<.5)d=min(d,.5+p.x);if(b<.5)d=min(d,.5+p.y);int ki=int(vA.y+.5);vec3 k=ki==0?uC[0]:ki==1?uC[1]:ki==2?uC[2]:ki==3?uC[3]:ki==4?uC[4]:ki==5?uC[5]:ki==6?uC[6]:uC[7];
 float e=smoothstep(.095,.075,d)*smoothstep(.02,.035,d);gl_FragColor=vec4(mix(k,vec3(1.),.45),(e*.85+.10)*uA);
 #include <colorspace_fragment>
 }`});
