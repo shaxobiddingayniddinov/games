@@ -3,7 +3,7 @@ Nothing here is sent. `node shot.js` = pictures (`posts.json`), `python3 sheet.p
 After the owner's yes to one post: copy `posts/<f>.json` to `announce/` and `out/<f>.jpg` to `img/` on main; the workflow posts it (channel only).
 
 ## Look
-Cover 1280x720 + dark band (#140c2b) with the sign and one hook in Uzbek and Russian. The colour says what kind of post it is:
+Cover 1280x720 + dark band (#140c2b) with the sign and one hook in English (owner, 2026-12-31: all words on pictures are English; the text under them is Uzbek + Russian). The colour says what kind of post it is:
 new game #ffb81f, update #4fc8ff, question #ff8a1e, challenge #ff5d5d, call a friend #3fe0a0, trick #c5f53a.
 
 ## Text templates (Uzbek first, then Russian, together under 1020 letters)

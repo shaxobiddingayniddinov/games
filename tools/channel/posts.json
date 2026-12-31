@@ -1,8 +1,8 @@
 [
-{"f":"ch-last-van","k":"YANGI O'YIN · НОВАЯ ИГРА","c":"#ffb81f","img":"../../img/last-van.jpg","h":"YUKNI YOQASANMI?","r":"Сожжёшь свой груз?"},
-{"f":"ch-raketka","k":"SIR · ФИШКА","c":"#c5f53a","img":"../../img/raketka.jpg","h":"TELEFONING — RAKETKA","r":"Твой телефон — ракетка"},
-{"f":"ch-black-sector","k":"SAVOL · ВОПРОС","c":"#ff8a1e","img":"../../img/black-sector.jpg","h":"ESHIKMI YOKI CHIROQ?","r":"Дверь или свет?"},
-{"f":"ch-chain-crew","k":"DO'STNI CHAQIR · ЗОВИ ДРУГА","c":"#3fe0a0","img":"art/chain-crew.jpg","h":"BIR ZANJIRDA TO'RT DO'ST","r":"Четверо на одной цепи","title":"CHAIN<br><i>CREW</i>"},
-{"f":"sample-update","k":"YANGILIK · ОБНОВЛЕНИЕ","c":"#4fc8ff","img":"../../img/silk-drift.jpg","h":"TELEFONING — RUL","r":"Твой телефон — руль"},
-{"f":"sample-challenge","k":"BAHS · ВЫЗОВ","c":"#ff5d5d","img":"../../img/podium.jpg","h":"9 SPORT, 1 KUBOK","r":"9 видов спорта, 1 кубок"}
+{"f": "ch-last-van", "k": "NEW GAME", "c": "#ffb81f", "img": "../../img/last-van.jpg", "h": "BURN YOUR CARGO?", "r": "1-4 friends, one steam van"},
+{"f": "ch-raketka", "k": "TRICK", "c": "#c5f53a", "img": "../../img/raketka.jpg", "h": "YOUR PHONE IS THE RACKET", "r": "Play on a computer, swing your phone"},
+{"f": "ch-black-sector", "k": "QUESTION", "c": "#ff8a1e", "img": "../../img/black-sector.jpg", "h": "DOOR OR LIGHTS?", "r": "What goes first?"},
+{"f": "ch-chain-crew", "k": "CALL A FRIEND", "c": "#3fe0a0", "img": "art/chain-crew.jpg", "h": "FOUR FRIENDS, ONE CHAIN", "r": "Who falls first?", "title": "CHAIN<br><i>CREW</i>"},
+{"f": "sample-update", "k": "UPDATE", "c": "#4fc8ff", "img": "../../img/silk-drift.jpg", "h": "YOUR PHONE IS THE WHEEL", "r": "Play on a computer, steer with your phone"},
+{"f": "sample-challenge", "k": "CHALLENGE", "c": "#ff5d5d", "img": "../../img/podium.jpg", "h": "9 SPORTS, 1 CUP", "r": "Show your result in the comments"}
 ]
