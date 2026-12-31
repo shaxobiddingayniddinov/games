@@ -1,0 +1,44 @@
+{
+ "slug": "last-van",
+ "img": "ch-last-van",
+ "emoji": "🚚",
+ "v": 1,
+ "only": "channel",
+ "force": true,
+ "head": "LAST VAN: yukni yoqasanmi?",
+ "tagline": "Orqada bo'ron. Olov so'nyapti, furgon sekinlayapti. Bitta yo'l qoldi: sotmoqchi bo'lgan yukingni pechga tashlash.",
+ "features": [
+  "👥 1-4 do'st bitta eski bug' furgonida",
+  "🗺 6 o'lka, 30 yo'l: cho'l, qor, dengiz",
+  "🐐 Echki yukni yeydi, qarg'a o'g'irlaydi",
+  "❓ Sen birinchi nimani yoqasan? Izohga yoz!"
+ ],
+ "foot": "Bepul, Telegram ichida",
+ "tags": [
+  "lastvan"
+ ],
+ "tr": {
+  "uz": {
+   "head": "LAST VAN: yukni yoqasanmi?",
+   "tagline": "Orqada bo'ron. Olov so'nyapti, furgon sekinlayapti. Bitta yo'l qoldi: sotmoqchi bo'lgan yukingni pechga tashlash.",
+   "features": [
+    "👥 1-4 do'st bitta eski bug' furgonida",
+    "🗺 6 o'lka, 30 yo'l: cho'l, qor, dengiz",
+    "🐐 Echki yukni yeydi, qarg'a o'g'irlaydi",
+    "❓ Sen birinchi nimani yoqasan? Izohga yoz!"
+   ],
+   "foot": "Bepul, Telegram ichida"
+  },
+  "ru": {
+   "head": "LAST VAN: сожжёшь свой груз?",
+   "tagline": "Позади буря. Огонь гаснет, фургон еле ползёт. Остаётся одно: бросить в печь товар, который вёз на продажу.",
+   "features": [
+    "👥 1-4 друга в одном старом паровом фургоне",
+    "🗺 6 краёв, 30 дорог: пустыня, снег, море",
+    "🐐 Козы едят груз, вороны его воруют",
+    "❓ Что сожжёшь первым? Пиши в комментариях!"
+   ],
+   "foot": "Бесплатно, прямо в Telegram"
+  }
+ }
+}
