@@ -1,8 +1,9 @@
 // LAST CARD online: rooms of up to 10 people, joined by a 5-letter code. The rules run here (zarb-engine.js),
 // every phone only sees its own cards. Who drops out is played by a bot and may come back with his token.
-const E = require('./zarb-engine.js');
-const CH = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789', MAX_ROOMS = 300, MAX = 10, TICK = 100, NEXT = 11000;
-const NAMES = ['Leo', 'Emma', 'Max', 'Nora', 'Oscar', 'Mia', 'Hugo', 'Clara', 'Felix', 'Alice'];
+// make() builds the same kind of rooms for another card game (bura.js)
+function make(E, C) {
+const CH = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789', MAX_ROOMS = 300, MAX = C.max, TICK = 100, NEXT = 11000;
+const NAMES = C.names;
 const rooms = new Map(); let conns = 0;
 const send = (ws, o) => { if (ws && ws.readyState === 1) ws.send(typeof o === 'string' ? o : JSON.stringify(o)); };
 const clean = (s, n) => String(s || '').replace(/[<>&"'\\\u0000-\u001f]/g, '').trim().slice(0, n), key = (s, d) => /^[a-z0-9]{1,10}$/.test(String(s || '')) ? String(s) : d;
@@ -11,11 +12,11 @@ const on = r => r.seats.filter(s => s.ws);
 function newCode() { let s; do s = rnd(5); while (rooms.has(s)); return s; }
 function lobby(r) { const seats = r.seats.map(s => ({ pid: s.pid, name: s.name, hero: s.hero, back: s.back, on: s.ws ? 1 : 0, won: s.won, wait: r.T && s.i == null ? 1 : 0 })); for (const s of r.seats) send(s.ws, { t: 'room', code: r.code, you: s.pid, tok: s.tok, host: r.host, state: r.state, seats, o: r.o, bots: r.bots, lv: r.lv, place: r.place }); }
 function close(r, why) { for (const s of r.seats) send(s.ws, { t: 'closed', why }); rooms.delete(r.code); }
-const seatObj = m => ({ name: clean(m.name, 16) || 'Player', hero: key(m.hero, 'jasur'), back: key(m.back, 'ikat') });
+const seatObj = m => ({ name: clean(m.name, 16) || 'Player', hero: key(m.hero, C.hero), back: key(m.back, C.back) });
 function setHost(r) { const own = r.seats.find(s => s.pid === r.owner && s.ws); if (own) r.host = own.pid; else if (!r.seats.some(s => s.pid === r.host && s.ws)) { const o = on(r)[0]; if (o) r.host = o.pid; } }
 function begin(r) {
-  const P = r.seats.filter(s => s.ws).slice(0, MAX); if (!P.length) return; const n = Math.min(MAX, Math.max(2, P.length + r.bots)), hs = E.shuffle(['tulki', 'robo', 'dev', 'malika', 'nova', 'sehr', 'pank', 'soya', 'lola', 'jasur'].filter(h => !P.some(s => s.hero === h)), Math.random), nm = E.shuffle(NAMES.filter(x => !P.some(s => s.name === x)), Math.random);
-  const A = P.map(s => ({ pid: s.pid, name: s.name, hero: s.hero, back: s.back })); for (let i = P.length, k = 0; i < n; i++, k++) A.push({ pid: 0, name: nm[k % nm.length], hero: hs[k % hs.length] || 'robo', back: 'ikat', bot: 1, lv: r.lv }); E.shuffle(A, Math.random);
+  const P = r.seats.filter(s => s.ws).slice(0, E.MAXN ? E.MAXN[r.o.mode] : MAX); if (!P.length) return; const n = Math.min(E.MAXN ? E.MAXN[r.o.mode] : MAX, Math.max(2, P.length + r.bots)), hs = E.shuffle(C.heroes.slice().filter(h => !P.some(s => s.hero === h)), Math.random), nm = E.shuffle(NAMES.filter(x => !P.some(s => s.name === x)), Math.random);
+  const A = P.map(s => ({ pid: s.pid, name: s.name, hero: s.hero, back: s.back })); for (let i = P.length, k = 0; i < n; i++, k++) A.push({ pid: 0, name: nm[k % nm.length], hero: hs[k % hs.length] || C.hero, back: C.back, bot: 1, lv: r.lv }); E.shuffle(A, Math.random);
   r.T = E.create(A.map((a, i) => Object.assign(a, { id: a.pid || -1 - i })), r.o, Math.random() * 4294967296); r.t0 = now(); r.state = 'play'; r.nx = 0; for (const s of r.seats) { const i = r.T.P.findIndex(p => p.pid === s.pid); s.i = i < 0 ? null : i; } E.startRound(r.T); r.fresh = 1; lobby(r); flush(r);
 }
 function flush(r) {
@@ -31,7 +32,7 @@ function attach(ws) {
     let m; try { m = JSON.parse(buf); } catch (e) { return; } if (!m || typeof m !== 'object') return;
     if (m.t === 'ping') return send(ws, { t: 'pong', id: m.id });
     if (!r) {
-      if (m.t === 'create') { if (rooms.size >= MAX_ROOMS) return send(ws, { t: 'err', e: 'busy' }); const q = { code: newCode(), host: 1, owner: 1, next: 2, seats: [], state: 'lobby', o: E.cleanOpts(m.o), bots: 0, lv: 1, place: key(m.place, 'tom'), T: null, seen: now() }; rooms.set(q.code, q); const st = Object.assign({ pid: 1, tok: rnd(12), won: 0, i: null }, seatObj(m)); q.seats.push(st); enter(q, st); }
+      if (m.t === 'create') { if (rooms.size >= MAX_ROOMS) return send(ws, { t: 'err', e: 'busy' }); const q = { code: newCode(), host: 1, owner: 1, next: 2, seats: [], state: 'lobby', o: E.cleanOpts(m.o), bots: 0, lv: 1, place: key(m.place, C.place), T: null, seen: now() }; rooms.set(q.code, q); const st = Object.assign({ pid: 1, tok: rnd(12), won: 0, i: null }, seatObj(m)); q.seats.push(st); enter(q, st); }
       else if (m.t === 'join') {
         const q = rooms.get(clean(m.code, 5).toUpperCase()); if (!q) return send(ws, { t: 'err', e: 'nocode' });
         const old = m.tok && q.seats.find(x => x.tok === m.tok); if (old) { if (old.ws && old.ws !== ws) { const w = old.ws; old.ws = null; send(w, { t: 'closed', why: 'other' }); } Object.assign(old, seatObj(m)); return enter(q, old); }
@@ -62,4 +63,7 @@ setInterval(() => {
   }
 }, TICK).unref();
 function stats() { let players = 0; for (const r of rooms.values()) players += on(r).length; return { rooms: rooms.size, players, conns }; }
-module.exports = { attach, stats };
+return { attach, stats };
+}
+module.exports = make(require('./zarb-engine.js'), { max: 10, hero: 'jasur', back: 'ikat', place: 'tom', names: ['Leo', 'Emma', 'Max', 'Nora', 'Oscar', 'Mia', 'Hugo', 'Clara', 'Felix', 'Alice'], heroes: ['tulki', 'robo', 'dev', 'malika', 'nova', 'sehr', 'pank', 'soya', 'lola', 'jasur'] });
+module.exports.make = make;

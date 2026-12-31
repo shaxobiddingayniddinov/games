@@ -1,0 +1,44 @@
+// ================= THE GAME ON THE SCREEN =================
+const E=window.ZARBE,U={};['hud','plates','stat','tbar','acts','bz','bemo','emo','pick','suitp','pop','feed','duel','spl','info','mode','pausep','bmenu','me'].forEach(i=>U[i]=$(i));
+const G={on:false,v:null,me:0,n:0,T:null,net:false,Q:[],hold:0,P:[],hands:[],my:[],pile:[],deck:[],turn:-1,suit:0,dir:1,pend:null,drawn:0,left:0,full:15,sel:null,ask:null,bomb:null,duel:null,zw:-1,paused:false,clock:0,cfg:null,ph:'',over:null,arm:0,pc:null,dn:0,info:[],cnt:[]};
+const dsp=i=>(i-(G.me<0?0:G.me)+G.n)%G.n,isMe=i=>i===G.me,man=i=>G.P[i]&&G.P[i].man,HP=new T3.Vector3();
+// a point near a player: his head, or my place at the bottom of the screen
+function headOf(i,o){const m=man(i);if(m)return m.head(o||new T3.Vector3());o=o||new T3.Vector3();return o.set(0,.25,TB+.35)}
+const chestOf=(i,o)=>{const m=man(i);if(m)return m.g.localToWorld((o||new T3.Vector3()).set(0,.35,.25));return (o||new T3.Vector3()).set(0,.2,TB+.25)};
+const EUL=(x,y,z)=>new T3.Quaternion().setFromEuler(new T3.Euler(x,y,z)),FUP=(r)=>EUL(-PI/2,0,r||0),FDN=(r)=>EUL(PI/2,0,PI+(r||0)),AX=new T3.Vector3(0,1,0);
+const cellOf=a=>faceCell(a);
+function clearTable(){for(const p of G.P)if(p.man)p.man.kill();CARDS=[];FX.length=0;for(const f of FLY)SC.remove(f.m);FLY.length=0;JOB.length=0;G.P=[];G.hands=[];G.my=[];G.pile=[];G.deck=[];G.Q=[];G.hold=0;G.turn=-1;G.pend=null;G.over=null;G.ask=null;G.sel=null;G.duel=null;G.zw=-1;G.tl=-1;G.pc=null;G.drawn=0;if(G.bm){SC.remove(G.bm);G.bm=null}G.bomb=null;fuseSnd(false);if(G.nxe)G.nxe.remove();G.nxe=null;G.nxs=0;for(const q of G.ice||[])SC.remove(q.m);G.ice=[];U.plates.innerHTML='';U.spl.innerHTML='';hidePick();U.duel.className='';U.info.className='';G.info.length=0;U.pop.innerHTML='';U.feed.innerHTML='';suitU.hot.value=0}
+// v = the first view of the table
+function openTable(v,o){clearTable();G.v=v;G.me=v.me;G.n=v.n;G.on=true;G.net=!!o.net;G.cfg=o;G.paused=false;G.full=v.o.turn;G.dir=v.dir;G.suit=v.suit;G.ph=v.ph;setPlace(o.place,o.cloth);layoutTable(G.n);const B=G.me<0?0:G.me;
+ v.P.forEach((p,i)=>{const d=dsp(i),q={i,nm:p.nm,h:p.h,b:bkCell(p.b),man:null,n:p.n,out:p.out};if(d>0){const s=SEATS[d-1];q.man=new Person(HERO[p.h]?p.h:'robo');q.man.g.position.copy(s.p);q.man.g.quaternion.copy(s.q);q.man.g.scale.setScalar(s.s);q.s=s.s}G.P[i]=q;G.hands[i]=[];
+  if(d>0){const e=document.createElement('div');e.className='pl';e.innerHTML=`<i class="rg"></i><b></b><u>0</u><s></s><em></em>`;e.onclick=()=>tapMan(i);U.plates.appendChild(e);q.el=e;q.cn=e.querySelector('u');q.sb=e.querySelector('em');q.rg=e.querySelector('.rg')}namePl(i)});
+ G.myBack=G.P[B].b;syncAll(v);U.hud.classList.add('on');U.plates.className=G.n>7?'many':'';$('chip').textContent=o.title||'';hudFit();SHD=2;
+ // the cards wait (3 s at most) until everybody sits at the table, then everything is drawn once: nothing stops later
+ const k=G.ldk=(G.ldk||0)+1,ok=()=>{if(G.ldk===k)G.ld=0};G.ld=1;warm3D(Promise.all(G.P.map(q=>q.man&&q.man.wait)),ok)}
+function warm3D(wait,ok){if(!window.PR_prep){ok();return}const m=new T3.Mesh(new T3.BoxGeometry(.01,.01,.01),iceM);SC.add(m);SHD=2;PR_prep({wait,scene:SC,draw:()=>renderFrame(),small:()=>[POST&&POST.s],RD,lang:lang(),name:'LAST CARD',color:'#f2c14e',q:QUAL,setQ:setQ_,done(){SC.remove(m);SHD=2;ok()}})}
+function namePl(i){const q=G.P[i];if(!q||!q.el)return;const p=G.v.P[i];q.el.querySelector('b').textContent=q.nm;q.el.classList.toggle('bot',!!p.bot);q.el.querySelector('s').textContent=G.v.o.rounds>1&&p.won?'★'.repeat(Math.min(3,p.won)):''}
+function swapHero(i,m){const q=G.P[i];if(!q)return;q.nm=m.name;q.h=m.hero;q.b=bkCell(m.back);if(q.man){const o=q.man,n=new Person(HERO[m.hero]?m.hero:'robo');n.g.position.copy(o.g.position);n.g.quaternion.copy(o.g.quaternion);n.g.scale.copy(o.g.scale);o.kill();q.man=n;n.do('wave');for(const c of G.hands[i])c.b=q.b}namePl(i);SHD=2}
+// ---- where cards lie
+const pileQ=()=>FUP((rnd()-.5)*.8);function pileGoal(c,k){return c.to(V1.set(PILE.x+(rnd()-.5)*.07,.006+k*.0052*1.05,PILE.z+(rnd()-.5)*.07).clone(),pileQ(),CSC)}
+// the top card of the pile leans to me: easy to read from a low camera
+const TLQ=new T3.Quaternion().setFromAxisAngle(new T3.Vector3(1,0,0),.42);
+function pileLook(){const t=G.pile[G.pile.length-1]||null;if(t===G.pt)return;const o=G.pt;G.pt=t;if(o&&G.pile.includes(o)){o.gp.y=.006+G.pile.indexOf(o)*.0054;o.gq.copy(pileQ())}if(t){t.gq.copy(FUP((rnd()-.5)*.34)).premultiply(TLQ);t.gp.set(PILE.x,.02+G.pile.length*.0054+CH_*CSC*.5*Math.sin(.42),PILE.z)}}
+function deckLook(n){G.dn=n;const k=Math.min(16,Math.ceil(n/6));while(G.deck.length<k){const c=new Card(null,G.myBack);c.sh=G.deck.length<1?1:0;const j=G.deck.length;c.to(V1.set(DECK.x+(rnd()-.5)*.012,.006+j*.0085,DECK.z+(rnd()-.5)*.012).clone(),FDN((rnd()-.5)*.05),CSC).snap();G.deck.push(c)}while(G.deck.length>k)dropCard(G.deck.pop())}
+const deckTop=o=>(o||new T3.Vector3()).set(DECK.x,.02+G.deck.length*.0085,DECK.z);
+function newBack(i){const c=new Card(null,G.P[i].b);deckTop(c.p);c.q.copy(FDN());c.s=CSC;c.sh=1;return c}
+// put everything as the view says, without animation when `hard`
+function syncAll(v){for(const c of G.my)dropCard(c);G.my=[];for(const h of G.hands)for(const c of h)dropCard(c);G.hands=G.P.map(()=>[]);for(const c of G.pile)dropCard(c);G.pile=[];deckLook(v.dn);if(v.top){const c=new Card(cellOf(v.top),G.myBack);c.sh=1;pileGoal(c,0).snap();G.pile.push(c)}if(v.ph!=='deal'||v.hand.length||G.forceHands){v.P.forEach((p,i)=>{if(isMe(i))return;for(let k=0;k<p.n;k++){const c=newBack(i);G.hands[i].push(c)}});for(const a of v.hand)addMine(a,true)}setSuit(v.suit,true);setDir(v.dir,true);bombTo(v.bomb?v.bomb.p:-1,true);counts(v);applyV(v)}
+function counts(v){v.P.forEach((p,i)=>{G.P[i].n=p.n;G.P[i].out=p.out})}
+function addMine(a,snap){const c=new Card(cellOf(a),G.myBack);c.id=a[0];c.a=a;c.own=1;if(!snap){deckTop(c.p);c.q.copy(FDN());c.s=CSC;c.toLoc()}else{c.loc=1;c.p.set(0,-HAND.hh*1.6,-1);c.s=HAND.s}G.my.push(c);sortMine();return c}
+const KO={num:0,stop:1,turn:2,two:3,clear:4,gift:5,bolt:6,bomb:7,duel:8,mirror:9,any:10,storm:11,four:12,six:13,ten:14};function sortMine(){G.my.sort((x,y)=>{const a=x.a,b=y.a,wa=E.WILD[a[1]]?9:a[2],wb=E.WILD[b[1]]?9:b[2];return wa-wb||KO[a[1]]-KO[b[1]]||a[3]-b[3]||a[0]-b[0]})}
+// may I put this card now (the same rule as in the engine)
+function canPlay(a){const v=G.v;if(!v||G.turn!==G.me||G.ph!=='play'||!G.top)return false;if(G.drawn&&a[0]!==G.drawn)return false;const k=a[1],t=G.top;if(G.pend){if(k==='mirror')return true;return!!(v.o.stack&&E.DRAW[k]&&E.DRAW[k]>=G.pend.k)}if(E.WILD[k]||a[2]===G.suit)return true;return k===t[1]&&(k!=='num'||a[3]===t[3])}
+const canJump=a=>G.v&&G.v.o.jump&&G.me>=0&&G.ph==='play'&&!G.pend&&G.turn!==G.me&&G.top&&!E.WILD[a[1]]&&a[1]===G.top[1]&&a[2]===G.top[2]&&a[3]===G.top[3];
+const myTurn=()=>G.on&&G.turn===G.me&&G.ph==='play'&&!G.Q.length&&G.hold<=0&&!G.over;
+// ---- my fan, in the space of the camera. rows when there are many cards
+const HQ=new T3.Quaternion(),HE=new T3.Euler();
+function layHand(){const n=G.my.length;if(!n)return;const s0=HAND.s,W=HAND.hw*2*(HAND.port?.97:Math.min(.62,.99)),per=HAND.port?9:15,rows=Math.min(4,Math.ceil(n/per)),pr=Math.ceil(n/rows),s=s0*(rows>2?.8:rows>1?.9:1),cw=CW*s,ch=CH_*s,mine=myTurn(),el=HAND.port?.6:.34;let i=0;G.rows=rows;
+ for(let r=rows-1;r>=0;r--){const m=r===0?n-pr*(rows-1):pr,sp=Math.min(cw*(HAND.port?.8:.86),m>1?(W-cw)/(m-1):0);for(let k=0;k<m;k++,i++){const c=G.my[i];if(!c)break;c.row=r;c.ix=i;if(c.fl&&c.fl.keep)continue;const x=k-(m-1)/2,ok=mine&&canPlay(c.a)||canJump(c.a),sel=G.sel===c,pd=G.pc===c;let y=-HAND.hh+ch*el+r*ch*.44-x*x*sp*sp*(HAND.port?.16:.2)*(1/s0)*.2+(ok?ch*.09:0)+(sel?ch*.2:0),z=-1+k*.0032-r*.05+(sel?.06:0);let px=x*sp;if(G.sel&&!sel&&G.sel.row===r)px+=clamp(c.ix-G.sel.ix,-1,1)*Math.max(0,cw*.52-sp)*Math.exp(-(abs(c.ix-G.sel.ix)-1)*.8);HE.set(-.06,0,-x*sp*(HAND.port?.22:.13)/(s0*2));HQ.setFromEuler(HE);let ss=s*(sel?1.16:1);if(pd){y=.02;px=0;z=-1.3;ss=s;HQ.identity()}if(G.drag&&sel){px=G.drag.x;y=G.drag.y;z=-.93}c.gp.set(px,y,z);c.gq.copy(HQ);c.gs=ss;c.k=sel||pd?22:13;c.dg=mine&&!ok&&!pd?1:0;c.gg=ok&&!pd?(G.drawn===c.id?1:.55+.25*sin(rt*5)):0}}}
+// ---- fans of the others
+const AX_=new T3.Vector3(1,0,0);function fanIt(m,h,open){const n=h.length,sc=m.g.scale.x,vis=Math.min(n,13);if(!n)return;m.grip(HP);const sp=Math.min(.23,1.35/vis),wd=Math.min(.085,.46/vis);for(let i=0;i<n;i++){const c=h[i];if(c.fl&&c.fl.keep)continue;c.hid=i>=vis&&!c.fl;const k=Math.min(i,vis-1)-(vis-1)/2;HE.set(-.28,open?PI:0,-k*sp*(open?-1:1));c.gq.setFromEuler(HE).premultiply(m.g.quaternion);c.gp.copy(V1.set(k*wd*(open?-1:1),-abs(k*k)*.0035*(13/Math.max(vis,6)),i*.0058).applyAxisAngle(AX_,-.28).add(V2.set(0,.12,.03+(open?.08:0))).multiplyScalar(sc).applyQuaternion(m.g.quaternion)).add(HP);c.gs=.46*sc;c.k=20}}
+function layMen(){for(const q of G.P)if(q.man)fanIt(q.man,G.hands[q.i],!!G.over)}
