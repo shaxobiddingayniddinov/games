@@ -452,13 +452,13 @@ async function onMessage(env, m) {
   if ((c === '/vip' || c === '/vipoff' || c === '/viplist') && isAdmin(env, uid) && env.STATS) return vipAdmin(env, m, c, text);
   if ((c === '/tanga' || c === '/give') && isAdmin(env, uid) && env.STATS) return giveAdmin(env, m, text);
   if (c === '/ochir' && isAdmin(env, uid) && env.STATS) return unpost(env, m, text);
-  if (c === '/kanal' && isAdmin(env, uid) && env.CHANNEL) { // put one game's post into the channel only: /kanal last-van
+  if ((c === '/kanal' || c === '/tuzat') && isAdmin(env, uid) && env.CHANNEL) { // put one game's post into the channel only: /kanal last-van
     const slug = (text.split(/\s+/)[1] || '').toLowerCase(), say = x => api(env, 'sendMessage', { chat_id: m.chat.id, parse_mode: 'HTML', text: x });
     if (!/^[a-z0-9-]{2,40}$/.test(slug)) return say("📢 Kanalga post: <code>/kanal last-van</code>\nO'chirish: <code>/ochir last-van</code>");
     const a = await fetch(APP + 'announce/' + slug + '.json?t=' + Date.now()).then(r => r.ok ? r.json() : null).catch(() => null);
     if (!a) return say("Bunday post fayli topilmadi: " + esc(slug));
-    const r = await announce(env, Object.assign(a, { only: 'channel', force: 1 }), '');
-    return say(r.channel ? `✅ Kanalga chiqdi: ${chan(env)}` : '❌ Chiqmadi: ' + esc(r.channelError || r.error || ''));
+    const r = await announce(env, Object.assign(a, { only: 'channel', force: 1, edit: c === '/tuzat' }), '');
+    return say(r.channel ? (c === '/tuzat' ? '✅ Post tuzatildi: ' : '✅ Kanalga chiqdi: ') + chan(env) : '❌ Chiqmadi: ' + esc(r.channelError || r.error || ''));
   }
   if (c === '/stats' && isAdmin(env, uid)) return api(env, 'sendMessage', { chat_id: m.chat.id, text: await stats(env), parse_mode: 'HTML' });
   if (c === '/notify' && isAdmin(env, uid) && env.STATS) { // new-subscriber alerts on/off
@@ -705,11 +705,15 @@ async function announce(env, a, cursor) {
   const only = a.only || '', done = env.STATS && !cursor && !a.force && await env.STATS.get('a:' + slug);
   let cp = env.CHANNEL && env.STATS ? +(await env.STATS.get('cp:' + slug) || 0) : 0; // number of the channel post
   if (!cursor && env.CHANNEL && only !== 'bot' && !done && (!cp || a.force)) {
-    const kb = { inline_keyboard: [[{ text: "▶️ O'YNASH · ИГРАТЬ", url: `https://t.me/${BOT}?start=g_${slug}` }]] };
-    const two = a.tr && a.tr.uz && a.tr.ru, tail = '\n\n💬 Fikringizni yozing · Пишите, как вам игра\n' + tags;
+    // no button under a channel post: Telegram then hides the comments; the play link stands in the text
+    const two = a.tr && a.tr.uz && a.tr.ru, tail = `\n\n🎮 <b><a href="https://t.me/${BOT}?start=g_${slug}">O'YNASH · ИГРАТЬ</a></b>` + '\n\n💬 Fikringizni yozing · Пишите, как вам игра\n' + tags;
     let cap = (two ? '🇺🇿 ' + text('uz') + '\n\n🇷🇺 ' + text('ru') : body) + tail;
     if (cap.replace(/<[^>]+>/g, '').length > 1020) cap = text('uz') + tail; // Telegram: a caption has at most 1024 letters
-    const r = await send(chan(env), cap, kb, only !== 'channel');
+    if (a.edit) { // mend the post that is out already
+      const e = cp ? await api(env, 'editMessageCaption', { chat_id: chan(env), message_id: cp, caption: cap, parse_mode: 'HTML' }) : { description: 'no post' };
+      return { ok: !!e.ok, channel: !!e.ok, channelError: e.ok ? undefined : e.description };
+    }
+    const r = await send(chan(env), cap, undefined, only !== 'channel');
     out.channel = !!r.ok; if (!r.ok) out.channelError = r.description || 'error';
     if (r.ok && r.result && r.result.message_id && env.STATS) { cp = r.result.message_id; await env.STATS.put('cp:' + slug, String(cp)); await env.STATS.put('m:' + slug + ':channel', JSON.stringify([[chan(env), cp]]), { expirationTtl: 172800 }); }
   }
