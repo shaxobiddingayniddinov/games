@@ -12,7 +12,7 @@ const APP = 'https://shaxobiddingayniddinov.github.io/games/';
 const WELCOME_IMG = APP + 'img/welcome.jpg';
 
 const FEATURED = [
-  ['🔮', 'Midnight Marbles', 'midnight-marbles/'], ['🥾', 'Leapjack', 'leapjack/'],
+  ['🏎️', 'Tumble Karts', 'tumble-karts/'], ['🔮', 'Midnight Marbles', 'midnight-marbles/'], ['🥾', 'Leapjack', 'leapjack/'],
   ['🐐', 'Bura Club', 'bura/'],
   ['🏹', 'Farshot', 'farshot/'],
   ['🧊', 'Dropstone', 'dropstone/'],
@@ -28,7 +28,7 @@ const FEATURED = [
   ['🏃', 'Obby Rush', 'obby-rush/'], ['🐍', 'Coil Clash', 'snake-arena/'],
   ['🧟', 'Zombie Lane', 'zombie-lane/']
 ];
-const ALL = ['arena-blitz','army-clash','bazaar-motors','black-sector','block-burst','bounce-brawl','bura','combo-climb','feather-dash','hexa-pop','gobble-hole','horde-hero','jelly-brigade','last-van','leapjack','mafia','maze-clash','melody-tap','merge-pets','midnight-marbles','mind-flip','neon-pulse','chain-crew','dark-deck','dropstone','fakers','farshot','silk-drift','dune-drop','gota','sand-shuttle','toy-siege','obby-rush','penguin-plunge','pocket-tycoon','podium','raccoon-rise','raketka','rebound-fc','riftbow','snake-arena','stick-archer','stick-swing', 'storm-drop','terra-conquest','timber-blocks','tower-stack','turf-rush','wobble-royale','zarb','zombie-lane'];
+const ALL = ['arena-blitz','army-clash','bazaar-motors','black-sector','block-burst','bounce-brawl','bura','combo-climb','feather-dash','hexa-pop','gobble-hole','horde-hero','jelly-brigade','last-van','leapjack','mafia','maze-clash','melody-tap','merge-pets','midnight-marbles','mind-flip','neon-pulse','chain-crew','dark-deck','dropstone','fakers','farshot','silk-drift','dune-drop','gota','sand-shuttle','toy-siege','tumble-karts','obby-rush','penguin-plunge','pocket-tycoon','podium','raccoon-rise','raketka','rebound-fc','riftbow','snake-arena','stick-archer','stick-swing', 'storm-drop','terra-conquest','timber-blocks','tower-stack','turf-rush','wobble-royale','zarb','zombie-lane'];
 
 // ---------------- texts ----------------
 const L = {
@@ -414,6 +414,12 @@ async function onMessage(env, m) {
       await track(env, m.from, 'mm_invite');
       const code = mm[1].toUpperCase();
       return api(env, 'sendMessage', { chat_id: m.chat.id, text: `🔮 <b>MIDNIGHT MARBLES</b>\n\nRoom / Xona: <code>${code}</code> 👇`, parse_mode: 'HTML', reply_markup: { inline_keyboard: [[{ text: t.play, web_app: { url: APP + 'midnight-marbles/?room=' + code } }]] } });
+    }
+    const tk = /^tk_([A-Za-z0-9]{5})$/.exec(p);
+    if (tk) { // friend invite to a Tumble Karts race (2-8 people)
+      await track(env, m.from, 'tk_invite');
+      const code = tk[1].toUpperCase();
+      return api(env, 'sendMessage', { chat_id: m.chat.id, text: `🏎️ <b>TUMBLE KARTS</b>\n\nRoom / Xona: <code>${code}</code> 👇`, parse_mode: 'HTML', reply_markup: { inline_keyboard: [[{ text: t.play, web_app: { url: APP + 'tumble-karts/?room=' + code } }]] } });
     }
     const br = /^br_([A-Za-z0-9]{5})$/.exec(p);
     if (br) { // friend invite to a Bura Club table (2-6 people)
