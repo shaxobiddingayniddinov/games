@@ -12,21 +12,16 @@ const APP = 'https://shaxobiddingayniddinov.github.io/games/';
 const WELCOME_IMG = APP + 'img/welcome.jpg';
 
 const FEATURED = [
-  ['🏎️', 'Tumble Karts', 'tumble-karts/'], ['🔮', 'Midnight Marbles', 'midnight-marbles/'], ['🥾', 'Leapjack', 'leapjack/'],
-  ['🐐', 'Bura Club', 'bura/'],
-  ['🏹', 'Farshot', 'farshot/'],
-  ['🧊', 'Dropstone', 'dropstone/'],
-  ['🚗', 'Bazaar Motors', 'bazaar-motors/'],
-  ['🚚', 'Last Van', 'last-van/'],
-  ['🏓', 'Racket Rush', 'raketka/'], ['🎯', 'Black Sector', 'black-sector/'],
-  ['🏅', 'Podium', 'podium/'], ['🃏', 'Last Card', 'zarb/'], ['🏎', 'Silk Drift', 'silk-drift/'], ['🎭', 'Fakers', 'fakers/'], ['🔦', 'Dark Deck', 'dark-deck/'], ['⛓', 'Chain Crew', 'chain-crew/'],
-  ['⚽', 'Rebound FC', 'rebound-fc/'], ['🏹', 'Stick Archer', 'stick-archer/'],
-  ['👑', 'Warcrown', 'gota/'], ['🧸', 'Toy Siege', 'toy-siege/'],
-  ['🎹', 'Melody Tap', 'melody-tap/'], ['🗺', 'Turf Rush', 'turf-rush/'],
-  ['⚡', 'Neon Pulse', 'neon-pulse/'], ['🧱', 'Maze Clash', 'maze-clash/'],
-  ['🐦', 'Feather Dash', 'feather-dash/'], ['🧠', 'Mind Flip', 'mind-flip/'],
-  ['🏃', 'Obby Rush', 'obby-rush/'], ['🐍', 'Coil Clash', 'snake-arena/'],
-  ['🧟', 'Zombie Lane', 'zombie-lane/']
+  ['🚗', 'Bazaar Motors', 'bazaar-motors/'], ['🚚', 'Last Van', 'last-van/'], ['🏓', 'Racket Rush', 'raketka/'],
+  ['🎯', 'Black Sector', 'black-sector/'], ['🏅', 'Podium', 'podium/'], ['🃏', 'Last Card', 'zarb/'],
+  ['🏎', 'Silk Drift', 'silk-drift/'], ['🎭', 'Fakers', 'fakers/'], ['🔦', 'Dark Deck', 'dark-deck/'],
+  ['⛓', 'Chain Crew', 'chain-crew/'], ['⚽', 'Rebound FC', 'rebound-fc/'], ['🏎️', 'Tumble Karts', 'tumble-karts/'],
+  ['🔮', 'Midnight Marbles', 'midnight-marbles/'], ['🥾', 'Leapjack', 'leapjack/'], ['🐐', 'Bura Club', 'bura/'],
+  ['🏹', 'Farshot', 'farshot/'], ['🧊', 'Dropstone', 'dropstone/'], ['🏹', 'Stick Archer', 'stick-archer/'],
+  ['👑', 'Warcrown', 'gota/'], ['🧸', 'Toy Siege', 'toy-siege/'], ['🎹', 'Melody Tap', 'melody-tap/'],
+  ['🗺', 'Turf Rush', 'turf-rush/'], ['⚡', 'Neon Pulse', 'neon-pulse/'], ['🧱', 'Maze Clash', 'maze-clash/'],
+  ['🐦', 'Feather Dash', 'feather-dash/'], ['🧠', 'Mind Flip', 'mind-flip/'], ['🏃', 'Obby Rush', 'obby-rush/'],
+  ['🐍', 'Coil Clash', 'snake-arena/'], ['🧟', 'Zombie Lane', 'zombie-lane/']
 ];
 const ALL = ['arena-blitz','army-clash','bazaar-motors','black-sector','block-burst','bounce-brawl','bura','combo-climb','feather-dash','hexa-pop','gobble-hole','horde-hero','jelly-brigade','last-van','leapjack','mafia','maze-clash','melody-tap','merge-pets','midnight-marbles','mind-flip','neon-pulse','chain-crew','dark-deck','dropstone','fakers','farshot','silk-drift','dune-drop','gota','sand-shuttle','toy-siege','tumble-karts','obby-rush','penguin-plunge','pocket-tycoon','podium','raccoon-rise','raketka','rebound-fc','riftbow','snake-arena','stick-archer','stick-swing', 'storm-drop','terra-conquest','timber-blocks','tower-stack','turf-rush','wobble-royale','zarb','zombie-lane'];
 
@@ -162,7 +157,7 @@ async function secretFor(env) {
   const d = await crypto.subtle.digest('SHA-256', new TextEncoder().encode('playrush:' + env.BOT_TOKEN));
   return [...new Uint8Array(d)].slice(0, 20).map(b => b.toString(16).padStart(2, '0')).join('');
 }
-const APP_V = '20261230'; // bump to make phones load a fresh copy of the hub (Telegram caches the page)
+const APP_V = '20270101'; // bump to make phones load a fresh copy of the hub (Telegram caches the page)
 function appUrl(path, params) {
   const q = new URLSearchParams(Object.assign({}, params || {}, path ? {} : { v: APP_V })).toString();
   return APP + (path || '') + (q ? '?' + q : '');
