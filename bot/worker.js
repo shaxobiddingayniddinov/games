@@ -12,16 +12,16 @@ const APP = 'https://shaxobiddingayniddinov.github.io/games/';
 const WELCOME_IMG = APP + 'img/welcome.jpg';
 
 const FEATURED = [
-  ['🚗', 'Bazaar Motors', 'bazaar-motors/'], ['🚚', 'Last Van', 'last-van/'], ['🏓', 'Racket Rush', 'raketka/'],
-  ['🎯', 'Black Sector', 'black-sector/'], ['🏅', 'Podium', 'podium/'], ['🃏', 'Last Card', 'zarb/'],
-  ['🏎', 'Silk Drift', 'silk-drift/'], ['🎭', 'Fakers', 'fakers/'], ['🔦', 'Dark Deck', 'dark-deck/'],
-  ['⛓', 'Chain Crew', 'chain-crew/'], ['⚽', 'Rebound FC', 'rebound-fc/'], ['🏎️', 'Tumble Karts', 'tumble-karts/'],
-  ['🔮', 'Midnight Marbles', 'midnight-marbles/'], ['🥾', 'Leapjack', 'leapjack/'], ['🐐', 'Bura Club', 'bura/'],
-  ['🏹', 'Farshot', 'farshot/'], ['🧊', 'Dropstone', 'dropstone/'], ['🏹', 'Stick Archer', 'stick-archer/'],
-  ['👑', 'Warcrown', 'gota/'], ['🧸', 'Toy Siege', 'toy-siege/'], ['🎹', 'Melody Tap', 'melody-tap/'],
-  ['🗺', 'Turf Rush', 'turf-rush/'], ['⚡', 'Neon Pulse', 'neon-pulse/'], ['🧱', 'Maze Clash', 'maze-clash/'],
-  ['🐦', 'Feather Dash', 'feather-dash/'], ['🧠', 'Mind Flip', 'mind-flip/'], ['🏃', 'Obby Rush', 'obby-rush/'],
-  ['🐍', 'Coil Clash', 'snake-arena/'], ['🧟', 'Zombie Lane', 'zombie-lane/']
+  ['🚚', 'Last Van', 'last-van/'], ['🏎', 'Silk Drift', 'silk-drift/'], ['🎯', 'Black Sector', 'black-sector/'],
+  ['🚗', 'Bazaar Motors', 'bazaar-motors/'], ['🏓', 'Racket Rush', 'raketka/'], ['🌌', 'Riftbow', 'riftbow/'],
+  ['🏅', 'Podium', 'podium/'], ['🔦', 'Dark Deck', 'dark-deck/'], ['⛓', 'Chain Crew', 'chain-crew/'],
+  ['⚽', 'Rebound FC', 'rebound-fc/'], ['🃏', 'Last Card', 'zarb/'], ['🎭', 'Fakers', 'fakers/'],
+  ['🏎️', 'Tumble Karts', 'tumble-karts/'], ['🔮', 'Midnight Marbles', 'midnight-marbles/'], ['🥾', 'Leapjack', 'leapjack/'],
+  ['🐐', 'Bura Club', 'bura/'], ['🏹', 'Farshot', 'farshot/'], ['🧊', 'Dropstone', 'dropstone/'],
+  ['🏹', 'Stick Archer', 'stick-archer/'], ['👑', 'Warcrown', 'gota/'], ['🧸', 'Toy Siege', 'toy-siege/'],
+  ['🎹', 'Melody Tap', 'melody-tap/'], ['🗺', 'Turf Rush', 'turf-rush/'], ['⚡', 'Neon Pulse', 'neon-pulse/'],
+  ['🧱', 'Maze Clash', 'maze-clash/'], ['🐦', 'Feather Dash', 'feather-dash/'], ['🧠', 'Mind Flip', 'mind-flip/'],
+  ['🏃', 'Obby Rush', 'obby-rush/'], ['🐍', 'Coil Clash', 'snake-arena/'], ['🧟', 'Zombie Lane', 'zombie-lane/']
 ];
 const ALL = ['arena-blitz','army-clash','bazaar-motors','black-sector','block-burst','bounce-brawl','bura','combo-climb','feather-dash','hexa-pop','gobble-hole','horde-hero','jelly-brigade','last-van','leapjack','mafia','maze-clash','melody-tap','merge-pets','midnight-marbles','mind-flip','neon-pulse','chain-crew','dark-deck','dropstone','fakers','farshot','silk-drift','dune-drop','gota','sand-shuttle','toy-siege','tumble-karts','obby-rush','penguin-plunge','pocket-tycoon','podium','raccoon-rise','raketka','rebound-fc','riftbow','snake-arena','stick-archer','stick-swing', 'storm-drop','terra-conquest','timber-blocks','tower-stack','turf-rush','wobble-royale','zarb','zombie-lane'];
 
