@@ -81,6 +81,10 @@
     { id: 'bc_match', game: 'bura', ev: 'match', goal: 2, text: 'Win 2 matches in Bura Club', reward: 120 },
     { id: 'bc_beat', game: 'bura', ev: 'beat', goal: 10, text: 'Beat cards 10 times in Bura Club', reward: 100 },
     { id: 'bc_online', game: 'bura', ev: 'online', goal: 1, text: 'Play a match with a friend in Bura Club', reward: 150 },
+    { id: 'tk_event', game: 'tumble-karts', ev: 'event', goal: 2, text: 'Finish 2 races in Tumble Karts', reward: 120 },
+    { id: 'tk_hit', game: 'tumble-karts', ev: 'hit', goal: 5, text: 'Hit 5 rivals in Tumble Karts', reward: 100 },
+    { id: 'tk_drift', game: 'tumble-karts', ev: 'drift', goal: 10, text: 'Make 10 drift turbos in Tumble Karts', reward: 100 },
+    { id: 'tk_win', game: 'tumble-karts', ev: 'win', goal: 1, text: 'Win a race in Tumble Karts', reward: 150 },
     { id: 'mm_level', game: 'midnight-marbles', ev: 'level', goal: 2, text: 'Finish 2 levels in Midnight Marbles', reward: 120 },
     { id: 'mm_pop', game: 'midnight-marbles', ev: 'pop', goal: 120, text: 'Burst 120 marbles in Midnight Marbles', reward: 100 },
     { id: 'mm_combo', game: 'midnight-marbles', ev: 'combo', goal: 5, text: 'Make 5 chains in Midnight Marbles', reward: 120 },
@@ -311,7 +315,7 @@
   var m = /\/([a-z0-9-]+)\/(?:index\.html)?$/.exec(location.pathname), slug = m ? m[1] : '';
   if (!slug || slug === 'games') return;
   // these have their own layout for a phone held sideways
-  var OWN = { 'fakers': 1, 'podium': 1, 'zarb': 1, 'gota': 1, 'silk-drift': 1, 'dark-deck': 1, 'rebound-fc': 1, 'riftbow': 1, 'black-sector': 1, 'last-van': 1, 'raketka': 1, 'bazaar-motors': 1, 'dropstone': 1, 'farshot': 1, 'bura': 1, 'leapjack': 1, 'midnight-marbles': 1 }[slug], css = null;
+  var OWN = { 'fakers': 1, 'podium': 1, 'zarb': 1, 'gota': 1, 'silk-drift': 1, 'dark-deck': 1, 'rebound-fc': 1, 'riftbow': 1, 'black-sector': 1, 'last-van': 1, 'raketka': 1, 'bazaar-motors': 1, 'dropstone': 1, 'farshot': 1, 'bura': 1, 'leapjack': 1, 'midnight-marbles': 1, 'tumble-karts': 1 }[slug], css = null;
   var UP = { 'block-burst': 1, 'hexa-pop': 1, 'timber-blocks': 1, 'dune-drop': 1, 'sand-shuttle': 1, 'melody-tap': 1, 'merge-pets': 1, 'maze-clash': 1, 'jelly-brigade': 1, 'toy-siege': 1, 'mafia': 1 }[slug];
   var touch = 'ontouchstart' in window || navigator.maxTouchPoints > 0, box = null, skip = false, last = '';
   function side() { return touch && innerWidth > innerHeight && innerHeight < 500; }
