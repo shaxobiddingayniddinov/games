@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head>
+<html lang="en" data-hub="20270102"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Play Rush</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
@@ -81,6 +81,22 @@ header .pr-coin{cursor:pointer;padding-right:6px}header .pr-coin:after{content:"
 .mi .rw{font-size:12px;color:var(--gold);white-space:nowrap}
 .mi button{border:0;border-radius:10px;padding:8px 12px;background:var(--gold);color:#17130a;font:800 13px system-ui}
 .mi.dn{opacity:.5}
+.sb{position:sticky;top:var(--pr-top,0px);z-index:6;margin:-6px -16px 0;padding:6px 16px 8px}.sb:before{content:"";position:absolute;inset:0 0 -6px;background:linear-gradient(180deg,rgba(11,13,18,.97) 74%,rgba(11,13,18,0));opacity:0;transition:opacity .15s;pointer-events:none}.sb.st:before{opacity:1}
+.sb label{position:relative;display:flex;align-items:center;height:48px;border-radius:16px;background:#1b1f2a;border:1px solid rgba(255,255,255,.14);transition:border-color .15s,box-shadow .15s;cursor:text}
+.sb label:focus-within{border-color:var(--gold);box-shadow:0 0 0 3px rgba(224,180,92,.18)}
+.sb label>svg{flex:none;width:20px;height:20px;margin:0 10px 0 14px;color:var(--gold)}
+.sb input{flex:1;min-width:0;height:100%;padding:0;border:0;outline:0;background:none;color:var(--ink);font:600 16px system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;-webkit-appearance:none;appearance:none}
+.sb input::placeholder{color:#9aa1b1;opacity:1}.sb input::-webkit-search-cancel-button{display:none}
+.sb button{flex:none;width:48px;height:48px;border:0;background:none;color:var(--ink);display:grid;place-items:center;padding:0;cursor:pointer;visibility:hidden}
+.sb button svg{width:26px;height:26px;padding:7px;border-radius:50%;background:rgba(255,255,255,.14)}.sb button.on{visibility:visible}
+.chips{display:flex;gap:8px;overflow-x:auto;margin:2px -16px 14px;padding:0 16px 2px;scrollbar-width:none}.chips::-webkit-scrollbar{display:none}
+.chips button{flex:none;height:40px;padding:0 14px 0 11px;border-radius:99px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:700 14px system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;white-space:nowrap;cursor:pointer;transition:transform .12s,background .15s}
+.chips button:active{transform:scale(.95)}.chips button.on{background:var(--gold);border-color:var(--gold);color:#17130a}
+@media (min-width:600px){.chips{flex-wrap:wrap;margin:2px 0 14px;padding:0}}
+#res{display:none}body.srch #res{display:block}body.srch #home{display:none}
+#res h2{margin-top:6px}#res .none{margin:6px 0 20px;padding:18px 16px;border-radius:18px;background:var(--card);border:1px solid var(--line);color:#c4c9d4;font-size:14px;text-align:center}#res .none b{display:block;margin-bottom:4px;color:var(--ink);font-size:17px;overflow-wrap:anywhere}
+#res.pop .card{animation:rs .22s ease-out both}@keyframes rs{from{opacity:0;transform:translateY(8px)}}
+@media (prefers-reduced-motion:reduce){#res.pop .card{animation:none}}
 </style></head>
 <body><div id="intro"><button class="skip" id="skip">Skip</button>
 <div class="slides">
@@ -92,6 +108,10 @@ header .pr-coin{cursor:pointer;padding-right:6px}header .pr-coin:after{content:"
 <button id="next">Next</button></div>
 <div class="wrap">
 <header><div class="brand">Play <i>Rush</i></div><div class="hr"><div class="hi" id="hi"></div><span class="pr-coin" data-coins>0</span></div></header>
+<div class="sb"><label><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg><input id="q" type="search" enterkeyhint="search" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" maxlength="40"><button type="button" id="qx"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M2 2l8 8M10 2l-8 8"/></svg></button></label></div>
+<div class="chips" id="chips"></div>
+<div id="res" aria-live="polite"></div>
+<div id="home">
 <div class="daily" id="daily"></div>
 <button class="inv" id="inv"><span class="ii">👥</span><span class="it"><b>Invite friends</b><small>+500 coins for you for every friend · they get +200</small></span><span class="ib">Invite</span></button>
 <h2>Daily missions</h2><div class="mis" id="mis"></div>
@@ -105,11 +125,11 @@ header .pr-coin{cursor:pointer;padding-right:6px}header .pr-coin:after{content:"
 <a class="card" href="last-van/"><div class="pic"><img src="img/last-van.jpg?v=3" alt=""><span class="badge hot">NEW</span><span class="badge">1-4 FRIENDS</span></div>
 <div class="body"><div><div class="t">Last Van</div><div class="d">30 roads, 6 lands · drive, trade, feed the fire · 1-4 friends</div></div><span class="go"><svg viewBox="0 0 14 14"><path d="M3 1l10 6-10 6z" fill="currentColor"/></svg>Play</span></div></a>
 <a class="card" href="silk-drift/"><div class="pic"><img src="img/silk-drift.jpg" alt=""><span class="badge hot">NEW</span><span class="badge">3D RACING 2-10</span></div>
-<div class="body"><div><div class="t">Silk Drift</div><div class="d">Drift and race with friends. 9 cars, 5 roads, rain and snow</div></div><span class="go"><svg viewBox="0 0 14 14"><path d="M3 1l10 6-10 6z" fill="currentColor"/></svg>Play</span></div></a>
+<div class="body"><div><div class="t">Silk Drift</div><div class="d">Drift and race with friends. 22 cars, 7 roads, rain and snow</div></div><span class="go"><svg viewBox="0 0 14 14"><path d="M3 1l10 6-10 6z" fill="currentColor"/></svg>Play</span></div></a>
 <a class="card" href="black-sector/"><div class="pic"><img src="img/black-sector.jpg?v=2" alt=""><span class="badge hot">NEW</span><span class="badge">5v5 ONLINE</span></div>
 <div class="body"><div><div class="t">Black Sector</div><div class="d">5v5 raid on a bank · online with friends or with bots</div></div><span class="go"><svg viewBox="0 0 14 14"><path d="M3 1l10 6-10 6z" fill="currentColor"/></svg>Play</span></div></a>
 <a class="card" href="bazaar-motors/"><div class="pic"><img src="img/bazaar-motors.jpg?v=2" alt=""><span class="badge hot">NEW</span></div>
-<div class="body"><div><div class="t">Bazaar Motors</div><div class="d">Buy an old car, bargain, repair it, sell it dearer · 28 cars</div></div><span class="go"><svg viewBox="0 0 14 14"><path d="M3 1l10 6-10 6z" fill="currentColor"/></svg>Play</span></div></a>
+<div class="body"><div><div class="t">Bazaar Motors</div><div class="d">Buy an old car, bargain, repair it, sell it dearer · 49 cars</div></div><span class="go"><svg viewBox="0 0 14 14"><path d="M3 1l10 6-10 6z" fill="currentColor"/></svg>Play</span></div></a>
 <a class="card" href="raketka/"><div class="pic"><img src="img/raketka.jpg?v=4" alt=""><span class="badge hot">NEW</span></div>
 <div class="body"><div><div class="t">Racket Rush</div><div class="d">Table tennis, tennis, badminton · swing your phone · 1v1 with friends</div></div><span class="go"><svg viewBox="0 0 14 14"><path d="M3 1l10 6-10 6z" fill="currentColor"/></svg>Play</span></div></a>
 <a class="card" href="riftbow/"><div class="pic"><img src="img/riftbow.jpg?v=2" alt=""><span class="badge hot">BIG UPDATE</span><span class="badge">2-4 FRIENDS</span></div>
@@ -204,6 +224,7 @@ header .pr-coin{cursor:pointer;padding-right:6px}header .pr-coin:after{content:"
 <div class="body"><div><div class="t">Tower Stack</div><div class="d">Stack it perfectly</div></div><span class="go"><svg viewBox="0 0 14 14"><path d="M3 1l10 6-10 6z" fill="currentColor"/></svg>Play</span></div></a>
 <div class="soon" style="display:flex;align-items:center;justify-content:center;margin:0">More games<br>coming soon</div>
 </div>
+</div>
 <footer>@PlayRushGames_bot</footer>
 </div>
 <script>try{var _sp=(window.Telegram&&Telegram.WebApp.initDataUnsafe.start_param)||'',_m=/^maze_([A-Za-z0-9]{5})$/.exec(_sp),_f=/^mafia_([A-Za-z0-9]{5})$/.exec(_sp),_g=/^gota_([A-Za-z0-9]{5})$/.exec(_sp),_c=/^fc_([A-Za-z0-9]{5})$/.exec(_sp),_k=/^(fk|sd|zb|pd|rf)_([A-Za-z0-9]{5})$/.exec(_sp||new URLSearchParams(location.search).get('src')||'');if(_m&&!sessionStorage.mzj){sessionStorage.mzj=1;location.replace('maze-clash/?room='+_m[1])}else if(_f&&!sessionStorage.mfj){sessionStorage.mfj=1;location.replace('mafia/?room='+_f[1])}else if(_g&&!sessionStorage.gtj){sessionStorage.gtj=1;location.replace('gota/?room='+_g[1])}else if(_c&&!sessionStorage.fcj){sessionStorage.fcj=1;location.replace('rebound-fc/?room='+_c[1])}else if(_k&&!sessionStorage.fkj){sessionStorage.fkj=1;location.replace({fk:'fakers',sd:'silk-drift',zb:'zarb',pd:'podium',rf:'riftbow'}[_k[1]]+'/?room='+_k[2])}}catch(e){}</script>
@@ -228,7 +249,105 @@ var b=document.getElementById('dcl');b.onclick=function(){var r=P.claimDaily();i
 function ms(){var L=P.missions(),el=document.getElementById('mis');el.innerHTML='';L.forEach(function(m){var d=document.createElement('div');d.className='mi'+(m.claimed?' dn':'');d.innerHTML='<div class="tx">'+(m.claimed?'✔ ':'')+m.text+'<div class="bar"><i style="width:'+Math.round(m.prog/m.goal*100)+'%"></i></div></div>'+(m.done&&!m.claimed?'<button>Claim '+m.reward+'</button>':'<span class="rw">'+(m.claimed?'Done':m.prog+'/'+m.goal+' · '+m.reward)+'</span>');var b=d.querySelector('button');if(b)b.onclick=function(){var r=P.claimMission(m.id);if(r){P.notify('success');P.toast('+'+r+' coins','Mission reward');ms()}};el.appendChild(d)})}
 dl();ms();P.updateBars();document.addEventListener('visibilitychange',function(){if(!document.hidden){dl();ms();P.updateBars()}})})();
 </script>
+<script>// Search: by name, kind and words in English, Uzbek and Russian (either alphabet, small typing mistakes are fine).
+// KW = [kinds, words]. A new game needs a line here (tools/hub/search.js checks it). No names of other companies' games.
+(function(){var KW={
+'gota':['f b s','warcrown qahramonlar jang qal\'a minora герои битва башни арена moba'],
+'last-van':['f c','last van furgon yo\'l savdo sayohat ipak yo\'li фургон дорога торговля путешествие машина поезд truck'],
+'silk-drift':['f c','silk drift drift poyga mashina gonka дрифт гонки машины тачки toshkent ташкент car race'],
+'black-sector':['f b','black sector otishma otish qurol maxsus kuchlar bank jangari стрелялка шутер оружие спецназ перестрелка shooter gun'],
+'bazaar-motors':['c s','bazaar motors mashina bozor savdo ta\'mirlash ustaxona avto tuning машина базар рынок авто ремонт тюнинг продажа car dealer'],
+'raketka':['f o','racket rush raketka stol tennisi tennis badminton ping pong pingpong ракетка настольный теннис бадминтон пинг понг пингпонг'],
+'riftbow':['f b','riftbow kamon kamonchi yoy o\'q maxluq bosqich лук лучник стрелы монстры босс рогалик archer roguelike'],
+'podium':['f o','podium sport olimpiada snoubord konki penalti basketbol bouling golf beysbol сноуборд коньки пенальти баскетбол боулинг гольф бейсбол олимпиада'],
+'dark-deck':['f y','dark deck kosmik kema xoin qochish yashirinish qo\'rqinchli космос корабль предатель прятки побег страшный impostor'],
+'chain-crew':['f j y','chain crew zanjir lava tirmashish hazil minora цепь лава прыжки лезть паркур climb'],
+'rebound-fc':['f o','rebound fc futbol futzal to\'p gol darvoza футбол футзал мяч гол ворота soccer football'],
+'zarb':['f k','last card karta ruletka stol qarta zarb карты рулетка карточная'],
+'fakers':['f y','fakers bekinmachoq yashirinish buyum ovchi qidirish прятки предметы охотник hide seek prop hunt chameleon xameleon'],
+'snake-arena':['b','coil clash ilon snake змея змейка червяк'],
+'storm-drop':['b','storm drop omon qolish otishma qurol выживание стрелялка королевская битва shooter battle royale'],
+'jelly-brigade':['b s','jelly brigade jele otryad jang желе отряд битва'],
+'toy-siege':['b k s','toy siege o\'yinchoq minora karta jang игрушки башни карты битва tower'],
+'wobble-royale':['y j','wobble royale to\'siq yugurish qiziq bayram препятствия бег веселье party obstacle'],
+'mafia':['f y s','mafia shahar tun o\'ldirish topish мафия город детектив ночь'],
+'gobble-hole':['y','gobble hole tuynuk teshik shahar yutish дыра город глотать'],
+'sand-shuttle':['p','sand shuttle qum avtobus rang песок автобус цвет сортировка bus'],
+'dune-drop':['p','dune drop qum bloklar rang kubik песок блоки цвет кубики'],
+'melody-tap':['m','melody tap pianino musiqa qo\'shiq klavish пианино музыка песни плитки piano tiles'],
+'tumble-karts':['f c','tumble karts karting kart poyga mashina gonka картинг карты гонки машины car race'],
+'midnight-marbles':['f p','midnight marbles sharlar shar soat marmar шарики шары часы bubble shooter'],
+'leapjack':['f j','leapjack sakrash yugurish sarguzasht eski прыжки бег платформер приключения старая platformer retro'],
+'bura':['f k','bura club bura burkozel kozel karta qarta бура буркозел козел карты'],
+'farshot':['f b','farshot kamon kamonchi yoy nayza bolta лук лучник стрелы копье топор archer bow'],
+'dropstone':['f p','dropstone toshlar bloklar tushadigan kubik eski камни блоки кубики падающие старая falling retro'],
+'turf-rush':['s y','turf rush yer egallash hudud территория захват земля land'],
+'neon-pulse':['m j','neon pulse ritm musiqa sakrash ритм музыка прыжки неон'],
+'maze-clash':['f p s','maze clash labirint devor лабиринт стены walls'],
+'mind-flip':['p','mind flip miya aql reaksiya tezlik мозг ум реакция brain'],
+'feather-dash':['j','feather dash qush qushcha uchish patlar птица полет летать bird fly'],
+'obby-rush':['j','obby rush parkur sakrash to\'siq паркур прыжки препятствия parkour'],
+'stick-archer':['b','stick archer kamon kamonchi yoy duel лук лучник дуэль стикмен bow'],
+'stick-swing':['j','stick swing arqon tebranish uchish веревка качели стикмен rope'],
+'zombie-lane':['b','zombie lane zombi otishma otryad зомби стрелялка отряд shooter'],
+'block-burst':['p','block burst bloklar kubik блоки кубики'],
+'timber-blocks':['p','timber blocks yog\'och bloklar kubik дерево деревянные блоки кубики wood'],
+'hexa-pop':['p','hexa pop asalari uya oltiburchak соты гекса шестиугольник'],
+'pocket-tycoon':['s','pocket tycoon biznes pul boylik zavod бизнес деньги магнат idle money'],
+'arena-blitz':['b','arena blitz jang otishma арена битва команда'],
+'terra-conquest':['s b','terra conquest xarita dunyo urush bosib olish карта мира война захват map war'],
+'army-clash':['b j','army clash armiya askar yugurish армия солдаты бег soldiers'],
+'raccoon-rise':['j','raccoon rise yenot oy tirmashish qiyin енот луна сложная лезть moon climb'],
+'horde-hero':['b','horde hero maxluqlar omon qolish qahramon орда герой выживание монстры survivor'],
+'combo-climb':['j','combo climb sakrash minora прыжки башня вверх'],
+'bounce-brawl':['b y','bounce brawl batut urush jang mushtlashish батут драка fight'],
+'merge-pets':['p','merge pets hayvonlar birlashtirish uch звери питомцы животные объединять три match animals'],
+'tower-stack':['p','tower stack minora bino qurish башня строить дом build']};
+var KIND=[['f','👥','Friends','Do\'stlar bilan','С друзьями','friends friend online multiplayer do\'st dostlar birga onlayn друзья друг онлайн вместе кооператив'],['c','🏎','Cars','Mashina','Машины','car cars racing race mashina poyga haydash moshina машина гонки авто'],['b','⚔️','Battle','Jang','Битвы','battle action war fight jang urush battl битва бой война экшен'],['o','⚽','Sport','Sport','Спорт','sport sports спорт'],['p','🧩','Puzzle','Boshqotirma','Головоломки','puzzle boshqotirma mantiq головоломка логика'],['k','🃏','Cards','Karta','Карты','card cards karta карты'],['j','🏃','Jump & run','Sakrash','Прыжки','jump run arcade sakrash yugurish прыгать бег аркада'],['s','🧠','Strategy','Strategiya','Стратегии','strategy strategiya reja стратегия тактика'],['y','🎉','Party','Qiziqarli','Весёлые','party fun qiziq kulgili hazil веселье смешные вечеринка'],['m','🎵','Music','Musiqa','Музыка','music rhythm musiqa музыка']];
+var lg='en';try{lg=(window.Telegram&&Telegram.WebApp.initDataUnsafe.user&&Telegram.WebApp.initDataUnsafe.user.language_code)||navigator.language||'en'}catch(e){}lg={uz:1,ru:2}[String(lg).slice(0,2)]||0;
+var W=[['Search: racing, football…','Clear',' games',' game','Nothing found','Maybe you will like these','Games'],['Qidirish: poyga, futbol…','Tozalash',' ta o‘yin',' ta o‘yin','Topilmadi','Balki shular yoqar','O‘yinlar'],['Поиск: гонки, футбол…','Очистить','','','Ничего не найдено','Может, понравятся эти','Игры']][lg];
+var CY={'а':'a','б':'b','в':'v','г':'g','д':'d','е':'e','ё':'yo','ж':'j','з':'z','и':'i','й':'i','к':'k','л':'l','м':'m','н':'n','о':'o','п':'p','р':'r','с':'s','т':'t','у':'u','ф':'f','х':'h','ц':'s','ч':'ch','ш':'sh','щ':'sh','ъ':'','ы':'i','ь':'','э':'e','ю':'yu','я':'ya','ў':'o','қ':'k','ғ':'g','ҳ':'h'};
+// one spelling for all ways to write a sound: "блэк сектор", "blek sektor" and "Black Sector" come close to each other
+function key(t){t=String(t).toLowerCase().replace(/[а-яёўқғҳ]/g,function(c){return CY[c]});try{t=t.normalize('NFD').replace(/[\u0300-\u036f]/g,'')}catch(e){}
+return t.replace(/['‘’ʻʼ`´]/g,'').replace(/ph/g,'f').replace(/kh|x/g,'h').replace(/zh/g,'j').replace(/ck/g,'k').replace(/c(?=[eiy])/g,'s').replace(/c(?!h)/g,'k').replace(/q/g,'k').replace(/w/g,'v').replace(/y/g,'i').replace(/(.)\1+/g,'$1').replace(/[^a-z0-9]+/g,' ').trim()}
+var SK=' oin oini oinlar oinlari oinchok igra igri igru game games the and ';
+function near(a,b){ // typing mistakes between a typed word and the beginning of b
+var m=a.length<4?0:a.length<7?1:2;if(!m||a[0]!==b[0]&&a.length<5)return false;var p=[],i,j,c,n=Math.min(b.length,a.length+m);for(j=0;j<=n;j++)p[j]=j;for(i=1;i<=a.length;i++){c=[i];for(j=1;j<=n;j++)c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));p=c}for(j=Math.max(3,a.length-m);j<=n;j++)if(p[j]<=m)return true;return false}
+var L=[].map.call(document.querySelectorAll('#home a.card'),function(a){var id=a.getAttribute('href').replace('/',''),k=KW[id]||['',''],ks=k[0].split(' '),n=key(a.querySelector('.t').textContent),w=k[1];KIND.forEach(function(x){if(ks.indexOf(x[0])>=0)w+=' '+x[5]});
+return{a:a,id:id,ks:ks,n:n,nw:n.split(' '),w:w.split(' ').map(key).filter(Boolean),d:key(a.querySelector('.d').textContent).split(' ')}});
+function one(g,q){var i,w;if(g.n.indexOf(q)===0)return 0;for(i=0;i<g.nw.length;i++)if(g.nw[i].indexOf(q)===0)return 1;if(q.length<2)return 9;
+for(i=0;i<g.w.length;i++){w=g.w[i];if(w===q)return 1.5}for(i=0;i<g.w.length;i++){w=g.w[i];if(w.indexOf(q)===0||w.length>4&&q.indexOf(w)===0||q.length>5&&w.indexOf(q.slice(0,-1))===0)return 2}if(q.length>2){if(g.n.replace(/ /g,'').indexOf(q)>=0)return 3;for(i=0;i<g.d.length;i++)if(g.d[i].indexOf(q)===0)return 4}return 9}
+function find(text,kind){var q=key(text),A=q.split(' ').filter(Boolean),B=A.filter(function(x){return SK.indexOf(' '+x+' ')<0}),G=L.filter(function(g){return!kind||g.ks.indexOf(kind)>=0}),R;
+if(!B.length)return G;
+function run(f){return G.map(function(g,i){var s=0,j,v;for(j=0;j<B.length;j++){v=f(g,B[j]);if(v>8)return null;s+=v}return{g:g,s:s,i:i}}).filter(Boolean).sort(function(a,b){return a.s-b.s||a.i-b.i}).map(function(x){return x.g})}
+R=run(one);var wh=B.join('');if(!R.length&&B.length>1)R=G.filter(function(g){return g.n.replace(/ /g,'').indexOf(wh)===0});
+if(!R.length)R=run(function(g,x){var v=one(g,x);if(v<9)return v;if(g.nw.some(function(w){return near(x,w)}))return 5;return g.w.some(function(w){return near(x,w)})?6:9});
+if(!R.length)R=G.filter(function(g){return near(wh,g.n.replace(/ /g,''))});return R}
+var q=document.getElementById('q'),x=document.getElementById('qx'),C=document.getElementById('chips'),res=document.getElementById('res'),kind='',on=false,y0=0,last='';
+q.placeholder=W[0];q.setAttribute('aria-label',W[0]);x.setAttribute('aria-label',W[1]);
+function hap(){try{Telegram.WebApp.HapticFeedback.impactOccurred('light')}catch(e){}}
+function num(n){if(lg<2)return n+(n===1?W[3]:W[2]);var a=n%10,b=n%100;return n+(a===1&&b!==11?' игра':a>1&&a<5&&(b<12||b>14)?' игры':' игр')}
+function grid(G){var d=document.createElement('div');d.className='grid';G.forEach(function(g,i){var c=g.a.cloneNode(true);c.style.animationDelay=Math.min(i,8)*22+'ms';c.addEventListener('click',function(){hap();try{sessionStorage.prQ=JSON.stringify([q.value,kind])}catch(e){}});d.appendChild(c)});return d}
+function show(pop){var act=!!(q.value.trim()||kind);x.classList.toggle('on',act);[].forEach.call(C.children,function(b){var o=b.dataset.k===kind;b.classList.toggle('on',o);b.setAttribute('aria-pressed',o)});
+if(act!==on){if(act)y0=scrollY;on=act;document.body.classList.toggle('srch',on);scrollTo(0,on?0:y0)}else if(on)scrollTo(0,0);
+if(!on){res.innerHTML='';last='';return}
+var G=find(q.value,kind),id=G.map(function(g){return g.id}).join()+(G.length?'':q.value+kind);if(id===last)return;last=id;
+res.classList.toggle('pop',!!pop);res.innerHTML='';var h=document.createElement('h2');
+if(G.length){h.textContent=num(G.length);res.appendChild(h);res.appendChild(grid(G))}
+else{var n=document.createElement('div'),b=document.createElement('b');n.className='none';b.textContent=q.value.trim()?'“'+q.value.trim()+'”':'';n.appendChild(b);n.appendChild(document.createTextNode(W[4]));res.appendChild(n);h.textContent=W[5];res.appendChild(h);res.appendChild(grid(L.filter(function(g){return g.id!=='gota'}).slice(0,4)))}}
+KIND.forEach(function(k){var b=document.createElement('button');b.type='button';b.dataset.k=k[0];b.textContent=k[1]+' '+k[2+lg];b.onclick=function(){hap();kind=kind===k[0]?'':k[0];show(true)};C.appendChild(b)});
+function wipe(){q.value='';kind='';C.scrollLeft=0;show()}
+q.addEventListener('input',function(){show()});
+q.addEventListener('keydown',function(e){if(e.key==='Enter'){var G=q.value.trim()&&find(q.value,kind);if(G&&G.length===1){var a=res.querySelector('a.card');if(a)a.click()}q.blur()}});
+x.onclick=function(e){e.preventDefault();hap();wipe()};
+addEventListener('touchmove',function(e){if(document.activeElement===q&&!(e.target.closest&&e.target.closest('.chips')))q.blur()},{passive:true}); // scrolling puts the keyboard away
+addEventListener('keydown',function(e){if(e.key==='Escape'&&on){wipe();q.blur()}else if(e.key==='/'&&document.activeElement!==q&&!document.getElementById('intro')){e.preventDefault();q.focus()}});
+var bar=document.querySelector('.sb');function st(){bar.classList.toggle('st',scrollY>40&&bar.getBoundingClientRect().top<8+parseFloat(getComputedStyle(bar).top||0))}addEventListener('scroll',st,{passive:true});
+addEventListener('pageshow',function(e){if(e.persisted)try{delete sessionStorage.prQ}catch(z){}});
+try{var s=JSON.parse(sessionStorage.prQ||'null');delete sessionStorage.prQ;if(s){q.value=s[0];kind=s[1];show()}}catch(e){} // back from a game: the same search again
+window.PR_find={find:find,KW:KW,L:L,key:key}})();
+</script>
 <script>// Telegram on phones can keep an old copy of this page: if the live page has other games or another order, reload it under a fresh URL (once per session).
 (function(){try{if(sessionStorage.prFresh)return;var n=[].map.call(document.querySelectorAll('a.card'),function(a){return a.getAttribute('href')}).join();
-fetch(location.pathname+'?fresh='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(t){var m=t.match(new RegExp('<a class="card" hre'+'f="[^"]+','g'));if(m)m=m.map(function(x){return x.split('"').pop()});if(m&&m.length&&m.join()!==n){sessionStorage.prFresh=1;var u=new URL(location.href);u.searchParams.set('v',Date.now());location.replace(u.toString())}}).catch(function(){})}catch(e){}})();
+fetch(location.pathname+'?fresh='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(t){var m=t.match(new RegExp('<a class="card" hre'+'f="[^"]+','g'));if(m)m=m.map(function(x){return x.split('"').pop()});var h=/data-hub="(\d+)"/.exec(t);if(m&&m.length&&(m.join()!==n||h&&h[1]!==document.documentElement.dataset.hub)&&!document.body.classList.contains('srch')){sessionStorage.prFresh=1;var u=new URL(location.href);u.searchParams.set('v',Date.now());location.replace(u.toString())}}).catch(function(){})}catch(e){}})();
 </script></body></html>

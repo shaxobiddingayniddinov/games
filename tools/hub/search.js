@@ -1,0 +1,27 @@
+// Checks the search of the hub. NODE_PATH=$(npm root -g) node tools/hub/search.js [folder for pictures]
+const{chromium,devices}=require('playwright'),fs=require('fs'),path=require('path');const R=path.join(__dirname,'../..'),out=process.argv[2];
+const Q={ 'drift':'silk-drift','дрифт':'silk-drift','Силк дрифт':'silk-drift','blek sektor':'black-sector','блэк сектор':'black-sector','futbol':'rebound-fc','футбол':'rebound-fc','futbol oyini':'rebound-fc','kamon':'riftbow,farshot,stick-archer','лук':'farshot','bura':'bura','бура':'bura','karta':'zarb,bura','mashina':'silk-drift,bazaar-motors,tumble-karts','moshina':'silk-drift','mashinalar':'silk-drift','машины':'silk-drift','bazar':'bazaar-motors','lastvan':'last-van','last van':'last-van','ластван':'last-van','zarb':'zarb','tennis':'raketka','ilon':'snake-arena','змейка':'snake-arena','mafiya':'mafia','мафия':'mafia','labirint':'maze-clash',"do'stlar":'chain-crew','dostlar':'chain-crew','dropston':'dropstone','tumbel karts':'tumble-karts','karting':'tumble-karts','musiqa':'melody-tap','мусика':'melody-tap','bekinmachoq':'fakers','прятки':'fakers','zombi':'zombie-lane','qushcha':'feather-dash','warcrown':'gota','варкраун':'gota','rift':'riftbow','m':'mafia','podiym':'podium','ping pong':'raketka','pingpong':'raketka' };
+(async()=>{const b=await chromium.launch();let bad=0;const no=(t,...a)=>{bad++;console.log('BAD',t,...a)};
+async function open(o,lang,url='/'){const c=await b.newContext(o),p=await c.newPage();p.on('pageerror',e=>no('page error',e.message));
+await p.route('**/*',r=>{const u=new URL(r.request().url());if(/telegram\.org/.test(u.host))return r.fulfill({contentType:'text/javascript',body:`window.Telegram={WebApp:{initDataUnsafe:{user:{first_name:'A',language_code:'${lang}'}},ready(){},expand(){},platform:'ios',initData:''}}`});if(u.host!=='hub.test')return r.fulfill({body:''});let f=path.join(R,u.pathname);if(u.pathname.endsWith('/'))f+='index.html';if(u.pathname!=='/'&&f.endsWith('.html'))return r.fulfill({contentType:'text/html',body:'<a id=b href="../">back</a>'});fs.existsSync(f)?r.fulfill({path:f}):r.fulfill({status:404})});
+await p.addInitScript(()=>localStorage.setItem('pr_intro','1'));await p.goto('http://hub.test'+url);await p.waitForTimeout(500);return p}
+const ids=p=>p.$$eval('#res a.card',a=>a.map(x=>x.getAttribute('href').replace('/','')));const shot=(p,n)=>out&&p.screenshot({path:`${out}/hub-${n}.png`});
+const wide=p=>p.evaluate(()=>document.documentElement.scrollWidth-innerWidth);
+let p=await open({...devices['iPhone 13'],deviceScaleFactor:2},'uz');
+const miss=await p.evaluate(()=>{const F=PR_find,l=F.L.map(g=>g.id);return[l.filter(i=>!F.KW[i]),Object.keys(F.KW).filter(i=>!l.includes(i))]});if(miss[0].length||miss[1].length)no('games without words / words without a game',miss);
+await shot(p,'1home');let n=0;
+for(const k in Q){const r=await p.evaluate(k=>PR_find.find(k,'').map(g=>g.id),k);for(const w of Q[k].split(','))if(!r.includes(w))no(k,'->',r.join());n++;if(r.length>20)no(k,'too many',r.length);if(process.env.V)console.log(k.padEnd(14),r.slice(0,8).join(' '),r.length)}
+for(const k of ['qwrtpz','vbvbvb','!!!'])if((await p.evaluate(k=>PR_find.find(k,'').length,k))&&k!=='!!!')no(k,'found something');
+// every game by its own name comes first
+for(const r of await p.evaluate(()=>PR_find.L.map(g=>[g.id,(PR_find.find(g.a.querySelector('.t').textContent,'')[0]||{}).id])))if(r[0]!==r[1])no('name',r);
+// real fingers
+await p.evaluate(()=>scrollTo(0,1500));await p.waitForTimeout(100);const top=await p.locator('#q').boundingBox();if(top.y<0||top.y>60)no('not sticky',top);
+await p.waitForTimeout(250);await shot(p,'0stuck');await p.tap('#q');await p.keyboard.type('poyga',{delay:20});await p.waitForTimeout(350);let r=await ids(p);if(!r.includes('silk-drift')||await p.locator('#home').isVisible())no('typed',r);await shot(p,'2poyga');
+await p.tap('#qx');await p.waitForTimeout(100);if(await p.locator('#res').isVisible()||await p.inputValue('#q')||Math.abs(await p.evaluate(()=>scrollY)-1500)>3)no('clear',await p.evaluate(()=>scrollY));
+await p.evaluate(()=>scrollTo(0,0));await p.locator('#chips button').nth(3).tap();await p.waitForTimeout(500);r=await ids(p);if(r.join()!=='raketka,podium,rebound-fc')no('chip sport',r);await shot(p,'3sport');
+await p.tap('#res a.card >> nth=2');await p.waitForURL(/rebound-fc/);await p.click('#b');await p.waitForTimeout(600);if((await ids(p)).length!==3)no('search lost after a game');
+await p.reload();await p.waitForTimeout(500);if((await ids(p)).length)no('search stays for ever');
+await p.tap('#q');await p.keyboard.type('qwrtpz');await p.waitForTimeout(300);if((await ids(p)).length!==4)no('no help when nothing is found');await shot(p,'4none');if(await wide(p)>0)no('too wide');
+p=await open({viewport:{width:320,height:568},hasTouch:true,isMobile:true},'ru');await p.fill('#q','карты');await p.waitForTimeout(400);if(await wide(p)>0)no('too wide 320');await shot(p,'5ru');
+p=await open({viewport:{width:1280,height:760}},'en');await p.keyboard.press('/');await p.keyboard.type('bazaar');await p.waitForTimeout(300);await shot(p,'6pc');await p.keyboard.press('Escape');if(await p.locator('#res').isVisible())no('Esc');await p.keyboard.press('/');await p.keyboard.type('bura club');await p.keyboard.press('Enter');await p.waitForURL(/bura/,{timeout:3000}).catch(()=>no('Enter'));
+console.log(n,'words,',bad?bad+' BAD':'all good');await b.close();process.exit(bad?1:0)})()
